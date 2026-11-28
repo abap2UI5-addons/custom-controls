@@ -1115,7 +1115,7 @@ the licence file — has drifted from its source (`npm run build`).
 
 Issues and pull requests are welcome - see [CONTRIBUTING.md](CONTRIBUTING.md)
 and, for the rules of the code, [AGENTS.md](AGENTS.md). Security issues:
-[SECURITY.md](SECURITY.md).
+the [security policy](https://github.com/abap2UI5-addons/custom-controls/security/policy).
 
 ## License
 
