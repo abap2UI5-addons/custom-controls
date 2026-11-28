@@ -8,7 +8,7 @@
 // out here tools/floor-plan.test.mjs can check it without a browser.
 //
 // (The test lives under tools/ rather than next to this file because
-// everything under app/webapp/ is turned into a BSP page by app2bsp.)
+// everything under app/webapp/cc/ is generated into ABAP by app2abap.)
 sap.ui.define([], () => {
   "use strict";
 

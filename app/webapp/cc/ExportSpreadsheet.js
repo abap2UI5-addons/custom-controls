@@ -11,7 +11,7 @@
 //
 //   1. the old control resolved the table through the frontend globals
 //      z2ui5.oView / oViewNest / oViewNest2 / oViewPopup / oViewPopover, tried
-//      in turn. Those are frontend internals, so a control from its own BSP
+//      in turn. Those are frontend internals, so a control shipped outside it
 //      must not touch them. This one walks up to the view it was rendered in -
 //      which is the right scope for the id in every one of those cases.
 //   2. the button was constructed inside the renderer, so every re-render

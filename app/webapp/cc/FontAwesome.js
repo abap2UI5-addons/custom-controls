@@ -12,8 +12,9 @@
 // The IconPool needs more than the font file: it reads a metadata JSON next to
 // it that maps icon names to code points. `fontUri` therefore points at a
 // directory holding both `<family>.woff2`/`.ttf` and `<family>.json` - Font
-// Awesome's npm package ships the fonts but not that JSON, which is why the
-// default is the prepared bundle the original sample used.
+// Awesome's npm package ships the fonts but not that JSON, and a directory of
+// binary files is nothing an ABAP class can serve. So the IconPool half is OFF
+// until an app passes a `fonturi` of its own.
 //
 // Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_font_awesome). Changes
 // of substance:
@@ -37,16 +38,12 @@ sap.ui.define(
   (Control, IconPool, Util, LibUrls) => {
     "use strict";
 
-    // A prepared bundle carrying the woff files AND the metadata JSON the
-    // IconPool needs. Point `fontUri` at your own copy to run without a CDN.
-    //
-    // In the local build (the `local` branch, everything vendored into the BSP)
-    // this is EMPTY and the IconPool half of the control is off: the fonts and
-    // the metadata JSON are binary and a directory of files, and a BSP page is
-    // neither. The CSS class names work there regardless - the local
-    // stylesheet carries the webfonts inline as data URIs. To get
-    // `sap-icon://fa-solid/...` back, put the bundle somewhere the browser can
-    // reach it and pass that directory as `fonturi`.
+    // Empty: this repository ships Font Awesome's stylesheet, with the
+    // webfonts inline as data URIs, and nothing the IconPool could read (see
+    // above). The CSS class names work out of the box; to get
+    // `sap-icon://fa-solid/...`, put a directory with the fonts and their
+    // metadata JSON somewhere the browser can reach it and pass it as
+    // `fonturi`.
     const FONT_URI = LibUrls.fontAwesomeFontUri;
     const CSS_URL = LibUrls.fontAwesomeCss;
 

@@ -32,7 +32,7 @@ function amd(file, deps = {}) {
   return result;
 }
 
-const Util = amd("Util.js", { "z2ui5_cci/cc/LibUrls": { integrity: {} } });
+const Util = amd("Util.js", { "z2ui5_cci/cc/LibUrls": { hashes: {} } });
 const Validator = amd("Validator.js", {
   "sap/ui/core/library": { ValueState: { None: "None", Error: "Error" } },
   "z2ui5_cci/cc/Util": Util,

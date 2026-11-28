@@ -13,8 +13,8 @@
 // every view render, and updating animate.css is a version number rather than
 // a regenerated ABAP class.
 //
-// Set `cssUrl` to serve it from your own system - a BSP, the MIME repository -
-// if the frontend has no internet access.
+// It ships with this repository and is served by the abap2UI5 endpoint; set
+// `cssUrl` to load another copy.
 sap.ui.define(
   ["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls"],
   (Control, Util, LibUrls) => {

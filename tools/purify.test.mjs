@@ -22,7 +22,7 @@ function loadUtil(window) {
   const sap = {
     ui: {
       define(names, factory) {
-        const deps = { "sap/ui/core/Element": {}, "z2ui5_cci/cc/LibUrls": { integrity: {} } };
+        const deps = { "sap/ui/core/Element": {}, "z2ui5_cci/cc/LibUrls": { hashes: {} } };
         result = factory(...names.map((name) => deps[name]));
       },
     },

@@ -59,6 +59,7 @@
     "gridstack": "14.1.1",
     "marked": "18.0.13",
     "suneditor": "3.4.1",
+    "terser": "^5.51.4",
     "zxing-wasm": "3.1.6"
   },
   "updateDeps": {
@@ -71,8 +72,14 @@
       "name": "Z2UI5_CCI",
       "text": "abap2UI5 custom controls",
       "icfParents": [
-        { "guid": "001108d002800838e37bde4c3", "url": "/sap/bc/ui5_ui5/sap/" },
-        { "guid": "e9d59e6d81becbc8dfd57aeb7", "url": "/sap/bc/bsp/sap/" }
+        {
+          "guid": "001108d002800838e37bde4c3",
+          "url": "/sap/bc/ui5_ui5/sap/"
+        },
+        {
+          "guid": "e9d59e6d81becbc8dfd57aeb7",
+          "url": "/sap/bc/bsp/sap/"
+        }
       ]
     },
     "renameSkip": {

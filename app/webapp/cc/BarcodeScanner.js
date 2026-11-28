@@ -24,9 +24,10 @@
 //   - WebAssembly: 'wasm-unsafe-eval' in the script-src of the
 //     Content-Security-Policy. abap2UI5's default policy carries it from
 //     abap2UI5/abap2UI5#2810 on; an older installation adds it in its exit
-//   - on the `main` branch, cdn.jsdelivr.net in script-src and connect-src.
-//     The `local` branch ships the reader and its module in this BSP, with
-//     the module embedded as base64 (tools/embed-wasm.mjs)
+//
+// The reader and its WebAssembly module ship with this repository and come
+// from the abap2UI5 endpoint, the module embedded as base64 in a script
+// (tools/embed-wasm.mjs) - no other origin has to be allowed.
 sap.ui.define(
   [
     "sap/ui/core/Control",
@@ -62,8 +63,9 @@ sap.ui.define(
   ) => {
     "use strict";
 
-    // The key the local build registers the embedded module under - the file
-    // name of the module (tools/embed-wasm.mjs, called from tools/vendor.mjs).
+    // The key the shipped script registers the embedded module under - the
+    // file name of the module (tools/embed-wasm.mjs, called from
+    // tools/vendor.mjs).
     const MODULE = "zxing_reader.wasm";
 
     // Frames a code has to be read in before it is accepted (BarcodeCollector).
@@ -102,17 +104,13 @@ sap.ui.define(
       }
     }
 
-    // The WebAssembly module, as bytes. A `.wasm` URL is fetched. Anything else
-    // is a script carrying the module as base64 - what the local build ships,
-    // because a BSP page cannot carry a binary - which registers it on
-    // window.z2ui5_cci_wasm.
-    //
-    // The pinned CDN file is fetched with its Subresource Integrity hash, like
-    // every script and stylesheet Util loads - fetch( ) rejects other bytes.
+    // The WebAssembly module, as bytes. What ships with this repository is a
+    // script carrying the module as base64 - an ABAP class holds text, not a
+    // binary - which registers it on window.z2ui5_cci_wasm. A `.wasm` URL an
+    // app passes as wasmurl is fetched instead.
     function loadModule(url) {
       if (/\.wasm([?#]|$)/i.test(url)) {
-        const integrity = Util.integrityOf ? Util.integrityOf(url) : "";
-        return fetch(url, integrity ? { integrity } : undefined).then((response) => {
+        return fetch(url).then((response) => {
           if (!response.ok) throw new Error(`could not load ${url} (HTTP ${response.status})`);
           return response.arrayBuffer();
         });
@@ -131,8 +129,8 @@ sap.ui.define(
 
     // One reader per page, loaded on the first scan. The module is handed over
     // as bytes (wasmBinary) rather than located by the library, so the reader
-    // never reaches for its built-in jsDelivr default - on the local build
-    // nothing leaves the SAP system.
+    // never reaches for its built-in jsDelivr default - nothing leaves the SAP
+    // system.
     let reader = null;
 
     function loadReader(libUrl, wasmUrl) {
@@ -183,8 +181,8 @@ sap.ui.define(
       }
       if (/could not load/i.test(message)) {
         return (
-          `${message}. Blocked by the Content-Security-Policy, or no internet access? ` +
-          "Allow cdn.jsdelivr.net in script-src and connect-src, or install the local branch."
+          `${message}. The reader ships with abap2UI5 custom-controls and is served by the ` +
+          "abap2UI5 endpoint (?z2ui5-bundle=cci) - is the abap2UI5 core recent enough to serve it?"
         );
       }
       return `The barcode reader could not be started: ${message}`;
@@ -226,7 +224,7 @@ sap.ui.define(
           // the dialog title
           title: { type: "string", defaultValue: "" },
           // where the reader and its WebAssembly module come from - a `.wasm`
-          // URL, or a script embedding it as the local build does
+          // URL, or a script embedding it as the shipped one does
           libUrl: { type: "string", defaultValue: LibUrls.zxingWasm },
           wasmUrl: { type: "string", defaultValue: LibUrls.zxingWasmBinary },
         },
