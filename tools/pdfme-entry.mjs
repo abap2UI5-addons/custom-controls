@@ -6,6 +6,6 @@
 // esbuild into lib/pdfme.js (tools/libs.json, kind "bundle"), which sets the
 // global the entry is named after there.
 import { Designer } from "@pdfme/ui";
-import { text, multiVariableText, table, line, rectangle } from "@pdfme/schemas";
+import { text, multiVariableText, table, line, rectangle, image, barcodes } from "@pdfme/schemas";
 
-export { Designer, text, multiVariableText, table, line, rectangle };
+export { Designer, text, multiVariableText, table, line, rectangle, image, barcodes };

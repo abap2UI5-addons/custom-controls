@@ -43,7 +43,7 @@ const ROWS = [
   { TYPE: "TEXT", NAME: "Sender", EVERY_PAGE: "X", X: 120, Y: 12, W: 70, H: 7, TEXT: "ACME", FONT: "Helvetica-Bold" },
   { TYPE: "TEXT", NAME: "Headline", X: 20, Y: 95, W: 170, H: 9, TEXT: "Delivery note {VBELN} {UNKNOWN}", SIZE: 16 },
   { TYPE: "TABLE", NAME: "Items", X: 20, Y: 110, W: 170, H: 30, SOURCE: "T_ITEMS", COLUMNS: "POSNR|Item|20|R\nARKTX|Description|0|L" },
-  { TYPE: "IMAGE", NAME: "Logo", X: 20, Y: 10, W: 30, H: 10 },
+  { TYPE: "CHART", NAME: "Chart", X: 20, Y: 10, W: 30, H: 10 },
   { TYPE: "TEXT", X: 20, Y: 150, W: 170, H: 6, TEXT: "Thank you." },
   { TYPE: "LINE", NAME: "Rule", X: 20, Y: 160, W: 170 },
   { TYPE: "LINE", NAME: "Upright", X: 20, Y: 160, H: 30 },
@@ -154,7 +154,7 @@ test("PdfDesigner: removed on the canvas: the row is gone, the others keep their
   const changed = clone(template());
   changed.schemas[0].splice(0, 1);
   const rows = back(changed);
-  assert.deepEqual(rows.map((r) => r.NAME), ["Sender", "Headline", "Items", "Logo", "", "Rule", "Upright", ""]);
+  assert.deepEqual(rows.map((r) => r.NAME), ["Sender", "Headline", "Items", "Chart", "", "Rule", "Upright", ""]);
 });
 
 test("PdfDesigner: drawn on the canvas: new rows at the end", () => {
@@ -170,7 +170,7 @@ test("PdfDesigner: drawn on the canvas: new rows at the end", () => {
   assert.equal(rows.length, ROWS.length + 4);
   assert.deepEqual(rows[9], {
     ID: "", TYPE: "TEXT", NAME: "field1", EVERY_PAGE: false, X: 10, Y: 200, W: 45, H: 10, TEXT: "Hello {NAME}",
-    FONT: "", SIZE: 13, COLOR: "000000", ALIGN: "R", FILL: "", SOURCE: "", COLUMNS: "",
+    FONT: "", SIZE: 13, COLOR: "000000", ALIGN: "R", FILL: "", SOURCE: "", COLUMNS: "", IMAGE: "",
   });
   assert.equal(rows[10].TYPE, "RECT");
   assert.equal(rows[10].FILL, "EEEEEE");
@@ -179,6 +179,48 @@ test("PdfDesigner: drawn on the canvas: new rows at the end", () => {
   assert.equal(rows[11].H, 0);
   assert.equal(rows[11].SIZE, 0.57);
   assert.equal(rows[12].COLUMNS, "|A|50|L\n|B|50|L");
+});
+
+test("PdfDesigner: an image: its bytes, or a grey box for one that comes from the data", () => {
+  const PNG = "data:image/png;base64,iVBORw0KGgo=";
+  const rows = [
+    { ID: "1", TYPE: "IMAGE", NAME: "Logo", X: 20, Y: 10, W: 30, H: 12, IMAGE: PNG },
+    { ID: "2", TYPE: "IMAGE", NAME: "Photo", X: 60, Y: 10, W: 0, H: 0, SOURCE: "PHOTO" },
+  ];
+  const made = toTemplate(PAGE, rows, []);
+  const [logo, photo] = made.schemas[0];
+  assert.deepEqual([logo.type, logo.content, logo.width, logo.height], ["image", PNG, 30, 12]);
+  // without a size: 40 mm square, to be dragged into shape
+  assert.deepEqual([photo.type, photo.width, photo.height], ["image", 40, 40]);
+  assert.match(photo.content, /^data:image\/png;base64,/);
+  // nothing changed: the rows as they were - the grey box is no picture
+  assert.deepEqual(toRows(made, PAGE, rows, []), readRows(rows));
+  // moved, and a picture put on the box from the canvas
+  const changed = clone(made);
+  changed.schemas[0][0].position = { x: 25, y: 11 };
+  changed.schemas[0][1].content = "data:image/jpeg;base64,/9j/4AAQ";
+  const back2 = toRows(changed, PAGE, rows, []);
+  assert.deepEqual([back2[0].X, back2[0].Y, back2[0].IMAGE], [25, 11, PNG]);
+  assert.equal(back2[1].IMAGE, "data:image/jpeg;base64,/9j/4AAQ");
+  assert.equal(back2[1].SOURCE, "PHOTO");
+});
+
+test("PdfDesigner: a barcode: Code 128 of the text with its values, GS1 as its digits", () => {
+  const rows = [
+    { ID: "1", TYPE: "BARCODE", NAME: "List", X: 130, Y: 12, W: 60, H: 16, TEXT: "{VBELN}", SIZE: 8, COLOR: "003366" },
+    { ID: "2", TYPE: "BARCODE", NAME: "SSCC", X: 10, Y: 150, W: 0, H: 0, TEXT: "(00){SSCC}" },
+  ];
+  const values = [{ PATH: "VBELN", VALUE: "80004711" }, { PATH: "SSCC", VALUE: "340123450000000018" }];
+  const made = toTemplate(PAGE, rows, values);
+  const [list, sscc] = made.schemas[0];
+  assert.deepEqual([list.type, list.content, list.barColor, list.includetext], ["code128", "80004711", "#003366", true]);
+  assert.deepEqual([sscc.content, sscc.width, sscc.height, sscc.includetext], ["00340123450000000018", 50, 15, false]);
+  // the placeholders stay: the canvas shows the values, the row keeps its text
+  assert.deepEqual(toRows(made, PAGE, rows, values), readRows(rows));
+  const changed = clone(made);
+  changed.schemas[0][0].height = 20;
+  const back2 = toRows(changed, PAGE, rows, values);
+  assert.deepEqual([back2[0].H, back2[0].TEXT], [20, "{VBELN}"]);
 });
 
 test("PdfDesigner: a copy on the canvas carries the key of its original: it is a new row", () => {

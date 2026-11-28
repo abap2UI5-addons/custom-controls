@@ -308,7 +308,8 @@ async function pdfDesigner() {
   const drawn = () => [...document.querySelectorAll("#pdf-canvas .selectable")];
   for (let i = 0; i < 100 && drawn().length < 3; i += 1) await later(50);
   const titles = drawn().map((node) => node.getAttribute("title")).sort().join(", ");
-  assert(titles === "Headline, Items, Window", "PdfDesigner: the canvas draws the rows it can - not the image (" + titles + ")");
+  assert(titles === "Headline, Items, Logo, Window",
+    "PdfDesigner: the canvas draws the rows, an image without bytes as a grey square (" + titles + ")");
   const headline = drawn().find((node) => node.getAttribute("title") === "Headline");
   assert(!!headline && headline.textContent.includes("Delivery note 80004711"),
     "PdfDesigner: a placeholder shows its value (" + (headline && headline.textContent) + ")");
@@ -324,7 +325,8 @@ async function pdfDesigner() {
   assert(!!head && head.X === 31.5 && head.Y === 120, "PdfDesigner: a move is written into the row (" + (head && head.X + " / " + head.Y) + ")");
   assert(!!head && head.FONT === "Helvetica-Bold" && head.TEXT === "Delivery note {VBELN}" && head.W === 170,
     "PdfDesigner: and the row keeps what the user did not change");
-  assert(rows.length === 4 && rows[2].ID === "LOGO" && rows[2].TYPE === "IMAGE", "PdfDesigner: a row the canvas does not draw stays where it is");
+  assert(rows.length === 4 && rows[2].ID === "LOGO" && rows[2].TYPE === "IMAGE" && rows[2].IMAGE === "",
+    "PdfDesigner: a row the user did not touch stays where it is, and the grey square is no picture");
   await later(400);
   assert(changes === settled + 1, "PdfDesigner: change is raised once for the gesture (" + (changes - settled) + ")");
 

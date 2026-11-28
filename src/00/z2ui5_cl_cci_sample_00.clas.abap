@@ -352,7 +352,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         app         = |{ demo }18| )
       ( name        = `PdfDesigner`
         module      = `z2ui5_cci/cc/PdfDesigner`
-        description = `A page to draw a form on: texts, lines, boxes and tables, moved and resized with the mouse`
+        description = `A page to draw a form on: texts, tables, images and barcodes, moved and resized with the mouse`
         library     = `pdfme`
         app         = |{ demo }19| ) ).
 
