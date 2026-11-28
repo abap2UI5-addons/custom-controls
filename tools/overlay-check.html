@@ -3,7 +3,8 @@
 <!--
   Browser checks for the parts of the controls only a browser can answer: the
   ImageMapster SVG overlay, the SignaturePad canvas, the code view of the
-  RichTextEditor (against SunEditor in node_modules) - and the script the
+  RichTextEditor (against SunEditor in node_modules), the canvas of the
+  PdfDesigner (against pdfme as it is generated into src/01) - and the script the
   abap2UI5 core serves for a control list, loaded by a script tag the way the
   frontend loads it (servedScript below).
 
@@ -263,6 +264,75 @@ async function richTextEditor() {
   def.exit.call(rte);
 }
 
+// PdfDesigner against lib/pdfme.js as a system serves it: the text of the
+// library classes under src/01, read back by tools/overlay-check.mjs into
+// build/check/pdfme.js. Whether ten classes of literals are still a program
+// that draws a page is something only a browser can say.
+async function pdfDesigner() {
+  let loaded = true;
+  await script("../build/check/pdfme.js").catch(() => { loaded = false; });
+  const lib = window.z2ui5CciPdfme;
+  assert(loaded && lib && typeof lib.Designer === "function",
+    "PdfDesigner: lib/pdfme.js as generated into src/01 loads and sets z2ui5CciPdfme");
+  if (!lib || typeof lib.Designer !== "function") return;
+
+  await load("../app/webapp/cc/PdfDesigner.js", "PdfDesigner", {
+    "sap/ui/core/Control": { extend: (n, def) => def },
+    "z2ui5_cci/cc/Util": Util,
+    "z2ui5_cci/cc/LibUrls": {},
+  });
+  const def = modules.PdfDesigner;
+  host.innerHTML = "<div id='pdf-canvas' style='width:1000px;height:800px'></div>";
+
+  const page = { FORMAT: "A4", ORIENTATION: "P", MARGIN_LEFT: 20, MARGIN_TOP: 20, MARGIN_RIGHT: 20, MARGIN_BOTTOM: 20 };
+  const values = [{ PATH: "VBELN", VALUE: "80004711" }];
+  let rows = [
+    { ID: "HEAD", TYPE: "TEXT", NAME: "Headline", X: 20, Y: 95, W: 170, H: 9, TEXT: "Delivery note {VBELN}", FONT: "Helvetica-Bold", SIZE: 16 },
+    { ID: "BOX", TYPE: "RECT", NAME: "Window", X: 20, Y: 45, W: 85, H: 40, COLOR: "BBBBBB" },
+    { ID: "LOGO", TYPE: "IMAGE", NAME: "Logo", X: 20, Y: 10, W: 30, H: 10 },
+    { ID: "ITEMS", TYPE: "TABLE", NAME: "Items", X: 20, Y: 112, W: 170, H: 30, COLUMNS: "POSNR|Item|20|R\nARKTX|Description|0|L" },
+  ];
+  let changes = 0;
+  const control = Object.create(def);
+  Object.assign(control, {
+    getId: () => "pdf",
+    getDomRef: () => document.getElementById("pdf-canvas"),
+    getPage: () => page,
+    getElements: () => rows,
+    getValues: () => values,
+    setProperty: (name, value) => { if (name === "elements") rows = value; },
+    fireChange: () => { changes += 1; },
+  });
+  control._create(lib);
+
+  const drawn = () => [...document.querySelectorAll("#pdf-canvas .selectable")];
+  for (let i = 0; i < 100 && drawn().length < 3; i += 1) await later(50);
+  const titles = drawn().map((node) => node.getAttribute("title")).sort().join(", ");
+  assert(titles === "Headline, Items, Window", "PdfDesigner: the canvas draws the rows it can - not the image (" + titles + ")");
+  const headline = drawn().find((node) => node.getAttribute("title") === "Headline");
+  assert(!!headline && headline.textContent.includes("Delivery note 80004711"),
+    "PdfDesigner: a placeholder shows its value (" + (headline && headline.textContent) + ")");
+
+  // what the canvas reports when the user moved the headline
+  for (let i = 0; i < 20 && changes === 0; i += 1) await later(50);
+  const settled = changes;
+  const template = JSON.parse(JSON.stringify(control._designer.getTemplate()));
+  const moved = template.schemas[0].find((schema) => schema.name === "Headline");
+  moved.position = { x: 31.5, y: 120 };
+  control._onChange(template);
+  const head = rows.find((row) => row.ID === "HEAD");
+  assert(!!head && head.X === 31.5 && head.Y === 120, "PdfDesigner: a move is written into the row (" + (head && head.X + " / " + head.Y) + ")");
+  assert(!!head && head.FONT === "Helvetica-Bold" && head.TEXT === "Delivery note {VBELN}" && head.W === 170,
+    "PdfDesigner: and the row keeps what the user did not change");
+  assert(rows.length === 4 && rows[2].ID === "LOGO" && rows[2].TYPE === "IMAGE", "PdfDesigner: a row the canvas does not draw stays where it is");
+  await later(400);
+  assert(changes === settled + 1, "PdfDesigner: change is raised once for the gesture (" + (changes - settled) + ")");
+
+  def.exit.call(control);
+  await later(50);
+  assert(drawn().length === 0 && control._designer === null, "PdfDesigner: exit( ) takes the canvas down");
+}
+
 // The script z2ui5_cl_cci_bundle=>get( `Util` ) answers with, loaded by a
 // script tag from an address with parameters of its own - what only a browser
 // can answer: document.currentScript, and the URL a library name becomes.
@@ -481,6 +551,7 @@ async function servedScript() {
   await imageMapsterLoading(def, image);
   await signaturePad();
   await richTextEditor();
+  await pdfDesigner();
   await servedScript();
 
   out.textContent = lines.join("\n");

@@ -597,6 +597,24 @@ ENDCLASS.
   );
 }
 
+// A sentence of a class header, broken at blanks: a file of ten classes names
+// ten classes, and a line of ABAP has 255 characters.
+const HEADER_WIDTH = 100;
+export function headerLines(text, width = HEADER_WIDTH) {
+  const lines = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    if (line && line.length + 1 + word.length > width) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 const PACKAGE_XML = `﻿<?xml version="1.0" encoding="utf-8"?>
 <abapGit version="v1.0.0" serializer="LCL_OBJECT_DEVC" serializer_version="v1.0.0">
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
@@ -639,9 +657,11 @@ export function generate(bundle, taken = []) {
           "abap2UI5-addons/custom-controls.",
           lib.kind === "css"
             ? "The published stylesheet, non-ASCII characters as CSS escapes."
-            : "A terser print of the published file, without comments and layout.",
+            : lib.kind === "bundle"
+              ? "An esbuild bundle of that file and what it imports, as a terser print."
+              : "A terser print of the published file, without comments and layout.",
           ...(classes.length > 1
-            ? [`Part ${i + 1} of ${classes.length}: ${FACADE} joins ${classes.map((c) => c.name).join(", ")}.`]
+            ? headerLines(`Part ${i + 1} of ${classes.length}: ${FACADE} joins ${classes.map((c) => c.name).join(", ")}.`)
             : []),
           `Served as z2ui5-name=${lib.name}, hash ${lib.hash}.`,
         ]),

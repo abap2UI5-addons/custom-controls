@@ -56,6 +56,7 @@ sap.ui.define([], () => {
     canvasGauges: "lib/canvas_gauges.js",
     gridStack: "lib/gridstack_all.js",
     gridStackCss: "lib/gridstack.css",
+    pdfme: "lib/pdfme.js",
     fontAwesomeCss: "lib/fontawesome.css",
 
     // name -> the hash of the text the system serves under it. It travels
@@ -106,6 +107,7 @@ sap.ui.define([], () => {
       "lib/canvas_gauges.js": "fe53e88c0e39a27d",
       "lib/gridstack_all.js": "93f03ec59c65a011",
       "lib/gridstack.css": "74efc82159c5e8d2",
+      "lib/pdfme.js": "1f97e4fe2df62b52",
       "lib/fontawesome.css": "66f6cf15f0de7cc1",
     },
   };

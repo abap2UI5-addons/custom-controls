@@ -1,0 +1,614 @@
+// z2ui5_cci.cc.PdfDesigner - a page to draw a PDF form on: texts, lines,
+// boxes and tables, each at a place of its own, to be moved, resized, added
+// and removed with the mouse. The canvas is the Designer of pdfme
+// (https://pdfme.com, MIT), which ships with this repository as lib/pdfme.js.
+//
+// UI5 has nothing to lay a printed page out with. This control is the canvas
+// of a form editor - the form itself, and what prints it, is the app's: the
+// control knows a page and a list of elements, nothing of a PDF.
+//
+// `elements` is the bound table of the elements, one flat row each
+// (z2ui5_cl_cci_pdf_designer=>ty_s_element). The control draws the rows, and
+// when the user changed the drawing it writes the rows back into the bound
+// table before `change` is raised - the ABAP handler reads its own table and
+// finds what the user made. The control decides nothing about an element:
+// which font a text has, which table of the data a table prints and what the
+// printout looks like is ABAP's business. What it cannot draw - an image, an
+// element without a place, one of every page it only shows - goes back as it
+// came, and so does every field of a row the user did not change.
+//
+// pdfme has its own description of a page (a "template"). toTemplate( ) and
+// toRows( ) are the two directions between it and the rows; both are plain
+// functions, exposed for tools/pdf-designer.test.mjs.
+sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls"], (Control, Util, LibUrls) => {
+  "use strict";
+
+  // the variable lib/pdfme.js sets (tools/libs.json, `global`)
+  const library = () => (typeof window === "undefined" ? undefined : window.z2ui5CciPdfme);
+
+  // width and height in mm, portrait
+  const FORMATS = {
+    A3: [297, 420],
+    A4: [210, 297],
+    A5: [148, 210],
+    LETTER: [215.9, 279.4],
+    LEGAL: [215.9, 355.6],
+  };
+
+  const MM_PER_POINT = 25.4 / 72;
+  const TABLE_SAMPLE_ROWS = 3;
+
+  // the fields of a row, in the spelling of the ABAP structure
+  // ID is ABAP's: the element a row was made of. A row drawn here has none.
+  const FIELDS = [
+    "ID", "TYPE", "NAME", "EVERY_PAGE", "X", "Y", "W", "H", "TEXT", "FONT", "SIZE",
+    "COLOR", "ALIGN", "FILL", "SOURCE", "COLUMNS",
+  ];
+  const NUMBERS = new Set(["X", "Y", "W", "H", "SIZE"]);
+
+  const round = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
+  // ABAP booleans arrive as true/false, as "X"/"" or not at all
+  const bool = (value) => value === true || value === "X" || value === "true";
+
+  // A row as the model has it: the keys upper or lower case, and a field with
+  // an initial value left out. Out comes every field, upper case.
+  function readRow(row) {
+    const low = {};
+    Object.entries(row || {}).forEach(([key, value]) => {
+      low[String(key).toUpperCase()] = value;
+    });
+    const result = {};
+    FIELDS.forEach((field) => {
+      if (field === "EVERY_PAGE") result[field] = bool(low[field]);
+      else if (NUMBERS.has(field)) result[field] = round(low[field]);
+      else result[field] = String(low[field] ?? "");
+    });
+    return result;
+  }
+
+  const readRows = (rows) => (Array.isArray(rows) ? rows : []).map(readRow);
+
+  // RRGGBB as ABAP keeps it <-> #rrggbb as CSS wants it
+  const toCss = (color, fallback) =>
+    /^[0-9a-fA-F]{6}$/.test(color) ? `#${color.toLowerCase()}` : fallback;
+  const fromCss = (color) => {
+    const hit = /^#?([0-9a-fA-F]{6})$/.exec(String(color || "").trim());
+    return hit ? hit[1].toUpperCase() : "";
+  };
+
+  const ALIGN_TO = { L: "left", C: "center", R: "right" };
+  const ALIGN_FROM = { left: "L", center: "C", right: "R" };
+
+  // name|title|width|align per line - the columns of a table in one field
+  function readColumns(text) {
+    return String(text || "")
+      .split("\n")
+      .filter((line) => line.trim() !== "")
+      .map((line) => {
+        const [name, title, width, align] = line.split("|");
+        return {
+          name: (name || "").trim(),
+          title: title ?? "",
+          width: round(width),
+          align: (align || "L").trim().toUpperCase() || "L",
+        };
+      });
+  }
+
+  const writeColumns = (columns) =>
+    columns
+      .map((c) => `${c.name}|${String(c.title).replace(/[|\n]/g, " ")}|${round(c.width)}|${c.align}`)
+      .join("\n");
+
+  // The share of the table's width each column takes, in percent: a column
+  // without a width shares what the others leave, as the printout does.
+  function columnShares(columns, tableWidth) {
+    const fixed = columns.reduce((sum, c) => sum + (c.width > 0 ? c.width : 0), 0);
+    const open = columns.filter((c) => !(c.width > 0)).length;
+    const rest = Math.max(tableWidth - fixed, 0);
+    const widths = columns.map((c) => (c.width > 0 ? c.width : open ? rest / open : 0));
+    const total = widths.reduce((sum, w) => sum + w, 0) || 1;
+    return widths.map((w) => (w * 100) / total);
+  }
+
+  const placeholders = (text) => {
+    const names = [];
+    String(text).replace(/\{([^{}]+)\}/g, (all, name) => {
+      if (!names.includes(name)) names.push(name);
+      return all;
+    });
+    return names;
+  };
+
+  function pageOf(page) {
+    const low = {};
+    Object.entries(page || {}).forEach(([key, value]) => {
+      low[String(key).toUpperCase()] = value;
+    });
+    const size = FORMATS[String(low.FORMAT || "A4").toUpperCase()] || FORMATS.A4;
+    const landscape = String(low.ORIENTATION || "P").toUpperCase() === "L";
+    return {
+      width: landscape ? size[1] : size[0],
+      height: landscape ? size[0] : size[1],
+      padding: [
+        round(low.MARGIN_TOP),
+        round(low.MARGIN_RIGHT),
+        round(low.MARGIN_BOTTOM),
+        round(low.MARGIN_LEFT),
+      ],
+    };
+  }
+
+  // Can the canvas draw the row? An image has no bytes here, a line that is
+  // not horizontal has no counterpart, and a flow element has no position.
+  function drawable(row) {
+    switch (row.TYPE) {
+      case "TEXT":
+      case "RECT":
+      case "TABLE":
+        return true;
+      case "LINE":
+        return row.H === 0;
+      default:
+        return false;
+    }
+  }
+
+  const TEXT_DEFAULTS = {
+    verticalAlignment: "top",
+    lineHeight: 1.25,
+    characterSpacing: 0,
+    backgroundColor: "",
+  };
+
+  function cellStyle(row, extra) {
+    return {
+      fontSize: row.SIZE > 0 ? row.SIZE : 10,
+      alignment: "left",
+      verticalAlignment: "middle",
+      fontColor: toCss(row.COLOR, "#000000"),
+      backgroundColor: "",
+      lineHeight: 1,
+      characterSpacing: 0,
+      borderColor: "#999999",
+      borderWidth: { top: 0.18, right: 0.18, bottom: 0.18, left: 0.18 },
+      padding: { top: 1.2, right: 1, bottom: 1.2, left: 1 },
+      ...extra,
+    };
+  }
+
+  // One row as one element of the template. `key` finds the row again when
+  // the template comes back: the canvas keeps what it does not know.
+  function toSchema(row, key, name, page, values) {
+    const base = {
+      name,
+      zkey: key,
+      position: { x: row.X, y: row.Y },
+      width: row.W,
+      height: row.H,
+    };
+    const contentWidth = page.width - page.padding[1] - page.padding[3];
+
+    switch (row.TYPE) {
+      case "TEXT": {
+        const size = row.SIZE > 0 ? row.SIZE : 10;
+        const text = {
+          ...base,
+          ...TEXT_DEFAULTS,
+          width: row.W > 0 ? row.W : Math.max(page.width - page.padding[1] - row.X, 10),
+          height: row.H > 0 ? row.H : round(size * 1.25 * MM_PER_POINT),
+          fontSize: size,
+          alignment: ALIGN_TO[row.ALIGN] || "left",
+          fontColor: toCss(row.COLOR, "#000000"),
+        };
+        const names = placeholders(row.TEXT);
+        if (names.length === 0) {
+          return { ...text, type: "text", content: row.TEXT };
+        }
+        const content = {};
+        names.forEach((n) => {
+          content[n] = values.has(n.toUpperCase()) ? values.get(n.toUpperCase()) : `{${n}}`;
+        });
+        return {
+          ...text,
+          type: "multiVariableText",
+          text: row.TEXT,
+          variables: names,
+          content: JSON.stringify(content),
+        };
+      }
+
+      case "LINE":
+        return {
+          ...base,
+          type: "line",
+          width: row.W > 0 ? row.W : contentWidth,
+          height: round(Math.max((row.SIZE > 0 ? row.SIZE : 0.5) * MM_PER_POINT, 0.1)),
+          color: toCss(row.COLOR, "#000000"),
+        };
+
+      case "RECT":
+        return {
+          ...base,
+          type: "rectangle",
+          borderWidth: round(Math.max((row.SIZE > 0 ? row.SIZE : 0.5) * MM_PER_POINT, 0.1)),
+          borderColor: toCss(row.COLOR, "#000000"),
+          color: toCss(row.FILL, ""),
+        };
+
+      case "TABLE": {
+        const columns = readColumns(row.COLUMNS);
+        const width = row.W > 0 ? row.W : contentWidth;
+        const alignment = {};
+        columns.forEach((c, index) => {
+          if (ALIGN_TO[c.align] && c.align !== "L") alignment[index] = ALIGN_TO[c.align];
+        });
+        const sample = columns.map((c) => `{${c.name}}`);
+        return {
+          ...base,
+          type: "table",
+          position: { x: row.W > 0 || row.X > 0 ? row.X : page.padding[3], y: row.Y },
+          width,
+          height: row.H > 0 ? row.H : 20,
+          showHead: true,
+          head: columns.map((c) => c.title),
+          headWidthPercentages: columnShares(columns, width),
+          content: JSON.stringify(Array.from({ length: TABLE_SAMPLE_ROWS }, () => sample)),
+          tableStyles: { borderColor: "#999999", borderWidth: 0.18 },
+          headStyles: cellStyle(row, { backgroundColor: "#e8e8e8" }),
+          bodyStyles: cellStyle(row, { alternateBackgroundColor: "" }),
+          columnStyles: { alignment },
+        };
+      }
+
+      default:
+        return null;
+    }
+  }
+
+  // Every row the canvas can draw, with the element it is drawn as.
+  function plan(format, rows, values) {
+    const page = pageOf(format);
+    const lookup = new Map();
+    (Array.isArray(values) ? values : []).forEach((entry) => {
+      const low = {};
+      Object.entries(entry || {}).forEach(([key, value]) => {
+        low[String(key).toUpperCase()] = value;
+      });
+      if (low.PATH) lookup.set(String(low.PATH).toUpperCase(), String(low.VALUE ?? ""));
+    });
+
+    const used = new Set();
+    const unique = (wanted) => {
+      let name = wanted;
+      for (let n = 2; used.has(name); n += 1) name = `${wanted} (${n})`;
+      used.add(name);
+      return name;
+    };
+
+    const drawn = [];
+    readRows(rows).forEach((row, index) => {
+      if (!drawable(row)) return;
+      // a row without a name is called after its kind on the canvas
+      const name = unique(row.NAME || `${row.TYPE} ${index + 1}`);
+      const schema = toSchema(row, String(index), name, page, lookup);
+      if (schema) drawn.push({ row, schema, named: row.NAME !== "" });
+    });
+    return { page, drawn };
+  }
+
+  // The rows as a template of pdfme: the page, what is on every page (shown,
+  // not to be changed on the canvas) and what the canvas edits.
+  function toTemplate(format, rows, values) {
+    const { page, drawn } = plan(format, rows, values);
+    return {
+      basePdf: {
+        ...page,
+        staticSchema: drawn
+          .filter((entry) => entry.row.EVERY_PAGE)
+          .map((entry) => ({ ...entry.schema, readOnly: true })),
+      },
+      schemas: [drawn.filter((entry) => !entry.row.EVERY_PAGE).map((entry) => entry.schema)],
+    };
+  }
+
+  const TYPE_FROM = {
+    text: "TEXT",
+    multiVariableText: "TEXT",
+    line: "LINE",
+    rectangle: "RECT",
+    table: "TABLE",
+  };
+
+  // What an element of the template says, as the fields of a row.
+  function fromSchema(schema, columnsBefore) {
+    const type = TYPE_FROM[schema.type];
+    const next = {
+      TYPE: type,
+      NAME: String(schema.name || ""),
+      X: round(schema.position && schema.position.x),
+      Y: round(schema.position && schema.position.y),
+      W: round(schema.width),
+      H: round(schema.height),
+    };
+
+    switch (type) {
+      case "TEXT":
+        next.TEXT = schema.type === "multiVariableText" ? String(schema.text ?? "") : String(schema.content ?? "");
+        next.SIZE = round(schema.fontSize);
+        next.COLOR = fromCss(schema.fontColor);
+        next.ALIGN = ALIGN_FROM[schema.alignment] || "L";
+        break;
+
+      case "LINE":
+        next.H = 0;
+        next.SIZE = round(schema.height / MM_PER_POINT);
+        next.COLOR = fromCss(schema.color);
+        break;
+
+      case "RECT":
+        next.SIZE = round((Number(schema.borderWidth) || 0) / MM_PER_POINT);
+        next.COLOR = fromCss(schema.borderColor);
+        next.FILL = fromCss(schema.color);
+        break;
+
+      case "TABLE": {
+        // the titles and the widths are the canvas's to change; which
+        // component of a row a column prints is not
+        const head = Array.isArray(schema.head) ? schema.head : [];
+        const shares = Array.isArray(schema.headWidthPercentages) ? schema.headWidthPercentages : [];
+        const alignment = (schema.columnStyles && schema.columnStyles.alignment) || {};
+        next.COLUMNS = writeColumns(
+          head.map((title, index) => ({
+            name: (columnsBefore[index] && columnsBefore[index].name) || "",
+            title: String(title ?? ""),
+            width: round(((Number(shares[index]) || 0) * next.W) / 100),
+            align: ALIGN_FROM[alignment[index]] || "L",
+          })),
+        );
+        next.SIZE = round(schema.bodyStyles && schema.bodyStyles.fontSize);
+        break;
+      }
+
+      default:
+        break;
+    }
+    return next;
+  }
+
+  const EMPTY = readRow({});
+
+  // The template back as rows. Every row keeps its place: a row the canvas
+  // drew takes what the user changed of it, a row it could not draw stays as
+  // it is, a row whose element is gone is gone, and what was drawn new comes
+  // last.
+  //
+  // "What the user changed" is what the element says now and did not say
+  // when it was made of the row: a row keeps its own spelling of everything
+  // else - a size it left to the default, a column that shares the rest of
+  // the width, a name it does not have.
+  function toRows(template, format, rows, values) {
+    const { drawn } = plan(format, rows, values);
+    const sent = new Map(drawn.map((entry) => [entry.schema.zkey, entry]));
+    const before = readRows(rows);
+    const schemas = (template && Array.isArray(template.schemas) && template.schemas[0]) || [];
+
+    const byKey = new Map();
+    const added = [];
+    schemas.forEach((schema) => {
+      if (!TYPE_FROM[schema.type]) return;
+      const entry = sent.get(schema.zkey);
+      if (entry && !entry.row.EVERY_PAGE && !byKey.has(schema.zkey)) byKey.set(schema.zkey, schema);
+      else added.push(schema);
+    });
+
+    const result = [];
+    before.forEach((row, index) => {
+      const key = String(index);
+      const entry = sent.get(key);
+      if (!entry || row.EVERY_PAGE) {
+        result.push(row);
+        return;
+      }
+      const schema = byKey.get(key);
+      if (!schema) return;
+      const columns = readColumns(row.COLUMNS);
+      const now = fromSchema(schema, columns);
+      const then = fromSchema(entry.schema, columns);
+      const next = { ...row };
+      Object.keys(now).forEach((field) => {
+        if (now[field] !== then[field]) next[field] = now[field];
+      });
+      // the columns are one field of the row, and still each of them keeps
+      // what the user did not change - as long as they are the same columns
+      if (now.COLUMNS !== then.COLUMNS) {
+        const nowColumns = readColumns(now.COLUMNS);
+        const thenColumns = readColumns(then.COLUMNS);
+        if (nowColumns.length === columns.length && thenColumns.length === columns.length) {
+          next.COLUMNS = writeColumns(
+            columns.map((column, at) => {
+              const merged = { ...column };
+              ["title", "width", "align"].forEach((part) => {
+                if (nowColumns[at][part] !== thenColumns[at][part]) merged[part] = nowColumns[at][part];
+              });
+              return merged;
+            }),
+          );
+        }
+      }
+      result.push(next);
+    });
+    added.forEach((schema) => {
+      result.push({ ...EMPTY, ...fromSchema(schema, []) });
+    });
+    return result;
+  }
+
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  return Control.extend("z2ui5_cci.cc.PdfDesigner", {
+    metadata: {
+      properties: {
+        // the page: FORMAT (A3, A4, A5, LETTER, LEGAL), ORIENTATION (P, L)
+        // and MARGIN_LEFT, _TOP, _RIGHT, _BOTTOM in mm
+        page: { type: "object", defaultValue: null },
+        // rows of { ID, TYPE, NAME, EVERY_PAGE, X, Y, W, H, TEXT, FONT, SIZE,
+        // COLOR, ALIGN, FILL, SOURCE, COLUMNS }
+        elements: { type: "object", defaultValue: null },
+        // rows of { PATH, VALUE }: what a placeholder shows on the canvas
+        values: { type: "object", defaultValue: null },
+        width: { type: "sap.ui.core.CSSSize", defaultValue: "100%" },
+        height: { type: "sap.ui.core.CSSSize", defaultValue: "100%" },
+        libUrl: { type: "string", defaultValue: LibUrls.pdfme },
+      },
+      events: {
+        // the user changed the drawing; `elements` holds the new rows
+        change: {},
+      },
+    },
+
+    setPage(value) {
+      this.setProperty("page", value, true);
+      this._refresh();
+      return this;
+    },
+
+    setElements(value) {
+      this.setProperty("elements", value, true);
+      this._refresh();
+      return this;
+    },
+
+    setValues(value) {
+      this.setProperty("values", value, true);
+      this._refresh();
+      return this;
+    },
+
+    _template() {
+      return toTemplate(this.getPage(), this.getElements(), this.getValues());
+    },
+
+    _stateNow() {
+      return {
+        page: pageOf(this.getPage()),
+        rows: readRows(this.getElements()),
+        values: this.getValues(),
+      };
+    },
+
+    _draw() {
+      this._drawing = true;
+      try {
+        this._designer.updateTemplate(this._template());
+      } finally {
+        this._drawing = false;
+      }
+    },
+
+    // The model changed: draw it again, unless it says what the canvas
+    // already shows - then the selection and the zoom stay as they are.
+    _refresh() {
+      if (!this._designer) return;
+      const state = this._stateNow();
+      if (same(state, this._state)) return;
+      this._state = state;
+      this._draw();
+    },
+
+    _onChange(template) {
+      if (this._drawing) return;
+      const before = readRows(this.getElements());
+      const rows = toRows(template, this.getPage(), this.getElements(), this.getValues());
+      if (same(rows, before)) return;
+      this._state = { page: pageOf(this.getPage()), rows, values: this.getValues() };
+      this.setProperty("elements", rows, true);
+      // the rows have new keys now - the canvas has to carry them, and what
+      // it shows has to be what the rows say (an angle, a font it was given
+      // and a row does not know)
+      this._draw();
+      // one event for a gesture, not one for every step of it
+      clearTimeout(this._timer);
+      this._timer = setTimeout(() => {
+        if (!Util.isDestroyed(this)) this.fireChange();
+      }, 300);
+    },
+
+    _destroyDesigner() {
+      clearTimeout(this._timer);
+      if (!this._designer) return;
+      try {
+        this._designer.destroy();
+      } catch (e) {
+        Util.logError("PdfDesigner: could not destroy the canvas", e);
+      }
+      this._designer = null;
+    },
+
+    _create(lib) {
+      const container = this.getDomRef("canvas");
+      if (!container) return;
+      this._state = this._stateNow();
+      this._designer = new lib.Designer({
+        domContainer: container,
+        template: this._template(),
+        // what a row can be - the names are what the canvas calls them
+        plugins: {
+          Text: lib.multiVariableText,
+          "Plain text": lib.text,
+          Table: lib.table,
+          Line: lib.line,
+          Box: lib.rectangle,
+        },
+        options: { lang: "en", zoomLevel: 1, sidebarOpen: false },
+      });
+      this._designer.onChangeTemplate((template) => this._onChange(template));
+    },
+
+    onAfterRendering() {
+      // a re-render replaced the container - the old canvas points at a
+      // detached node
+      this._destroyDesigner();
+      Util.loadScript(this.getLibUrl(), () => library() !== undefined)
+        .then(() => {
+          if (Util.isDestroyed(this) || !this.getDomRef() || this._designer) return;
+          const lib = library();
+          if (!lib) throw new Error("the script did not set z2ui5CciPdfme");
+          this._create(lib);
+        })
+        .catch((e) => Util.logError("PdfDesigner: the canvas could not be created", e));
+    },
+
+    exit() {
+      this._destroyDesigner();
+    },
+
+    renderer: {
+      apiVersion: 2,
+      render(rm, control) {
+        rm.openStart("div", control);
+        rm.style("width", control.getWidth());
+        rm.style("height", control.getHeight());
+        rm.style("position", "relative");
+        rm.openEnd();
+        rm.openStart("div", `${control.getId()}-canvas`);
+        rm.style("width", "100%");
+        rm.style("height", "100%");
+        rm.openEnd();
+        rm.close("div");
+        rm.close("div");
+      },
+    },
+
+    // for tools/pdf-designer.test.mjs
+    readRows,
+    readColumns,
+    writeColumns,
+    columnShares,
+    pageOf,
+    plan,
+    toTemplate,
+    toRows,
+  });
+});

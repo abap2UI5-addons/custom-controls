@@ -20,12 +20,19 @@
     "z2ui5_cl_cci_lib_<id>, and z2ui5_cl_cci_lib_<id>_<n> for every further class",
     "of a file too large for one. A class name has at most 25 characters (the",
     "namespace rename, AGENTS.md), so an id has at most 8 - 6 for a file that is",
-    "split. Never change the id of an entry: the class would be deleted and",
+    "split, 5 for one of ten classes or more. Never change the id of an entry: the class would be deleted and",
     "created again on every system. tools/app2abap.mjs refuses a name that is too",
     "long or taken.",
     "",
-    "'kind' is js, css or wasm. A wasm entry is a WebAssembly module, shipped as",
-    "a script that holds it as base64 (tools/embed-wasm.mjs)."
+    "'kind' is js, css, wasm or bundle. A wasm entry is a WebAssembly module,",
+    "shipped as a script that holds it as base64 (tools/embed-wasm.mjs).",
+    "",
+    "A bundle entry is a library that is published as ES modules and not as one",
+    "file a script tag can load. It has no 'file': 'entry' is a file of this",
+    "repository that imports what a control needs, esbuild makes one script of",
+    "it and everything it imports, and that script sets the variable 'global'.",
+    "'define' replaces expressions while bundling, as esbuild's option does.",
+    "'package' is the package the bundle is named after and versioned by."
   ],
   "resourceRoot": "z2ui5_cci",
   "entries": [
@@ -397,6 +404,26 @@
       "file": "dist/gridstack.min.css",
       "target": "gridstack.css",
       "kind": "css"
+    },
+    {
+      "key": "pdfme",
+      "id": "pdfme",
+      "_comment": [
+        "The canvas of PdfDesigner. pdfme's PDF importer computes the URLs of a",
+        "worker and of a WebAssembly module from import.meta.url when its module",
+        "loads; a script has no such URL. The page a form is drawn on is a blank",
+        "one, so neither is ever requested, and the name only has to be one",
+        "new URL( ) accepts."
+      ],
+      "package": "@pdfme/ui",
+      "entry": "tools/pdfme-entry.mjs",
+      "global": "z2ui5CciPdfme",
+      "define": {
+        "import.meta.url": "\"https://pdfme.invalid/\""
+      },
+      "target": "pdfme.js",
+      "kind": "bundle",
+      "notice": "@pdfme/ui is published as one file that holds its own dependencies (React, Ant Design and others); their notices are among the ones listed after the packages of the bundle."
     },
     {
       "key": "fontAwesomeCss",

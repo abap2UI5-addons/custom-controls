@@ -1,0 +1,203 @@
+// Tests for the pure part of z2ui5_cci.cc.PdfDesigner: the two directions
+// between the rows of the bound table and the template of pdfme - what goes
+// to the canvas, and what comes back when the user changed the drawing, and
+// when they did not.
+//
+// The control is a UI5 AMD module, loaded through the same shim as in
+// gauge.test.mjs: Control.extend hands the definition object back, which
+// carries the functions.
+//
+// What this cannot cover: the canvas itself - that needs a browser, the
+// library and a UI5 runtime.
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { loadUtil } from "./util-module.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+function load() {
+  const source = readFileSync(join(ROOT, "app", "webapp", "cc", "PdfDesigner.js"), "utf8");
+  const stub = { extend: (name, definition) => ({ ...definition }) };
+  let made;
+  const sap = {
+    ui: {
+      define(names, factory) {
+        made = factory(...names.map((name) => (name === "z2ui5_cci/cc/Util" ? loadUtil() : stub)));
+      },
+    },
+  };
+  // eslint-disable-next-line no-new-func
+  new Function("sap", source)(sap);
+  return made;
+}
+
+const { toTemplate, toRows, readRows, columnShares, pageOf } = load();
+
+const PAGE = { FORMAT: "A4", ORIENTATION: "P", MARGIN_LEFT: 20, MARGIN_TOP: 25, MARGIN_RIGHT: 15, MARGIN_BOTTOM: 30 };
+const VALUES = [{ PATH: "VBELN", VALUE: "80004711" }];
+const ROWS = [
+  { ID: "1", TYPE: "RECT", NAME: "Window", X: 20, Y: 45, W: 85, H: 40, COLOR: "BBBBBB" },
+  { TYPE: "TEXT", NAME: "Sender", EVERY_PAGE: "X", X: 120, Y: 12, W: 70, H: 7, TEXT: "ACME", FONT: "Helvetica-Bold" },
+  { TYPE: "TEXT", NAME: "Headline", X: 20, Y: 95, W: 170, H: 9, TEXT: "Delivery note {VBELN} {UNKNOWN}", SIZE: 16 },
+  { TYPE: "TABLE", NAME: "Items", X: 20, Y: 110, W: 170, H: 30, SOURCE: "T_ITEMS", COLUMNS: "POSNR|Item|20|R\nARKTX|Description|0|L" },
+  { TYPE: "IMAGE", NAME: "Logo", X: 20, Y: 10, W: 30, H: 10 },
+  { TYPE: "TEXT", X: 20, Y: 150, W: 170, H: 6, TEXT: "Thank you." },
+  { TYPE: "LINE", NAME: "Rule", X: 20, Y: 160, W: 170 },
+  { TYPE: "LINE", NAME: "Upright", X: 20, Y: 160, H: 30 },
+  { TYPE: "SPACE", H: 10 },
+];
+
+const template = () => toTemplate(PAGE, ROWS, VALUES);
+const back = (changed) => toRows(changed, PAGE, ROWS, VALUES);
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+test("PdfDesigner: the page: format, orientation and margins as pdfme's padding", () => {
+  assert.deepEqual(pageOf(PAGE), { width: 210, height: 297, padding: [25, 15, 30, 20] });
+  assert.deepEqual(pageOf({ FORMAT: "A5", ORIENTATION: "L" }), { width: 210, height: 148, padding: [0, 0, 0, 0] });
+  // lower-case keys and an unknown format
+  assert.equal(pageOf({ format: "letter" }).width, 215.9);
+  assert.equal(pageOf({ FORMAT: "B5" }).width, 210);
+});
+
+test("PdfDesigner: what the canvas draws, and as what", () => {
+  const made = template();
+  assert.deepEqual(
+    made.schemas[0].map((s) => [s.name, s.type, s.zkey]),
+    [
+      ["Window", "rectangle", "0"],
+      ["Headline", "multiVariableText", "2"],
+      ["Items", "table", "3"],
+      ["TEXT 6", "text", "5"],
+      ["Rule", "line", "6"],
+    ],
+  );
+  // on every page: shown, not edited
+  assert.deepEqual(made.basePdf.staticSchema.map((s) => [s.name, s.readOnly]), [["Sender", true]]);
+  assert.deepEqual(made.basePdf.padding, [25, 15, 30, 20]);
+});
+
+test("PdfDesigner: a placeholder shows its sample value, an unknown one itself", () => {
+  const headline = template().schemas[0][1];
+  assert.equal(headline.text, "Delivery note {VBELN} {UNKNOWN}");
+  assert.deepEqual(headline.variables, ["VBELN", "UNKNOWN"]);
+  assert.deepEqual(JSON.parse(headline.content), { VBELN: "80004711", UNKNOWN: "{UNKNOWN}" });
+  assert.equal(headline.fontSize, 16);
+});
+
+test("PdfDesigner: a table: titles, shares of the width, alignment, sample rows", () => {
+  const table = template().schemas[0][2];
+  assert.deepEqual(table.head, ["Item", "Description"]);
+  // 20 of 170 mm, the rest for the column without a width
+  assert.deepEqual(table.headWidthPercentages.map((p) => Math.round(p * 100) / 100), [11.76, 88.24]);
+  assert.deepEqual(table.columnStyles.alignment, { 0: "right" });
+  assert.deepEqual(JSON.parse(table.content)[0], ["{POSNR}", "{ARKTX}"]);
+  assert.deepEqual(columnShares([{ width: 0 }, { width: 0 }], 100), [50, 50]);
+});
+
+test("PdfDesigner: nothing changed on the canvas: the rows come back as they are", () => {
+  assert.deepEqual(back(template()), readRows(ROWS));
+});
+
+test("PdfDesigner: moved and resized: the position, and nothing else of the row", () => {
+  const changed = clone(template());
+  changed.schemas[0][1].position = { x: 30.004, y: 99.5 };
+  changed.schemas[0][1].width = 150;
+  const rows = back(changed);
+  const expected = readRows(ROWS);
+  expected[2] = { ...expected[2], X: 30, Y: 99.5, W: 150 };
+  assert.deepEqual(rows, expected);
+});
+
+test("PdfDesigner: the text, its size, colour and alignment", () => {
+  const changed = clone(template());
+  Object.assign(changed.schemas[0][1], { text: "Order {VBELN}", fontSize: 12, fontColor: "#ff0000", alignment: "center" });
+  Object.assign(changed.schemas[0][3], { content: "Thanks." });
+  const rows = back(changed);
+  assert.equal(rows[2].TEXT, "Order {VBELN}");
+  assert.equal(rows[2].SIZE, 12);
+  assert.equal(rows[2].COLOR, "FF0000");
+  assert.equal(rows[2].ALIGN, "C");
+  assert.equal(rows[5].TEXT, "Thanks.");
+  // the row without a name still has none, whatever the canvas calls it
+  assert.equal(rows[5].NAME, "");
+});
+
+test("PdfDesigner: renamed on the canvas", () => {
+  const changed = clone(template());
+  changed.schemas[0][3].name = "Closing";
+  assert.equal(back(changed)[5].NAME, "Closing");
+});
+
+test("PdfDesigner: a table: a new title and a new width keep the components", () => {
+  const changed = clone(template());
+  changed.schemas[0][2].head = ["Pos", "Description"];
+  let rows = back(changed);
+  // the widths were not touched: the second column still shares the rest
+  assert.equal(rows[3].COLUMNS, "POSNR|Pos|20|R\nARKTX|Description|0|L");
+
+  changed.schemas[0][2].headWidthPercentages = [25, 75];
+  rows = back(changed);
+  assert.equal(rows[3].COLUMNS, "POSNR|Pos|42.5|R\nARKTX|Description|127.5|L");
+  assert.equal(rows[3].SOURCE, "T_ITEMS");
+});
+
+test("PdfDesigner: the height the canvas gives a table is the height of the row", () => {
+  const changed = clone(template());
+  changed.schemas[0][2].height = 35.74;
+  assert.equal(back(changed)[3].H, 35.74);
+});
+
+test("PdfDesigner: removed on the canvas: the row is gone, the others keep their place", () => {
+  const changed = clone(template());
+  changed.schemas[0].splice(0, 1);
+  const rows = back(changed);
+  assert.deepEqual(rows.map((r) => r.NAME), ["Sender", "Headline", "Items", "Logo", "", "Rule", "Upright", ""]);
+});
+
+test("PdfDesigner: drawn on the canvas: new rows at the end", () => {
+  const changed = clone(template());
+  changed.schemas[0].push(
+    { name: "field1", type: "multiVariableText", position: { x: 10, y: 200 }, width: 45, height: 10, text: "Hello {NAME}", fontSize: 13, alignment: "right", fontColor: "#000000" },
+    { name: "field2", type: "rectangle", position: { x: 10, y: 220 }, width: 40, height: 20, borderWidth: 1, borderColor: "#000000", color: "#eeeeee" },
+    { name: "field3", type: "line", position: { x: 10, y: 250 }, width: 50, height: 0.2, color: "#000000" },
+    { name: "field4", type: "table", position: { x: 20, y: 255 }, width: 100, height: 20, head: ["A", "B"], headWidthPercentages: [50, 50] },
+    { name: "field5", type: "qrcode", position: { x: 0, y: 0 }, width: 10, height: 10 },
+  );
+  const rows = back(changed);
+  assert.equal(rows.length, ROWS.length + 4);
+  assert.deepEqual(rows[9], {
+    ID: "", TYPE: "TEXT", NAME: "field1", EVERY_PAGE: false, X: 10, Y: 200, W: 45, H: 10, TEXT: "Hello {NAME}",
+    FONT: "", SIZE: 13, COLOR: "000000", ALIGN: "R", FILL: "", SOURCE: "", COLUMNS: "",
+  });
+  assert.equal(rows[10].TYPE, "RECT");
+  assert.equal(rows[10].FILL, "EEEEEE");
+  assert.equal(rows[10].SIZE, 2.83);
+  assert.equal(rows[11].TYPE, "LINE");
+  assert.equal(rows[11].H, 0);
+  assert.equal(rows[11].SIZE, 0.57);
+  assert.equal(rows[12].COLUMNS, "|A|50|L\n|B|50|L");
+});
+
+test("PdfDesigner: a copy on the canvas carries the key of its original: it is a new row", () => {
+  const changed = clone(template());
+  changed.schemas[0].push({ ...changed.schemas[0][0], name: "Window copy", position: { x: 100, y: 200 } });
+  const rows = back(changed);
+  assert.equal(rows.length, ROWS.length + 1);
+  assert.equal(rows[0].X, 20);
+  assert.equal(rows[9].NAME, "Window copy");
+  assert.equal(rows[9].X, 100);
+  // ABAP finds an element by the id of its row: the copy has none
+  assert.equal(rows[0].ID, "1");
+  assert.equal(rows[9].ID, "");
+});
+
+test("PdfDesigner: the rows as the model has them: lower case, initial fields left out", () => {
+  const rows = readRows([{ type: "TEXT", x: "12.345", every_page: "" }]);
+  assert.equal(rows[0].TYPE, "TEXT");
+  assert.equal(rows[0].X, 12.35);
+  assert.equal(rows[0].EVERY_PAGE, false);
+  assert.equal(rows[0].TEXT, "");
+});

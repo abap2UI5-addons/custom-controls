@@ -81,15 +81,21 @@ then `npm run app2abap`) and commit what it writes.
   WebAssembly module as base64 in a script (`tools/embed-wasm.mjs`), Font
   Awesome's woff2 inline as data URIs. A stylesheet that would request
   anything (a relative `url( )`, an `@import`) is refused.
+  A library that is published as ES modules and not as one file (pdfme) is an
+  entry of kind `bundle`: esbuild makes one minified script of an entry file
+  under `tools/` and everything it imports, which sets one global, and that
+  script is printed like the others. Its licence block lists every package
+  esbuild put into it. Bundling is why `npm run vendor` and the first test
+  that reads the libraries take half a minute.
 - `tools/app2abap.mjs` writes the classes. `tools/abap-text.mjs` is the port
   of the core's `tools/app2abap/trans2abap.js` (`abapTextClass`): literals of
   at most 200 characters, statements of at most 80 operands, `part_NN`
   methods of at most 2000 lines - limits from real activation failures, do
   not loosen them. A library too large for two parts continues in a further
-  class (`z2ui5_cl_cci_lib_<id>_<n>`) behind the same name.
+  class (`z2ui5_cl_cci_lib_<id>_<n>`) behind the same name - pdfme in ten.
 - A library's class is named by the `id` of its entry in `tools/libs.json`:
-  explicit, so it is stable, and at most 8 characters (6 for a split file) so
-  that the class name keeps to 25. The generator refuses a name that is too
+  explicit, so it is stable, and at most 8 characters (6 for a split file, 5
+  for one of ten classes or more) so that the class name keeps to 25. The generator refuses a name that is too
   long or taken. Never change an `id`.
 - The generated classes pass the same abaplint configurations as the
   hand-written ones (Standard, ABAP Cloud, the 7.02 downport) - no rule is

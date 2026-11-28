@@ -6,8 +6,10 @@
 // It found a real one already: the overlay's alignment depends on the image
 // being `width: 100%` inside the frame, which the renderer now says out loud.
 // The same page checks the SignaturePad on a real canvas (a clear blanks the
-// bitmap) and the RichTextEditor's code view against SunEditor from
-// node_modules (an edit there reaches the model).
+// bitmap), the RichTextEditor's code view against SunEditor from
+// node_modules (an edit there reaches the model) and the PdfDesigner against
+// pdfme as it is read back from the classes under src/01 (the canvas draws
+// the rows, and a move reaches them).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -20,11 +22,12 @@
 // browser should not be blocked, and CI has one.
 //
 // Run: npm run check:browser
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { controlModules, controlScript } from "./app2abap.mjs";
+import { abapMethodResult } from "./abap-text.mjs";
+import { LIB_CLASS_PREFIX, controlModules, controlScript } from "./app2abap.mjs";
 import { loadConfig } from "./vendor.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -66,6 +69,20 @@ console.log(`overlay-check: ${chromium}`);
 const root = loadConfig().resourceRoot;
 mkdirSync(join(ROOT, "build", "check"), { recursive: true });
 writeFileSync(join(ROOT, "build", "check", "cci.js"), controlScript("Util", controlModules(undefined, root), root), "utf8");
+
+// ...and lib/pdfme.js as a system serves it: the committed classes of the
+// library, each read back the way ABAP would evaluate its get( ), in the order
+// z2ui5_cl_cci_bundle joins them
+const pdfme = loadConfig().entries.find((entry) => entry.key === "pdfme");
+const part = (file) => Number(/_(\d+)\.clas\.abap$/.exec(file)?.[1] ?? 1);
+const classes = readdirSync(join(ROOT, "src", "01"))
+  .filter((file) => new RegExp(`^${LIB_CLASS_PREFIX}${pdfme.id}(_\\d+)?\\.clas\\.abap$`).test(file))
+  .sort((a, b) => part(a) - part(b));
+writeFileSync(
+  join(ROOT, "build", "check", "pdfme.js"),
+  classes.map((file) => abapMethodResult(readFileSync(join(ROOT, "src", "01", file), "utf8"), "get")).join(""),
+  "utf8",
+);
 
 const dom = execFileSync(
   chromium,
