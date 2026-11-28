@@ -5,8 +5,8 @@
 "! Front door of this control library: one row per demo app, with the
 "! third-party library each control needs, and a button that launches it. Use
 "! it to check an installation - if the list renders and a demo runs, the
-"! Z2UI5_CCI BSP is deployed and the abap2UI5 frontend resolves the reserved
-"! resourceRoot correctly.
+"! abap2UI5 core serves this library's control modules and the frontend
+"! loads them.
 "!
 "! One row per DEMO, not per control: CodeEditor has no demo of its own, it is
 "! the editor inside the Markdown one, so it has no row here either.
@@ -79,7 +79,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
 
             )->ele( `MessageStrip`
                 )->a( n = `text`
-                      v = `These controls are delivered by the Z2UI5_CCI BSP, ` &&
+                      v = `These controls are delivered by the custom-controls addon, ` &&
                           `not by abap2UI5 or its frontend.`
                 )->a( n = `type`
                       v = `Information`
@@ -142,10 +142,9 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
                             )->a( n = `text`
                                   v = `What it does`
                     )->end(
-                    " Which third-party library the control pulls in, because
-                    " that is what decides whether it runs on a machine with no
-                    " internet access. Controls that need none say so - that is
-                    " information, not an empty cell.
+                    " Which third-party library the control pulls in. Controls
+                    " that need none say so - that is information, not an
+                    " empty cell.
                     )->ele( `Column`
                         )->a( n = `width`
                               v = `13rem`
@@ -237,13 +236,13 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
   METHOD model_init.
 
     " `library` names the third-party code the control loads, because that is
-    " what decides whether it works on a machine with no internet access:
+    " what the control needs besides its own module:
     "
     "   none        nothing is fetched - the control is self-contained
     "   from UI5    shipped with the UI5 distribution, so wherever UI5 comes
     "               from, this comes with it
-    "   a name      a library loaded on first use, from jsDelivr on `main` and
-    "               from this BSP on the `local` branch
+    "   a name      a library loaded on first use - it ships with this
+    "               repository and is served by the abap2UI5 endpoint
     "
     " Deliberately without version numbers: those are pinned in package.json
     " and would rot here on the next bump, with nothing to catch it.

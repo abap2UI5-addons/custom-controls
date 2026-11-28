@@ -3,10 +3,10 @@
 "! The ABAP half of the z2ui5_cci.cc.SignaturePad custom control: the view
 "! builder that emits its XML element.
 "!
-"! The JavaScript ships in this repository's own BSP (Z2UI5_CCI, generated from
-"! app/webapp by 'npm run app2bsp'); the abap2UI5 frontend resolves it through
-"! the reserved resourceRoot in its manifest. Nothing of this control is known
-"! to abap2UI5.
+"! The JavaScript ships with this repository as an ABAP class (src/01,
+"! generated from app/webapp by 'npm run build'); the abap2UI5 core serves it
+"! and its frontend loads it under the reserved resourceRoot. Nothing of this
+"! control is known to abap2UI5.
 "!
 "! The signature arrives as a base64 PNG data URL in the bound `value` - the
 "! same shape the framework's CameraPicture uses for photos. Clearing is

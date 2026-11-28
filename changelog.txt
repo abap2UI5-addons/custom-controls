@@ -11,6 +11,17 @@ Legend
 
 unreleased
 ----------
+! BREAKING: no BSP, no ICF nodes, no CDN - everything the browser needs is generated into ABAP classes (src/01) and served by the abap2UI5 core through its one HTTP endpoint, as ?z2ui5-bundle=cci&z2ui5-name=<name>. Needs the abap2UI5 version that serves ?z2ui5-bundle=cci; with an older core no control loads. Update abap2UI5 first, then pull this repository
+- the BSP application Z2UI5_CCI and its two ICF nodes (z2ui5_cci under /sap/bc/ui5_ui5/sap/ and /sap/bc/bsp/sap/). After the update they can be deleted from a system (abapGit offers it on pull; otherwise SE80 and SICF) - nothing loads from them any more
++ runs on ABAP Cloud (SAP BTP ABAP environment) and behind one destination in SAP Build Work Zone: the repository is classes only, and the libraries come from the same origin and endpoint as the app
++ z2ui5_cl_cci_bundle (generated): hash( name ) and get( name ), called dynamically by the core. A name is a comma-separated list of control modules (ChartJs,Gauge - answered with one script that preloads them and the modules of this library they depend on) or one library file (lib/chart.umd.js). z2ui5_cl_cci_bundle_cc holds the control modules, z2ui5_cl_cci_lib_* one third-party library file each (45 files, about 4.6 MB)
+! every third-party library ships with the repository - what the branch local did; main no longer loads anything from jsDelivr, and no Content-Security-Policy entry for cdn.jsdelivr.net is needed any more. The branch local and its workflow publish-local are obsolete
+! the libraries are served as 7-bit ASCII: JavaScript is a terser print of the published file (no comments, no layout, non-ASCII as escapes, nothing else changed), stylesheets are the published files with non-ASCII as CSS escapes. The licence banners go with the comments - the licence texts are in LICENSES-THIRD-PARTY.txt
+! FontAwesome: the UI5 IconPool collections (sap-icon://fa-solid/...) are off by default - main registered them from a font directory on jsDelivr, and a directory of binary fonts cannot ship as ABAP. Pass fonturi to switch them on; the CSS class names work as before (as on the former branch local)
+! liburl / cssurl / wasmurl / purifyurl: the default is no longer a URL but the name of a shipped library (lib/<file>), resolved against the address the controls were loaded from. A full URL an app passes is loaded unchanged, now without a Subresource Integrity hash on the default either (same origin)
+- Subresource Integrity: LibUrls.integrity, Util.integrityOf and tools/sri.test.mjs - nothing is loaded from another origin
+- tools/app2bsp.mjs, tools/wrap-lines.mjs, npm run app2bsp / vendor:local / build:local; new: npm run build (vendor, then app2abap). custom-controls-customer keeps app2bsp - the two repositories no longer share that file
+- marked is no longer held at 18.0.13: the 255-character line limit of a BSP page that held it is gone
 - z2ui5_cl_cci_json_filter, deprecated since it was replaced by _bind( omit_initial = abap_true ) - abap2UI5 removed the custom_filter and custom_mapper parameters of _bind( ) it was passed through
 * SignaturePad: clearing the bound value from ABAP (signature = ``) blanks the pad - the canvas survives a re-render with its picture, so the strokes stayed visible and the next stroke sent the old ones along. A new value goes onto the running canvas without a re-render
 ! SignaturePad: value draws only a data:image/ URL - any other (an http(s) URL above all) is logged and never requested, the pad stays blank

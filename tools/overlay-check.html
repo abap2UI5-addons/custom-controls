@@ -2,8 +2,10 @@
 <html>
 <!--
   Browser checks for the parts of the controls only a browser can answer: the
-  ImageMapster SVG overlay, the SignaturePad canvas and the code view of the
-  RichTextEditor (against the vendored SunEditor in node_modules).
+  ImageMapster SVG overlay, the SignaturePad canvas, the code view of the
+  RichTextEditor (against SunEditor in node_modules) - and the script the
+  abap2UI5 core serves for a control list, loaded by a script tag the way the
+  frontend loads it (servedScript below).
 
   The ImageMapster part:
 
@@ -15,8 +17,10 @@
   DOM the renderer produces, drives the control against it, and writes one
   PASS/FAIL line per check into #out.
 
-  Run it with `npm run check:browser`, which is what CI does. It writes no files
-  and needs no npm package - just a Chromium.
+  Run it with `npm run check:browser`, which is what CI does. It needs no npm
+  package beyond the generator's - just a Chromium. tools/overlay-check.mjs
+  writes the served script into build/check/ (ignored by git) before it opens
+  this page.
 -->
 <body>
 <div id="host"></div>
@@ -259,6 +263,73 @@ async function richTextEditor() {
   def.exit.call(rte);
 }
 
+// The script z2ui5_cl_cci_bundle=>get( `Util` ) answers with, loaded by a
+// script tag from an address with parameters of its own - what only a browser
+// can answer: document.currentScript, and the URL a library name becomes.
+// tools/overlay-check.mjs wrote it to build/check/cci.js with the generator's
+// own reference of that method.
+async function servedScript() {
+  // a loader that does what sap.ui.require does with function-valued preload
+  // entries: nothing runs until a module is required
+  const preloaded = {};
+  const executed = {};
+  let current;
+  const execute = (id) => {
+    if (!(id in executed)) {
+      if (!preloaded[id + ".js"]) return {};
+      preloaded[id + ".js"]();
+      const { deps, factory } = current;
+      executed[id] = factory(...deps.map(execute));
+    }
+    return executed[id];
+  };
+  const require = (what, resolve, reject) => {
+    if (typeof what === "string") return executed[what];
+    try {
+      const found = what.map(execute);
+      setTimeout(() => resolve(...found));
+    } catch (e) {
+      setTimeout(() => reject(e));
+    }
+    return undefined;
+  };
+  require.preload = (entries) => Object.assign(preloaded, entries);
+
+  const pageSap = window.sap;
+  window.sap = { ui: { define: (deps, factory) => { current = { deps, factory }; }, require } };
+  try {
+    const address = "../build/check/cci.js?sap-client=100&z2ui5-bundle=cci&z2ui5-name=Util&x=a%20b#top";
+    await script(address);
+    const expected = new URL(address, document.baseURI);
+
+    assert(
+      Object.keys(preloaded).join() === "z2ui5_cci/cc/Origin.js,z2ui5_cci/cc/Util.js,z2ui5_cci/cc/LibUrls.js",
+      "served script: preloads Origin, Util and what Util depends on (" + Object.keys(preloaded).join() + ")");
+    assert(Object.values(preloaded).every((entry) => typeof entry === "function") && Object.keys(executed).length === 0,
+      "served script: every entry is a function, and none has run");
+
+    const served = execute("z2ui5_cci/cc/Util");
+    assert(require("z2ui5_cci/cc/Origin") === undefined, "served script: nothing has required Origin yet");
+
+    const hashes = execute("z2ui5_cci/cc/LibUrls").hashes;
+    const url = new URL(await served.libUrl("lib/chart.umd.js"));
+    assert(execute("z2ui5_cci/cc/Origin").url === expected.href,
+      "served script: Origin is the address of the script tag (" + execute("z2ui5_cci/cc/Origin").url + ")");
+    assert(url.pathname === expected.pathname && url.hash === "",
+      "served script: a library is asked for at the same address, without the fragment (" + url.href + ")");
+    assert(
+      url.searchParams.get("z2ui5-bundle") === "cci" && url.searchParams.get("z2ui5-name") === "lib/chart.umd.js" &&
+      /^[0-9a-f]{16}$/.test(hashes["lib/chart.umd.js"]) && url.searchParams.get("z2ui5-version") === hashes["lib/chart.umd.js"],
+      "served script: with z2ui5-bundle, z2ui5-name and the z2ui5-version of LibUrls (" + url.search + ")");
+    assert(url.searchParams.get("sap-client") === "100" && url.searchParams.get("x") === "a b",
+      "served script: and the parameters the address had");
+    assert(await served.libUrl("https://cdn.example/chart.js?v=1#x") === "https://cdn.example/chart.js?v=1#x",
+      "served script: a URL an app passes is left as it is");
+  } finally {
+    window.sap = pageSap;
+  }
+}
+
 (async () => {
   await load("../app/webapp/cc/Util.js", "Util", {
     "sap/ui/core/Element": {},
@@ -410,6 +481,7 @@ async function richTextEditor() {
   await imageMapsterLoading(def, image);
   await signaturePad();
   await richTextEditor();
+  await servedScript();
 
   out.textContent = lines.join("\n");
 })().catch((e) => { out.textContent = lines.join("\n") + "\nTHREW: " + e.message + "\n" + e.stack; });

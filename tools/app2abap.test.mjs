@@ -76,7 +76,7 @@ function roundTrip(text) {
 function assertStatementSize(source) {
   for (const statement of source.split(/\.\n/)) {
     if (!/^\s*result = /.test(statement)) continue;
-    const operands = statement.split("\n").reduce((sum, line) => sum + (line.match(/ && \|/g)?.length ?? 0) + 1, 0);
+    const operands = statement.split("\n").filter((line) => line.trim()).reduce((sum, line) => sum + (line.match(/ && \|/g)?.length ?? 0) + 1, 0);
     assert.ok(operands <= STATEMENT_OPERANDS, `a statement of ${operands} operands`);
   }
 }
@@ -141,8 +141,12 @@ test("a printed script is 7-bit ASCII, without comments, and the same program", 
     new Function("window", program)(window);
     return window.x;
   };
-  assert.deepEqual(run(code), run(source));
-  assert.equal(run(code).text, "café \u{1F600}");
+  const { re, ...rest } = run(code);
+  const { re: original, ...expected } = run(source);
+  assert.deepEqual(rest, expected);
+  assert.equal(rest.text, "caf\u00e9 \u{1F600}");
+  // the same expression, written with escapes
+  for (const ch of ["\u00e4", "\u00f6", "\u00fc", "a", "\u00ff"]) assert.equal(re.test(ch), original.test(ch));
 });
 
 test("a script that does not parse is refused with its name", () => {
@@ -222,7 +226,9 @@ test("the closure of the real controls", () => {
 });
 
 // Runs a served script the way a browser would and returns what it handed to
-// sap.ui.require.preload.
+// sap.ui.require.preload. The entries keep the script's scope, so they see
+// the same `sap` - which is where defined( ) listens.
+const scope = new WeakMap();
 function runScript(script, src) {
   const calls = [];
   const sap = { ui: { require: { preload: (entries) => calls.push(entries) } } };
@@ -230,15 +236,15 @@ function runScript(script, src) {
   // eslint-disable-next-line no-new-func
   new Function("sap", "document", script)(sap, document);
   assert.equal(calls.length, 1, "exactly one preload call");
+  scope.set(calls[0], sap);
   return calls[0];
 }
 
-// What a preload entry defines: the dependency array and the module value.
-function defined(entry) {
+// What a preload entry defines: the dependency array and the module factory.
+function defined(entries, id) {
   let call;
-  const sap = { ui: { define: (dependencies, factory) => (call = { dependencies, factory }) } };
-  // eslint-disable-next-line no-new-func
-  new Function("sap", `(${entry.toString()})()`)(sap);
+  scope.get(entries).ui.define = (dependencies, factory) => (call = { dependencies, factory });
+  entries[id]();
   return call;
 }
 
@@ -270,23 +276,23 @@ test("the script of a control list: function-valued entries, Origin, nothing fro
   for (const [id, entry] of Object.entries(entries)) assert.equal(typeof entry, "function", id);
 
   // Origin is the address the script was loaded from
-  const origin = defined(entries["z2ui5_cci/cc/Origin.js"]);
+  const origin = defined(entries, "z2ui5_cci/cc/Origin.js");
   assert.deepEqual(origin.dependencies, []);
   assert.deepEqual(origin.factory(), { url: src });
 
   // and every other entry is the module's own sap.ui.define call
-  assert.deepEqual(defined(entries["z2ui5_cci/cc/ChartJs.js"]).dependencies, [
+  assert.deepEqual(defined(entries, "z2ui5_cci/cc/ChartJs.js").dependencies, [
     "sap/ui/core/Control",
     "z2ui5_cci/cc/Util",
     "z2ui5_cci/cc/LibUrls",
   ]);
-  const libUrls = defined(entries["z2ui5_cci/cc/LibUrls.js"]).factory();
+  const libUrls = defined(entries, "z2ui5_cci/cc/LibUrls.js").factory();
   assert.equal(libUrls.chartJs, "lib/chart.umd.js");
 });
 
 test("a script that was not loaded by a script tag has an empty origin", () => {
   const entries = runScript(controlScript("Util", bundle.modules, bundle.root), null);
-  assert.deepEqual(defined(entries["z2ui5_cci/cc/Origin.js"]).factory(), { url: "" });
+  assert.deepEqual(defined(entries, "z2ui5_cci/cc/Origin.js").factory(), { url: "" });
 });
 
 test("every control module is in a script that parses, alone and all together", () => {
@@ -295,7 +301,7 @@ test("every control module is in a script that parses, alone and all together", 
   assert.equal(Object.keys(entries).length, bundle.modules.length + 1);
   for (const module of bundle.modules) {
     parse(controlScript(module.name, bundle.modules, bundle.root), { ecmaVersion: "latest", sourceType: "script" });
-    assert.ok(Array.isArray(defined(entries[`z2ui5_cci/cc/${module.name}.js`]).dependencies), module.name);
+    assert.ok(Array.isArray(defined(entries, `z2ui5_cci/cc/${module.name}.js`).dependencies), module.name);
   }
 });
 

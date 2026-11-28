@@ -11,13 +11,15 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs the gates below. CI runs three more, which rewrite the
-tree and so are not part of `check`: `npm run app2bsp` and `npm run vendor`
-must leave `src/` and `app/webapp/` unchanged, and `npm run build:local` must
-succeed. It also runs `npm run check:702`: a scratch copy of `src/` in
-`build/702`, downported and linted with `.github/abaplint/abap_702.jsonc`
-(`src/` is not touched; it fetches the 7.02 dependencies and takes a minute). If you changed `app/` or a library version, run `npm run vendor` and
-`npm run app2bsp` and commit the result.
+`npm run check` runs the gates below. CI runs two more: `npm run build`
+(`npm run vendor`, then `npm run app2abap`) must leave `src/`, `app/webapp/`
+and `LICENSES-THIRD-PARTY.txt` unchanged - it rewrites the tree, so it is not
+part of `check`, though `npm test` compares the same files without writing
+them. And `npm run check:702`: a scratch copy of `src/` in `build/702`,
+downported and linted with `.github/abaplint/abap_702.jsonc` (`src/` is not
+touched; it fetches the 7.02 dependencies and takes a minute). If you changed
+`app/webapp/cc/`, `tools/libs.json` or a library version, run `npm run build`
+and commit the result - `src/01/` is generated, never edited.
 
 ## What the gates are
 
@@ -26,9 +28,9 @@ succeed. It also runs `npm run check:702`: a scratch copy of `src/` in
 | `npm run lint` | abaplint: syntax and style, resolved against the abap2UI5 core |
 | `npm run check:cloud` | abaplint for ABAP Cloud: released APIs only (`.github/abaplint/abap_cloud.jsonc`) |
 | `npm run check:abap2ui5` | [abap2UI5-linter](https://github.com/abap2UI5/linter): the app class and the view it builds, judged together — controls, members, bindings, the UI5 version floor |
-| `npm test` | the Node tests under `tools/` |
+| `npm test` | the Node tests under `tools/` - the controls' logic, and the generator: every class under `src/01/` is read back and compared with its source |
 | `npm run check:js` | every control under `app/webapp/cc/` parses (`node --check`) |
-| `npm run check:browser` | in headless Chromium: the ImageMapster overlay, the SignaturePad canvas and the RichTextEditor code view - skipped when no Chromium is found |
+| `npm run check:browser` | in headless Chromium: the ImageMapster overlay, the SignaturePad canvas, the RichTextEditor code view, and the script the core serves for a control list loaded by a script tag - skipped when no Chromium is found |
 
 The abap2UI5-linter keeps a baseline in `abap2ui5lint-baseline.json`. Findings
 recorded there are counted and never listed; a **new** finding fails the gate,

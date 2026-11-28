@@ -5,10 +5,9 @@
   "description": "abap2UI5 custom controls shipped outside the framework",
   "type": "module",
   "scripts": {
-    "app2bsp": "node tools/app2bsp.mjs",
     "vendor": "node tools/vendor.mjs",
-    "vendor:local": "node tools/vendor.mjs --local",
-    "build:local": "npm run vendor:local && npm run app2bsp",
+    "app2abap": "node tools/app2abap.mjs",
+    "build": "npm run vendor && npm run app2abap",
     "lint": "abaplint abaplint.jsonc",
     "check:cloud": "abaplint .github/abaplint/abap_cloud.jsonc",
     "test": "node --test 'tools/**/*.test.mjs'",
@@ -23,7 +22,7 @@
     "downport": "abaplint --fix .github/abaplint/abap_702.jsonc && npm run syfixes",
     "auto_downport": "(abaplint --fix .github/abaplint/abap_702.jsonc || true) && npm run syfixes && npm run strip_trailing_ws && abaplint .github/abaplint/abap_702.jsonc && cp -f .github/abaplint/abap_702.jsonc abaplint.jsonc && npm run abaplintpathfix",
     "rename": "node .github/scripts/rename.mjs",
-    "deps:post": "npm run vendor && npm run app2bsp",
+    "deps:post": "npm run build",
     "site": "npm run build --prefix site",
     "site:dev": "npm run dev --prefix site"
   },
@@ -62,31 +61,9 @@
     "terser": "^5.51.4",
     "zxing-wasm": "3.1.6"
   },
-  "updateDeps": {
-    "skip": {
-      "marked": "from 18.0.14 on it has a line tools/wrap-lines.mjs cannot break under 255 characters, which the local build needs"
-    }
-  },
   "config": {
-    "bsp": {
-      "name": "Z2UI5_CCI",
-      "text": "abap2UI5 custom controls",
-      "icfParents": [
-        {
-          "guid": "001108d002800838e37bde4c3",
-          "url": "/sap/bc/ui5_ui5/sap/"
-        },
-        {
-          "guid": "e9d59e6d81becbc8dfd57aeb7",
-          "url": "/sap/bc/bsp/sap/"
-        }
-      ]
-    },
-    "renameSkip": {
-      "src/01/": "the BSP Z2UI5_CCI (WAPA) and its two ICF nodes - abaplint 2.120.120 has no WAPA renamer (abap2UI5 backlog item abaplint-rename-wapa, abaplint PR #4721), and the abap2UI5 frontend reserves the resource root z2ui5_cci; install the BSP unrenamed"
-    },
     "renameLiterals": {
-      "z2ui5_cci": "z2ui5_cl_cci=>c_ns, the resource root of the BSP that src/01 keeps unrenamed (abaplint-rename-wapa)",
+      "z2ui5_cci": "z2ui5_cl_cci=>c_ns, the resource root of the control modules: the abap2UI5 frontend reserves it, and the JavaScript generated into src/01 names its modules z2ui5_cci/cc/...",
       "z2ui5_cl_cci_markdown=>render(": "a code example the Markdown demo shows, not a lookup",
       "z2ui5_cl_cci_rich_text=>cs_toolbar-basic.": "a text the RichTextEditor demo shows, not a lookup"
     }

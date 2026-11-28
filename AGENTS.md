@@ -16,22 +16,94 @@ and CI gates every change. It is installed with abapGit and depends on the
 | --- | --- |
 | `src/` | One ABAP class per control — the view builder that emits its XML element, plus the types its configuration needs |
 | `src/00/` | Samples (`z2ui5_cl_cci_sample_*`) |
-| `src/01/` | The generated BSP: the JavaScript of every control, plus the ICF nodes |
-| `app/` | The JavaScript sources the BSP is built from |
-| `tools/` | `app2bsp` (→ `src/01/`), `vendor` (third-party libraries) and their tests |
+| `src/01/` | **Generated**: `z2ui5_cl_cci_bundle` (what the core calls), `z2ui5_cl_cci_bundle_cc` (the JavaScript of every control), `z2ui5_cl_cci_lib_*` (one class per third-party library file) |
+| `app/webapp/cc/` | The JavaScript sources of the controls; `LibUrls.js` is generated |
+| `tools/` | `vendor` (third-party libraries), `app2abap` (→ `src/01/`) and their tests |
+| `LICENSES-THIRD-PARTY.txt` | **Generated**: the licence texts of the libraries |
 
-`src/01/` is **generated**. Change `app/`, then run `npm run build:local`.
+## How the browser gets the JavaScript
 
-`tools/app2bsp.mjs` is the same file, byte for byte, as in
-custom-controls-customer; what differs (BSP name, text, ICF parent GUIDs) is
-`config.bsp` in `package.json`. It refuses a line over 255 characters and a
-file that is not UTF-8 text. Change it in both repositories together.
+No BSP, no ICF node, no CDN: the abap2UI5 core serves everything through its
+one endpoint, which is also what lets the addon run on ABAP Cloud and behind
+one destination in SAP Build Work Zone. The core answers
+`GET <endpoint>?z2ui5-bundle=cci&z2ui5-name=<name>` by calling two static
+methods of `z2ui5_cl_cci_bundle` dynamically - this signature is a contract
+with the core, do not change it here alone:
 
-`npm run vendor` also writes a Subresource Integrity hash (sha384) per CDN URL
-into `LibUrls.js`; `Util.loadScript`/`loadStyle` set it as `integrity` with
-`crossorigin="anonymous"`. A CDN URL must name an immutable version - a
-`/gh/` URL a commit sha (`vendor.mjs` refuses anything else), checked again by
-`tools/sri.test.mjs`.
+```abap
+CLASS-METHODS hash IMPORTING name TYPE string RETURNING VALUE(result) TYPE string.
+CLASS-METHODS get  IMPORTING name TYPE string RETURNING VALUE(result) TYPE string.
+```
+
+`hash` is the version of what `get` answers (lower-case hex, constants only -
+the core calls it first to answer a conditional GET with 304) and is initial
+for an unknown name, which the core answers with 404. The core picks the
+Content-Type from the name: ending in `.css` is `text/css`, everything else
+JavaScript. It decodes only `%2C` and `%2F` in `z2ui5-name`. Two kinds of
+name:
+
+- **A control list** - `ChartJs,Gauge`: module names under `app/webapp/cc`,
+  comma separated, case-sensitive. `get` answers one script,
+  `sap.ui.require.preload({...})` with function-valued entries (nothing is
+  evaluated from a string), holding the named modules and the transitive
+  closure of their `z2ui5_cci/cc/...` dependencies, each once. The table of
+  dependencies is generated from the sources; ABAP resolves the closure at
+  run time. Unknown names are skipped. `hash` is one digest over all control
+  modules. The frontend asks without `z2ui5-version` and revalidates by ETag.
+  Module ids stay `z2ui5_cci/cc/<Name>`.
+- **A library file** - `lib/chart.umd.js`: exactly one entry of
+  `tools/libs.json`. `get` answers its text, `hash` the digest of that text.
+  `Util.js` asks with `z2ui5-version=<hash>`, which the core answers with
+  `Cache-Control: immutable`.
+
+The script of a control list also defines `z2ui5_cci/cc/Origin`, a module
+that exists only there: `{ url }`, the address the script was loaded from.
+`Util.loadScript`/`loadStyle` turn a library name from `LibUrls.js` into that
+address with `z2ui5-bundle=cci`, `z2ui5-name=lib/<file>` and
+`z2ui5-version=<hash>` set, every other parameter kept and the fragment
+dropped. Anything that is not such a name - a `liburl`/`cssurl` an app
+passes - is loaded as the URL it is. Origin is asked for lazily and never as
+a dependency: where the modules were loaded some other way (the Node tests,
+the browser check) there is none, and `Util` logs an error and rejects
+instead of throwing.
+
+## Generated code
+
+`src/01/`, `app/webapp/cc/LibUrls.js` and `LICENSES-THIRD-PARTY.txt` are
+**generated** - never edit them. Change `app/webapp/cc/`, `tools/libs.json`
+or a version in `package.json`, then run `npm run build` (`npm run vendor`,
+then `npm run app2abap`) and commit what it writes.
+
+- `tools/vendor.mjs` reads every library out of `node_modules` and turns it
+  into the text the system serves: JavaScript as a terser print (no compress,
+  no mangle, no comments, 7-bit ASCII - proven the same program by a second
+  parse), a stylesheet as published with non-ASCII as CSS escapes, the one
+  WebAssembly module as base64 in a script (`tools/embed-wasm.mjs`), Font
+  Awesome's woff2 inline as data URIs. A stylesheet that would request
+  anything (a relative `url( )`, an `@import`) is refused.
+- `tools/app2abap.mjs` writes the classes. `tools/abap-text.mjs` is the port
+  of the core's `tools/app2abap/trans2abap.js` (`abapTextClass`): literals of
+  at most 200 characters, statements of at most 80 operands, `part_NN`
+  methods of at most 2000 lines - limits from real activation failures, do
+  not loosen them. A library too large for two parts continues in a further
+  class (`z2ui5_cl_cci_lib_<id>_<n>`) behind the same name.
+- A library's class is named by the `id` of its entry in `tools/libs.json`:
+  explicit, so it is stable, and at most 8 characters (6 for a split file) so
+  that the class name keeps to 25. The generator refuses a name that is too
+  long or taken. Never change an `id`.
+- The generated classes pass the same abaplint configurations as the
+  hand-written ones (Standard, ABAP Cloud, the 7.02 downport) - no rule is
+  switched off for `src/01/`.
+
+`tools/app2bsp.mjs` is gone from this repository. It used to be the same
+file, byte for byte, as in custom-controls-customer; that sibling keeps its
+BSP and its `app2bsp`, and the two repositories no longer share the file.
+
+Nothing in this repository runs on an ABAP system. What the tests prove
+instead: every generated class is read back and compared with the text that
+went in, and the generator's JavaScript reference of `hash`/`get`
+(`serve( )` in `tools/app2abap.mjs`) is compared with the generated lookups.
+The ABAP of the facade itself is only linted - change it with care.
 
 ## Dependencies
 
@@ -50,12 +122,11 @@ npm run check
 ```
 
 `npm run check` runs abaplint (Standard and ABAP Cloud), the abap2UI5-linter,
-the Node tests, a syntax check of the controls and the overlay browser check.
-CI also checks that `src/01/` matches `npm run app2bsp`, that `LibUrls.js`
-matches `npm run vendor`, and that `npm run build:local` succeeds - those
-rewrite the tree, so they are not part of `check`. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for what each gate proves and how the
-abap2UI5-linter baseline works.
+the Node tests, a syntax check of the controls and the browser check. The
+Node tests include the drift check: `src/01/`, `LibUrls.js` and the licence
+file must be what `npm run build` writes. CI runs `npm run build` itself and
+compares with git. See [CONTRIBUTING.md](CONTRIBUTING.md) for what each gate
+proves and how the abap2UI5-linter baseline works.
 
 ## CI
 
@@ -76,13 +147,12 @@ JavaScript checks are this repository's own jobs in the same workflow:
     file as in admin-cockpit: a scratch copy of `src/` in `build/702`
     downported and linted with `abap_702.jsonc`, `src/` is never rewritten -
     the 7.02 gate of a pull request
-  * `app2bsp`, `vendor` (with `npm run build:local`) and `js` (`node --check`,
-    `npm test`, `npm run check:browser`)
+  * `build` (`npm run build` leaves `src/`, `app/webapp/` and the licence
+    file unchanged) and `js` (`node --check`, `npm test`,
+    `npm run check:browser`)
 * `ci-702` - on every push to `main` `npm run auto_downport` (against
   `.github/abaplint/abap_702.jsonc`), a force-push to the branch `702`, then
   abaplint on that branch. Never commit to `702` by hand.
-* `publish-local` - not from the template: rebuilds the branch `local` with
-  the libraries vendored in
 * `deploy-pages`, `bump-deps` (monthly; the template pin moves only with the
   `DEPS_TOKEN` secret)
 
@@ -111,12 +181,13 @@ where - every run prints it:
   `changelog.txt`: `z2ui5_cl_cci_rich_text_editor` -> `z2ui5_cl_cci_rich_text`,
   `_barcode_scanner` -> `_barcode_scan`, `_network_status` -> `_net_status`,
   `_signature_pad` -> `_signature`. A new class keeps to 25 characters too.
-- **`src/01` is not renamed** (`renameSkip`): abaplint cannot rename a BSP
-  (WAPA) - backlog item `abaplint-rename-wapa`, abaplint PR #4721 - and the
-  abap2UI5 frontend reserves its resource root `z2ui5_cci`. A renamed
-  installation installs the BSP as it is.
-- **Three literals stay** (`renameLiterals`): `z2ui5_cl_cci=>c_ns`, that
-  resource root, and two texts a demo shows. Every other literal that names a
+- **`src/01` is renamed like every other class** - the generated classes
+  keep to 25 characters too (`tools/app2abap.mjs` refuses a longer one). What
+  stays is inside the JavaScript they carry: the resource root `z2ui5_cci`
+  and the module ids `z2ui5_cci/cc/...`, which the abap2UI5 frontend
+  reserves.
+- **Three literals stay** (`renameLiterals`): `z2ui5_cl_cci=>c_ns` - that
+  resource root - and two texts a demo shows. Every other literal that names a
   `z2ui5_` object fails the check - derive the name instead, as the overview
   `z2ui5_cl_cci_sample_00` derives its demo classes from its own name.
 

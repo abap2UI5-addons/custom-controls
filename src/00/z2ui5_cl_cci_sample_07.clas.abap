@@ -11,6 +11,11 @@
 "!
 "! Both are shown side by side below, with the icon collection and the
 "! animation picked from the two dropdowns.
+"!
+"! The class names work out of the box. The <em>sap-icon://</em> half stays
+"! empty until the app passes <em>fonturi</em> to
+"! z2ui5_cl_cci_font_awesome=&gt;render( ): the IconPool needs a directory of
+"! font files and their metadata, which does not ship with this repository.
 CLASS z2ui5_cl_cci_sample_07 DEFINITION
   PUBLIC
   FINAL

@@ -9,8 +9,11 @@
 "!   as CSS classes <em>class="fa-brands fa-github"</em> on any control, and
 "!                  the Font Awesome animations like <em>fa-bounce</em>
 "!
-"! The UI5 IconPool needs a font directory that also holds the metadata JSON
-"! mapping icon names to code points; see the control for the default.
+"! The CSS classes work out of the box: the stylesheet ships with this
+"! repository, the webfonts inline. The UI5 icons need more - the IconPool
+"! reads a font directory that also holds the metadata JSON mapping icon
+"! names to code points, binary files this repository cannot ship as ABAP.
+"! They are off until <em>fonturi</em> names such a directory.
 "!
 "! Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_font_awesome).
 CLASS z2ui5_cl_cci_font_awesome DEFINITION
@@ -44,7 +47,7 @@ CLASS z2ui5_cl_cci_font_awesome DEFINITION
     "!
     "! @parameter view        | the builder positioned at the parent element
     "! @parameter fonturi     | directory holding the webfonts and their
-    "!                          metadata JSON; overrides the default bundle
+    "!                          metadata JSON; empty: no UI5 icons
     "! @parameter collections | comma separated cs_collection values; empty
     "!                          registers all of them
     "! @parameter cssurl      | Font Awesome stylesheet for the class names;

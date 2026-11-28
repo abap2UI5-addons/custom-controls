@@ -2,25 +2,26 @@ name: ci
 
 # The checks of this repository. The ABAP side comes from the shared CI
 # template of abap2UI5-addons (rap-ext, .github/ci/README.md), the JavaScript
-# side - the generated BSP, the vendored libraries, the controls themselves -
-# is this repository's own and stays here as jobs of its own:
+# side - the classes generated into src/01, the shipped libraries, the
+# controls themselves - is this repository's own and stays here as jobs of its
+# own:
 #
 #   check / abaplint      Standard ABAP (abaplint.jsonc) and ABAP Cloud
-#                         (.github/abaplint/abap_cloud.jsonc)
+#                         (.github/abaplint/abap_cloud.jsonc) - src/01
+#                         included, held to the same rules
 #   check / abap2ui5lint  the app classes and their views (abap2ui5lint.jsonc),
 #                         on main the README badges, published to `badges`
 #   check / npm run check:702
 #                         a scratch copy of src/ downported and linted with
 #                         .github/abaplint/abap_702.jsonc - the 7.02 gate of
 #                         a pull request; ci-702 publishes the branch 702
-#   app2bsp               src/01 matches npm run app2bsp
-#   vendor                LibUrls.js matches npm run vendor, and the local
-#                         build succeeds
-#   js                    the controls parse, the Node tests, the overlay
-#                         browser check
-#   check / rename        the namespace rename (npm run rename) - without the
-#                         BSP in src/01 and at most 6 characters, see
-#                         AGENTS.md "Namespace rename"
+#   build                 src/01, LibUrls.js and LICENSES-THIRD-PARTY.txt
+#                         match npm run build (vendor, then app2abap)
+#   js                    the controls parse, the Node tests, the browser
+#                         check
+#   check / rename        the namespace rename (npm run rename), the
+#                         generated classes included, see AGENTS.md
+#                         "Namespace rename"
 #
 # The abap2UI5-linter's headless view render is deliberately off: it
 # validates views against the UI5 metadata snapshot, which does not know
@@ -59,7 +60,13 @@ jobs:
       rename: true
       canary: ${{ github.event_name == 'schedule' }}
 
-  app2bsp:
+  # Everything the browser gets is generated: src/01 from app/webapp/cc and
+  # the libraries in node_modules, LibUrls.js and the licence file from the
+  # libraries. Regenerating here means a class edited by hand, a control
+  # changed without a rebuild, or a version bumped in package.json without
+  # one fails the build instead of shipping JavaScript nothing was tested
+  # against.
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -71,39 +78,11 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      # the generated BSP artefacts must match app/webapp - a stale page would
-      # deploy old JavaScript without anyone noticing
-      - name: app2bsp is up to date
+      - name: the generated files are up to date
         run: |
-          npm run app2bsp
-          git diff --exit-code -- src
-
-  # app/webapp/cc/LibUrls.js is generated from tools/libs.json and the installed
-  # package versions. Regenerating it here means a hand-edited URL, or a version
-  # bumped in package.json without re-running the generator, fails the build
-  # instead of shipping a CDN URL nothing was tested against.
-  vendor:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      - name: LibUrls.js is up to date
-        run: |
-          npm run vendor
-          git diff --exit-code -- app/webapp
-
-      # The local build is what the `local` branch ships; building it here
-      # proves every library still vendors and wraps within the BSP line limit
-      # before publish-local tries it.
-      - name: local build succeeds
-        run: npm run build:local
+          npm run build
+          git add --intent-to-add -- src app/webapp LICENSES-THIRD-PARTY.txt
+          git diff --exit-code -- src app/webapp LICENSES-THIRD-PARTY.txt
 
   js:
     runs-on: ubuntu-latest
@@ -124,7 +103,8 @@ jobs:
       # The ImageMapster overlay is geometry, and geometry needs a layout
       # engine: this drives the control in headless Chromium and checks that a
       # click at a point in the picture lands on the region drawn there, before
-      # and after a resize. ubuntu-latest ships a Chromium; the runner skips
-      # itself when there is none rather than failing.
+      # and after a resize. It also loads the script the core serves for a
+      # control list by a script tag. ubuntu-latest ships a Chromium; the
+      # runner skips itself when there is none rather than failing.
       - name: overlay browser check
         run: npm run check:browser

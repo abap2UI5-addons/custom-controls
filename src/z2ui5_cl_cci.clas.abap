@@ -4,13 +4,15 @@
 "! emitted under, and the helper that declares it on a view root.
 "!
 "! The prefix resolves to the UI5 module namespace <em>z2ui5_cci.cc</em>. Its
-"! first segment is the resourceRoot the abap2UI5 frontend reserves in its
-"! manifest.json, which is what makes this repository's BSP findable:
+"! first segment is the resourceRoot the abap2UI5 frontend reserves for this
+"! library: when a view names a control of it, the frontend asks the abap2UI5
+"! endpoint for
 "!
-"!   "sap.ui5": \{ "resourceRoots": \{ "z2ui5_cci": "../z2ui5_cci/" \} \}
+"!   ?z2ui5-bundle=cci&amp;z2ui5-name=SignaturePad
 "!
-"! so <em>z2ui5_cci/cc/SignaturePad</em> is served from
-"! <em>/sap/bc/ui5_ui5/sap/z2ui5_cci/cc/SignaturePad.js</em>.
+"! and the core answers with what z2ui5_cl_cci_bundle (src/01, generated)
+"! hands back - a script that preloads <em>z2ui5_cci/cc/SignaturePad</em> and
+"! the modules it depends on. No BSP, no ICF node.
 CLASS z2ui5_cl_cci DEFINITION
   PUBLIC
   FINAL
