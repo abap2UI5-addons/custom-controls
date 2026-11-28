@@ -10,13 +10,14 @@
 [![check-abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fcheck-abap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 [![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fabap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 
-**Nineteen ready-to-use custom controls for
+**Twenty ready-to-use custom controls for
 [abap2UI5](https://github.com/abap2UI5/abap2UI5)** — signature pad, charts,
 barcodes, a scanner that reads several barcodes at once, Excel export, form
 validation, product tours, Font Awesome, animations, clickable image maps,
 Markdown, a code editor, a rich text editor, a network status display, a
 clock, a scan field, a gauge with a needle, a grid of boxes the user can
-rearrange and a zoomable floor plan. Each one is a builder class
+rearrange, a zoomable floor plan and a page to draw a PDF form on. Each one is
+a builder class
 with one `render( )` method, for abap2UI5 developers who need a control UI5
 does not bring along.
 
@@ -147,6 +148,7 @@ and events arrive in `on_event` like for any built-in control.
 | Gauge | a round gauge with a scale, coloured zones and a needle on the bound value, with [canvas-gauges](https://canvas-gauges.com) | `z2ui5_cl_cci_gauge` | `..._sample_16` |
 | GridStack | boxes on a grid, shown or dragged and resized by the user, positions written back into the ABAP table, with [gridstack.js](https://gridstackjs.com) | `z2ui5_cl_cci_gridstack` | `..._sample_17` |
 | FloorPlan | a zoomable plan of boxes with a state and a fill level — a storage hall, a shop floor — that shows more of each box the closer the view | `z2ui5_cl_cci_floor_plan` | `..._sample_18` |
+| PdfDesigner | a page to draw a form on — texts, lines, boxes and tables, moved and resized with the mouse, written back into the ABAP table — with [pdfme](https://pdfme.com) | `z2ui5_cl_cci_pdf_designer` | `..._sample_19` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -785,6 +787,70 @@ draw lanes or bins, not every pallet in them.
 
 <img width="1250" height="600" alt="The FloorPlan sample" src="img/floor-plan.png" />
 
+### PdfDesigner
+
+`page` (bind of a `ty_s_page` structure), `elements` (bind of a `ty_t_element`
+table), `values` (bind of a `ty_t_value` table), `width`, `height`, `liburl` ·
+event `change`.
+
+A page to lay a printed form out on. Every row of the table is one element at
+a place of its own — a text, a line, a box or a table — and the user moves it,
+drags its corners, changes its text, draws a new one or removes it. The canvas
+is the Designer of pdfme.
+
+```abap
+s_page = VALUE #( format = `A4` orientation = `P` margin_left = 20 margin_top = 20 ).
+
+t_element = VALUE #(
+  ( type = z2ui5_cl_cci_pdf_designer=>cs_type-text
+    name = `Headline`
+    x    = 20  y = 95  w = 170  h = 9
+    text = `Delivery note {VBELN}`
+    size = 16 ) ).
+
+z2ui5_cl_cci_pdf_designer=>render(
+    view     = splitter
+    page     = client->_bind( s_page )
+    elements = client->_bind( t_element )
+    values   = client->_bind( t_value )
+    change   = client->_event( `CHANGE` ) ).
+```
+
+Places and sizes are millimetres from the upper left corner of the page;
+`size` is points — the font size of a text or a table, the width of a line or
+of the border of a box. `color` and `fill` are `RRGGBB`. The page is `A3`,
+`A4`, `A5`, `LETTER` or `LEGAL`, portrait (`P`) or landscape (`L`).
+
+- **Back into the table** - when the user changed the drawing, the control
+  writes the rows back into the bound table and raises `change`, once for a
+  gesture: the handler reads its own table. A row keeps every field the user
+  did not touch - a width it left to the default stays empty - and its `id`,
+  which is yours: whatever tells the app which of its own objects a row is. A
+  row drawn on the canvas has none and comes last.
+- **Placeholders** - a name in braces in a text, `{VBELN}`, shows the `value`
+  of the row of `values` whose `path` it is, and itself when there is none.
+  The text that goes back is the one with the braces.
+- **A table** has its columns in one field, a line each:
+  `name|title|width|align`. The name is yours; the title and the width (mm, `0`
+  shares what is left) are the canvas's to change, `align` is `L`, `C` or `R`.
+  It is drawn with three rows of placeholders.
+- **What it does not draw goes back as it came**: a row of a type that is not
+  in `cs_type`, a line that is not horizontal, and `font` and `source`, which
+  the canvas does not read. A row with `every_page` is shown and cannot be
+  changed there.
+- **From ABAP** - change the table or the page and the canvas draws it again;
+  rows that say what it already shows leave selection and zoom alone.
+
+The control knows a page and a list of elements, nothing of a PDF: what turns
+the rows into a file is the app's. The canvas draws every text in one font, so
+it shows where things are, not what the printout looks like to the pixel. And
+it is large - pdfme with what it brings along (React, Ant Design, a PDF
+library) is 7.3 MB of script, ten ABAP classes, loaded when the first canvas
+is drawn and kept by the browser from then on. The canvas takes the size of
+what it sits in: give that a height.
+
+<img width="1250" height="700" alt="The PdfDesigner sample" src="img/pdf-designer.png" />
+
 ## Two things to know
 
 ### Binding a configuration structure
@@ -826,9 +892,10 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 ### Third-party libraries
 
-Ten controls wrap a library that is not part of UI5 — Chart.js 4, bwip-js 4,
+Eleven controls wrap a library that is not part of UI5 — Chart.js 4, bwip-js 4,
 driver.js 1, Font Awesome 7, animate.css 4, marked 18 and SunEditor 3 (each
-together with DOMPurify 3), zxing-wasm 3, canvas-gauges 2 and gridstack.js 14.
+together with DOMPurify 3), zxing-wasm 3, canvas-gauges 2, gridstack.js 14 and
+pdfme 6.
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
@@ -838,9 +905,10 @@ the UI5 distribution already carries, and ImageMapster and FloorPlan draw their
 own SVG.
 
 **Everything ships with the repository.** Each library is generated into an
-ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 4.6 MB of
-text in all - 1.25 MB of it the barcode reader's WebAssembly module, 1.1 MB
-bwip-js, 0.85 MB SunEditor) and served by the abap2UI5 endpoint:
+ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 12 MB of
+text in all - 7.3 MB of it pdfme, 1.25 MB the barcode reader's WebAssembly
+module, 1.1 MB bwip-js, 0.85 MB SunEditor) and served by the abap2UI5
+endpoint:
 
 ```
 <endpoint>?z2ui5-bundle=cci&z2ui5-name=lib/chart.umd.js&z2ui5-version=<hash>
@@ -886,18 +954,30 @@ What happens to a library on its way into a class:
   `tools/embed-wasm.mjs`, registers it for the control, which decodes it -
   nothing is fetched at run time. `npm test` decodes it back and compares it
   with the original byte for byte.
+- **pdfme is bundled first.** It is published as ES modules with a tree of
+  dependencies, not as one file a script tag can load, so esbuild makes one
+  script of `tools/pdfme-entry.mjs` - the canvas and the four kinds of
+  element - and everything that imports (`kind: "bundle"` in
+  `tools/libs.json`), minified; that script is then printed like every other.
+  The licence texts of all packages in the bundle, and the notices their
+  sources carry, are in [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt).
 - **A text becomes string literals** of at most 200 characters, joined in
   methods of at most 2000 lines; a library too large for one class continues
-  in a second (`z2ui5_cl_cci_lib_bwip`, `..._bwip_2`). `npm test` reads every
+  in a second (`z2ui5_cl_cci_lib_bwip`, `..._bwip_2`; pdfme takes ten). `npm test` reads every
   generated class back and compares it with the text that went in.
 
 Nothing else reaches outside the SAP system: the libraries carry no absolute
 URL they load from, and none of them opens an XHR, a `fetch` or a script tag
-of its own - with two exceptions that are never taken. zxing-wasm's reader
+of its own - with three exceptions that are never taken. zxing-wasm's reader
 would fetch its WebAssembly module from jsDelivr, but BarcodeScanner hands it
 the module as bytes instead. SunEditor carries the endpoints of its embed and
 video plugins and an XHR for uploads, but RichTextEditor registers neither
 plugin and sets no upload URL - an image goes into the text as a data URI.
+And pdfme fetches what a template names by URL - a font, an image, a PDF to
+draw on - and, for such a PDF, a worker and a WebAssembly module next to its
+own file; PdfDesigner hands it a blank page, the built-in font and no image,
+and the address the bundle would compute for the two is a host that does not
+exist (`pdfme.invalid`).
 
 **UI5 itself is a separate question and lives outside this repository.**
 abap2UI5 bootstraps from `https://sdk.openui5.org/...` unless told otherwise,

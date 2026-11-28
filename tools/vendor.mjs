@@ -28,13 +28,20 @@
 //          Awesome's stylesheet carries its webfonts inline (below).
 //   wasm   a WebAssembly module, shipped as a script that holds it as base64
 //          (tools/embed-wasm.mjs) - an ABAP class holds text.
+//   bundle a library that is published as ES modules with a tree of
+//          dependencies and not as one file a script tag can load: esbuild
+//          makes one script of an entry file of this repository ('entry'),
+//          which sets one global ('global'), and that script is printed like
+//          every other .js. The licence texts of every package esbuild put
+//          into it go into LICENSES-THIRD-PARTY.txt.
 //
 // A stylesheet that would request anything - a relative url( ), an @import -
 // is refused: served by the endpoint, a relative URL would resolve against
 // the endpoint.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildSync } from "esbuild";
 import { embedWasm } from "./embed-wasm.mjs";
 import { firstUnsupported } from "./abap-text.mjs";
 import { asciiCss, externalCssUrls, hashOf, printJs } from "./print.mjs";
@@ -197,13 +204,84 @@ export function fontAwesomeIconsSource(icons = fontAwesomeIcons()) {
 }
 
 // ---------------------------------------------------------------------------
+// a bundle
+// ---------------------------------------------------------------------------
+
+// The packages a bundle is made of, read off the files esbuild put into it:
+// `node_modules/<name>/...`, the innermost one of a nested path. Sorted by
+// name; `dir` is where the package lies.
+function bundledPackages(inputs) {
+  const found = new Map();
+  for (const path of inputs) {
+    const at = path.lastIndexOf("node_modules/");
+    if (at < 0) continue;
+    const parts = path.slice(at + "node_modules/".length).split("/");
+    const name = parts[0].startsWith("@") ? `${parts[0]}/${parts[1]}` : parts[0];
+    const dir = join(ROOT, path.slice(0, at), "node_modules", name);
+    if (!found.has(dir)) found.set(dir, { name, dir });
+  }
+  return [...found.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.dir < b.dir ? -1 : 1));
+}
+
+// One script of the entry file and everything it imports. Run once per
+// process: the libraries and the licence texts both follow from it.
+const bundles = new Map();
+function bundleOf(entry) {
+  if (bundles.has(entry.key)) return bundles.get(entry.key);
+  if (!/^[A-Za-z_$][\w$]*$/.test(entry.global ?? "")) {
+    throw new Error(`${entry.key}: a bundle needs a 'global', the name of the variable its script sets`);
+  }
+  if (!entry.entry || !existsSync(join(ROOT, entry.entry))) {
+    throw new Error(`${entry.key}: a bundle needs an 'entry', a file of this repository`);
+  }
+  let result;
+  try {
+    result = buildSync({
+      absWorkingDir: ROOT,
+      entryPoints: [entry.entry],
+      bundle: true,
+      format: "iife",
+      globalName: entry.global,
+      // the names are esbuild's from here on: a bundle of this size is not
+      // read, and unminified it would be twice as many classes
+      minify: true,
+      write: false,
+      outfile: "bundle.js",
+      metafile: true,
+      // the notices the sources carry, for the licence file
+      legalComments: "external",
+      charset: "ascii",
+      // Node's own modules are named by code paths a browser never takes
+      external: ["node:*"],
+      define: entry.define ?? {},
+      logLevel: "silent",
+    });
+  } catch (e) {
+    throw new Error(`${entry.key}: esbuild could not bundle ${entry.entry} - ${e.message}`, { cause: e });
+  }
+  const output = (suffix) => {
+    const file = result.outputFiles.find((candidate) => candidate.path.endsWith(suffix));
+    return file ? new TextDecoder().decode(file.contents) : "";
+  };
+  const made = {
+    code: output("bundle.js"),
+    notices: output(".LEGAL.txt"),
+    packages: bundledPackages(Object.keys(result.metafile.inputs)),
+  };
+  if (!made.code) throw new Error(`${entry.key}: esbuild wrote no script for ${entry.entry}`);
+  bundles.set(entry.key, made);
+  return made;
+}
+
+// ---------------------------------------------------------------------------
 // the libraries
 // ---------------------------------------------------------------------------
 
 function vendor(entry, config, log) {
   const meta = packageJson(entry.package);
-  const origin = `${entry.package}@${meta.version} ${entry.file}`;
-  const kinds = { js: ".js", wasm: ".js", css: ".css" };
+  const file = entry.kind === "bundle" ? entry.entry : entry.file;
+  const origin = `${entry.package}@${meta.version} ${file}`;
+  const kinds = { js: ".js", wasm: ".js", css: ".css", bundle: ".js" };
   if (!kinds[entry.kind]) throw new Error(`${entry.key}: unknown kind '${entry.kind}'`);
   if (!/^[A-Za-z0-9_.]+$/.test(entry.target) || !entry.target.endsWith(kinds[entry.kind])) {
     throw new Error(
@@ -212,7 +290,9 @@ function vendor(entry, config, log) {
   }
 
   let text;
-  if (entry.kind === "wasm") {
+  if (entry.kind === "bundle") {
+    text = `${printJs(bundleOf(entry).code, origin)}\n`;
+  } else if (entry.kind === "wasm") {
     const bytes = readFileSync(join(NODE_MODULES, entry.package, entry.file));
     text = `${printJs(embedWasm(bytes, basename(entry.file), origin), origin)}\n`;
   } else {
@@ -252,7 +332,7 @@ function vendor(entry, config, log) {
     package: entry.package,
     version: meta.version,
     license: meta.license ?? "see LICENSES-THIRD-PARTY.txt",
-    file: entry.file,
+    file,
     text,
     hash: hashOf(text),
   };
@@ -307,23 +387,20 @@ export function licenseText() {
   ];
 
   const seen = new Set();
-  for (const entry of config.entries) {
-    if (seen.has(entry.package)) continue;
-    seen.add(entry.package);
-
-    const dir = join(NODE_MODULES, entry.package);
-    const file = readdirSync(dir).sort().find((name) => /^licen[cs]e/i.test(name));
-    const meta = packageJson(entry.package);
-    // what the package's own licence file does not say - code it bundles
-    // under another licence, for instance
-    const notices = config.entries
-      .filter((other) => other.package === entry.package && other.notice)
-      .map((other) => other.notice);
-
+  // One package: its name, version and licence, and the licence file it
+  // ships. A package of another version is another package.
+  const block = (name, dir, notices = []) => {
+    const meta = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+    const id = `${name}@${meta.version}`;
+    if (seen.has(id)) return;
+    seen.add(id);
+    const file = readdirSync(dir).sort().find((candidate) => /^licen[cs]e/i.test(candidate));
+    const license = typeof meta.license === "string" ? meta.license : "see below";
+    const homepage = typeof meta.homepage === "string" ? meta.homepage : "";
     blocks.push(
       "=".repeat(76),
-      `${entry.package} ${meta.version}  -  ${meta.license ?? "see below"}`,
-      `${meta.homepage ?? ""}`.trim(),
+      `${name} ${meta.version}  -  ${license}`,
+      homepage.trim(),
       "=".repeat(76),
       "",
       file
@@ -332,6 +409,31 @@ export function licenseText() {
       "",
       ...notices.flatMap((notice) => [notice, ""]),
     );
+  };
+
+  for (const entry of config.entries) {
+    // what the package's own licence file does not say - code it bundles
+    // under another licence, for instance
+    const notices = config.entries
+      .filter((other) => other.package === entry.package && other.notice)
+      .map((other) => other.notice);
+    block(entry.package, join(NODE_MODULES, entry.package), notices);
+
+    if (entry.kind !== "bundle") continue;
+    // a bundle is every package esbuild put into it, and what was bundled
+    // into one of those before it was published says so in a comment only
+    const { packages, notices: carried } = bundleOf(entry);
+    for (const pkg of packages) block(pkg.name, pkg.dir);
+    if (carried.trim()) {
+      blocks.push(
+        "-".repeat(76),
+        `The notices the sources bundled into ${LIB_PREFIX}${entry.target} carry`,
+        "-".repeat(76),
+        "",
+        carried.replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").trimEnd(),
+        "",
+      );
+    }
   }
   return `${blocks.join("\n")}\n`;
 }

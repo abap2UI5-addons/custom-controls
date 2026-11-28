@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: "Custom Controls"
-  text: "Eighteen ready-to-use custom controls, one builder class each."
+  text: "Twenty ready-to-use custom controls, one builder class each."
   image:
     src: /logo.svg
     alt: abap2UI5 addons
@@ -23,6 +23,7 @@ features:
   - title: "ChartJs, Barcode, DriverJs, FontAwesome, AnimateCss, Markdown, Gauge wrap well-known JS libraries"
   - title: "GridStack shows boxes on a grid or lets the user drag and resize them, positions go back into the ABAP table"
   - title: "FloorPlan draws a zoomable plan of boxes with a fill level, more detail the closer the view, no library"
+  - title: "PdfDesigner is a page to draw a form on - texts, lines, boxes and tables, with pdfme"
   - title: "BarcodeScanner reads every barcode in the picture at once, or counts identical labels"
   - title: "RichTextEditor (SunEditor) works on OpenUI5 too, with DOMPurify sanitizing"
   - title: "Everything ships as ABAP classes: no BSP, no ICF node, no CDN - runs on ABAP Cloud too"
@@ -31,7 +32,7 @@ features:
 
 ## What it does
 
-A library of nineteen custom controls for abap2UI5: signature pad, Chart.js charts, barcodes, a camera scanner that reads several barcodes at once, Excel export, form validation, product tours, Font Awesome, animations, clickable image maps, Markdown, a code editor, a rich text editor, a network status display, a clock, a scan field, a gauge with a needle, a grid of boxes the user can rearrange and a zoomable floor plan. The controls ship in their own BSP Z2UI5_CCI, so nothing in abap2UI5 or its frontend has to change. Each control is used from ABAP through a builder class with one render( ) method; properties bind, values come back into ABAP variables and events arrive in the app like for any built-in control. The overview app z2ui5_cl_cci_sample_00 lists every control with its sample.
+A library of twenty custom controls for abap2UI5: signature pad, Chart.js charts, barcodes, a camera scanner that reads several barcodes at once, Excel export, form validation, product tours, Font Awesome, animations, clickable image maps, Markdown, a code editor, a rich text editor, a network status display, a clock, a scan field, a gauge with a needle, a grid of boxes the user can rearrange, a zoomable floor plan and a page to draw a PDF form on. The controls ship as ABAP classes the abap2UI5 endpoint serves, so nothing in abap2UI5 or its frontend has to change. Each control is used from ABAP through a builder class with one render( ) method; properties bind, values come back into ABAP variables and events arrive in the app like for any built-in control. The overview app z2ui5_cl_cci_sample_00 lists every control with its sample.
 
 ## Requirements
 
