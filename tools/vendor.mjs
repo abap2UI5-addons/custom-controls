@@ -42,6 +42,7 @@ import { asciiCss, externalCssUrls, hashOf, printJs } from "./print.mjs";
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE_MODULES = join(ROOT, "node_modules");
 export const LIB_URLS = join(ROOT, "app", "webapp", "cc", "LibUrls.js");
+export const FONT_AWESOME_ICONS = join(ROOT, "app", "webapp", "cc", "FontAwesomeIcons.js");
 export const LICENSES = join(ROOT, "LICENSES-THIRD-PARTY.txt");
 
 // the directory part of the name a library is served under
@@ -70,6 +71,16 @@ const stripSourceMap = (text) =>
 // data URI inside the stylesheet instead - which is also why the v4/v5 alias
 // families are dropped: each of them would repeat the whole font, and nothing
 // in this repository uses those class names.
+//
+// Behind them the same fonts once more, each under a family of its own named
+// after its file (fa-solid-900, fa-regular-400, fa-brands-400): what the UI5
+// IconPool draws an icon with. UI5 renders an icon by font-family alone, at
+// the normal weight, and Font Awesome keeps solid and regular in ONE family
+// told apart by weight - so `sap-icon://fa-solid/heart` would be drawn with
+// the regular font, which does not have most of the glyphs. A family per
+// collection, declared at the normal weight, is what FontAwesome.js names in
+// IconPool.addIcon. The price is the base64 fonts twice in one stylesheet,
+// which the browser keeps for good.
 function inlineFontAwesome(source, pkg, families, log) {
   const keep = new Set(families);
   const inlined = new Map();
@@ -98,8 +109,91 @@ function inlineFontAwesome(source, pkg, families, log) {
     return block.replace(/src:[^};]*/, `src:url("${dataUri(woff2)}") format("woff2")`);
   });
 
-  log(`  fontawesome: inlined ${inlined.size} webfont(s), dropped ${dropped} alias @font-face rule(s)`);
-  return out;
+  const collections = [...inlined.keys()].sort().map((file) => {
+    const family = file.replace(/\.woff2$/, "");
+    if (!FONT_AWESOME_FAMILIES.includes(family)) {
+      throw new Error(`fontawesome: no IconPool collection for the webfont ${file} - see FONT_AWESOME_COLLECTIONS`);
+    }
+    return `@font-face{font-family:"${family}";font-style:normal;font-weight:400;font-display:block;src:url("${inlined.get(file)}") format("woff2")}`;
+  });
+
+  log(
+    `  fontawesome: inlined ${inlined.size} webfont(s), dropped ${dropped} alias @font-face rule(s), added ${collections.length} IconPool famil(ies)`,
+  );
+  return out + collections.join("");
+}
+
+// The IconPool collections this repository can fill from the free package:
+// collection name -> the style Font Awesome's metadata calls it by and the
+// font family the stylesheet declares for it (above). The collections of
+// Font Awesome Pro (fa-light, fa-thin, fa-duotone, fa-sharp-*) have no font
+// here; an app that owns them passes its own `fonturi`.
+export const FONT_AWESOME_COLLECTIONS = {
+  "fa-solid": { style: "solid", family: "fa-solid-900" },
+  "fa-regular": { style: "regular", family: "fa-regular-400" },
+  "fa-brands": { style: "brands", family: "fa-brands-400" },
+};
+const FONT_AWESOME_FAMILIES = Object.values(FONT_AWESOME_COLLECTIONS).map((c) => c.family);
+
+// app/webapp/cc/FontAwesomeIcons.js: which icons each collection has and the
+// code point of each - what the IconPool needs besides the font, and what it
+// used to fetch as a JSON file next to the font. Read from the package's own
+// metadata, so the table and the fonts are of the same version. An icon is
+// listed under its name and under every alias the package knows (`home` for
+// `house`). One string per collection, `name:hex,name:hex` - two thousand
+// icons as an object literal would be half as much again.
+export function fontAwesomeIcons(pkg = "@fortawesome/fontawesome-free") {
+  const metadata = JSON.parse(readFileSync(join(NODE_MODULES, pkg, "metadata", "icon-families.json"), "utf8"));
+  const byStyle = Object.fromEntries(Object.entries(FONT_AWESOME_COLLECTIONS).map(([name, c]) => [c.style, name]));
+  const table = Object.fromEntries(Object.keys(FONT_AWESOME_COLLECTIONS).map((name) => [name, new Map()]));
+  for (const [icon, entry] of Object.entries(metadata)) {
+    const unicode = String(entry.unicode || "").toLowerCase();
+    if (!/^[0-9a-f]{1,6}$/.test(unicode)) throw new Error(`fontawesome: icon '${icon}' has no usable code point`);
+    const names = [icon, ...(entry.aliases?.names ?? [])];
+    for (const { family, style } of entry.familyStylesByLicense?.free ?? []) {
+      const collection = family === "classic" ? byStyle[style] : undefined;
+      if (!collection) continue;
+      for (const name of names) {
+        if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`fontawesome: icon name '${name}' is not [a-z0-9-]`);
+        // the icon's own name wins over another icon's alias
+        if (name === icon || !table[collection].has(name)) table[collection].set(name, unicode);
+      }
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(table).map(([name, icons]) => [
+      name,
+      [...icons.entries()]
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([icon, unicode]) => `${icon}:${unicode}`)
+        .join(","),
+    ]),
+  );
+}
+
+export function fontAwesomeIconsSource(icons = fontAwesomeIcons()) {
+  return [
+    "// GENERATED FILE - do not edit.",
+    "//",
+    "// Written by tools/vendor.mjs from the metadata of @fortawesome/fontawesome-free",
+    "// in node_modules: the icons of each IconPool collection FontAwesome.js can",
+    "// fill, as `name:code point` pairs - aliases included. The fonts they are",
+    "// drawn with travel in the stylesheet (lib/fontawesome.css), under one",
+    "// family per collection.",
+    "sap.ui.define([], () => {",
+    '  "use strict";',
+    "",
+    "  return {",
+    ...Object.entries(FONT_AWESOME_COLLECTIONS).flatMap(([name, c]) => [
+      `    ${JSON.stringify(name)}: {`,
+      `      family: ${JSON.stringify(c.family)},`,
+      `      icons: ${JSON.stringify(icons[name])},`,
+      "    },",
+    ]),
+    "  };",
+    "});",
+    "",
+  ].join("\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -270,11 +364,6 @@ export function libUrlsSource(libs) {
     "  return {",
     ...libs.map((lib) => `    ${lib.key}: ${JSON.stringify(lib.name)},`),
     "",
-    "    // Directory holding <family>.woff2 and the metadata JSON the UI5",
-    "    // IconPool needs. Empty: the IconPool registration is off until an app",
-    "    // passes its own - see the fontAwesome comment in tools/libs.json.",
-    '    fontAwesomeFontUri: "",',
-    "",
     "    // name -> the hash of the text the system serves under it. It travels",
     "    // as z2ui5-version, which lets the core answer with",
     "    // Cache-Control: immutable - a new version of a library is a new URL.",
@@ -293,10 +382,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log("vendor: reading the libraries from node_modules");
   const libs = vendorLibraries({ log: console.log });
   writeFileSync(LIB_URLS, libUrlsSource(libs), "utf8");
+  writeFileSync(FONT_AWESOME_ICONS, fontAwesomeIconsSource(), "utf8");
   writeFileSync(LICENSES, licenseText(), "utf8");
   const size = libs.reduce((sum, lib) => sum + lib.text.length, 0);
   console.log(
-    `vendor: ${libs.length} libraries, ${(size / 1024).toFixed(0)} kB - wrote app/webapp/cc/LibUrls.js and LICENSES-THIRD-PARTY.txt`,
+    `vendor: ${libs.length} libraries, ${(size / 1024).toFixed(0)} kB - wrote app/webapp/cc/LibUrls.js, FontAwesomeIcons.js and LICENSES-THIRD-PARTY.txt`,
   );
   console.log("vendor: run 'npm run app2abap' to regenerate src/01");
 }

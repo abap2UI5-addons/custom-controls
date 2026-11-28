@@ -51,7 +51,16 @@ import {
   assertLineLength,
 } from "./abap-text.mjs";
 import { hashOf, printJs } from "./print.mjs";
-import { LIB_PREFIX, LIB_URLS, ROOT, libUrlsSource, loadConfig, vendorLibraries } from "./vendor.mjs";
+import {
+  FONT_AWESOME_ICONS,
+  LIB_PREFIX,
+  LIB_URLS,
+  ROOT,
+  fontAwesomeIconsSource,
+  libUrlsSource,
+  loadConfig,
+  vendorLibraries,
+} from "./vendor.mjs";
 
 const CC_DIR = join(ROOT, "app", "webapp", "cc");
 const SRC = join(ROOT, "src");
@@ -670,6 +679,10 @@ export function readBundle({ log = () => {} } = {}) {
   // would send the browser for a version the system does not serve as such
   if (readFileSync(LIB_URLS, "utf8") !== libUrlsSource(libs)) {
     throw new Error("app/webapp/cc/LibUrls.js is stale - run 'npm run vendor' (or 'npm run build')");
+  }
+  // ...and so does the table of Font Awesome's icons, of the package's metadata
+  if (readFileSync(FONT_AWESOME_ICONS, "utf8") !== fontAwesomeIconsSource()) {
+    throw new Error("app/webapp/cc/FontAwesomeIcons.js is stale - run 'npm run vendor' (or 'npm run build')");
   }
   return { modules: controlModules(undefined, root), libs, root };
 }

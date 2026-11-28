@@ -17,7 +17,7 @@ and CI gates every change. It is installed with abapGit and depends on the
 | `src/` | One ABAP class per control — the view builder that emits its XML element, plus the types its configuration needs |
 | `src/00/` | Samples (`z2ui5_cl_cci_sample_*`) |
 | `src/01/` | **Generated**: `z2ui5_cl_cci_bundle` (what the core calls), `z2ui5_cl_cci_bundle_cc` (the JavaScript of every control), `z2ui5_cl_cci_lib_*` (one class per third-party library file) |
-| `app/webapp/cc/` | The JavaScript sources of the controls; `LibUrls.js` is generated |
+| `app/webapp/cc/` | The JavaScript sources of the controls; `LibUrls.js` and `FontAwesomeIcons.js` are generated |
 | `tools/` | `vendor` (third-party libraries), `app2abap` (→ `src/01/`) and their tests |
 | `LICENSES-THIRD-PARTY.txt` | **Generated**: the licence texts of the libraries |
 
@@ -69,7 +69,7 @@ instead of throwing.
 
 ## Generated code
 
-`src/01/`, `app/webapp/cc/LibUrls.js` and `LICENSES-THIRD-PARTY.txt` are
+`src/01/`, `app/webapp/cc/LibUrls.js`, `FontAwesomeIcons.js` and `LICENSES-THIRD-PARTY.txt` are
 **generated** - never edit them. Change `app/webapp/cc/`, `tools/libs.json`
 or a version in `package.json`, then run `npm run build` (`npm run vendor`,
 then `npm run app2abap`) and commit what it writes.

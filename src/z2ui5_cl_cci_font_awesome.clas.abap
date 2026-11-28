@@ -9,11 +9,12 @@
 "!   as CSS classes <em>class="fa-brands fa-github"</em> on any control, and
 "!                  the Font Awesome animations like <em>fa-bounce</em>
 "!
-"! The CSS classes work out of the box: the stylesheet ships with this
-"! repository, the webfonts inline. The UI5 icons need more - the IconPool
-"! reads a font directory that also holds the metadata JSON mapping icon
-"! names to code points, binary files this repository cannot ship as ABAP.
-"! They are off until <em>fonturi</em> names such a directory.
+"! Both work out of the box for the collections of Font Awesome Free
+"! (fa-solid, fa-regular, fa-brands): the stylesheet ships with this
+"! repository, the webfonts inline, and so does the table of the icons and
+"! their code points the IconPool is filled from. Fonts of your own - Font
+"! Awesome Pro, another version - come from the directory <em>fonturi</em>
+"! names: the font files and their metadata JSON next to them.
 "!
 "! Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_font_awesome).
 CLASS z2ui5_cl_cci_font_awesome DEFINITION
@@ -46,10 +47,12 @@ CLASS z2ui5_cl_cci_font_awesome DEFINITION
     "! Emit &lt;z2ui5_cci:FontAwesome/&gt; into an existing view.
     "!
     "! @parameter view        | the builder positioned at the parent element
-    "! @parameter fonturi     | directory holding the webfonts and their
-    "!                          metadata JSON; empty: no UI5 icons
+    "! @parameter fonturi     | directory holding webfonts of your own and
+    "!                          their metadata JSON; empty: the icons that
+    "!                          ship with this repository
     "! @parameter collections | comma separated cs_collection values; empty
-    "!                          registers all of them
+    "!                          registers all of them (without fonturi: the
+    "!                          three of Font Awesome Free)
     "! @parameter cssurl      | Font Awesome stylesheet for the class names;
     "!                          pass c_no_css to load none
     "! @parameter result      | the unchanged view builder, for chaining

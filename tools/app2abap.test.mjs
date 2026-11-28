@@ -363,7 +363,6 @@ test("LibUrls.js holds the name and the hash of every library, and no URL", () =
   assert.deepEqual(module, {
     chartJs: "lib/chart.umd.js",
     animateCss: "lib/animate.css",
-    fontAwesomeFontUri: "",
     hashes: { "lib/chart.umd.js": "0123456789abcdef", "lib/animate.css": "fedcba9876543210" },
   });
 

@@ -417,11 +417,10 @@
       "base64 font, so they are dropped and only the families of the installed",
       "major version survive.",
       "",
-      "The IconPool half of the FontAwesome control needs a DIRECTORY holding",
-      "<family>.woff2 and a metadata JSON that maps icon names to code points -",
-      "the npm package ships the fonts but not that JSON, and neither can be",
-      "served from an ABAP class. So LibUrls.fontAwesomeFontUri is empty and the",
-      "IconPool registration is off until an app passes its own 'fonturi'."
+      "For the UI5 IconPool every kept webfont is declared once more, under a",
+      "family named after its file (tools/vendor.mjs, FONT_AWESOME_COLLECTIONS),",
+      "and the icons with their code points are generated from the package's",
+      "metadata into app/webapp/cc/FontAwesomeIcons.js."
     ],
     "families": [
       "Font Awesome 7 Free",

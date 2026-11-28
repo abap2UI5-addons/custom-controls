@@ -58,11 +58,6 @@ sap.ui.define([], () => {
     gridStackCss: "lib/gridstack.css",
     fontAwesomeCss: "lib/fontawesome.css",
 
-    // Directory holding <family>.woff2 and the metadata JSON the UI5
-    // IconPool needs. Empty: the IconPool registration is off until an app
-    // passes its own - see the fontAwesome comment in tools/libs.json.
-    fontAwesomeFontUri: "",
-
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
     // Cache-Control: immutable - a new version of a library is a new URL.
@@ -111,7 +106,7 @@ sap.ui.define([], () => {
       "lib/canvas_gauges.js": "fe53e88c0e39a27d",
       "lib/gridstack_all.js": "93f03ec59c65a011",
       "lib/gridstack.css": "74efc82159c5e8d2",
-      "lib/fontawesome.css": "4dfde9a3129b8c7b",
+      "lib/fontawesome.css": "66f6cf15f0de7cc1",
     },
   };
 });

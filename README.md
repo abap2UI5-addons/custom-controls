@@ -374,12 +374,15 @@ value it has not had yet in that browser tab.
 
 One element in the view and Font Awesome is available two ways: as UI5 icons
 (`sap-icon://fa-solid/heart` in any icon property) and as its own CSS classes
-(`class="fa-brands fa-github"`). The CSS classes work out of the box. The UI5
-icons need `fonturi`: a directory holding the font *and* the metadata JSON the
-UI5 IconPool needs - binary files that do not ship with this repository, so
-without it no collection is registered (see
-[Third-party libraries](#third-party-libraries)). `cssurl =
-z2ui5_cl_cci_font_awesome=>c_no_css` loads no stylesheet.
+(`class="fa-brands fa-github"`). Both work out of the box for the collections
+of Font Awesome Free - `fa-solid`, `fa-regular`, `fa-brands`: the fonts and
+the table of the icons ship with this repository (see
+[Third-party libraries](#third-party-libraries)), an icon answers to its name
+and to its aliases (`house`, `home`). Fonts of your own - Font Awesome Pro,
+another version - come from `fonturi`: a directory holding `<family>.woff2`
+and the metadata JSON `<family>.json`; then nothing built in is registered.
+`cssurl = z2ui5_cl_cci_font_awesome=>c_no_css` skips the class names (the
+fonts of the built-in icons are still loaded - they are in the stylesheet).
 
 <img width="1248" height="507" alt="The FontAwesome sample" src="https://github.com/user-attachments/assets/1545f3d3-0c26-4797-aba9-d1a1de108d4c" />
 
@@ -904,14 +907,16 @@ what serves `sap.ui.export` and `sap.ui.codeeditor` too.
 
 One consequence worth knowing:
 
-- **Font Awesome's CSS classes work, its UI5 IconPool collections need a
-  directory of your own.** The stylesheet carries the webfonts inline as
-  base64, so `class="fa-solid fa-heart"` renders out of the box.
-  `sap-icon://fa-solid/heart` needs the fonts as real files in a directory,
-  plus the metadata JSON that maps icon names to code points - binary files
-  the endpoint does not serve, so neither ships here. Put that bundle
-  somewhere the browser can reach it (a MIME repository, a web server) and
-  pass the directory as `fonturi` to switch the IconPool half on.
+- **Font Awesome travels in one stylesheet, fonts included - twice.** The
+  endpoint serves text, so the webfonts are base64 data URIs inside
+  `lib/fontawesome.css`: once under Font Awesome's own families, for
+  `class="fa-solid fa-heart"`, and once under a family per collection
+  (`fa-solid-900`, ...), for `sap-icon://fa-solid/heart` - UI5 draws an icon
+  by font family alone, and Font Awesome tells solid from regular by weight.
+  About 0.8 MB, fetched once and kept. The icons themselves are put into the
+  IconPool from a table generated out of the package's metadata
+  (`app/webapp/cc/FontAwesomeIcons.js`); nothing is read from a font
+  directory unless an app passes `fonturi`.
 
 ## Branches
 
@@ -974,6 +979,7 @@ library file is served as `lib/<target>`, a name of letters, digits, `_` and
 | `app/webapp/cc/MapShapes.js` | the image-map geometry, split out so it can be unit-tested |
 | `app/webapp/cc/BarcodeCollector.js` | what BarcodeScanner keeps between frames, split out likewise |
 | `app/webapp/cc/LibUrls.js` | **generated**: the name and the hash of every library |
+| `app/webapp/cc/FontAwesomeIcons.js` | **generated**: the icons of Font Awesome Free and their code points, per IconPool collection |
 | `tools/libs.json` | the third-party libraries — npm package, file, served name, class id |
 | `tools/vendor.mjs` | reads the libraries from `node_modules`; writes `LibUrls.js` and the licence file |
 | `tools/app2abap.mjs` | generates the classes under `src/01` |
