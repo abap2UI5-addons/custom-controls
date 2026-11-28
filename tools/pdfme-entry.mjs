@@ -7,5 +7,8 @@
 // global the entry is named after there.
 import { Designer } from "@pdfme/ui";
 import { text, multiVariableText, table, line, rectangle, image, barcodes } from "@pdfme/schemas";
+// the encoder pdfme draws its barcodes with: Data Matrix that is not GS1
+// data, which pdfme has no element for, is drawn as a picture of it
+import * as bwip from "bwip-js";
 
-export { Designer, text, multiVariableText, table, line, rectangle, image, barcodes };
+export { Designer, text, multiVariableText, table, line, rectangle, image, barcodes, bwip };

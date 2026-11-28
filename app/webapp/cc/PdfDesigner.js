@@ -17,8 +17,11 @@
 // is not horizontal, an element without a place, one of every page it only
 // shows - goes back as it came, and so does every field of a row the user did
 // not change. An image is drawn from its bytes (IMAGE, a data URI) or as a
-// grey box when the app has none for it; a barcode as Code 128 of its text,
-// with the values in the place of its placeholders.
+// grey box when the app has none for it; a barcode in its symbology (Code
+// 128, EAN-13, QR, Data Matrix) of its text, with the values in the place of
+// its placeholders. A REPEAT element is a tinted box: the elements of its
+// block are drawn once, inside it - their y counts from its top. An angle
+// turns an element, an opacity makes it see-through, a radius rounds a box.
 //
 // pdfme has its own description of a page (a "template"). toTemplate( ) and
 // toRows( ) are the two directions between it and the rows; both are plain
@@ -46,6 +49,7 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
   const FIELDS = [
     "ID", "TYPE", "NAME", "EVERY_PAGE", "X", "Y", "W", "H", "TEXT", "FONT", "SIZE",
     "COLOR", "ALIGN", "FILL", "SOURCE", "COLUMNS", "IMAGE",
+    "SYMBOLOGY", "ANGLE", "OPACITY", "RADIUS", "BLOCK",
   ];
 
   // what an image shows that takes its bytes from the data: a grey square
@@ -53,7 +57,35 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAAAAADhZOFXAAAADklEQVR4nGO4CwUMlDEAxbE3QUfnw0sAAAAASUVORK5CYII=";
 
   const imageOf = (value) => (/^data:image\/(png|jpeg);base64,/.test(String(value || "")) ? String(value) : "");
-  const NUMBERS = new Set(["X", "Y", "W", "H", "SIZE"]);
+  const NUMBERS = new Set(["X", "Y", "W", "H", "SIZE", "ANGLE", "OPACITY", "RADIUS"]);
+
+  // a REPEAT element on the canvas: the room of one block
+  const BLOCK_FILL = "#eef4fb";
+  const BLOCK_BORDER = "#5b8fd6";
+
+  // the symbologies of a barcode and the elements of pdfme that draw them;
+  // Data Matrix that is not GS1 data is a picture made with bwip-js
+  const SYMBOLOGY_TO = { CODE128: "code128", EAN13: "ean13", QR: "qrcode", DATAMATRIX: "gs1datamatrix" };
+
+  // Code 128 is a barcode without a symbology
+  const SYMBOLOGY_FROM = { code128: "", ean13: "EAN13", qrcode: "QR", gs1datamatrix: "DATAMATRIX" };
+
+  // an angle is counter-clockwise in the form, clockwise in pdfme
+  const turn = (angle) => round((360 - (Number(angle) || 0) % 360) % 360);
+
+  // Data Matrix of a text, as a PNG: where the library is not loaded (the
+  // Node tests) or cannot encode it, the grey box of an image
+  function matrixImage(text) {
+    const lib = library();
+    if (!lib || !lib.bwip || typeof document === "undefined") return NO_IMAGE;
+    try {
+      const canvas = document.createElement("canvas");
+      lib.bwip.toCanvas(canvas, { bcid: "datamatrix", text: String(text || " "), scale: 4 });
+      return canvas.toDataURL("image/png");
+    } catch (e) {
+      return NO_IMAGE;
+    }
+  }
 
   const round = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
@@ -174,11 +206,23 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
         return row.H === 0;
       case "IMAGE":
       case "BARCODE":
+      case "REPEAT":
         return true;
       default:
         return false;
     }
   }
+
+  // where the blocks begin: the y of every REPEAT element by its name - an
+  // element of a block is drawn that much lower than its y says
+  function blockTops(rows) {
+    const tops = new Map();
+    rows.forEach((row) => {
+      if (row.TYPE === "REPEAT" && row.NAME) tops.set(row.NAME.trim().toUpperCase(), row.Y);
+    });
+    return tops;
+  }
+  const offsetOf = (row, tops) => (row.BLOCK ? tops.get(row.BLOCK.trim().toUpperCase()) || 0 : 0);
 
   const TEXT_DEFAULTS = {
     verticalAlignment: "top",
@@ -205,14 +249,17 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
 
   // One row as one element of the template. `key` finds the row again when
   // the template comes back: the canvas keeps what it does not know.
-  function toSchema(row, key, name, page, values) {
+  function toSchema(row, key, name, page, values, offset = 0) {
     const base = {
       name,
       zkey: key,
-      position: { x: row.X, y: row.Y },
+      position: { x: row.X, y: round(row.Y + offset) },
       width: row.W,
       height: row.H,
     };
+    if (row.ANGLE) base.rotate = turn(row.ANGLE);
+    // the form's 0 is opaque, pdfme's 1
+    if (row.OPACITY > 0 && row.OPACITY < 1) base.opacity = row.OPACITY;
     const contentWidth = page.width - page.padding[1] - page.padding[3];
 
     switch (row.TYPE) {
@@ -260,6 +307,20 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
           borderWidth: round(Math.max((row.SIZE > 0 ? row.SIZE : 0.5) * MM_PER_POINT, 0.1)),
           borderColor: toCss(row.COLOR, "#000000"),
           color: toCss(row.FILL, ""),
+          radius: row.RADIUS > 0 ? row.RADIUS : 0,
+        };
+
+      case "REPEAT":
+        // the room of one block, behind what is drawn in it
+        return {
+          ...base,
+          type: "rectangle",
+          width: row.W > 0 ? row.W : contentWidth,
+          height: row.H > 0 ? row.H : 10,
+          borderWidth: 0.3,
+          borderColor: BLOCK_BORDER,
+          color: BLOCK_FILL,
+          radius: 0,
         };
 
       case "IMAGE":
@@ -271,18 +332,27 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
           content: imageOf(row.IMAGE) || NO_IMAGE,
         };
 
-      case "BARCODE":
+      case "BARCODE": {
+        const symbology = row.SYMBOLOGY.toUpperCase() || "CODE128";
+        const text = resolved(row.TEXT, values);
+        const square = symbology === "QR" || symbology === "DATAMATRIX";
+        const size = { width: row.W > 0 ? row.W : square ? 25 : 50, height: row.H > 0 ? row.H : square ? 25 : 15 };
+        // Data Matrix of GS1 data with a GTIN is pdfme's; any other is a picture
+        if (symbology === "DATAMATRIX" && !/^\(01\)\d{8,14}/.test(text)) {
+          return { ...base, ...size, type: "image", content: matrixImage(text) };
+        }
+        const type = SYMBOLOGY_TO[symbology] || "code128";
         return {
           ...base,
-          type: "code128",
-          width: row.W > 0 ? row.W : 50,
-          height: row.H > 0 ? row.H : 15,
-          content: barcodeContent(resolved(row.TEXT, values)) || " ",
+          ...size,
+          type,
+          content: (type === "code128" ? barcodeContent(text) : text) || " ",
           backgroundColor: "#ffffff",
           barColor: toCss(row.COLOR, "#000000"),
           textColor: toCss(row.COLOR, "#000000"),
-          includetext: row.SIZE > 0,
+          includetext: type !== "qrcode" && type !== "gs1datamatrix" && row.SIZE > 0,
         };
+      }
 
       case "TABLE": {
         const columns = readColumns(row.COLUMNS);
@@ -335,12 +405,15 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     };
 
     const drawn = [];
-    readRows(rows).forEach((row, index) => {
+    const all = readRows(rows);
+    const tops = blockTops(all);
+    all.forEach((row, index) => {
       if (!drawable(row)) return;
       // a row without a name is called after its kind on the canvas
       const name = unique(row.NAME || `${row.TYPE} ${index + 1}`);
-      const schema = toSchema(row, String(index), name, page, lookup);
-      if (schema) drawn.push({ row, schema, named: row.NAME !== "" });
+      const offset = offsetOf(row, tops);
+      const schema = toSchema(row, String(index), name, page, lookup, offset);
+      if (schema) drawn.push({ row, schema, named: row.NAME !== "", offset });
     });
     return { page, drawn };
   }
@@ -368,6 +441,9 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     table: "TABLE",
     image: "IMAGE",
     code128: "BARCODE",
+    ean13: "BARCODE",
+    qrcode: "BARCODE",
+    gs1datamatrix: "BARCODE",
   };
 
   // What an element of the template says, as the fields of a row.
@@ -380,6 +456,8 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       Y: round(schema.position && schema.position.y),
       W: round(schema.width),
       H: round(schema.height),
+      ANGLE: turn(schema.rotate),
+      OPACITY: schema.opacity > 0 && schema.opacity < 1 ? round(schema.opacity) : 0,
     };
 
     switch (type) {
@@ -400,6 +478,7 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
         next.SIZE = round((Number(schema.borderWidth) || 0) / MM_PER_POINT);
         next.COLOR = fromCss(schema.borderColor);
         next.FILL = fromCss(schema.color);
+        next.RADIUS = round(schema.radius);
         break;
 
       case "IMAGE":
@@ -412,6 +491,7 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
         // goes back only when the user typed another one
         next.TEXT = String(schema.content ?? "");
         next.COLOR = fromCss(schema.barColor);
+        next.SYMBOLOGY = SYMBOLOGY_FROM[schema.type] || "";
         break;
 
       case "TABLE": {
@@ -481,6 +561,8 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       Object.keys(now).forEach((field) => {
         if (now[field] !== then[field]) next[field] = now[field];
       });
+      // an element of a block keeps its y from the top of the block
+      if (now.Y !== then.Y && entry.offset) next.Y = round(now.Y - entry.offset);
       // the columns are one field of the row, and still each of them keeps
       // what the user did not change - as long as they are the same columns
       if (now.COLUMNS !== then.COLUMNS) {
@@ -623,6 +705,9 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
           Box: lib.rectangle,
           Image: lib.image,
           Barcode: lib.barcodes.code128,
+          "EAN-13": lib.barcodes.ean13,
+          "QR code": lib.barcodes.qrcode,
+          "Data Matrix (GS1)": lib.barcodes.gs1datamatrix,
         },
         options: { lang: "en", zoomLevel: 1, sidebarOpen: false },
       });

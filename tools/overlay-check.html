@@ -333,6 +333,43 @@ async function pdfDesigner() {
   def.exit.call(control);
   await later(50);
   assert(drawn().length === 0 && control._designer === null, "PdfDesigner: exit( ) takes the canvas down");
+
+  // the symbologies, a block and a turned text: drawn by the library as a
+  // system serves it
+  rows = [
+    { ID: "EAN", TYPE: "BARCODE", NAME: "EAN", X: 20, Y: 20, W: 50, H: 20, TEXT: "4006381333931", SYMBOLOGY: "EAN13", SIZE: 8 },
+    { ID: "QR", TYPE: "BARCODE", NAME: "QR", X: 90, Y: 20, W: 25, H: 25, TEXT: "https://abap2ui5.github.io", SYMBOLOGY: "QR" },
+    { ID: "DM", TYPE: "BARCODE", NAME: "DM", X: 130, Y: 20, W: 25, H: 25, TEXT: "A-12-03", SYMBOLOGY: "DATAMATRIX" },
+    { ID: "ROW", TYPE: "REPEAT", NAME: "Row", X: 20, Y: 100, W: 170, H: 12, SOURCE: "T_ITEMS" },
+    { ID: "POS", TYPE: "TEXT", NAME: "Pos", X: 22, Y: 2, W: 30, H: 6, TEXT: "Pos", BLOCK: "ROW" },
+    { ID: "DRAFT", TYPE: "TEXT", NAME: "Draft", X: 40, Y: 200, W: 100, H: 20, TEXT: "DRAFT", SIZE: 40, ANGLE: 30, OPACITY: 0.3 },
+  ];
+  control._create(lib);
+  for (let i = 0; i < 100 && drawn().length < 6; i += 1) await later(50);
+  const symbols = drawn().map((node) => node.getAttribute("title")).sort().join(", ");
+  assert(symbols === "DM, Draft, EAN, Pos, QR, Row", "PdfDesigner: EAN-13, QR, Data Matrix, a block and its text (" + symbols + ")");
+  for (let i = 0; i < 40; i += 1) {
+    const done = ["EAN", "QR", "DM"].every((name) => {
+      const node = drawn().find((n) => n.getAttribute("title") === name);
+      return node && node.querySelector("img");
+    });
+    if (done) break;
+    await later(50);
+  }
+  const symbolImages = ["EAN", "QR", "DM"].map((name) => {
+    const node = drawn().find((n) => n.getAttribute("title") === name);
+    const img = node && node.querySelector("img");
+    return img ? String(img.getAttribute("src")).slice(0, 22) : "none";
+  });
+  assert(symbolImages.every((src) => src.startsWith("data:image/")),
+    "PdfDesigner: every symbol is a picture of bars (" + symbolImages.join(" ") + ")");
+  const dmImage = drawn().find((n) => n.getAttribute("title") === "DM").querySelector("img").getAttribute("src");
+  assert(dmImage.length > 300, "PdfDesigner: Data Matrix of plain text is encoded, not the grey box (" + dmImage.length + " characters)");
+  const posNode = control._designer.getTemplate().schemas[0].find((schema) => schema.name === "Pos");
+  assert(!!posNode && posNode.position.y === 102, "PdfDesigner: a text of a block is drawn inside it (" + (posNode && posNode.position.y) + ")");
+  const draftNode = control._designer.getTemplate().schemas[0].find((schema) => schema.name === "Draft");
+  assert(!!draftNode && draftNode.rotate === 330 && draftNode.opacity === 0.3, "PdfDesigner: turned and see-through");
+  def.exit.call(control);
 }
 
 // The script z2ui5_cl_cci_bundle=>get( `Util` ) answers with, loaded by a

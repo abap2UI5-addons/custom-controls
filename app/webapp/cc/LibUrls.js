@@ -107,7 +107,7 @@ sap.ui.define([], () => {
       "lib/canvas_gauges.js": "fe53e88c0e39a27d",
       "lib/gridstack_all.js": "93f03ec59c65a011",
       "lib/gridstack.css": "74efc82159c5e8d2",
-      "lib/pdfme.js": "cea53b60e356f4cd",
+      "lib/pdfme.js": "606bb2ec8da014fd",
       "lib/fontawesome.css": "66f6cf15f0de7cc1",
     },
   };
