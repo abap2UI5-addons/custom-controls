@@ -6,7 +6,7 @@
 //
 // Why sap.m.Input and not z2ui5.cc.InputExt of the abap2UI5 frontend: that
 // control adds one thing, the HTML inputmode as a property, and it lives in
-// the frontend's deferred custom-control bundle. A control of this BSP that
+// the frontend's deferred custom-control bundle. A control of this library that
 // extends it would depend on the frontend release installed next to it and
 // would fail on every system whose frontend has no InputExt yet. The
 // inputmode is re-implemented below the same way InputExt does it (written
@@ -81,7 +81,7 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
   const AWAIT_MS = 30000;
   const POLL_MS = 250;
 
-  // the shared helpers of this BSP - Util.isDestroyed probes the flag on a
+  // the shared helpers of this library - Util.isDestroyed probes the flag on a
   // release before isDestroyed( ) (1.93)
   const { logError, isDestroyed: destroyed } = Util;
 

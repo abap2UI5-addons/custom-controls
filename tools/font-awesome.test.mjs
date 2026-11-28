@@ -1,4 +1,5 @@
-// Tests for FontAwesome.js: which font directory the IconPool collections are
+// Tests for FontAwesome.js: that the icons which ship with the repository are
+// put into the IconPool, which font directory an app's own collections are
 // registered with, and when the stylesheet is skipped.
 //
 // The UI5 constructor runs init( ) first and applies the settings afterwards,
@@ -12,12 +13,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_URI = "https://cdn.example/fonts/";
+const CSS = "lib/fontawesome.css";
 
 function load() {
   const pool = new Map();
   const styles = [];
+  const icons = [];
   const IconPool = {
+    addIcon(name, collection, info) {
+      icons.push({ name, collection, ...info });
+    },
     registerFont(config) {
       // IconPool warns and keeps what is there
       if (!pool.has(config.collectionName)) pool.set(config.collectionName, config.fontURI);
@@ -66,7 +71,12 @@ function load() {
       return Promise.resolve();
     },
   };
-  const LibUrls = { fontAwesomeFontUri: DEFAULT_URI, fontAwesomeCss: "https://cdn.example/all.css" };
+  const LibUrls = { fontAwesomeCss: CSS };
+  const Icons = {
+    "fa-solid": { family: "fa-solid-900", icons: "heart:f004,home:f015,house:f015" },
+    "fa-regular": { family: "fa-regular-400", icons: "heart:f004" },
+    "fa-brands": { family: "fa-brands-400", icons: "github:f09b" },
+  };
 
   const source = readFileSync(join(ROOT, "app", "webapp", "cc", "FontAwesome.js"), "utf8");
   let FontAwesome;
@@ -78,6 +88,7 @@ function load() {
           "sap/ui/core/IconPool": IconPool,
           "z2ui5_cci/cc/Util": Util,
           "z2ui5_cci/cc/LibUrls": LibUrls,
+          "z2ui5_cci/cc/FontAwesomeIcons": Icons,
         };
         FontAwesome = factory(...names.map((name) => deps[name]));
       },
@@ -85,24 +96,69 @@ function load() {
   };
   // eslint-disable-next-line no-new-func
   new Function("sap", source)(sap);
-  return { FontAwesome, pool, styles };
+  return { FontAwesome, pool, styles, icons };
 }
 
-test("an app's fontUri is the one the collections are registered with", () => {
-  const { FontAwesome, pool } = load();
-  new FontAwesome({ fontUri: "/sap/bc/bsp/sap/zfonts/", collections: "fa-solid" });
-  assert.deepEqual([...pool.entries()], [["fa-solid", "/sap/bc/bsp/sap/zfonts/"]]);
-});
-
-test("without settings every collection is registered with the default", () => {
-  const { FontAwesome, pool } = load();
+test("without settings the icons that ship are put into the pool, each with the family of its collection", () => {
+  const { FontAwesome, pool, icons, styles } = load();
   new FontAwesome();
-  assert.equal(pool.size, 9);
-  assert.ok([...pool.values()].every((uri) => uri === DEFAULT_URI));
+  assert.deepEqual(
+    icons.map((icon) => `${icon.collection}/${icon.name} ${icon.fontFamily} ${icon.content}`),
+    [
+      "fa-solid/heart fa-solid-900 f004",
+      "fa-solid/home fa-solid-900 f015",
+      "fa-solid/house fa-solid-900 f015",
+      "fa-regular/heart fa-regular-400 f004",
+      "fa-brands/github fa-brands-400 f09b",
+    ],
+  );
+  // nothing is registered with a font directory...
+  assert.equal(pool.size, 0);
+  // ...the fonts are in the stylesheet, which is asked for at once
+  assert.deepEqual(styles, [CSS]);
 });
 
-test("a cssUrl of a single space skips the stylesheet", () => {
+test("a second control, and a re-render, add nothing twice", () => {
+  const { FontAwesome, icons } = load();
+  new FontAwesome().onAfterRendering();
+  new FontAwesome();
+  assert.equal(icons.length, 5);
+});
+
+test("collections narrows what is added", () => {
+  const { FontAwesome, icons } = load();
+  new FontAwesome({ collections: "fa-brands" });
+  assert.deepEqual(icons.map((icon) => icon.name), ["github"]);
+});
+
+test("a collection without a font here adds nothing and loads no stylesheet for it", () => {
+  const { FontAwesome, icons, styles } = load();
+  new FontAwesome({ collections: "fa-light", cssUrl: " " });
+  assert.deepEqual(icons, []);
+  assert.deepEqual(styles, []);
+});
+
+test("the fonts are loaded for the icons even when the class names are switched off", () => {
   const { FontAwesome, styles } = load();
   new FontAwesome({ cssUrl: " " }).onAfterRendering();
+  assert.deepEqual(styles, [CSS]);
+});
+
+test("an app's fontUri is the one the collections are registered with, and nothing built in is added", () => {
+  const { FontAwesome, pool, icons } = load();
+  new FontAwesome({ fontUri: "/sap/bc/bsp/sap/zfonts/", collections: "fa-solid" });
+  assert.deepEqual([...pool.entries()], [["fa-solid", "/sap/bc/bsp/sap/zfonts/"]]);
+  assert.deepEqual(icons, []);
+});
+
+test("an app's fontUri without collections registers all nine", () => {
+  const { FontAwesome, pool } = load();
+  new FontAwesome({ fontUri: "/fonts/" });
+  assert.equal(pool.size, 9);
+});
+
+test("with an app's fontUri a cssUrl of a single space skips the stylesheet", () => {
+  const { FontAwesome, styles } = load();
+  new FontAwesome({ fontUri: "/fonts/", cssUrl: " " }).onAfterRendering();
   assert.deepEqual(styles, []);
 });

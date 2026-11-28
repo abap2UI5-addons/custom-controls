@@ -24,9 +24,12 @@ does not bring along.
 
 ## Why
 
-The controls ship in their **own BSP** (`Z2UI5_CCI`), not inside the framework. Install this
-repository and the controls are there; nothing in abap2UI5 or in the frontend BSP
-has to change, and no pull request against the framework is needed to add one.
+The controls ship **outside the framework** and **entirely as ABAP**: the
+JavaScript of every control and every third-party library a control wraps are
+generated into ABAP classes, and the abap2UI5 core serves them through its one
+HTTP endpoint. Install this repository and the controls are there - no BSP
+application, no ICF node to activate, no CDN, and no pull request against the
+framework to add one.
 
 These controls replace the former repositories
 `abap2UI5-addons/js-libraries-obsolet` and
@@ -43,27 +46,37 @@ MessageManager as its own control `z2ui5.cc.MessageManager`).
 - Standard ABAP 7.50 or higher
 - NetWeaver 7.02 - 7.40: the branch `702`, downported automatically from
   `main` on every push - pull abap2UI5 from its `702` branch as well
-- ABAP Cloud: CI checks the classes against ABAP Cloud as well
-  (`.github/abaplint/abap_cloud.jsonc`), but the controls are served from the
-  classic BSP application `Z2UI5_CCI`, which the SAP BTP ABAP environment
-  cannot import - this repository needs a system with BSP (Standard ABAP)
-- [abap2UI5](https://github.com/abap2UI5/abap2UI5) with the reserved
-  resourceRoot `z2ui5_cci` in the frontend manifest (see
-  [Troubleshooting](#troubleshooting) if a control stays blank)
+- ABAP Cloud (SAP BTP ABAP environment, S/4HANA Cloud): supported - the
+  repository is classes only, and CI checks them against ABAP Cloud
+  (`.github/abaplint/abap_cloud.jsonc`)
+- [abap2UI5](https://github.com/abap2UI5/abap2UI5) in a version that serves
+  `?z2ui5-bundle=cci` from its endpoint and reserves the resource root
+  `z2ui5_cci` (see [Troubleshooting](#troubleshooting) if a control stays
+  blank)
 
 **Steps** - with [abapGit](https://abapgit.org), in this order:
 
 1. [abap2UI5](https://github.com/abap2UI5/abap2UI5)
-2. this repository - it brings the ABAP classes, the BSP application
-   `Z2UI5_CCI` and the two ICF nodes it is served from. Pick the branch:
+2. this repository - ABAP classes only. Pick the branch:
 
    | Branch | What it is | Install it when |
    |---|---|---|
-   | `main` | the sources, ABAP ≥ 7.50, libraries from jsDelivr | the default |
-   | `local` | the same, with every library vendored into the BSP | the browsers have no internet access |
+   | `main` | the sources, ABAP ≥ 7.50 | the default |
    | `702` | `main` downported to ABAP 7.02 | NetWeaver 7.02 - 7.40 |
 
-   `local` and `702` are generated from `main` by CI - see [Branches](#branches).
+   `702` is generated from `main` by CI - see [Branches](#branches).
+
+Nothing else: no ICF node, no BSP, no internet access for the browser. The
+package `src/01` is about 5 MB of generated classes (the libraries), so the
+first pull takes a moment.
+
+**Upgrading from an installation with the BSP `Z2UI5_CCI`** - the BSP
+application `Z2UI5_CCI` and its two ICF nodes (`z2ui5_cci` under
+`/sap/bc/ui5_ui5/sap/` and `/sap/bc/bsp/sap/`) are no longer part of the
+repository. Update abap2UI5 first, then pull; abapGit offers to delete the BSP
+and the nodes, or delete them by hand (SE80, SICF) - nothing loads from them
+any more. The branch `local` is gone as well: `main` is what `local` was, see
+[changelog.txt](changelog.txt).
 
 **Upgrading from a pull before 2026-11-26** - four classes were renamed so
 that every class name leaves room for a namespace rename (at most 25
@@ -79,8 +92,7 @@ or ADT), see [changelog.txt](changelog.txt):
 | `z2ui5_cl_cci_signature_pad` | `z2ui5_cl_cci_signature` |
 
 **Start** - **`?app_start=z2ui5_cl_cci_sample_00`** — the overview app lists every
-control and opens its sample. If it says `ICF Node NOT found!`, activate the
-node `z2ui5_cci` in transaction `SICF`.
+control and opens its sample.
 
 ## Usage
 
@@ -306,18 +318,12 @@ Two things the page has to allow:
   JavaScript `eval` stays blocked. abap2UI5's default policy carries it from
   [abap2UI5/abap2UI5#2810](https://github.com/abap2UI5/abap2UI5/pull/2810) on;
   an older installation, or an exit that writes its own policy, adds it.
-  Without it the dialog says so. On `main` the reader also comes from
-  jsDelivr, so that host goes into `script-src` and `connect-src` as well; the
-  `local` branch needs neither:
+  Without it the dialog says so. The reader and its WebAssembly module ship
+  with this repository and come from the abap2UI5 endpoint - no other host has
+  to be allowed:
 
 ```abap
 METHOD z2ui5_if_ui5_exit~set_config_http_get.
-
-    " main branch: the reader and its module come from jsDelivr
-    REPLACE `script-src 'self'` IN cs_config-content_security_policy
-       WITH `script-src 'self' cdn.jsdelivr.net`.
-    REPLACE `connect-src 'self'` IN cs_config-content_security_policy
-       WITH `connect-src 'self' cdn.jsdelivr.net`.
 
     " an abap2UI5 whose default does not carry it yet
     IF cs_config-content_security_policy NS `'wasm-unsafe-eval'`.
@@ -368,9 +374,15 @@ value it has not had yet in that browser tab.
 
 One element in the view and Font Awesome is available two ways: as UI5 icons
 (`sap-icon://fa-solid/heart` in any icon property) and as its own CSS classes
-(`class="fa-brands fa-github"`). `fonturi` points at a directory holding the font
-*and* the metadata JSON the UI5 IconPool needs. `cssurl =
-z2ui5_cl_cci_font_awesome=>c_no_css` loads no stylesheet.
+(`class="fa-brands fa-github"`). Both work out of the box for the collections
+of Font Awesome Free - `fa-solid`, `fa-regular`, `fa-brands`: the fonts and
+the table of the icons ship with this repository (see
+[Third-party libraries](#third-party-libraries)), an icon answers to its name
+and to its aliases (`house`, `home`). Fonts of your own - Font Awesome Pro,
+another version - come from `fonturi`: a directory holding `<family>.woff2`
+and the metadata JSON `<family>.json`; then nothing built in is registered.
+`cssurl = z2ui5_cl_cci_font_awesome=>c_no_css` skips the class names (the
+fonts of the built-in icons are still loaded - they are in the stylesheet).
 
 <img width="1248" height="507" alt="The FontAwesome sample" src="https://github.com/user-attachments/assets/1545f3d3-0c26-4797-aba9-d1a1de108d4c" />
 
@@ -484,9 +496,8 @@ actually edits it.
 - **Theme.** The editor, its toolbar and its pop-ups take their colours and
   font from the UI5 theme — Horizon, its dark variant and the high-contrast
   themes.
-- **CSP.** On `main`, SunEditor and its stylesheet come from jsDelivr, so the
-  policy has to allow `cdn.jsdelivr.net` in `script-src` and `style-src`. The
-  `local` branch needs neither, and nothing needs `'unsafe-eval'`.
+- **CSP.** SunEditor and its stylesheet come from the abap2UI5 endpoint, so
+  the policy needs no further host, and nothing needs `'unsafe-eval'`.
 
 <img width="1250" height="730" alt="The RichTextEditor sample" src="img/rich-text-editor.png" />
 
@@ -664,7 +675,7 @@ control turns its field names into camelCase — whose fields win over the
 parameters above. An option that defaults to true is switched off by a string
 field set to `false`. canvas-gauges is small, has no dependencies and
 is no longer developed: the version is pinned like every other library here,
-and the `local` branch carries it in the BSP.
+and it ships with the repository.
 
 <img width="1250" height="450" alt="The Gauge sample" src="img/gauge.png" />
 
@@ -826,119 +837,126 @@ ScanInput are self-contained, ExportSpreadsheet and CodeEditor use libraries
 the UI5 distribution already carries, and ImageMapster and FloorPlan draw their
 own SVG.
 
-Where it loads it from is what separates the two branches: on `main` from
-jsDelivr, on `local` from this BSP. Nothing in the repository spells a URL out
-— `tools/libs.json` names the npm package and `tools/vendor.mjs` generates
-`app/webapp/cc/LibUrls.js` from it and from the version in `package.json`, in
-one shape or the other. So the version a browser downloads is the version this
-repository was tested against, and a version bump is an edit to `package.json`
-plus `npm run vendor`, never a hand-written URL.
+**Everything ships with the repository.** Each library is generated into an
+ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 4.6 MB of
+text in all - 1.25 MB of it the barcode reader's WebAssembly module, 1.1 MB
+bwip-js, 0.85 MB SunEditor) and served by the abap2UI5 endpoint:
 
-On `main` every CDN file is also pinned by content: `LibUrls.js` carries a
-Subresource Integrity hash (sha384) per URL, computed from the npm package, and
-the controls load the file with `integrity` and `crossorigin="anonymous"` — a
-browser refuses a CDN copy whose bytes differ. CI fails when a hash is stale
-(the `vendor` job and `tools/sri.test.mjs`). A `liburl`/`cssurl` you set
-yourself loads without a hash. The one URL that cannot carry one is the Font
-Awesome IconPool directory (fonts through CSS, metadata through XHR): it points
-at a GitHub repository on jsDelivr and is pinned to a commit instead.
-
-A single library can still be redirected per control, on either branch, with the
-`liburl` / `cssurl` property:
-
-```abap
-z2ui5_cl_cci_chartjs=>render( view = page config = … liburl = `/sap/bc/ui5_ui5/sap/z2ui5_cci/lib/chart.umd.js` ).
+```
+<endpoint>?z2ui5-bundle=cci&z2ui5-name=lib/chart.umd.js&z2ui5-version=<hash>
 ```
 
-## Branches
+The browser never leaves the SAP system, the Content-Security-Policy needs no
+third-party host, and one destination is enough behind SAP Build Work Zone or
+any other proxy. Nothing in the repository spells a URL out:
+`tools/libs.json` names the npm package, `tools/vendor.mjs` reads the file
+from `node_modules` in the version of `package.json`, and the generated
+`app/webapp/cc/LibUrls.js` holds, per library, the name it is served under
+and the hash of its text. `Util.loadScript`/`loadStyle` turn a name into the
+URL above - the address the controls themselves were loaded from, with those
+three parameters set and every other one (`sap-client`, a proxy's own) kept.
+The hash makes the URL immutable, so the core answers it with a far-future
+cache lifetime, and a new library version is a new URL. A version bump is an
+edit to `package.json` plus `npm run build`.
 
-`main` is where development happens; `local` is **generated from it on every
-push** and force-pushed by CI. Never develop on it — a commit made there is gone
-with the next run. Install it with abapGit exactly like `main` (the table is
-under [Installation](#installation)).
+A single library can still be redirected per control with the `liburl` /
+`cssurl` property - anything that is not one of the names in `LibUrls.js` is
+loaded as the URL it is:
 
-`702` is generated the same way: `ci-702` downports `main` to ABAP 7.02
-(`npm run auto_downport`) on every push, force-pushes the result and lints
-it. It carries the jsDelivr libraries of `main`.
+```abap
+z2ui5_cl_cci_chartjs=>render( view = page config = … liburl = `https://my.host/libs/chart.umd.js` ).
+```
 
-`npm run build:local` copies every library out of `node_modules` into
-`app/webapp/lib/` and regenerates the BSP, which grows to about 6 MB — 1.3 MB of
-it the barcode reader's WebAssembly module, 1.1 MB SunEditor with its 24
-languages. The
-files are the upstream ones byte-for-byte, with two exceptions. The first is
-that **lines are wrapped**. A BSP page is stored as 255-character lines, so a minified bundle
-would be chopped at character 256 — in the middle of an identifier as often as
-not — and the file the system serves back would no longer be the file that went
-in. `tools/wrap-lines.mjs` inserts newlines only where the JavaScript and CSS
-grammars treat them as whitespace, and `npm test` proves it by re-parsing every
-vendored library and comparing its syntax tree against the original's. A string
-or the text of an untagged template literal that does not fit is continued with
-a backslash, which leaves its value alone; an unquoted CSS `url(...)` that does
-not fit — SunEditor inlines its cursors that way — is put in quotes first, which
-CSS reads as the same value.
+What happens to a library on its way into a class:
 
-The second is that the trailing `//# sourceMappingURL=` comment is removed. The
-`.map` files are developer tooling and are not vendored, so the pointer would
-only make a browser with devtools open request a page the BSP does not have —
-and a 404 next to a custom control is exactly the symptom someone loses an
-afternoon to. Nothing else in the branch reaches outside the SAP system: the
-libraries carry no absolute URL they load from (the http links in them are
-banner comments and marked's autolink prefix), the stylesheets have no
-`@import` and no `url()` other than inlined fonts and images, and none of them
-opens an XHR, a `fetch` or a script tag of its own — with two exceptions that
-are never taken. zxing-wasm's reader would fetch its WebAssembly module from
-jsDelivr, but BarcodeScanner hands it the module as bytes instead. SunEditor
-carries the endpoints of its embed and video plugins and an XHR for uploads,
-but RichTextEditor registers neither plugin and sets no upload URL — an image
-goes into the text as a data URI.
+- **JavaScript is reprinted** (terser, no compress, no mangle): comments and
+  layout go, every character outside 7-bit ASCII becomes an escape, nothing
+  else changes - the generator parses the print a second time and compares the
+  two programs. The licence banners go with the comments; the licence texts
+  are in [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt), and the header
+  of every generated class names its package, version and licence.
+- **Stylesheets are the published files**, with a character outside 7-bit
+  ASCII written as a CSS escape and the source-map comment removed. A
+  stylesheet that would request anything - a relative `url( )`, an `@import` -
+  is refused by the generator: served by the endpoint, it would resolve
+  against the endpoint.
+- **The WebAssembly module of the barcode reader** is the one binary among the
+  libraries, and a class holds text. So it travels the way Font Awesome's
+  fonts do, as base64 inside a text: `lib/zxing_reader_wasm.js`, written by
+  `tools/embed-wasm.mjs`, registers it for the control, which decodes it -
+  nothing is fetched at run time. `npm test` decodes it back and compares it
+  with the original byte for byte.
+- **A text becomes string literals** of at most 200 characters, joined in
+  methods of at most 2000 lines; a library too large for one class continues
+  in a second (`z2ui5_cl_cci_lib_bwip`, `..._bwip_2`). `npm test` reads every
+  generated class back and compares it with the text that went in.
 
-That module is the one binary among the libraries, and a BSP page is a text
-object. So it travels the way Font Awesome's fonts do, as base64 inside a text
-file: `lib/zxing_reader_wasm.js`, written by `tools/embed-wasm.mjs`, registers
-it for the control, which decodes it — nothing is fetched at run time. `npm
-test` decodes it back and compares it with the original byte for byte.
+Nothing else reaches outside the SAP system: the libraries carry no absolute
+URL they load from, and none of them opens an XHR, a `fetch` or a script tag
+of its own - with two exceptions that are never taken. zxing-wasm's reader
+would fetch its WebAssembly module from jsDelivr, but BarcodeScanner hands it
+the module as bytes instead. SunEditor carries the endpoints of its embed and
+video plugins and an XHR for uploads, but RichTextEditor registers neither
+plugin and sets no upload URL - an image goes into the text as a data URI.
 
 **UI5 itself is a separate question and lives outside this repository.**
 abap2UI5 bootstraps from `https://sdk.openui5.org/...` unless told otherwise,
-so an offline system also has to point `cs_config-src` at a local
-distribution — see `z2ui5_cl_ui5_user_exit` in the framework. That is what serves
-`sap.ui.export` and `sap.ui.codeeditor` too.
+so a system without internet access also has to point `cs_config-src` at a
+local distribution - see `z2ui5_cl_ui5_user_exit` in the framework. That is
+what serves `sap.ui.export` and `sap.ui.codeeditor` too.
 
-Two consequences worth knowing before installing it:
+One consequence worth knowing:
 
-- **Font Awesome's CSS classes work, its UI5 IconPool collections do not.** The
-  stylesheet carries the webfonts inline as base64, so `class="fa-solid
-  fa-heart"` renders offline. `sap-icon://fa-solid/heart` needs the fonts as
-  real files in a directory, plus the metadata JSON that maps icon names to code
-  points — and a BSP page is a text object, so neither can ship here. Put that
-  bundle in a MIME repository or a BSP of your own and pass the directory as
-  `fonturi` to switch the IconPool half back on.
-- **ExportSpreadsheet and CodeEditor were never affected**, and still are not:
-  both use libraries out of the UI5 distribution rather than a CDN.
+- **Font Awesome travels in one stylesheet, fonts included - twice.** The
+  endpoint serves text, so the webfonts are base64 data URIs inside
+  `lib/fontawesome.css`: once under Font Awesome's own families, for
+  `class="fa-solid fa-heart"`, and once under a family per collection
+  (`fa-solid-900`, ...), for `sap-icon://fa-solid/heart` - UI5 draws an icon
+  by font family alone, and Font Awesome tells solid from regular by weight.
+  About 0.8 MB, fetched once and kept. The icons themselves are put into the
+  IconPool from a table generated out of the package's metadata
+  (`app/webapp/cc/FontAwesomeIcons.js`); nothing is read from a font
+  directory unless an app passes `fonturi`.
 
+## Branches
+
+`main` is where development happens. `702` is **generated from it on every
+push**: `ci-702` downports `main` to ABAP 7.02 (`npm run auto_downport`),
+force-pushes the result and lints it. Never develop on it - a commit made there
+is gone with the next run. Install it with abapGit exactly like `main` (the
+table is under [Installation](#installation)).
+
+The branch `local` - the libraries vendored into the BSP - is obsolete:
+`main` ships every library itself.
 
 ## Troubleshooting
 
 | Symptom | Cause |
 |---|---|
-| `ICF Node NOT found!` | the SICF nodes were not activated — activate `z2ui5_cci` in transaction `SICF` |
-| control stays blank, 404 on `cc/<Name>.js` | check `/sap/bc/ui5_ui5/sap/z2ui5_cci/cc/SignaturePad.js` returns JavaScript |
-| control stays blank, request goes to `resources/…` | your abap2UI5 frontend predates the reserved resourceRoot `z2ui5_cci`; update it |
+| control stays blank, a request for `…/z2ui5_cci/cc/<Name>.js` or `resources/…` fails | abap2UI5 is older than this repository needs: it does not load the controls through `?z2ui5-bundle=cci` yet - update it |
+| `?z2ui5-bundle=cci&z2ui5-name=…` answers 404 | the class `z2ui5_cl_cci_bundle` is missing or inactive (pull again, activate), or the name is unknown: control names are case-sensitive (`ChartJs`), a library is `lib/<file>` |
+| the control is there, its library is not (console: `could not load …z2ui5-name=lib%2F…`) | open that URL: 404 means the installed `src/01` is incomplete or older than the control modules - pull and activate the whole package |
+| console: `the address of the abap2UI5 endpoint is not known` | the control modules were loaded some other way than through the endpoint (a copy of `cc/` served as files) - the libraries are found relative to the script the core answers with |
 
-In the browser console, `sap.ui.require.toUrl("z2ui5_cci/cc/SignaturePad.js")`
-must return the BSP path. That separates a BSP problem from a frontend problem,
-which look identical from inside the app.
+In the browser, `<endpoint>?z2ui5-bundle=cci&z2ui5-name=SignaturePad` must
+answer with JavaScript - one script that preloads `z2ui5_cci/cc/SignaturePad`
+and the modules it depends on - and
+`<endpoint>?z2ui5-bundle=cci&z2ui5-name=lib/purify.js` with the library. That
+separates a problem of this repository from a frontend problem, which look
+identical from inside the app.
 
 ## Adding your own control
 
 1. write `app/webapp/cc/<Name>.js`, extending `sap.ui.core.Control` under
    `z2ui5_cci.cc.<Name>`, with no dependency on `z2ui5/…` modules
 2. wraps a third-party library? add it to `package.json` with an exact version
-   and to `tools/libs.json`, then `npm run vendor` — the control reads its URL
-   from `z2ui5_cci/cc/LibUrls`, never from a literal, so it works on `main` and
-   on `local` without a second code path. A WebAssembly module the library
-   compiles gets an entry of `"kind": "wasm"` of its own (see `zxingWasmBinary`)
-3. run `npm run app2bsp` — regenerates the BSP artefacts under `src/01`
+   and to `tools/libs.json` (with a short `id` - it names the generated
+   class) - the control reads the library's name from `z2ui5_cci/cc/LibUrls`
+   and loads it with `Util.loadScript`/`loadStyle`, never from a literal URL.
+   A WebAssembly module the library compiles gets an entry of
+   `"kind": "wasm"` of its own (see `zxingWasmBinary`)
+3. run `npm run build` - regenerates `LibUrls.js`, the licence file and the
+   classes under `src/01`
 4. add a builder class `z2ui5_cl_cci_<name>` next to the others; its
    `render( )` hands the parameters to `z2ui5_cl_cci=>tag( )` as `key=value`
    strings, which drops the empty ones (`z2ui5_cl_cci=>ele( )` for a control
@@ -947,10 +965,11 @@ which look identical from inside the app.
    app with `z2ui5_cl_ui5_view_builder=>escape_literal( )`
 5. add a sample and a row in `z2ui5_cl_cci_sample_00=>model_init( )`
 
-File names under `app/webapp` become BSP page names and SAP validates them: at
-most one directory level, and letters, digits, `_` and `.` only. `app2bsp`
-refuses anything else — otherwise you find out on import, as
-`CREATE_NEW_PAGE sy-subrc=2 (invalid_name)`.
+A module under `app/webapp/cc` is exactly one `sap.ui.define([...], ...)`
+call in a file named with letters and digits; the modules of this library it
+depends on are read from the source, and the system serves them along. A
+library file is served as `lib/<target>`, a name of letters, digits, `_` and
+`.` that ends in `.js` or `.css` - the generator refuses anything else.
 
 ## Layout
 
@@ -959,26 +978,27 @@ refuses anything else — otherwise you find out on import, as
 | `app/webapp/cc/*.js` | the controls — plain UI5, the single source of truth |
 | `app/webapp/cc/MapShapes.js` | the image-map geometry, split out so it can be unit-tested |
 | `app/webapp/cc/BarcodeCollector.js` | what BarcodeScanner keeps between frames, split out likewise |
-| `app/webapp/cc/LibUrls.js` | **generated**: where each control loads its library from |
-| `app/webapp/lib/` | **generated, `local` branch only**: the vendored libraries |
-| `tools/libs.json` | the third-party libraries — npm package, file, CDN URL |
-| `tools/vendor.mjs` | writes `LibUrls.js`, and `app/webapp/lib/` with `--local` |
-| `tools/wrap-lines.mjs` | breaks a library into lines a BSP page can carry |
-| `tools/embed-wasm.mjs` | carries a WebAssembly module as base64 inside a script, for the local build |
-| `tools/*.test.mjs` | unit tests — here, not under `app/`, where they would become BSP pages |
-| `tools/app2bsp.mjs` | generates the abapGit BSP artefacts from `app/webapp` |
+| `app/webapp/cc/LibUrls.js` | **generated**: the name and the hash of every library |
+| `app/webapp/cc/FontAwesomeIcons.js` | **generated**: the icons of Font Awesome Free and their code points, per IconPool collection |
+| `tools/libs.json` | the third-party libraries — npm package, file, served name, class id |
+| `tools/vendor.mjs` | reads the libraries from `node_modules`; writes `LibUrls.js` and the licence file |
+| `tools/app2abap.mjs` | generates the classes under `src/01` |
+| `tools/abap-text.mjs`, `tools/print.mjs` | a text as ABAP string literals; the terser print |
+| `tools/embed-wasm.mjs` | carries a WebAssembly module as base64 inside a script |
+| `tools/*.test.mjs` | unit tests — here, not under `app/`, where they would be generated into ABAP |
+| `LICENSES-THIRD-PARTY.txt` | **generated**: the licence texts of the libraries |
 | `src/z2ui5_cl_cci*.clas.abap` | the library and one view builder per control |
 | `src/00/` | the overview app and the samples |
-| `src/01/` | **generated**: the `Z2UI5_CCI` BSP and its ICF nodes |
+| `src/01/` | **generated**: `z2ui5_cl_cci_bundle` (what the core calls), the control modules, one class per library |
 
 Every ABAP object of this repository lives in the `z2ui5_xx_cci` namespace
 (`z2ui5_cl_cci`, `z2ui5_cl_cci_<control>`, `z2ui5_cl_cci_sample_NN`) — the same
 one-token repository prefix the samples repository uses with `z2ui5_xx_smp`.
 The frontend carries the same token: `z2ui5_cci` is the resourceRoot the
-abap2UI5 frontend reserves in its `manifest.json`, the BSP `Z2UI5_CCI` and the
-UI5 module namespace `z2ui5_cci.cc`. It needs an abap2UI5 that reserves that
-root; frontends predating the rename reserve `z2ui5ccc` (and older ones
-`z2ui5cc`) and cannot resolve the controls.
+abap2UI5 frontend reserves, the bundle name in `?z2ui5-bundle=cci` and the UI5
+module namespace `z2ui5_cci.cc`. It needs an abap2UI5 that serves that
+bundle; older ones looked for a BSP `Z2UI5_CCI` and cannot resolve the
+controls.
 
 ## Building something only your company needs?
 
@@ -986,9 +1006,9 @@ This repository is for controls worth sharing. For a customer's **own**
 frontend artefacts — an in-house reuse library, a corporate icon font, company
 CSS — use
 [abap2UI5-addons/custom-controls-customer](https://github.com/abap2UI5-addons/custom-controls-customer).
-It is the same mechanism under a second reserved resourceRoot (`z2ui5_ccc`
-instead of `z2ui5_cci`), so the two can be installed side by side and neither
-needs a change to abap2UI5.
+It has a reserved resourceRoot of its own (`z2ui5_ccc` instead of
+`z2ui5_cci`) and still ships as a BSP application, so the two can be installed
+side by side and neither needs a change to abap2UI5.
 
 ## Development
 
@@ -1000,9 +1020,9 @@ npm run check
 ```
 
 CI runs abaplint against the abap2UI5 framework in both syntax versions,
-syntax-checks every control, runs the line-wrapper tests, builds the `local`
-variant, and fails if any generated artefact — the BSP under `src/01` or
-`LibUrls.js` — has drifted from its source.
+syntax-checks every control, runs the Node tests and the browser check, and
+fails if any generated artefact — the classes under `src/01`, `LibUrls.js`,
+the licence file — has drifted from its source (`npm run build`).
 
 ## Contributing
 

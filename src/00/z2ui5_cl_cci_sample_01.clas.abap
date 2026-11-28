@@ -7,7 +7,7 @@
 "! see below the pad is proof that the drawing really arrived in the backend.
 "!
 "! Ported from the abap2UI5 framework branch for issue #1257; the control now
-"! ships from this repository's BSP instead of from the framework.
+"! ships with this repository instead of with the framework.
 CLASS z2ui5_cl_cci_sample_01 DEFINITION
   PUBLIC
   FINAL

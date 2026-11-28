@@ -9,15 +9,23 @@
 // bitmap) and the RichTextEditor's code view against SunEditor from
 // node_modules (an edit there reaches the model).
 //
+// And it loads the script the abap2UI5 core serves for a control list - the
+// generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
+// build/check/cci.js here - by a script tag: the modules arrive as preload
+// entries, Origin is the address of that tag, and a library name becomes
+// that address with z2ui5-bundle, z2ui5-name and z2ui5-version.
+//
 // No npm package involved. Chromium is looked up in the usual places, and when
 // there is none the check reports that and exits 0 - a developer without a
 // browser should not be blocked, and CI has one.
 //
 // Run: npm run check:browser
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { controlModules, controlScript } from "./app2abap.mjs";
+import { loadConfig } from "./vendor.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PAGE = join(ROOT, "tools", "overlay-check.html");
@@ -53,6 +61,11 @@ if (!chromium) {
 }
 
 console.log(`overlay-check: ${chromium}`);
+
+// the served script, for the page to load
+const root = loadConfig().resourceRoot;
+mkdirSync(join(ROOT, "build", "check"), { recursive: true });
+writeFileSync(join(ROOT, "build", "check", "cci.js"), controlScript("Util", controlModules(undefined, root), root), "utf8");
 
 const dom = execFileSync(
   chromium,

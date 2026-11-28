@@ -10,10 +10,10 @@
 // Ported from the abap2UI5 framework branch (app/webapp/cc/SignaturePad.js).
 // The only change of substance: the dependency on z2ui5/core/Lib is gone. That
 // module is frontend-internal and not part of the public contract, so a
-// control shipped from its own BSP must not reach into it - a refactor there
+// control shipped outside the framework must not reach into it - a refactor there
 // would break this control silently. The helpers it used (isDestroyed,
 // logError) and the px rule for width/height come from z2ui5_cci/cc/Util, the
-// helper module of this BSP.
+// helper module of this library.
 sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util"], (Control, Util) => {
   "use strict";
 

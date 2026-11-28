@@ -1,110 +1,64 @@
-// Produces the library URLs the controls load - in one of two shapes.
+// The third-party libraries the controls load, as the texts the system serves.
 //
-//   npm run vendor          the CDN build (this is what `main` carries).
-//                           app/webapp/lib/ is removed and every control loads
-//                           its library from jsDelivr on first use.
+// Every library in tools/libs.json is read out of node_modules and turned
+// into the exact text an ABAP class under src/01 hands back
+// (tools/app2abap.mjs writes those classes) and the abap2UI5 core serves as
 //
-//   npm run vendor:local    the local build (this is what the `local` branch
-//                           carries). Every library is copied out of
-//                           node_modules into app/webapp/lib/, so the BSP ships
-//                           it and the browser never leaves the SAP system.
+//   <endpoint>?z2ui5-bundle=cci&z2ui5-name=lib/<target>&z2ui5-version=<hash>
 //
-// Both builds write app/webapp/cc/LibUrls.js - a generated module the controls
-// take their default URLs from. Nothing else in the repository names a library
-// URL, so the two builds cannot drift apart, and bumping a version is a change
-// to package.json plus a re-run of this script.
+// Nothing is loaded from a CDN: a browser that reaches the abap2UI5 endpoint
+// has every library.
 //
-// The vendored files are copied byte-for-byte, with two exceptions: line
-// breaks, and the source-map comment. A BSP page is stored as 255-character
-// lines, so anything longer is wrapped by tools/wrap-lines.mjs, which only
-// inserts newlines the JavaScript and CSS grammars treat as whitespace - see
-// that file for why that is safe and why reformatting with Prettier is not an
-// option. The source-map pointer goes because the .map file is not vendored
-// (stripSourceMap below).
+//   npm run vendor    writes the two files that follow from the libraries
+//                     and are not ABAP:
+//                       app/webapp/cc/LibUrls.js   the name lib/<target> of
+//                                                  every library and the hash
+//                                                  of its text
+//                       LICENSES-THIRD-PARTY.txt   the licence texts
+//   npm run build     this, then npm run app2abap
 //
-// An entry of kind "wasm" is a WebAssembly module, a binary a BSP page cannot
-// carry. It is vendored as a script holding the module as base64 - see
-// tools/embed-wasm.mjs. On the CDN build its URL points at the .wasm itself.
+// What happens to a file on its way:
 //
-// The CDN build also pins every file by content: LibUrls.js carries a
-// Subresource Integrity hash (sha384) per URL, computed here from the file in
-// node_modules - jsDelivr's /npm/ endpoint serves the published package
-// unchanged, so it is the hash of the very bytes the CDN answers with.
-// Util.loadScript/loadStyle put it on the <script>/<link> as `integrity` with
-// crossorigin="anonymous", and a browser refuses a CDN copy that differs. The
-// hashes are regenerated with the URLs, so the `vendor` CI job (regenerate,
-// then git diff) fails a version bump that did not re-run this script, and
-// tools/sri.test.mjs recomputes them on every `npm test`.
+//   .js    a terser print (tools/print.mjs): comments and layout go, every
+//          character outside 7-bit ASCII becomes an escape, nothing else
+//          changes - proven by a second parse. The source-map pointer goes
+//          with the comments; the .map is not shipped.
+//   .css   the source-map comment is removed and a character outside 7-bit
+//          ASCII becomes a CSS escape; the rest is the published file. Font
+//          Awesome's stylesheet carries its webfonts inline (below).
+//   wasm   a WebAssembly module, shipped as a script that holds it as base64
+//          (tools/embed-wasm.mjs) - an ABAP class holds text.
 //
-// Only the Font Awesome IconPool directory (fontAwesome.cdnFontUri) cannot
-// carry a hash: the IconPool loads the fonts through CSS @font-face and the
-// metadata through XHR, neither of which takes one. It is pinned to a commit
-// instead - assertPinned( ) refuses a GitHub URL on jsDelivr without one.
-//
-// Run `npm run app2bsp` afterwards - this script writes app/webapp, the BSP
-// artefacts under src/01 are generated from it.
-import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+// A stylesheet that would request anything - a relative url( ), an @import -
+// is refused: served by the endpoint, a relative URL would resolve against
+// the endpoint.
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { embedWasm } from "./embed-wasm.mjs";
-import { wrapCss, wrapJs, wrapText, overlongLines, DEFAULT_MAX } from "./wrap-lines.mjs";
+import { firstUnsupported } from "./abap-text.mjs";
+import { asciiCss, externalCssUrls, hashOf, printJs } from "./print.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const WEBAPP = join(ROOT, "app", "webapp");
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE_MODULES = join(ROOT, "node_modules");
+export const LIB_URLS = join(ROOT, "app", "webapp", "cc", "LibUrls.js");
+export const FONT_AWESOME_ICONS = join(ROOT, "app", "webapp", "cc", "FontAwesomeIcons.js");
+export const LICENSES = join(ROOT, "LICENSES-THIRD-PARTY.txt");
 
-const config = JSON.parse(readFileSync(join(ROOT, "tools", "libs.json"), "utf8"));
-const LIB_DIR = join(WEBAPP, config.libDir);
-const LIB_URLS = join(WEBAPP, "cc", "LibUrls.js");
+// the directory part of the name a library is served under
+export const LIB_PREFIX = "lib/";
 
-const local = process.argv.includes("--local");
+export const loadConfig = () =>
+  JSON.parse(readFileSync(join(ROOT, "tools", "libs.json"), "utf8"));
 
-const packageVersion = (name) =>
-  JSON.parse(readFileSync(join(NODE_MODULES, name, "package.json"), "utf8")).version;
+const packageJson = (name) =>
+  JSON.parse(readFileSync(join(NODE_MODULES, name, "package.json"), "utf8"));
 
-const read = (pkg, file) => readFileSync(join(NODE_MODULES, pkg, file), "utf8");
-
-// The value of an `integrity` attribute for the published file.
-const sriHash = (bytes) => `sha384-${createHash("sha384").update(bytes).digest("base64")}`;
-
-// A CDN URL has to name an immutable version: an npm package at an exact
-// version, or a GitHub repository at a full commit sha. A branch or tag on
-// GitHub can move, and the files behind the URL with it.
-function assertPinned(url, what) {
-  const gh = /^https:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+(@[^/]*)?\//.exec(url);
-  if (gh && !/^@[0-9a-f]{40}$/.test(gh[1] || "")) {
-    throw new Error(`${what}: ${url} is not pinned to a commit - use .../gh/<user>/<repo>@<40-hex sha>/...`);
-  }
-  if (/\/npm\//.test(url) && !/@\d+\.\d+\.\d+/.test(url)) {
-    throw new Error(`${what}: ${url} names no exact npm version`);
-  }
-}
-
-// Removes the trailing source-map pointer.
-//
-// Most dist builds end in `//# sourceMappingURL=chart.umd.js.map`. The .map
-// file is not vendored - it is developer tooling, it doubles the size of some
-// of these libraries, and it is not what an offline installation is for. Left
-// in, the comment makes any browser with devtools open request a page the BSP
-// does not have, and a 404 next to a custom control is exactly the symptom
-// someone would spend an afternoon on. Dropping the pointer costs nothing:
-// without a map the debugger simply shows the shipped file.
-//
-// Only a line that *starts* with the comment is removed, so a library that
-// merely mentions the string inside a literal is left alone.
+// Removes the trailing source-map pointer of a stylesheet - the .map file is
+// not shipped, and with the comment left in any browser with devtools open
+// would request it from the endpoint.
 const stripSourceMap = (text) =>
-  text
-    .replace(/^[ \t]*\/\/# sourceMappingURL=.*$/gm, "")
-    .replace(/^[ \t]*\/\*# sourceMappingURL=.*\*\/[ \t]*$/gm, "")
-    .replace(/\n{3,}$/, "\n");
+  text.replace(/^[ \t]*\/\*# sourceMappingURL=.*\*\/[ \t]*$/gm, "").replace(/\n{2,}$/, "\n");
 
 // ---------------------------------------------------------------------------
 // Font Awesome
@@ -112,13 +66,23 @@ const stripSourceMap = (text) =>
 
 // Rewrites Font Awesome's stylesheet so it carries its webfonts inline.
 //
-// Upstream every @font-face points at ../webfonts/<family>.woff2, a binary file
-// next to the CSS. A BSP page is a text object and cannot carry one, so the
-// font travels as a base64 data URI inside the stylesheet instead - which is
-// also why the v4/v5 alias families are dropped: each of them would repeat the
-// whole font, and nothing in this repository uses those class names.
-function inlineFontAwesome(source, pkg) {
-  const keep = new Set(config.fontAwesome.families);
+// Upstream every @font-face points at ../webfonts/<family>.woff2, a binary
+// file next to the CSS. The core serves text, so the font travels as a base64
+// data URI inside the stylesheet instead - which is also why the v4/v5 alias
+// families are dropped: each of them would repeat the whole font, and nothing
+// in this repository uses those class names.
+//
+// Behind them the same fonts once more, each under a family of its own named
+// after its file (fa-solid-900, fa-regular-400, fa-brands-400): what the UI5
+// IconPool draws an icon with. UI5 renders an icon by font-family alone, at
+// the normal weight, and Font Awesome keeps solid and regular in ONE family
+// told apart by weight - so `sap-icon://fa-solid/heart` would be drawn with
+// the regular font, which does not have most of the glyphs. A family per
+// collection, declared at the normal weight, is what FontAwesome.js names in
+// IconPool.addIcon. The price is the base64 fonts twice in one stylesheet,
+// which the browser keeps for good.
+function inlineFontAwesome(source, pkg, families, log) {
+  const keep = new Set(families);
   const inlined = new Map();
 
   const dataUri = (file) => {
@@ -139,82 +103,206 @@ function inlineFontAwesome(source, pkg) {
     const woff2 = /url\(\.\.\/webfonts\/([^)]+\.woff2)\)/.exec(block)?.[1];
     if (!woff2) throw new Error(`no woff2 source in @font-face for ${family}`);
 
-    // The whole src list is replaced: the truetype fallback would 404 on a
-    // system without the webfonts directory, and every browser that runs UI5
-    // reads woff2.
-    return block.replace(
-      /src:[^};]*/,
-      `src:url("${dataUri(woff2)}") format("woff2")`,
-    );
+    // The whole src list is replaced: the truetype fallback would be
+    // requested from the endpoint, and every browser that runs UI5 reads
+    // woff2.
+    return block.replace(/src:[^};]*/, `src:url("${dataUri(woff2)}") format("woff2")`);
   });
 
-  console.log(
-    `  fontawesome: inlined ${inlined.size} webfont(s), dropped ${dropped} alias @font-face rule(s)`,
+  const collections = [...inlined.keys()].sort().map((file) => {
+    const family = file.replace(/\.woff2$/, "");
+    if (!FONT_AWESOME_FAMILIES.includes(family)) {
+      throw new Error(`fontawesome: no IconPool collection for the webfont ${file} - see FONT_AWESOME_COLLECTIONS`);
+    }
+    return `@font-face{font-family:"${family}";font-style:normal;font-weight:400;font-display:block;src:url("${inlined.get(file)}") format("woff2")}`;
+  });
+
+  log(
+    `  fontawesome: inlined ${inlined.size} webfont(s), dropped ${dropped} alias @font-face rule(s), added ${collections.length} IconPool famil(ies)`,
   );
-  return out;
+  return out + collections.join("");
 }
 
-// ---------------------------------------------------------------------------
-// vendoring
-// ---------------------------------------------------------------------------
+// The IconPool collections this repository can fill from the free package:
+// collection name -> the style Font Awesome's metadata calls it by and the
+// font family the stylesheet declares for it (above). The collections of
+// Font Awesome Pro (fa-light, fa-thin, fa-duotone, fa-sharp-*) have no font
+// here; an app that owns them passes its own `fonturi`.
+export const FONT_AWESOME_COLLECTIONS = {
+  "fa-solid": { style: "solid", family: "fa-solid-900" },
+  "fa-regular": { style: "regular", family: "fa-regular-400" },
+  "fa-brands": { style: "brands", family: "fa-brands-400" },
+};
+const FONT_AWESOME_FAMILIES = Object.values(FONT_AWESOME_COLLECTIONS).map((c) => c.family);
 
-function vendor(entry) {
-  const version = packageVersion(entry.package);
-
-  let wrapped;
-  if (entry.kind === "wasm") {
-    // written short-lined already, and not upstream text a wrapper has to
-    // keep byte-identical - see tools/embed-wasm.mjs
-    const bytes = readFileSync(join(NODE_MODULES, entry.package, entry.file));
-    wrapped = embedWasm(bytes, basename(entry.file), `${entry.package}@${version} ${entry.file}`);
-  } else {
-    let content = read(entry.package, entry.file);
-
-    if (entry.generator === "fontawesome") content = inlineFontAwesome(content, entry.package);
-
-    content = stripSourceMap(content);
-
-    wrapped = entry.kind === "css" ? wrapCss(content) : wrapJs(content);
+// app/webapp/cc/FontAwesomeIcons.js: which icons each collection has and the
+// code point of each - what the IconPool needs besides the font, and what it
+// used to fetch as a JSON file next to the font. Read from the package's own
+// metadata, so the table and the fonts are of the same version. An icon is
+// listed under its name and under every alias the package knows (`home` for
+// `house`). One string per collection, `name:hex,name:hex` - two thousand
+// icons as an object literal would be half as much again.
+export function fontAwesomeIcons(pkg = "@fortawesome/fontawesome-free") {
+  const metadata = JSON.parse(readFileSync(join(NODE_MODULES, pkg, "metadata", "icon-families.json"), "utf8"));
+  const byStyle = Object.fromEntries(Object.entries(FONT_AWESOME_COLLECTIONS).map(([name, c]) => [c.style, name]));
+  const table = Object.fromEntries(Object.keys(FONT_AWESOME_COLLECTIONS).map((name) => [name, new Map()]));
+  for (const [icon, entry] of Object.entries(metadata)) {
+    const unicode = String(entry.unicode || "").toLowerCase();
+    if (!/^[0-9a-f]{1,6}$/.test(unicode)) throw new Error(`fontawesome: icon '${icon}' has no usable code point`);
+    const names = [icon, ...(entry.aliases?.names ?? [])];
+    for (const { family, style } of entry.familyStylesByLicense?.free ?? []) {
+      const collection = family === "classic" ? byStyle[style] : undefined;
+      if (!collection) continue;
+      for (const name of names) {
+        if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`fontawesome: icon name '${name}' is not [a-z0-9-]`);
+        // the icon's own name wins over another icon's alias
+        if (name === icon || !table[collection].has(name)) table[collection].set(name, unicode);
+      }
+    }
   }
-
-  // A pointer written some other way would still 404 - catch it here rather
-  // than in a customer's network tab.
-  if (wrapped.includes("sourceMappingURL")) {
-    throw new Error(
-      `${entry.target}: still carries a sourceMappingURL comment - ` +
-        `extend stripSourceMap() in tools/vendor.mjs`,
-    );
-  }
-
-  // The wrapper aims for DEFAULT_MAX and app2bsp enforces 255; a line that is
-  // still over the aim had no break opportunity in it. Report rather than
-  // discover it on the customer's import.
-  const over = overlongLines(wrapped, 255);
-  if (over.length) {
-    throw new Error(
-      `${entry.target}: ${over.length} line(s) longer than 255 characters ` +
-        `(${over.slice(0, 5).join(", ")}) - a BSP page cannot carry them`,
-    );
-  }
-
-  writeFileSync(join(LIB_DIR, entry.target), wrapped, "utf8");
-  console.log(
-    `  ${entry.package}@${version} ${entry.file} -> ${config.libDir}/${entry.target} ` +
-      `(${(wrapped.length / 1024).toFixed(0)} kB, longest line ` +
-      `${Math.max(...wrapped.split("\n").map((l) => l.length))})`,
+  return Object.fromEntries(
+    Object.entries(table).map(([name, icons]) => [
+      name,
+      [...icons.entries()]
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([icon, unicode]) => `${icon}:${unicode}`)
+        .join(","),
+    ]),
   );
-  return version;
 }
 
-// The licence texts travel with the code they cover - the BSP is where these
-// libraries are redistributed, so the attribution belongs in it.
-function writeLicences(versions) {
-  const blocks = [
-    "Third-party libraries vendored into this BSP.",
+export function fontAwesomeIconsSource(icons = fontAwesomeIcons()) {
+  return [
+    "// GENERATED FILE - do not edit.",
+    "//",
+    "// Written by tools/vendor.mjs from the metadata of @fortawesome/fontawesome-free",
+    "// in node_modules: the icons of each IconPool collection FontAwesome.js can",
+    "// fill, as `name:code point` pairs - aliases included. The fonts they are",
+    "// drawn with travel in the stylesheet (lib/fontawesome.css), under one",
+    "// family per collection.",
+    "sap.ui.define([], () => {",
+    '  "use strict";',
     "",
-    "Each of them is redistributed unchanged apart from line breaks and a",
-    "removed source-map comment; see tools/wrap-lines.mjs and tools/vendor.mjs",
-    "in abap2UI5-addons/custom-controls for why.",
+    "  return {",
+    ...Object.entries(FONT_AWESOME_COLLECTIONS).flatMap(([name, c]) => [
+      `    ${JSON.stringify(name)}: {`,
+      `      family: ${JSON.stringify(c.family)},`,
+      `      icons: ${JSON.stringify(icons[name])},`,
+      "    },",
+    ]),
+    "  };",
+    "});",
+    "",
+  ].join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// the libraries
+// ---------------------------------------------------------------------------
+
+function vendor(entry, config, log) {
+  const meta = packageJson(entry.package);
+  const origin = `${entry.package}@${meta.version} ${entry.file}`;
+  const kinds = { js: ".js", wasm: ".js", css: ".css" };
+  if (!kinds[entry.kind]) throw new Error(`${entry.key}: unknown kind '${entry.kind}'`);
+  if (!/^[A-Za-z0-9_.]+$/.test(entry.target) || !entry.target.endsWith(kinds[entry.kind])) {
+    throw new Error(
+      `${entry.key}: target '${entry.target}' must be letters, digits, '_' and '.' and end in ${kinds[entry.kind]} - the core picks the Content-Type from the ending`,
+    );
+  }
+
+  let text;
+  if (entry.kind === "wasm") {
+    const bytes = readFileSync(join(NODE_MODULES, entry.package, entry.file));
+    text = `${printJs(embedWasm(bytes, basename(entry.file), origin), origin)}\n`;
+  } else {
+    let content = readFileSync(join(NODE_MODULES, entry.package, entry.file), "utf8");
+    if (entry.kind === "css") {
+      if (entry.generator === "fontawesome") {
+        content = inlineFontAwesome(content, entry.package, config.fontAwesome.families, log);
+      }
+      text = asciiCss(stripSourceMap(content).replace(/\r\n?/g, "\n"));
+      const external = externalCssUrls(text);
+      if (external.length) {
+        throw new Error(
+          `${entry.target}: the stylesheet would request ${external.join(", ")} - served by the abap2UI5 endpoint that resolves against the endpoint; inline it or drop the rule in tools/vendor.mjs`,
+        );
+      }
+    } else {
+      text = `${printJs(content, origin)}\n`;
+    }
+  }
+
+  if (text.includes("sourceMappingURL")) {
+    throw new Error(`${entry.target}: still carries a sourceMappingURL comment`);
+  }
+  const bad = firstUnsupported(text);
+  if (bad) {
+    throw new Error(
+      `${entry.target}: character ${JSON.stringify(bad.char)} (code ${bad.code}) in line ${bad.line} is not 7-bit ASCII text - extend tools/print.mjs`,
+    );
+  }
+
+  log(`  ${origin} -> ${LIB_PREFIX}${entry.target} (${(text.length / 1024).toFixed(0)} kB)`);
+  return {
+    key: entry.key,
+    id: entry.id,
+    kind: entry.kind,
+    name: `${LIB_PREFIX}${entry.target}`,
+    package: entry.package,
+    version: meta.version,
+    license: meta.license ?? "see LICENSES-THIRD-PARTY.txt",
+    file: entry.file,
+    text,
+    hash: hashOf(text),
+  };
+}
+
+/**
+ * Every library of tools/libs.json as the text the system serves.
+ *
+ * @param {{ log?: (line: string) => void }} [options]
+ * @returns {{ key: string, id: string, kind: string, name: string,
+ *   package: string, version: string, license: string, file: string,
+ *   text: string, hash: string }[]}
+ */
+export function vendorLibraries({ log = () => {} } = {}) {
+  const config = loadConfig();
+  const names = new Set();
+  const keys = new Set();
+  return config.entries.map((entry) => {
+    const lib = vendor(entry, config, log);
+    if (names.has(lib.name)) throw new Error(`${lib.key}: ${lib.name} is the target of two entries`);
+    if (keys.has(lib.key)) throw new Error(`${lib.key}: two entries have this key`);
+    names.add(lib.name);
+    keys.add(lib.key);
+    return lib;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// the licence texts
+// ---------------------------------------------------------------------------
+
+/**
+ * The licence texts of every package a library comes from. They stay in the
+ * repository as a plain file and are not served: the classes under src/01 are
+ * distributed with this repository, and so is this file; the header of every
+ * library class names its package, version and licence and points here.
+ *
+ * @returns {string}
+ */
+export function licenseText() {
+  const config = loadConfig();
+  const blocks = [
+    "Third-party libraries shipped with abap2UI5 custom-controls.",
+    "",
+    "Each of them is generated into an ABAP class under src/01",
+    "(z2ui5_cl_cci_lib_*) by tools/vendor.mjs and tools/app2abap.mjs. The",
+    "JavaScript is a reprint of the published file without comments and",
+    "layout, the stylesheets are the published files; neither is changed in",
+    "what it does. The licence banners removed with the comments are replaced",
+    "by this file.",
     "",
   ];
 
@@ -224,8 +312,8 @@ function writeLicences(versions) {
     seen.add(entry.package);
 
     const dir = join(NODE_MODULES, entry.package);
-    const file = readdirSync(dir).find((name) => /^licen[cs]e/i.test(name));
-    const meta = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+    const file = readdirSync(dir).sort().find((name) => /^licen[cs]e/i.test(name));
+    const meta = packageJson(entry.package);
     // what the package's own licence file does not say - code it bundles
     // under another licence, for instance
     const notices = config.entries
@@ -234,116 +322,71 @@ function writeLicences(versions) {
 
     blocks.push(
       "=".repeat(76),
-      `${entry.package} ${versions.get(entry.package)}  -  ${meta.license ?? "see below"}`,
+      `${entry.package} ${meta.version}  -  ${meta.license ?? "see below"}`,
       `${meta.homepage ?? ""}`.trim(),
       "=".repeat(76),
       "",
-      file ? readFileSync(join(dir, file), "utf8").trimEnd() : "(no licence file in the package)",
+      file
+        ? readFileSync(join(dir, file), "utf8").replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").trimEnd()
+        : "(no licence file in the package)",
       "",
       ...notices.flatMap((notice) => [notice, ""]),
     );
   }
-
-  // a licence paragraph is often written as one very long line, and a BSP
-  // page cannot carry it either
-  writeFileSync(join(LIB_DIR, "licenses.txt"), `${wrapText(blocks.join("\n"))}\n`, "utf8");
-  console.log(`  licenses.txt -> ${seen.size} package(s)`);
+  return `${blocks.join("\n")}\n`;
 }
 
 // ---------------------------------------------------------------------------
 // the generated module
 // ---------------------------------------------------------------------------
 
-function writeLibUrls(urls, fontUri, integrity) {
-  const body = Object.entries(urls)
-    .map(([key, value]) => `    ${key}: ${value},`)
-    .join("\n");
-  const hashes = Object.entries(integrity)
-    .map(([url, hash]) => `      ${JSON.stringify(url)}: ${JSON.stringify(hash)},`)
-    .join("\n");
-
-  const header = local
-    ? [
-        "// Local build: every library is vendored into this BSP under lib/, so a",
-        "// browser without internet access can still render every control. The paths",
-        "// are resolved through sap.ui.require.toUrl, which knows where the BSP is",
-        "// whether the app runs standalone, from a BSP or inside the Launchpad.",
-      ]
-    : [
-        "// CDN build: every library is fetched from jsDelivr on first use, once per",
-        "// URL. To run without internet access, either override the liburl/cssurl",
-        "// property of the control from ABAP, or install the `local` branch of this",
-        "// repository, which ships the libraries inside the BSP.",
-      ];
-
-  const content = [
+/**
+ * The source of app/webapp/cc/LibUrls.js.
+ *
+ * @param {{ key: string, name: string, hash: string }[]} libs
+ * @returns {string}
+ */
+export function libUrlsSource(libs) {
+  return [
     "// GENERATED FILE - do not edit.",
     "//",
-    "// Written by tools/vendor.mjs from tools/libs.json. The versions come from",
-    "// package.json, so the URL a system loads and the version this repository was",
-    "// tested against are the same by construction.",
-    "//",
-    ...header,
+    "// Written by tools/vendor.mjs from tools/libs.json and the packages in",
+    "// node_modules. Every third-party library ships with this repository as an",
+    "// ABAP class and is served by the abap2UI5 core, so an entry is not a URL",
+    "// but the NAME the core serves the file under. Util.loadScript/loadStyle",
+    "// turn a name into the URL: the address this library's own script was",
+    "// loaded from (z2ui5_cci/cc/Origin) with z2ui5-bundle=cci, z2ui5-name=<name>",
+    "// and z2ui5-version=<hash>. Anything that is not a name listed in `hashes`",
+    "// - a liburl/cssurl an app overrides from ABAP - is loaded as the URL it is.",
     "sap.ui.define([], () => {",
     '  "use strict";',
     "",
-    ...(local
-      ? [
-          `  const lib = (file) => sap.ui.require.toUrl("${config.resourceRoot}/${config.libDir}/" + file);`,
-          "",
-        ]
-      : []),
     "  return {",
-    `    build: ${JSON.stringify(local ? "local" : "cdn")},`,
-    body,
+    ...libs.map((lib) => `    ${lib.key}: ${JSON.stringify(lib.name)},`),
     "",
-    "    // Directory holding <family>.woff2 and the metadata JSON the UI5",
-    "    // IconPool needs. Empty switches the IconPool registration off - see",
-    "    // the fontAwesome comment in tools/libs.json.",
-    `    fontAwesomeFontUri: ${JSON.stringify(fontUri)},`,
-    "",
-    "    // Subresource Integrity (sha384) per URL above, put on the <script> /",
-    "    // <link> by Util.loadScript/loadStyle. Only the exact URL matches, so a",
-    "    // liburl/cssurl an app overrides loads without one.",
-    ...(hashes ? ["    integrity: {", hashes, "    },"] : ["    integrity: {},"]),
+    "    // name -> the hash of the text the system serves under it. It travels",
+    "    // as z2ui5-version, which lets the core answer with",
+    "    // Cache-Control: immutable - a new version of a library is a new URL.",
+    "    hashes: {",
+    ...libs.map((lib) => `      ${JSON.stringify(lib.name)}: ${JSON.stringify(lib.hash)},`),
+    "    },",
     "  };",
     "});",
     "",
   ].join("\n");
-
-  writeFileSync(LIB_URLS, content, "utf8");
 }
 
 // ---------------------------------------------------------------------------
 
-console.log(`vendor: ${local ? "local" : "cdn"} build`);
-
-if (existsSync(LIB_DIR)) rmSync(LIB_DIR, { recursive: true });
-
-const urls = {};
-const versions = new Map();
-const integrity = {};
-
-if (local) {
-  mkdirSync(LIB_DIR, { recursive: true });
-  for (const entry of config.entries) {
-    versions.set(entry.package, vendor(entry));
-    urls[entry.key] = `lib(${JSON.stringify(entry.target)})`;
-  }
-  writeLicences(versions);
-} else {
-  for (const entry of config.entries) {
-    const version = packageVersion(entry.package);
-    versions.set(entry.package, version);
-    const url = entry.cdn.replace("{version}", version);
-    assertPinned(url, entry.key);
-    urls[entry.key] = JSON.stringify(url);
-    integrity[url] = sriHash(readFileSync(join(NODE_MODULES, entry.package, entry.file)));
-  }
-  assertPinned(config.fontAwesome.cdnFontUri, "fontAwesome.cdnFontUri");
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  console.log("vendor: reading the libraries from node_modules");
+  const libs = vendorLibraries({ log: console.log });
+  writeFileSync(LIB_URLS, libUrlsSource(libs), "utf8");
+  writeFileSync(FONT_AWESOME_ICONS, fontAwesomeIconsSource(), "utf8");
+  writeFileSync(LICENSES, licenseText(), "utf8");
+  const size = libs.reduce((sum, lib) => sum + lib.text.length, 0);
+  console.log(
+    `vendor: ${libs.length} libraries, ${(size / 1024).toFixed(0)} kB - wrote app/webapp/cc/LibUrls.js, FontAwesomeIcons.js and LICENSES-THIRD-PARTY.txt`,
+  );
+  console.log("vendor: run 'npm run app2abap' to regenerate src/01");
 }
-
-writeLibUrls(urls, local ? "" : config.fontAwesome.cdnFontUri, integrity);
-
-console.log(`vendor: wrote app/webapp/cc/LibUrls.js (wrap target ${DEFAULT_MAX} chars)`);
-console.log("vendor: run 'npm run app2bsp' to regenerate the BSP artefacts");

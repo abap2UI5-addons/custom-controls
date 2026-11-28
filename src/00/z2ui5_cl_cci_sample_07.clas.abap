@@ -11,6 +11,9 @@
 "!
 "! Both are shown side by side below, with the icon collection and the
 "! animation picked from the two dropdowns.
+"!
+"! Both work out of the box: the stylesheet, the fonts and the table of the
+"! icons ship with this repository, for the collections of Font Awesome Free.
 CLASS z2ui5_cl_cci_sample_07 DEFINITION
   PUBLIC
   FINAL

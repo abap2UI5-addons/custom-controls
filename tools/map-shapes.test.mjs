@@ -12,7 +12,7 @@
 // needs a real browser. The overlay's DOM has to be looked at on a system.
 //
 // The tests live here rather than beside the modules because everything under
-// app/webapp/ is turned into a BSP page by app2bsp - a test file there would
+// app/webapp/cc/ is generated into ABAP by app2abap - a test file there would
 // be deployed to the SAP system.
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

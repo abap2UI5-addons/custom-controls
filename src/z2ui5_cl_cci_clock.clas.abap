@@ -8,7 +8,7 @@
 "! it can sit in an OverflowToolbar and move into its overflow menu like any
 "! other button - pass `priority` for that.
 "!
-"! The JavaScript ships in this repository's own BSP (Z2UI5_CCI); see
+"! The JavaScript ships with this repository as an ABAP class (src/01); see
 "! z2ui5_cl_cci for how the abap2UI5 frontend finds it.
 CLASS z2ui5_cl_cci_clock DEFINITION
   PUBLIC

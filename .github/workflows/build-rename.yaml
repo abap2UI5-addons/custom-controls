@@ -6,10 +6,11 @@ name: build-rename
 # is a customer name (ZMYUI5) or a registered namespace (/CA2UI5/); rename
 # abap2UI5 and every addon of the installation with the same name.
 #
-# Here at most 6 characters, and without src/01 - package.json config, which
-# .github/scripts/rename.mjs reads and prints on every run: four class names
-# have more than 25 characters, and abaplint cannot rename the BSP Z2UI5_CCI
-# (abap2UI5 backlog items abap2ui5-addon-rename-gaps, abaplint-rename-wapa).
+# Every class name here has at most 25 characters, so the name may have the
+# full 10 of the core. src/01 - the control modules and the libraries,
+# generated into classes - is renamed like everything else; only the resource
+# root z2ui5_cci inside the JavaScript stays (package.json config, which
+# .github/scripts/rename.mjs reads and prints on every run).
 
 on:
   workflow_dispatch:

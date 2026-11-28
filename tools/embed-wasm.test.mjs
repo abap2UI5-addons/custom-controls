@@ -1,8 +1,8 @@
 // Tests for tools/embed-wasm.mjs.
 //
 // The embedded module is decoded in the browser and handed to the library as
-// it is, so a single wrong byte is a module that fails to compile on a system
-// without internet - and nowhere else. The central test therefore takes every
+// it is, so a single wrong byte is a module that fails to compile in the
+// browser - and nowhere else. The central test therefore takes every
 // WebAssembly module this repository vendors, embeds it, runs the script and
 // compares what it registered with the original file, byte for byte.
 //
@@ -14,7 +14,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parse } from "acorn";
 import { embedWasm, GLOBAL } from "./embed-wasm.mjs";
-import { overlongLines, DEFAULT_MAX } from "./wrap-lines.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(ROOT, "tools", "libs.json"), "utf8"));
@@ -36,8 +35,6 @@ test("every vendored WebAssembly module comes back byte for byte", (t) => {
     const name = basename(entry.file);
     const script = embedWasm(bytes, name, `${entry.package} ${entry.file}`);
 
-    // no wrapping step follows for these - the script has to fit as written
-    assert.deepEqual(overlongLines(script, DEFAULT_MAX), [], `${entry.package}: line(s) too long`);
     parse(script, { ecmaVersion: 2015 });
 
     const registered = run(script)[name];

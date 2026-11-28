@@ -205,7 +205,7 @@ sap.ui.define(
             Util.logError("Markdown: library not available", e);
             // Falling back to the plain source rather than to nothing: the
             // text is still readable, just unformatted, which is the better
-            // outcome in a system that cannot reach the CDN.
+            // outcome when the library cannot be loaded.
             const target = this._host();
             if (target) target.textContent = this.getValue() || "";
           });

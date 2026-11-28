@@ -4,8 +4,8 @@
 // UI5's own sap.ui.richtexteditor.RichTextEditor ships with SAPUI5 only, and
 // abap2UI5 bootstraps OpenUI5 unless told otherwise - where that control does
 // not exist and the view fails to load. This one runs on both: SunEditor 3
-// (MIT), loaded on first use like every library of this BSP - from jsDelivr on
-// `main`, from the BSP itself on the `local` branch.
+// (MIT), loaded on first use like every library of this repository - from the
+// abap2UI5 endpoint, which serves it out of an ABAP class.
 //
 // How it talks to ABAP:
 //
@@ -83,8 +83,8 @@ sap.ui.define(
     const LANG_ALIASES = { sv: "se", iw: "he", pt: "pt_br", zh: "zh_cn" };
 
     // Every language but English is a file of its own, listed in LibUrls as
-    // sunEditorLang_<code> - so a language is available exactly when this
-    // BSP's build carries it. English is in the bundle.
+    // sunEditorLang_<code> - so a language is available exactly when
+    // tools/libs.json carries it. English is in the bundle.
     function langCode(tag) {
       const t = String(tag || "").toLowerCase().replace(/-/g, "_");
       const primary = t.split("_")[0];

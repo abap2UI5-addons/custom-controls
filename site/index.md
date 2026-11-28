@@ -25,7 +25,7 @@ features:
   - title: "FloorPlan draws a zoomable plan of boxes with a fill level, more detail the closer the view, no library"
   - title: "BarcodeScanner reads every barcode in the picture at once, or counts identical labels"
   - title: "RichTextEditor (SunEditor) works on OpenUI5 too, with DOMPurify sanitizing"
-  - title: "Branch main loads libraries from jsDelivr, branch local vendors them for offline systems"
+  - title: "Everything ships as ABAP classes: no BSP, no ICF node, no CDN - runs on ABAP Cloud too"
   - title: "One builder class per control, one sample app per control"
 ---
 
@@ -37,10 +37,10 @@ A library of nineteen custom controls for abap2UI5: signature pad, Chart.js char
 
 - Standard ABAP 7.50 or higher
 - NetWeaver 7.02 - 7.40: the downported branch 702
-- Not the SAP BTP ABAP environment: the controls are served from a BSP, which it cannot import (the classes themselves are checked against ABAP Cloud)
-- abap2UI5 with the reserved resourceRoot z2ui5_cci in the frontend manifest
+- ABAP Cloud (SAP BTP ABAP environment) works: the repository is classes only
+- abap2UI5 in a version that serves ?z2ui5-bundle=cci from its endpoint
 - ExportSpreadsheet needs SAPUI5 (sap.ui.export is missing under OpenUI5)
-- Branch main needs browser access to jsDelivr; branch local does not
+- The browser needs no internet access for the controls: every third-party library ships with the repository
 - BarcodeScanner needs https and 'wasm-unsafe-eval' in the CSP script-src
 
 ## Installation
@@ -48,9 +48,10 @@ A library of nineteen custom controls for abap2UI5: signature pad, Chart.js char
 With [abapGit](https://abapgit.org), from [the repository](https://github.com/abap2UI5-addons/custom-controls):
 
 - Install with abapGit in this order: abap2UI5, then this repository
-- Branch main: the sources with libraries from jsDelivr (default); branch local: the same with every library vendored into the BSP, for browsers without internet access
-- Brings the ABAP classes, the BSP application Z2UI5_CCI and the two ICF nodes it is served from
-- Start ?app_start=z2ui5_cl_cci_sample_00; if it says ICF Node NOT found, activate the node z2ui5_cci in SICF
+- Branch main is the default; branch 702 for NetWeaver 7.02 - 7.40
+- Brings ABAP classes only: the control modules and every third-party library are generated into classes (about 5 MB) and served by the abap2UI5 endpoint - no BSP application, no ICF node to activate
+- Coming from an older installation: the BSP application Z2UI5_CCI and its ICF nodes can be deleted
+- Start ?app_start=z2ui5_cl_cci_sample_00
 - Bind configuration structures with omit_initial = abap_true; the controls turn the field names into camelCase themselves, no mapper needed; a true-default option is a ty_flag set to cs_flag-false, a boolean render( ) parameter takes `true`/`false` (z2ui5_cl_cci=>bool( ))
 
 The [Guide](/guide) has every step.

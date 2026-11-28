@@ -9,11 +9,27 @@
 //                 (`fa-brands fa-github`, the `fa-bounce` animation) work on
 //                 any control that takes a `class`.
 //
-// The IconPool needs more than the font file: it reads a metadata JSON next to
-// it that maps icon names to code points. `fontUri` therefore points at a
-// directory holding both `<family>.woff2`/`.ttf` and `<family>.json` - Font
-// Awesome's npm package ships the fonts but not that JSON, which is why the
-// default is the prepared bundle the original sample used.
+// The IconPool needs more than a font: it has to know which icons a
+// collection has and the code point of each. Both ship with this repository,
+// for the collections of the free package (fa-solid, fa-regular, fa-brands):
+//
+//   the icons   z2ui5_cci/cc/FontAwesomeIcons, generated from the package's own
+//               metadata (tools/vendor.mjs) - every icon is put into the pool
+//               with IconPool.addIcon, under its name and its aliases;
+//   the fonts   inside the stylesheet, as data URIs, once more under a family
+//               per collection (fa-solid-900, ...): UI5 draws an icon by
+//               font-family alone, and Font Awesome's own families keep solid
+//               and regular apart by weight.
+//
+// So the stylesheet is loaded for the IconPool half too, whatever `cssUrl`
+// says. Nothing is fetched from a font directory: the core serves text, and a
+// directory of binary files is nothing an ABAP class can hold.
+//
+// An app that has fonts of its own - Font Awesome Pro, another version -
+// passes their directory as `fonturi`: `<family>.woff2` and the metadata JSON
+// `<family>.json` next to it. Then the collections are registered with
+// IconPool.registerFont from there, as they always were, and nothing built in
+// is put into the pool.
 //
 // Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_font_awesome). Changes
 // of substance:
@@ -33,24 +49,15 @@ sap.ui.define(
     "sap/ui/core/IconPool",
     "z2ui5_cci/cc/Util",
     "z2ui5_cci/cc/LibUrls",
+    "z2ui5_cci/cc/FontAwesomeIcons",
   ],
-  (Control, IconPool, Util, LibUrls) => {
+  (Control, IconPool, Util, LibUrls, Icons) => {
     "use strict";
 
-    // A prepared bundle carrying the woff files AND the metadata JSON the
-    // IconPool needs. Point `fontUri` at your own copy to run without a CDN.
-    //
-    // In the local build (the `local` branch, everything vendored into the BSP)
-    // this is EMPTY and the IconPool half of the control is off: the fonts and
-    // the metadata JSON are binary and a directory of files, and a BSP page is
-    // neither. The CSS class names work there regardless - the local
-    // stylesheet carries the webfonts inline as data URIs. To get
-    // `sap-icon://fa-solid/...` back, put the bundle somewhere the browser can
-    // reach it and pass that directory as `fonturi`.
-    const FONT_URI = LibUrls.fontAwesomeFontUri;
     const CSS_URL = LibUrls.fontAwesomeCss;
 
-    // collection name -> font family, i.e. the file names under fontUri
+    // collection name -> font family, i.e. the file names under an app's own
+    // fontUri. The first three are also what this repository fills itself.
     const COLLECTIONS = {
       "fa-regular": "fa-regular-400",
       "fa-solid": "fa-solid-900",
@@ -64,14 +71,33 @@ sap.ui.define(
     };
 
     // IconPool.registerFont throws on a collection it already knows, and the
-    // registration is global - so remember what was done, per font directory.
+    // registration is global - so remember what was done, per font directory
+    // ("" for the icons built in).
     const registered = new Set();
+
+    // Puts the icons of a built-in collection into the pool. False for a
+    // collection this repository has no font for.
+    function addBuiltIn(name) {
+      const collection = Icons[name];
+      if (!collection) return false;
+      for (const pair of collection.icons.split(",")) {
+        const [icon, content] = pair.split(":");
+        IconPool.addIcon(icon, name, {
+          fontFamily: collection.family,
+          content,
+          overWrite: true,
+          suppressMirroring: true,
+        });
+      }
+      return true;
+    }
 
     return Control.extend("z2ui5_cci.cc.FontAwesome", {
       metadata: {
         properties: {
-          // directory holding <family>.woff2 and <family>.json
-          fontUri: { type: "string", defaultValue: FONT_URI },
+          // directory holding <family>.woff2 and <family>.json of an app's
+          // own fonts; empty means the icons that ship with this repository
+          fontUri: { type: "string", defaultValue: "" },
           // comma separated collection names; empty means all of them
           collections: { type: "string", defaultValue: "" },
           // Font Awesome's own stylesheet, for its class names; empty skips it
@@ -80,10 +106,12 @@ sap.ui.define(
       },
 
       _register() {
-        const uri = this.getFontUri();
-        if (!uri) return;
-
+        const uri = String(this.getFontUri() || "").trim();
         const wanted = Util.toList(this.getCollections());
+        if (!uri) {
+          this._registerBuiltIn(wanted);
+          return;
+        }
         const names = wanted.length ? wanted : Object.keys(COLLECTIONS);
 
         names.forEach((name) => {
@@ -108,6 +136,40 @@ sap.ui.define(
             Util.logError(`FontAwesome: could not register '${name}'`, e);
           }
         });
+      },
+
+      // The icons that ship with this repository. Without `collections` all
+      // three; a collection named that has no font here (Font Awesome Pro) is
+      // an error only when it is no collection at all. The fonts are in the
+      // stylesheet, so that one is asked for here - Util loads a URL once.
+      _registerBuiltIn(wanted) {
+        const names = wanted.length ? wanted : Object.keys(Icons);
+        let added = false;
+        names.forEach((name) => {
+          if (!COLLECTIONS[name]) {
+            Util.logError(`FontAwesome: unknown collection '${name}'`);
+            return;
+          }
+          const key = `|${name}`;
+          if (registered.has(key)) return;
+          try {
+            if (!addBuiltIn(name)) {
+              Util.logError(
+                `FontAwesome: the collection '${name}' does not ship with the controls - pass the directory of its font as fonturi`,
+              );
+              return;
+            }
+            registered.add(key);
+            added = true;
+          } catch (e) {
+            Util.logError(`FontAwesome: could not add the icons of '${name}'`, e);
+          }
+        });
+        if (added && CSS_URL) {
+          Util.loadStyle(CSS_URL).catch((e) =>
+            Util.logError("FontAwesome: the fonts of the icons are not available", e),
+          );
+        }
       },
 
       // Registering right after the settings rather than in onAfterRendering:
