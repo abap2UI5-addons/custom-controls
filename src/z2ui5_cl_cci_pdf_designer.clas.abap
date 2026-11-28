@@ -3,8 +3,8 @@
 "! The ABAP half of the z2ui5_cci.cc.PdfDesigner custom control: the view
 "! builder that emits its XML element, plus the types of what it is bound to.
 "!
-"! A page to draw a PDF form on - texts, lines, boxes and tables, each at a
-"! place of its own, which the user moves, resizes, adds and removes with the
+"! A page to draw a PDF form on - texts, lines, boxes, tables, images and
+"! barcodes, each at a place of its own, which the user moves, resizes, adds and removes with the
 "! mouse. The canvas is the Designer of pdfme, which ships with this
 "! repository.
 "!
@@ -27,10 +27,12 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
       "! what an element is - ty_s_element-type. Every other value is a kind
       "! the canvas does not draw: the row stays in the table as it is
       BEGIN OF cs_type,
-        text  TYPE string VALUE `TEXT`,
-        line  TYPE string VALUE `LINE`,
-        rect  TYPE string VALUE `RECT`,
-        table TYPE string VALUE `TABLE`,
+        text    TYPE string VALUE `TEXT`,
+        line    TYPE string VALUE `LINE`,
+        rect    TYPE string VALUE `RECT`,
+        table   TYPE string VALUE `TABLE`,
+        image   TYPE string VALUE `IMAGE`,
+        barcode TYPE string VALUE `BARCODE`,
       END OF cs_type.
 
     CONSTANTS:
@@ -78,6 +80,13 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
       "! <em>name|title|width|align</em> - the name is the app's, the title
       "! and the width (mm, 0 shares what is left) can be changed on the
       "! canvas, align is one of cs_align.</li>
+      "! <li><em>image</em> of an image: its bytes as a data URI
+      "! (data:image/png;base64,...); without one the canvas draws a grey
+      "! square. A picture the user puts on it there comes back here.</li>
+      "! <li><em>text</em> of a barcode: what it encodes, drawn as Code 128
+      "! with the values in the place of its placeholders; GS1 data in the
+      "! notation (00)... as its digits. <em>size</em> above 0 shows the text
+      "! below the bars.</li>
       "! <li><em>font</em> and <em>source</em> are the app's alone: the canvas
       "! draws every text in one font and a table with rows of
       "! placeholders.</li>
@@ -99,6 +108,7 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
         fill       TYPE string,
         source     TYPE string,
         columns    TYPE string,
+        image      TYPE string,
       END OF ty_s_element.
     TYPES ty_t_element TYPE STANDARD TABLE OF ty_s_element WITH EMPTY KEY.
 

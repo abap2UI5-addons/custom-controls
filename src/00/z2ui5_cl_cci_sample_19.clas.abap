@@ -3,8 +3,8 @@
 "! Start with: <em>?app_start=z2ui5_cl_cci_sample_19</em>
 "!
 "! A delivery note drawn on an A4 page: an address window, a headline with a
-"! placeholder, a rule, a table of items and a footer that belongs to every
-"! page. Move an element, drag its corner, change its text or draw a new one
+"! placeholder, the barcode of the delivery, a rule, a table of items and a
+"! footer that belongs to every page. Move an element, drag its corner, change its text or draw a new one
 "! - the control writes the rows back into <em>t_element</em> and raises
 "! <em>change</em>, and ABAP says in the strip above the page what it found
 "! changed. The list on the right is bound to the same table.
@@ -153,7 +153,7 @@ CLASS z2ui5_cl_cci_sample_19 IMPLEMENTATION.
             )->end(
             )->ele( `Column`
                 )->a( n = `width`
-                      v = `5rem`
+                      v = `6.5rem`
                 )->tag( `Text`
                     )->a( n = `text`
                           v = `Type`
@@ -294,6 +294,15 @@ CLASS z2ui5_cl_cci_sample_19 IMPLEMENTATION.
         h    = 9
         text = `Delivery note {VBELN}`
         size = 16 )
+      ( id    = `BARCODE`
+        type  = z2ui5_cl_cci_pdf_designer=>cs_type-barcode
+        name  = `Delivery barcode`
+        x     = 130
+        y     = 20
+        w     = 60
+        h     = 16
+        size  = 8
+        text  = `{VBELN}` )
       ( id    = `RULE`
         type  = z2ui5_cl_cci_pdf_designer=>cs_type-line
         name  = `Rule`

@@ -1,6 +1,6 @@
 // z2ui5_cci.cc.PdfDesigner - a page to draw a PDF form on: texts, lines,
-// boxes and tables, each at a place of its own, to be moved, resized, added
-// and removed with the mouse. The canvas is the Designer of pdfme
+// boxes, tables, images and barcodes, each at a place of its own, to be
+// moved, resized, added and removed with the mouse. The canvas is the Designer of pdfme
 // (https://pdfme.com, MIT), which ships with this repository as lib/pdfme.js.
 //
 // UI5 has nothing to lay a printed page out with. This control is the canvas
@@ -13,9 +13,12 @@
 // table before `change` is raised - the ABAP handler reads its own table and
 // finds what the user made. The control decides nothing about an element:
 // which font a text has, which table of the data a table prints and what the
-// printout looks like is ABAP's business. What it cannot draw - an image, an
-// element without a place, one of every page it only shows - goes back as it
-// came, and so does every field of a row the user did not change.
+// printout looks like is ABAP's business. What it cannot draw - a line that
+// is not horizontal, an element without a place, one of every page it only
+// shows - goes back as it came, and so does every field of a row the user did
+// not change. An image is drawn from its bytes (IMAGE, a data URI) or as a
+// grey box when the app has none for it; a barcode as Code 128 of its text,
+// with the values in the place of its placeholders.
 //
 // pdfme has its own description of a page (a "template"). toTemplate( ) and
 // toRows( ) are the two directions between it and the rows; both are plain
@@ -42,8 +45,14 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
   // ID is ABAP's: the element a row was made of. A row drawn here has none.
   const FIELDS = [
     "ID", "TYPE", "NAME", "EVERY_PAGE", "X", "Y", "W", "H", "TEXT", "FONT", "SIZE",
-    "COLOR", "ALIGN", "FILL", "SOURCE", "COLUMNS",
+    "COLOR", "ALIGN", "FILL", "SOURCE", "COLUMNS", "IMAGE",
   ];
+
+  // what an image shows that takes its bytes from the data: a grey square
+  const NO_IMAGE =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAAAAADhZOFXAAAADklEQVR4nGO4CwUMlDEAxbE3QUfnw0sAAAAASUVORK5CYII=";
+
+  const imageOf = (value) => (/^data:image\/(png|jpeg);base64,/.test(String(value || "")) ? String(value) : "");
   const NUMBERS = new Set(["X", "Y", "W", "H", "SIZE"]);
 
   const round = (value) => Math.round((Number(value) || 0) * 100) / 100;
@@ -112,6 +121,19 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     return widths.map((w) => (w * 100) / total);
   }
 
+  // A text with the values in the place of its placeholders; a name without
+  // a value stays as it is written
+  const resolved = (text, values) =>
+    String(text).replace(/\{([^{}]+)\}/g, (all, name) =>
+      values.has(name.toUpperCase()) ? values.get(name.toUpperCase()) : all);
+
+  // GS1 notation - (00)3401... - is drawn as the digits it carries: the
+  // canvas shows where the bars are, the printout encodes GS1-128
+  const barcodeContent = (text) => {
+    const value = String(text);
+    return /^\(\d+\)/.test(value) ? value.replace(/[()]/g, "") : value;
+  };
+
   const placeholders = (text) => {
     const names = [];
     String(text).replace(/\{([^{}]+)\}/g, (all, name) => {
@@ -150,6 +172,9 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
         return true;
       case "LINE":
         return row.H === 0;
+      case "IMAGE":
+      case "BARCODE":
+        return true;
       default:
         return false;
     }
@@ -237,6 +262,28 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
           color: toCss(row.FILL, ""),
         };
 
+      case "IMAGE":
+        return {
+          ...base,
+          type: "image",
+          width: row.W > 0 ? row.W : 40,
+          height: row.H > 0 ? row.H : row.W > 0 ? row.W : 40,
+          content: imageOf(row.IMAGE) || NO_IMAGE,
+        };
+
+      case "BARCODE":
+        return {
+          ...base,
+          type: "code128",
+          width: row.W > 0 ? row.W : 50,
+          height: row.H > 0 ? row.H : 15,
+          content: barcodeContent(resolved(row.TEXT, values)) || " ",
+          backgroundColor: "#ffffff",
+          barColor: toCss(row.COLOR, "#000000"),
+          textColor: toCss(row.COLOR, "#000000"),
+          includetext: row.SIZE > 0,
+        };
+
       case "TABLE": {
         const columns = readColumns(row.COLUMNS);
         const width = row.W > 0 ? row.W : contentWidth;
@@ -319,6 +366,8 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     line: "LINE",
     rectangle: "RECT",
     table: "TABLE",
+    image: "IMAGE",
+    code128: "BARCODE",
   };
 
   // What an element of the template says, as the fields of a row.
@@ -351,6 +400,18 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
         next.SIZE = round((Number(schema.borderWidth) || 0) / MM_PER_POINT);
         next.COLOR = fromCss(schema.borderColor);
         next.FILL = fromCss(schema.color);
+        break;
+
+      case "IMAGE":
+        // a picture the user put on the canvas; the grey box is none
+        next.IMAGE = schema.content === NO_IMAGE ? "" : imageOf(schema.content);
+        break;
+
+      case "BARCODE":
+        // what the canvas encodes is the text with its sample values: it
+        // goes back only when the user typed another one
+        next.TEXT = String(schema.content ?? "");
+        next.COLOR = fromCss(schema.barColor);
         break;
 
       case "TABLE": {
@@ -560,6 +621,8 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
           Table: lib.table,
           Line: lib.line,
           Box: lib.rectangle,
+          Image: lib.image,
+          Barcode: lib.barcodes.code128,
         },
         options: { lang: "en", zoomLevel: 1, sidebarOpen: false },
       });

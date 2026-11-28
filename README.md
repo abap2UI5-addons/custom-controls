@@ -148,7 +148,7 @@ and events arrive in `on_event` like for any built-in control.
 | Gauge | a round gauge with a scale, coloured zones and a needle on the bound value, with [canvas-gauges](https://canvas-gauges.com) | `z2ui5_cl_cci_gauge` | `..._sample_16` |
 | GridStack | boxes on a grid, shown or dragged and resized by the user, positions written back into the ABAP table, with [gridstack.js](https://gridstackjs.com) | `z2ui5_cl_cci_gridstack` | `..._sample_17` |
 | FloorPlan | a zoomable plan of boxes with a state and a fill level — a storage hall, a shop floor — that shows more of each box the closer the view | `z2ui5_cl_cci_floor_plan` | `..._sample_18` |
-| PdfDesigner | a page to draw a form on — texts, lines, boxes and tables, moved and resized with the mouse, written back into the ABAP table — with [pdfme](https://pdfme.com) | `z2ui5_cl_cci_pdf_designer` | `..._sample_19` |
+| PdfDesigner | a page to draw a form on — texts, lines, boxes, tables, images and barcodes, moved and resized with the mouse, written back into the ABAP table — with [pdfme](https://pdfme.com) | `z2ui5_cl_cci_pdf_designer` | `..._sample_19` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -794,7 +794,8 @@ table), `values` (bind of a `ty_t_value` table), `width`, `height`, `liburl` ·
 event `change`.
 
 A page to lay a printed form out on. Every row of the table is one element at
-a place of its own — a text, a line, a box or a table — and the user moves it,
+a place of its own — a text, a line, a box, a table, an image or a barcode —
+and the user moves it,
 drags its corners, changes its text, draws a new one or removes it. The canvas
 is the Designer of pdfme.
 
@@ -834,6 +835,12 @@ of the border of a box. `color` and `fill` are `RRGGBB`. The page is `A3`,
   `name|title|width|align`. The name is yours; the title and the width (mm, `0`
   shares what is left) are the canvas's to change, `align` is `L`, `C` or `R`.
   It is drawn with three rows of placeholders.
+- **Images and barcodes** - an image shows the bytes of its `image`, a data
+  URI (`data:image/png;base64,...`), or a grey square when there are none; a
+  picture the user puts on it on the canvas comes back in `image`. A barcode
+  is drawn as Code 128 of its `text` with the values in its placeholders -
+  GS1 data, `(00){SSCC}`, as its digits - and with the text below the bars
+  when `size` is set.
 - **What it does not draw goes back as it came**: a row of a type that is not
   in `cs_type`, a line that is not horizontal, and `font` and `source`, which
   the canvas does not read. A row with `every_page` is shown and cannot be

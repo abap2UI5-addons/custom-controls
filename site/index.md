@@ -23,7 +23,7 @@ features:
   - title: "ChartJs, Barcode, DriverJs, FontAwesome, AnimateCss, Markdown, Gauge wrap well-known JS libraries"
   - title: "GridStack shows boxes on a grid or lets the user drag and resize them, positions go back into the ABAP table"
   - title: "FloorPlan draws a zoomable plan of boxes with a fill level, more detail the closer the view, no library"
-  - title: "PdfDesigner is a page to draw a form on - texts, lines, boxes and tables, with pdfme"
+  - title: "PdfDesigner is a page to draw a form on - texts, lines, boxes, tables, images and barcodes, with pdfme"
   - title: "BarcodeScanner reads every barcode in the picture at once, or counts identical labels"
   - title: "RichTextEditor (SunEditor) works on OpenUI5 too, with DOMPurify sanitizing"
   - title: "Everything ships as ABAP classes: no BSP, no ICF node, no CDN - runs on ABAP Cloud too"
