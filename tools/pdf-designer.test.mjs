@@ -305,4 +305,10 @@ test("PdfDesigner: turned, see-through, rounded", () => {
   changed.schemas[0][1].radius = 2;
   const back2 = toRows(changed, PAGE, rows, []);
   assert.deepEqual([back2[0].ANGLE, back2[0].OPACITY, back2[1].RADIUS], [90, 0.2, 2]);
+  // turned around its x, y as the form turns it: a quarter turn of a box
+  // 120 x 20 at 40 / 200 is pdfme's box of the same size around the centre
+  // 50 / 140 - and the place it comes back as is the place it went out as
+  const turned = toTemplate(PAGE, [{ ...rows[0], ANGLE: 90 }], []).schemas[0][0];
+  assert.deepEqual([turned.position.x, turned.position.y, turned.rotate], [-10, 130, 270]);
+  assert.deepEqual(toRows(clone({ schemas: [[turned]] }), PAGE, [{ ...rows[0], ANGLE: 90 }], []).map((r) => [r.X, r.Y]), [[40, 200]]);
 });

@@ -73,6 +73,23 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
   // an angle is counter-clockwise in the form, clockwise in pdfme
   const turn = (angle) => round((360 - (Number(angle) || 0) % 360) % 360);
 
+  // The form turns an element around its x, y, pdfme around the centre of
+  // its box: where pdfme's box is for the element to land where it prints,
+  // and back
+  const RAD = Math.PI / 180;
+  function toTurned(x, y, w, h, angle) {
+    const t = angle * RAD;
+    const cx = x + (w / 2) * Math.cos(t) + (h / 2) * Math.sin(t);
+    const cy = y - (w / 2) * Math.sin(t) + (h / 2) * Math.cos(t);
+    return { x: round(cx - w / 2), y: round(cy - h / 2) };
+  }
+  function fromTurned(x, y, w, h, angle) {
+    const t = angle * RAD;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    return { x: round(cx - (w / 2) * Math.cos(t) - (h / 2) * Math.sin(t)), y: round(cy + (w / 2) * Math.sin(t) - (h / 2) * Math.cos(t)) };
+  }
+
   // Data Matrix of a text, as a PNG: where the library is not loaded (the
   // Node tests) or cannot encode it, the grey box of an image
   function matrixImage(text) {
@@ -413,6 +430,9 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       const name = unique(row.NAME || `${row.TYPE} ${index + 1}`);
       const offset = offsetOf(row, tops);
       const schema = toSchema(row, String(index), name, page, lookup, offset);
+      if (schema && row.ANGLE) {
+        schema.position = toTurned(schema.position.x, schema.position.y, schema.width, schema.height, row.ANGLE);
+      }
       if (schema) drawn.push({ row, schema, named: row.NAME !== "", offset });
     });
     return { page, drawn };
@@ -459,6 +479,11 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       ANGLE: turn(schema.rotate),
       OPACITY: schema.opacity > 0 && schema.opacity < 1 ? round(schema.opacity) : 0,
     };
+    if (next.ANGLE) {
+      const pivot = fromTurned(next.X, next.Y, next.W, next.H, next.ANGLE);
+      next.X = pivot.x;
+      next.Y = pivot.y;
+    }
 
     switch (type) {
       case "TEXT":
