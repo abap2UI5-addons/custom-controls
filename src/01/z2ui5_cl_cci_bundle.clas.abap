@@ -41,7 +41,7 @@ CLASS z2ui5_cl_cci_bundle DEFINITION
   PROTECTED SECTION.
   PRIVATE SECTION.
 
-    CONSTANTS c_controls_hash TYPE string VALUE `66116307703570dc`.
+    CONSTANTS c_controls_hash TYPE string VALUE `f4a4208ae634b025`.
 
     CLASS-METHODS controls
       IMPORTING
@@ -280,7 +280,7 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/gridstack.css`.
         result = `74efc82159c5e8d2`.
       WHEN `lib/pdfme.js`.
-        result = `cea53b60e356f4cd`.
+        result = `606bb2ec8da014fd`.
       WHEN `lib/fontawesome.css`.
         result = `66f6cf15f0de7cc1`.
       WHEN OTHERS.

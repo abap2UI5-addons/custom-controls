@@ -164,13 +164,14 @@ test("PdfDesigner: drawn on the canvas: new rows at the end", () => {
     { name: "field2", type: "rectangle", position: { x: 10, y: 220 }, width: 40, height: 20, borderWidth: 1, borderColor: "#000000", color: "#eeeeee" },
     { name: "field3", type: "line", position: { x: 10, y: 250 }, width: 50, height: 0.2, color: "#000000" },
     { name: "field4", type: "table", position: { x: 20, y: 255 }, width: 100, height: 20, head: ["A", "B"], headWidthPercentages: [50, 50] },
-    { name: "field5", type: "qrcode", position: { x: 0, y: 0 }, width: 10, height: 10 },
+    { name: "field5", type: "checkbox", position: { x: 0, y: 0 }, width: 10, height: 10 },
   );
   const rows = back(changed);
   assert.equal(rows.length, ROWS.length + 4);
   assert.deepEqual(rows[9], {
     ID: "", TYPE: "TEXT", NAME: "field1", EVERY_PAGE: false, X: 10, Y: 200, W: 45, H: 10, TEXT: "Hello {NAME}",
     FONT: "", SIZE: 13, COLOR: "000000", ALIGN: "R", FILL: "", SOURCE: "", COLUMNS: "", IMAGE: "",
+    SYMBOLOGY: "", ANGLE: 0, OPACITY: 0, RADIUS: 0, BLOCK: "",
   });
   assert.equal(rows[10].TYPE, "RECT");
   assert.equal(rows[10].FILL, "EEEEEE");
@@ -242,4 +243,72 @@ test("PdfDesigner: the rows as the model has them: lower case, initial fields le
   assert.equal(rows[0].X, 12.35);
   assert.equal(rows[0].EVERY_PAGE, false);
   assert.equal(rows[0].TEXT, "");
+});
+
+test("PdfDesigner: the symbology of a barcode: EAN-13, QR, Data Matrix", () => {
+  const rows = [
+    { ID: "1", TYPE: "BARCODE", NAME: "EAN", X: 10, Y: 10, TEXT: "{EAN}", SYMBOLOGY: "EAN13", SIZE: 8 },
+    { ID: "2", TYPE: "BARCODE", NAME: "QR", X: 10, Y: 40, TEXT: "https://abap2ui5.github.io", SYMBOLOGY: "QR", SIZE: 8 },
+    { ID: "3", TYPE: "BARCODE", NAME: "GS1", X: 10, Y: 70, TEXT: "(01)04012345123456", SYMBOLOGY: "DATAMATRIX" },
+    { ID: "4", TYPE: "BARCODE", NAME: "DM", X: 10, Y: 100, TEXT: "A-12-03", SYMBOLOGY: "DATAMATRIX" },
+  ];
+  const values = [{ PATH: "EAN", VALUE: "4006381333931" }];
+  const [ean, qr, gs1, dm] = toTemplate(PAGE, rows, values).schemas[0];
+  assert.deepEqual([ean.type, ean.content, ean.includetext], ["ean13", "4006381333931", true]);
+  // a square symbol is square, and has no text below it
+  assert.deepEqual([qr.type, qr.width, qr.height, qr.includetext], ["qrcode", 25, 25, false]);
+  assert.deepEqual([gs1.type, gs1.content], ["gs1datamatrix", "(01)04012345123456"]);
+  // pdfme has no Data Matrix of any other data: a picture of it - without
+  // the library (here) the grey box
+  assert.equal(dm.type, "image");
+  // nothing changed: the rows come back as they are, symbology and all
+  assert.deepEqual(toRows(toTemplate(PAGE, rows, values), PAGE, rows, values), readRows(rows));
+  // a QR code drawn on the canvas is a barcode row with its symbology
+  const changed = clone(toTemplate(PAGE, rows, values));
+  changed.schemas[0].push({ ...qr, zkey: undefined, name: "QR 2", position: { x: 100, y: 100 } });
+  const added = toRows(changed, PAGE, rows, values).pop();
+  assert.deepEqual([added.TYPE, added.SYMBOLOGY], ["BARCODE", "QR"]);
+});
+
+test("PdfDesigner: a block: a tinted box, its elements inside it, their y from its top", () => {
+  const rows = [
+    { ID: "1", TYPE: "REPEAT", NAME: "Item", X: 20, Y: 100, W: 170, H: 12, SOURCE: "T_ITEMS" },
+    { ID: "2", TYPE: "TEXT", NAME: "Pos", X: 20, Y: 2, W: 20, H: 6, TEXT: "{POSNR}", BLOCK: "item" },
+  ];
+  const made = toTemplate(PAGE, rows, []);
+  const [block, pos] = made.schemas[0];
+  assert.deepEqual([block.type, block.color, block.height], ["rectangle", "#eef4fb", 12]);
+  assert.equal(pos.position.y, 102);
+  assert.deepEqual(toRows(made, PAGE, rows, []), readRows(rows));
+  // moved on the canvas: the row's y is again from the top of the block
+  const changed = clone(made);
+  changed.schemas[0][1].position = { x: 25, y: 105 };
+  const back2 = toRows(changed, PAGE, rows, []);
+  assert.deepEqual([back2[1].X, back2[1].Y, back2[1].BLOCK], [25, 5, "item"]);
+  assert.equal(back2[0].TYPE, "REPEAT");
+});
+
+test("PdfDesigner: turned, see-through, rounded", () => {
+  const rows = [
+    { ID: "1", TYPE: "TEXT", NAME: "Draft", X: 40, Y: 200, W: 120, H: 20, TEXT: "DRAFT", ANGLE: 45, OPACITY: 0.2 },
+    { ID: "2", TYPE: "RECT", NAME: "Card", X: 20, Y: 20, W: 80, H: 40, RADIUS: 4 },
+  ];
+  const made = toTemplate(PAGE, rows, []);
+  const [draft, card] = made.schemas[0];
+  // counter-clockwise in the form, clockwise in pdfme
+  assert.deepEqual([draft.rotate, draft.opacity], [315, 0.2]);
+  assert.equal(card.radius, 4);
+  assert.equal(card.rotate, undefined);
+  assert.deepEqual(toRows(made, PAGE, rows, []), readRows(rows));
+  const changed = clone(made);
+  changed.schemas[0][0].rotate = 270;
+  changed.schemas[0][1].radius = 2;
+  const back2 = toRows(changed, PAGE, rows, []);
+  assert.deepEqual([back2[0].ANGLE, back2[0].OPACITY, back2[1].RADIUS], [90, 0.2, 2]);
+  // turned around its x, y as the form turns it: a quarter turn of a box
+  // 120 x 20 at 40 / 200 is pdfme's box of the same size around the centre
+  // 50 / 140 - and the place it comes back as is the place it went out as
+  const turned = toTemplate(PAGE, [{ ...rows[0], ANGLE: 90 }], []).schemas[0][0];
+  assert.deepEqual([turned.position.x, turned.position.y, turned.rotate], [-10, 130, 270]);
+  assert.deepEqual(toRows(clone({ schemas: [[turned]] }), PAGE, [{ ...rows[0], ANGLE: 90 }], []).map((r) => [r.X, r.Y]), [[40, 200]]);
 });

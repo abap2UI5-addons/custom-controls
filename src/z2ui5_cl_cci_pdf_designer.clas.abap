@@ -33,7 +33,18 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
         table   TYPE string VALUE `TABLE`,
         image   TYPE string VALUE `IMAGE`,
         barcode TYPE string VALUE `BARCODE`,
+        "! the room of a block that is printed once per row: a tinted box
+        repeat  TYPE string VALUE `REPEAT`,
       END OF cs_type.
+
+    CONSTANTS:
+      "! ty_s_element-symbology of a barcode; empty is Code 128
+      BEGIN OF cs_symbology,
+        code128    TYPE string VALUE `CODE128`,
+        ean13      TYPE string VALUE `EAN13`,
+        qr         TYPE string VALUE `QR`,
+        datamatrix TYPE string VALUE `DATAMATRIX`,
+      END OF cs_symbology.
 
     CONSTANTS:
       "! ty_s_element-align, and the alignment of a column
@@ -83,10 +94,17 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
       "! <li><em>image</em> of an image: its bytes as a data URI
       "! (data:image/png;base64,...); without one the canvas draws a grey
       "! square. A picture the user puts on it there comes back here.</li>
-      "! <li><em>text</em> of a barcode: what it encodes, drawn as Code 128
-      "! with the values in the place of its placeholders; GS1 data in the
-      "! notation (00)... as its digits. <em>size</em> above 0 shows the text
-      "! below the bars.</li>
+      "! <li><em>text</em> of a barcode: what it encodes, drawn in its
+      "! <em>symbology</em> (cs_symbology; empty is Code 128) with the values
+      "! in the place of its placeholders; GS1 data in the notation (00)... of
+      "! Code 128 as its digits. <em>size</em> above 0 shows the text below
+      "! the bars of Code 128 and EAN-13.</li>
+      "! <li><em>angle</em> turns an element counter-clockwise, in degrees;
+      "! <em>opacity</em> between 0 and 1 makes it see-through (0 is opaque);
+      "! <em>radius</em> rounds the corners of a box, in mm.</li>
+      "! <li>A row of type REPEAT is the room of a block: the rows whose
+      "! <em>block</em> is its name are drawn once inside it, their y counted
+      "! from its top - and come back so.</li>
       "! <li><em>font</em> and <em>source</em> are the app's alone: the canvas
       "! draws every text in one font and a table with rows of
       "! placeholders.</li>
@@ -109,6 +127,11 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
         source     TYPE string,
         columns    TYPE string,
         image      TYPE string,
+        symbology  TYPE string,
+        angle      TYPE ty_number,
+        opacity    TYPE ty_number,
+        radius     TYPE ty_number,
+        block      TYPE string,
       END OF ty_s_element.
     TYPES ty_t_element TYPE STANDARD TABLE OF ty_s_element WITH EMPTY KEY.
 
