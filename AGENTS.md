@@ -223,6 +223,8 @@ and the view gate can read nothing built with it.
 ## Conventions
 
 - ABAP object names follow ``z2ui5_cl_cci_*``, enforced by `abaplint.jsonc`.
+- Never `RETURNING` together with `EXPORTING` or `CHANGING` in one method: bad style, and it
+  does not compile before 7.40 - the downport leaves it as it is (`mix_returning` refuses it).
 - English for code, comments, commit messages, pull requests and issues.
 - All text files are LF-only (`.gitattributes`).
 - The ecosystem-wide rules — workflow and npm-script naming, toolchain versions,
