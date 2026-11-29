@@ -1297,7 +1297,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ============================================================================
-lucide 1.83.0  -  ISC
+lucide 1.84.0  -  ISC
 https://lucide.dev
 ============================================================================
 
@@ -1736,13 +1736,13 @@ lucide/dist/esm/icons/table.mjs:
 lucide/dist/esm/icons/text-align-center.mjs:
 lucide/dist/esm/icons/text-align-end.mjs:
 lucide/dist/esm/icons/text-align-justify.mjs:
-lucide/dist/esm/icons/text-align-start.mjs:
 lucide/dist/esm/icons/text-cursor-input.mjs:
+lucide/dist/esm/icons/text-align-start.mjs:
 lucide/dist/esm/icons/type.mjs:
 lucide/dist/esm/icons/underline.mjs:
 lucide/dist/esm/lucide.mjs:
   /**
-   * @license lucide v1.83.0 - ISC
+   * @license lucide v1.84.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
