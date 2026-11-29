@@ -1113,7 +1113,7 @@ CLASS z2ui5_cl_cci_bundle_cc IMPLEMENTATION.
              `ko.js":"cb274dd963a2ceb3","lib/suneditor_lang_lv.js":"0cacca5577818912","lib/suneditor_lang_nl.js":"8e47d7974910f896","lib/suneditor_lang_pl.js":"7e874003b538c6b6","lib/suneditor_lang_pt_br.js":"7c36e` &&
              `233f9a08282","lib/suneditor_lang_ro.js":"dfb2d3750b7a4c80","lib/suneditor_lang_ru.js":"f3245c3e7228f510","lib/suneditor_lang_se.js":"d3bb9f96312e6cd0","lib/suneditor_lang_tr.js":"3afb9d1f553f99f8","li` &&
              `b/suneditor_lang_uk.js":"3364ee1aa69d6d54","lib/suneditor_lang_ur.js":"2fa1372447f1e0dc","lib/suneditor_lang_zh_cn.js":"3a5fbcd75d0e1426","lib/canvas_gauges.js":"fe53e88c0e39a27d","lib/gridstack_all.j` &&
-             `s":"93f03ec59c65a011","lib/gridstack.css":"74efc82159c5e8d2","lib/pdfme.js":"606bb2ec8da014fd","lib/fontawesome.css":"66f6cf15f0de7cc1"}}});`.
+             `s":"93f03ec59c65a011","lib/gridstack.css":"74efc82159c5e8d2","lib/pdfme.js":"2c48b5f8389620cb","lib/fontawesome.css":"66f6cf15f0de7cc1"}}});`.
 
   ENDMETHOD.
 
