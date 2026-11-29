@@ -17,6 +17,4 @@ cp "$root/.github/abaplint/abap_702.jsonc" "$build/.github/abaplint/abap_702.jso
 cd "$build"
 # --fix exits non-zero while findings remain; the lint below decides
 npx abaplint --fix .github/abaplint/abap_702.jsonc > /dev/null 2>&1 || true
-# the same fix-up as npm run syfixes
-find src -type f -name '*.abap' -exec sed -i -e 's/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/ ASSERT 1 = 0/g' {} +
 npx abaplint .github/abaplint/abap_702.jsonc

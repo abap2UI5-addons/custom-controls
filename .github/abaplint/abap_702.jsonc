@@ -21,7 +21,9 @@
     "errorNamespace": "^(Z|Y)"
   },
   "rules": {
-    "downport": true,
+    "downport": {
+      "tableExpressionNotFound": "ASSERT 1 = 0."
+    },
     "begin_end_names": true,
     "check_ddic": true,
     "check_include": true,
