@@ -142,8 +142,8 @@ async function runPage() {
     { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] },
   );
   const exited = new Promise((resolve) => child.on("exit", resolve));
+  const send = devtools(child);
   try {
-    const send = devtools(child);
     const { targetId } = await send("Target.createTarget", { url: `file://${PAGE}` });
     const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
     const deadline = Date.now() + TIMEOUT;
@@ -158,9 +158,17 @@ async function runPage() {
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
   } finally {
-    child.kill();
-    await exited;
-    rmSync(profile, { recursive: true, force: true });
+    // close the browser the way it expects, so its helper processes stop
+    // writing to the profile; kill it only when it does not go in time
+    await Promise.race([send("Browser.close").catch(() => {}), new Promise((resolve) => setTimeout(resolve, 5000))]);
+    const gone = await Promise.race([exited.then(() => true), new Promise((resolve) => setTimeout(() => resolve(false), 5000))]);
+    if (!gone) {
+      child.kill();
+      await exited;
+    }
+    // a helper process can still be flushing into the profile for a moment
+    // after the browser itself exited (ENOTEMPTY on a busy runner): retry
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 
