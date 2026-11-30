@@ -55,7 +55,7 @@ sap.ui.define(["sap/ui/core/Control", "sap/ui/core/Icon", "z2ui5_cci/cc/Util"], 
   const LEVELS = { "slow-2g": 1, "2g": 2, "3g": 3, "4g": 4 };
 
   // The pure part: browser facts in, displayed state out. Kept free of the
-  // DOM and of UI5 so tools/network-status.test.mjs can call it directly.
+  // DOM and of UI5 so tools/network-status-clock.test.mjs can call it directly.
   //
   //   facts.online      navigator.onLine !== false
   //   facts.ping        null (no ping yet / none configured) or
