@@ -1,4 +1,4 @@
-"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - demo PdfDesigner</p>
+"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - PdfDesigner demo</p>
 "!
 "! Start with: <em>?app_start=z2ui5_cl_cci_sample_19</em>
 "!

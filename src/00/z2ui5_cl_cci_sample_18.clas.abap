@@ -1,4 +1,4 @@
-"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - demo FloorPlan</p>
+"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - FloorPlan demo</p>
 "!
 "! Start with: <em>?app_start=z2ui5_cl_cci_sample_18</em>
 "!
