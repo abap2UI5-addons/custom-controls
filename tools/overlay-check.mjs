@@ -22,8 +22,9 @@
 // browser should not be blocked, and CI has one.
 //
 // Run: npm run check:browser
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { abapMethodResult } from "./abap-text.mjs";
@@ -84,38 +85,105 @@ writeFileSync(
   "utf8",
 );
 
-const dom = execFileSync(
-  chromium,
-  [
-    "--headless",
-    "--disable-gpu",
-    "--no-sandbox",
-    // the page reads the control sources next to it; without this the fetch is
-    // blocked as a cross-origin request from file://
-    "--allow-file-access-from-files",
-    // let the async checks finish before the DOM is dumped
-    "--virtual-time-budget=10000",
-    "--dump-dom",
-    `file://${PAGE}`,
-  ],
-  { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 32 * 1024 * 1024 },
-);
+// The page is driven over the DevTools protocol on a pipe (fd 3 and 4, no
+// port, no npm package) in real time, until it has written #out. It used to be
+// --dump-dom with a --virtual-time-budget: virtual time jumps from timer to
+// timer and does not wait for work off the page's clock - pdfme's worker, a
+// font face that loads - so on a busy machine the page's bounded waits ran out
+// in virtual milliseconds while the canvas was still being drawn, and the
+// PdfDesigner checks failed or the budget ended before any result.
+const TIMEOUT = 120000;
 
-const out = /<pre id="out">([\s\S]*?)<\/pre>/.exec(dom)?.[1] ?? "";
+function devtools(child) {
+  const pending = new Map();
+  let next = 0;
+  let buffer = "";
+  // a browser that goes away answers nothing more: fail what is still waiting
+  child.on("exit", (code, signal) => {
+    for (const call of pending.values()) call.reject(new Error(`${call.method}: Chromium exited (${code ?? signal})`));
+    pending.clear();
+  });
+  child.stdio[4].on("data", (chunk) => {
+    buffer += chunk.toString("utf8");
+    let end;
+    while ((end = buffer.indexOf("\0")) >= 0) {
+      const message = JSON.parse(buffer.slice(0, end));
+      buffer = buffer.slice(end + 1);
+      const call = pending.get(message.id);
+      if (!call) continue;
+      pending.delete(message.id);
+      if (message.error) call.reject(new Error(`${call.method}: ${message.error.message}`));
+      else call.resolve(message.result);
+    }
+  });
+  return (method, params = {}, sessionId = undefined) =>
+    new Promise((resolve, reject) => {
+      next += 1;
+      pending.set(next, { method, resolve, reject });
+      child.stdio[3].write(JSON.stringify({ id: next, method, params, sessionId }) + "\0");
+    });
+}
+
+async function runPage() {
+  const profile = mkdtempSync(join(tmpdir(), "overlay-check-"));
+  const child = spawn(
+    chromium,
+    [
+      "--headless",
+      "--disable-gpu",
+      "--no-sandbox",
+      // the page reads the control sources next to it; without this the fetch
+      // is blocked as a cross-origin request from file://
+      "--allow-file-access-from-files",
+      "--remote-debugging-pipe",
+      `--user-data-dir=${profile}`,
+      "about:blank",
+    ],
+    { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] },
+  );
+  const exited = new Promise((resolve) => child.on("exit", resolve));
+  const send = devtools(child);
+  try {
+    const { targetId } = await send("Target.createTarget", { url: `file://${PAGE}` });
+    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+    const deadline = Date.now() + TIMEOUT;
+    for (;;) {
+      const { result } = await send(
+        "Runtime.evaluate",
+        { expression: `document.getElementById("out")?.textContent ?? ""`, returnByValue: true },
+        sessionId,
+      );
+      if (result.value) return result.value;
+      if (Date.now() > deadline) return "";
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  } finally {
+    // close the browser the way it expects, so its helper processes stop
+    // writing to the profile; kill it only when it does not go in time
+    await Promise.race([send("Browser.close").catch(() => {}), new Promise((resolve) => setTimeout(resolve, 5000))]);
+    const gone = await Promise.race([exited.then(() => true), new Promise((resolve) => setTimeout(() => resolve(false), 5000))]);
+    if (!gone) {
+      child.kill();
+      await exited;
+    }
+    // a helper process can still be flushing into the profile for a moment
+    // after the browser itself exited (ENOTEMPTY on a busy runner): retry
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
+}
+
+const out = await runPage();
 const lines = out
-  .replace(/&lt;/g, "<")
-  .replace(/&gt;/g, ">")
-  .replace(/&amp;/g, "&")
   .split("\n")
   .map((line) => line.trim())
   .filter(Boolean);
 
 lines.forEach((line) => console.log(`  ${line}`));
 
-// An empty result means the page threw before it could report anything - that
-// is a failure, not a pass with nothing to say.
+// An empty result means the page threw before it could report anything, or did
+// not finish in TIMEOUT - that is a failure, not a pass with nothing to say.
 if (!lines.length) {
-  console.error("overlay-check: the page produced no result");
+  console.error(`overlay-check: the page produced no result within ${TIMEOUT / 1000} s`);
   process.exit(1);
 }
 
