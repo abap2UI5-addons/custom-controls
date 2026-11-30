@@ -31,7 +31,7 @@
 // IconPool.registerFont from there, as they always were, and nothing built in
 // is put into the pool.
 //
-// Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_font_awesome). Changes
+// Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_font_awesome). Changes
 // of substance:
 //
 //   1. the registration snippet needed jQuery ($.extend) and the deprecated

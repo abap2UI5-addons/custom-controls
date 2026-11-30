@@ -6,7 +6,7 @@
 // this control has nothing to render and no API to call - it loads the
 // stylesheet and exposes the three variables animate.css is tuned with.
 //
-// Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_animatecss), where the
+// Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_animatecss), where the
 // whole stylesheet - 4000 lines of it - was a chain of ABAP string literals
 // injected into an <html:style> element of the view. Loading it as a
 // stylesheet means the browser caches it once instead of re-parsing it on

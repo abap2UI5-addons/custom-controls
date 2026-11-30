@@ -1,4 +1,4 @@
-"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - demo Gauge</p>
+"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - Gauge demo</p>
 "!
 "! Start with: <em>?app_start=z2ui5_cl_cci_sample_16</em>
 "!

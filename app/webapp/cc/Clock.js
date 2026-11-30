@@ -36,8 +36,8 @@ sap.ui.define(["sap/m/Button", "sap/m/ButtonRenderer", "z2ui5_cci/cc/Util"], (Bu
     shorttime: { hour: "2-digit", minute: "2-digit" },
   };
 
-  // The pure part, for tools/clock.test.mjs. An unknown format falls back to
-  // datetime, an unknown locale to the browser's own.
+  // The pure part, for tools/network-status-clock.test.mjs. An unknown format
+  // falls back to datetime, an unknown locale to the browser's own.
   const format = (date, kind, locale) => {
     const options = OPTIONS[kind] || OPTIONS.datetime;
     try {

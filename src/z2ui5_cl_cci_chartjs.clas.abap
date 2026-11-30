@@ -22,7 +22,7 @@
 "! number where 0 or a fraction counts (ticks-step_size, scale-suggested_min,
 "! the tension animation's from and to) is a ty_number text.
 "!
-"! Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_chartjs). The type
+"! Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_chartjs). The type
 "! tree is carried over unchanged, the JavaScript is now a real module in this
 "! repository (app/webapp/cc) instead of a string built in ABAP.
 CLASS z2ui5_cl_cci_chartjs DEFINITION

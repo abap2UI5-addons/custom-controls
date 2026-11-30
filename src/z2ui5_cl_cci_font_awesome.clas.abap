@@ -16,7 +16,7 @@
 "! Awesome Pro, another version - come from the directory <em>fonturi</em>
 "! names: the font files and their metadata JSON next to them.
 "!
-"! Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_font_awesome).
+"! Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_font_awesome).
 CLASS z2ui5_cl_cci_font_awesome DEFINITION
   PUBLIC
   FINAL

@@ -6,7 +6,7 @@
 // workbook: one entry per column, in export order, independent of what the
 // table happens to show.
 //
-// Ported from abap2UI5-addons/custom-controls (z2ui5_cl_cc_spreadsheet). Three
+// Ported from abap2UI5-addons/custom-controls-obsolet (z2ui5_cl_cc_spreadsheet). Three
 // changes of substance:
 //
 //   1. the old control resolved the table through the frontend globals

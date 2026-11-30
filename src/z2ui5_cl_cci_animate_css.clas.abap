@@ -9,7 +9,7 @@
 "!   )->tag( `Title` )->a( n = `text`  v = `hello`
 "!                    )->a( n = `class` v = |{ cs_base } { cs_attention-tada }| )
 "!
-"! Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_animatecss), where the
+"! Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_animatecss), where the
 "! stylesheet itself - 4000 lines - was a chain of ABAP string literals.
 CLASS z2ui5_cl_cci_animate_css DEFINITION
   PUBLIC

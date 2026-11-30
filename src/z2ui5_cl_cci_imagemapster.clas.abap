@@ -28,7 +28,7 @@
 "! resize and no library to load. It used to be the jquery.imagemapster plugin
 "! on a canvas, which was the only reason anything here needed jQuery.
 "!
-"! Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_imagemapster). The
+"! Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_imagemapster). The
 "! image-map editor that repository shipped next to it is not part of the port:
 "! it is an authoring tool for coordinates, not a control.
 CLASS z2ui5_cl_cci_imagemapster DEFINITION

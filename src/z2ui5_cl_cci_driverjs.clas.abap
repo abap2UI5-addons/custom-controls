@@ -35,7 +35,7 @@
 "! something (stage_padding, stage_radius, popover_offset) are text for the
 "! same reason: empty keeps the default, `0` is sent.
 "!
-"! Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_driver_js). The
+"! Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_driver_js). The
 "! original pasted the whole library and its stylesheet into the view as ABAP
 "! string literals; both are loaded as a library now. Its `elementview` field
 "! is gone, and so are the JavaScript callback strings - the tour reports back
