@@ -13,7 +13,7 @@
 "! trigger value a new control instance is built with counts only when it is
 "! not the value the previous instance at the same binding last had.
 "!
-"! Ported from abap2UI5-addons/custom-controls (z2ui5_cl_cc_validator). The
+"! Ported from abap2UI5-addons/custom-controls-obsolet (z2ui5_cl_cc_validator). The
 "! original evaluated a JSON schema with ajv from a CDN and could only address
 "! three fixed field names; this one takes a table of rules, needs no external
 "! library and reports its result to ABAP.

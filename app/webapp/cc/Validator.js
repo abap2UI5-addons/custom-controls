@@ -8,7 +8,7 @@
 // outcome back into the model, so the same roundtrip that raised the trigger
 // brings ABAP both the verdict and the list of errors.
 //
-// Ported from abap2UI5-addons/custom-controls (z2ui5_cl_cc_validator). Four
+// Ported from abap2UI5-addons/custom-controls-obsolet (z2ui5_cl_cc_validator). Four
 // changes of substance:
 //
 //   1. the rules are a TABLE keyed by field, not a structure with three fixed

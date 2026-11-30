@@ -6,7 +6,7 @@
 // updates the chart in place - the framework pushes the changed model on its
 // own; only a changed chart type rebuilds it.
 //
-// Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_chartjs). Changes of
+// Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_chartjs). Changes of
 // substance:
 //
 //   1. the canvas id was a property the app had to invent and keep unique

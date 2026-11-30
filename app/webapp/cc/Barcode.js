@@ -7,7 +7,7 @@
 // guardwhitespace", "eclevel=M"), so a symbology-specific switch does not need
 // a property here first.
 //
-// Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_bwipjs). Changes of
+// Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_bwipjs). Changes of
 // substance:
 //
 //   1. the canvas had the fixed DOM id "mycanvas", so a second barcode on the

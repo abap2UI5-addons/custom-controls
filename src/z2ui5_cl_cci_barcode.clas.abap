@@ -7,7 +7,7 @@
 "! BWIPP knows - EAN, UPC, ISBN, Code 128, QR, DataMatrix, GS1 and about a
 "! hundred more. No image is built in ABAP and none is transferred.
 "!
-"! Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_bwipjs).
+"! Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_bwipjs).
 CLASS z2ui5_cl_cci_barcode DEFINITION
   PUBLIC
   FINAL

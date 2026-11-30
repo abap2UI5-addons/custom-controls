@@ -12,7 +12,7 @@
 "! Requires SAPUI5 - sap.ui.export ships there, not with OpenUI5. On OpenUI5
 "! the button renders disabled and says so in its tooltip.
 "!
-"! Ported from abap2UI5-addons/custom-controls (z2ui5_cl_cc_spreadsheet).
+"! Ported from abap2UI5-addons/custom-controls-obsolet (z2ui5_cl_cc_spreadsheet).
 CLASS z2ui5_cl_cci_spreadsheet DEFINITION
   PUBLIC
   FINAL

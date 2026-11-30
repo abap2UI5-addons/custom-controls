@@ -7,7 +7,7 @@
 // at a control in a nested view or a dialog without the app saying where it
 // lives.
 //
-// Ported from abap2UI5-addons/js-libraries (z2ui5_cl_cc_driver_js). Changes of
+// Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_driver_js). Changes of
 // substance:
 //
 //   1. the whole driver.js library and its stylesheet were pasted into ABAP as
