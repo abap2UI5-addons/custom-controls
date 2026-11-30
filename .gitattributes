@@ -4,6 +4,11 @@
 *.json text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.ts text eol=lf
+*.mts text eol=lf
+*.svg text eol=lf
 *.js text eol=lf
 *.mjs text eol=lf
 # the licence texts of the shipped libraries (LICENSES-THIRD-PARTY.txt)
