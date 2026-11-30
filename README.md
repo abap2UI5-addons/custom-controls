@@ -68,7 +68,7 @@ MessageManager as its own control `z2ui5.cc.MessageManager`).
    `702` is generated from `main` by CI - see [Branches](#branches).
 
 Nothing else: no ICF node, no BSP, no internet access for the browser. The
-package `src/01` is about 5 MB of generated classes (the libraries), so the
+package `src/01` is about 14 MB of generated classes (the libraries), so the
 first pull takes a moment.
 
 **Upgrading from an installation with the BSP `Z2UI5_CCI`** - the BSP
