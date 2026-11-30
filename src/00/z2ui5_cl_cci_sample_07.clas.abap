@@ -199,10 +199,9 @@ CLASS z2ui5_cl_cci_sample_07 IMPLEMENTATION.
 
       WHEN `COLLECTION`.
         " switching the collection brings an icon that exists in it
-        TRY.
-            icon = t_collection[ key = collection ]-icon.
-          CATCH cx_sy_itab_line_not_found ##NO_HANDLER.
-        ENDTRY.
+        IF line_exists( t_collection[ key = collection ] ).
+          icon = t_collection[ key = collection ]-icon.
+        ENDIF.
         model_refresh( ).
 
       WHEN `REFRESH`.
