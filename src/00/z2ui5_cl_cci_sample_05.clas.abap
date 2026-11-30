@@ -222,16 +222,19 @@ CLASS z2ui5_cl_cci_sample_05 IMPLEMENTATION.
 
     " switching the symbology brings its example value and options along -
     " an EAN-13 needs 13 digits, a QR code does not care
-    TRY.
-        DATA(ls_type) = t_type[ bcid = bcid ].
-        text    = ls_type-example.
-        options = ls_type-options.
-        " empty for a matrix code - a height would stretch it out of square
-        height  = ls_type-height.
-        info    = |{ ls_type-text } selected.|.
-      CATCH cx_sy_itab_line_not_found.
-        info = |Unknown symbology { bcid }.|.
-    ENDTRY.
+    " asked first, so the table expression below cannot fail - no exception
+    " to catch, which the 7.02 downport could not carry
+    IF NOT line_exists( t_type[ bcid = bcid ] ).
+      info = |Unknown symbology { bcid }.|.
+      RETURN.
+    ENDIF.
+
+    DATA(ls_type) = t_type[ bcid = bcid ].
+    text    = ls_type-example.
+    options = ls_type-options.
+    " empty for a matrix code - a height would stretch it out of square
+    height  = ls_type-height.
+    info    = |{ ls_type-text } selected.|.
 
   ENDMETHOD.
 
