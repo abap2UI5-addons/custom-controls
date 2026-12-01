@@ -300,3 +300,88 @@ test("FloorPlan: a numeric key is a key", () => {
   control._press({ KEY: 7001 });
   assert.deepEqual(control.fired.pop(), { key: "7001", selected: true, keys: "7001" });
 });
+
+// ---------------------------------------------------------------------------
+// lines and markers
+// ---------------------------------------------------------------------------
+
+const BOXES = [
+  { KEY: "A", X: 0, Y: 0, WIDTH: 2, HEIGHT: 4 },
+  { KEY: "B", X: 10, Y: 0, WIDTH: 2, HEIGHT: 4 },
+];
+
+test("anchor: an item key is the centre of the item, a point is itself", () => {
+  assert.deepEqual(M.anchor("A", undefined, undefined, BOXES), { x: 1, y: 2 });
+  assert.deepEqual(M.anchor("", 3, "4.5", BOXES), { x: 3, y: 4.5 });
+});
+
+test("anchor: an unknown item or no place at all is no place", () => {
+  assert.equal(M.anchor("Z", 3, 4, BOXES), null);
+  assert.equal(M.anchor("", undefined, 4, BOXES), null);
+  assert.equal(M.anchor(undefined, undefined, undefined, BOXES), null);
+});
+
+test("path: from item to item, straight", () => {
+  assert.deepEqual(M.path({ FROM: "A", TO: "B" }, BOXES), [
+    { x: 1, y: 2 },
+    { x: 11, y: 2 },
+  ]);
+});
+
+test("path: from point to point, and mixed with an item", () => {
+  assert.deepEqual(M.path({ X1: 0, Y1: 0, X2: 3, Y2: 4 }, BOXES), [
+    { x: 0, y: 0 },
+    { x: 3, y: 4 },
+  ]);
+  assert.deepEqual(M.path({ FROM: "A", X2: 5, Y2: 5 }, BOXES), [
+    { x: 1, y: 2 },
+    { x: 5, y: 5 },
+  ]);
+});
+
+test("path: POINTS are the line as it is", () => {
+  const line = { FROM: "A", TO: "B", POINTS: [{ X: 1, Y: 2 }, { X: 1, Y: 6 }, { X: 11, Y: 6 }] };
+  assert.deepEqual(M.path(line, BOXES), [
+    { x: 1, y: 2 },
+    { x: 1, y: 6 },
+    { x: 11, y: 6 },
+  ]);
+});
+
+test("path: one point is no line - the ends are taken instead, and no end is no line", () => {
+  assert.equal(M.path({ FROM: "A", TO: "B", POINTS: [{ X: 1, Y: 2 }] }, BOXES).length, 2);
+  assert.deepEqual(M.path({ FROM: "A" }, BOXES), []);
+  assert.deepEqual(M.path({ FROM: "A", TO: "Z" }, BOXES), []);
+});
+
+test("pathLength and midpoint: along the corners, not as the crow flies", () => {
+  const points = [
+    { x: 0, y: 0 },
+    { x: 0, y: 4 },
+    { x: 6, y: 4 },
+  ];
+  assert.equal(M.pathLength(points), 10);
+  assert.deepEqual(M.midpoint(points), { x: 1, y: 4 });
+  assert.equal(M.pathLength([{ x: 1, y: 1 }]), 0);
+  assert.equal(M.midpoint([]), null);
+});
+
+test("toScreen: plan units to pixels of the stage", () => {
+  const view = { x: 10, y: 20, w: 100, h: 50 };
+  assert.deepEqual(M.toScreen({ x: 10, y: 20 }, view, 4), { x: 0, y: 0 });
+  assert.deepEqual(M.toScreen({ x: 60, y: 45 }, view, 4), { x: 200, y: 100 });
+});
+
+test("arrowHead: a triangle whose tip is the end of the line", () => {
+  const head = M.arrowHead({ x: 0, y: 0 }, { x: 100, y: 0 }, 10);
+  assert.deepEqual(head[0], { x: 100, y: 0 });
+  // the two other corners lie behind the tip, one on each side
+  assert.equal(head[1].x, 90);
+  assert.equal(head[2].x, 90);
+  assert.equal(head[1].y, -head[2].y);
+  assert.ok(Math.abs(head[1].y) > 0);
+});
+
+test("arrowHead: a line without a direction has no head", () => {
+  assert.equal(M.arrowHead({ x: 5, y: 5 }, { x: 5, y: 5 }), null);
+});

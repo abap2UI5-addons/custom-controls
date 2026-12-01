@@ -21,6 +21,14 @@
 "! <li>the viewport - zoom and position stay where the user left them when the
 "! table changes. Only <em>fitkeys</em> moves them from ABAP</li></ul>
 "!
+"! Above the boxes the plan draws two optional tables: <em>lines</em> - a
+"! way through the hall, a move from one lane to another, with an arrow head
+"! and a word about it - and <em>markers</em>, dots of a fixed size for
+"! what is AT a place and moves: a forklift, "you are here". A change of
+"! either table redraws only that layer; boxes, viewport and selection stay.
+"! z2ui5_cl_cci_floor_route works a way around the boxes out, as the points
+"! of a line.
+"!
 "! The plan units are yours: metres, millimetres, grid cells. <em>x</em> grows
 "! to the right and <em>y</em> downwards, like on a screen.
 CLASS z2ui5_cl_cci_floor_plan DEFINITION
@@ -110,6 +118,65 @@ CLASS z2ui5_cl_cci_floor_plan DEFINITION
         title  TYPE string,
       END OF ty_s_area.
     TYPES ty_t_area TYPE STANDARD TABLE OF ty_s_area WITH EMPTY KEY.
+    TYPES:
+      "! A point of the plan, in plan units
+      BEGIN OF ty_s_point,
+        x TYPE ty_number,
+        y TYPE ty_number,
+      END OF ty_s_point.
+    TYPES ty_t_point TYPE STANDARD TABLE OF ty_s_point WITH EMPTY KEY.
+    TYPES:
+      "! A line above the items: a way, a move. Not clickable. It runs along
+      "! <em>points</em> when there are at least two, else straight from
+      "! <em>from</em> to <em>to</em> (item keys, taken at their centre), else
+      "! from (x1, y1) to (x2, y2).
+      BEGIN OF ty_s_line,
+        key    TYPE string,
+        "! key of the item the line starts at
+        from   TYPE string,
+        "! key of the item the line ends at
+        to     TYPE string,
+        x1     TYPE ty_number,
+        y1     TYPE ty_number,
+        x2     TYPE ty_number,
+        y2     TYPE ty_number,
+        "! the line with its corners, e.g. from z2ui5_cl_cci_floor_route
+        points TYPE ty_t_point,
+        "! a value of cs_state
+        state  TYPE string,
+        "! any CSS colour; overrides the colour of the state
+        color  TYPE string,
+        "! in pixels, the same at every zoom; initial is 3
+        width  TYPE i,
+        dashed TYPE abap_bool,
+        "! an arrow head at the end
+        arrow  TYPE abap_bool,
+        "! a word about the line, shown at its middle
+        title  TYPE string,
+      END OF ty_s_line.
+    TYPES ty_t_line TYPE STANDARD TABLE OF ty_s_line WITH EMPTY KEY.
+    TYPES:
+      "! A dot of a fixed size above the items: what is AT a place and moves.
+      "! It sits at the centre of the item <em>at</em> names, else at (x, y).
+      BEGIN OF ty_s_marker,
+        "! what markerpress names the marker by
+        key      TYPE string,
+        "! key of the item the marker is at
+        at       TYPE string,
+        x        TYPE ty_number,
+        y        TYPE ty_number,
+        "! a value of cs_state
+        state    TYPE string,
+        "! any CSS colour; overrides the colour of the state
+        color    TYPE string,
+        "! one or two characters inside the dot
+        text     TYPE string,
+        "! shown beside the dot
+        title    TYPE string,
+        "! takes no click
+        disabled TYPE abap_bool,
+      END OF ty_s_marker.
+    TYPES ty_t_marker TYPE STANDARD TABLE OF ty_s_marker WITH EMPTY KEY.
 
     "! Emit &lt;z2ui5_cci:FloorPlan/&gt; into an existing view.
     "!
@@ -120,6 +187,8 @@ CLASS z2ui5_cl_cci_floor_plan DEFINITION
     "! @parameter view          | the builder positioned at the parent element
     "! @parameter items         | bind of a ty_t_item table
     "! @parameter areas         | bind of a ty_t_area table
+    "! @parameter lines         | bind of a ty_t_line table
+    "! @parameter markers       | bind of a ty_t_marker table
     "! @parameter selectedkeys  | bind two-way; comma separated item keys
     "! @parameter highlightkeys | comma separated item keys to point out -
     "!                            every other item is dimmed; empty dims none
@@ -136,6 +205,8 @@ CLASS z2ui5_cl_cci_floor_plan DEFINITION
     "!                            height of its own - give it one
     "! @parameter itempress     | client->_event( ... ) fired on a click on
     "!                            an item; parameters key, selected, keys
+    "! @parameter markerpress   | client->_event( ... ) fired on a click on
+    "!                            a marker; parameter key
     "! @parameter result        | the unchanged view builder, for chaining
     CLASS-METHODS render
       IMPORTING
@@ -151,6 +222,9 @@ CLASS z2ui5_cl_cci_floor_plan DEFINITION
         width         TYPE string OPTIONAL
         height        TYPE string OPTIONAL
         itempress     TYPE string OPTIONAL
+        lines         TYPE string OPTIONAL
+        markers       TYPE string OPTIONAL
+        markerpress   TYPE string OPTIONAL
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_ui5_view_builder.
 
@@ -177,7 +251,10 @@ CLASS z2ui5_cl_cci_floor_plan IMPLEMENTATION.
                                                 ( |zoomable={ zoomable }| )
                                                 ( |width={ width }| )
                                                 ( |height={ height }| )
-                                                ( |itemPress={ itempress }| ) ) ).
+                                                ( |itemPress={ itempress }| )
+                                                ( |lines={ lines }| )
+                                                ( |markers={ markers }| )
+                                                ( |markerPress={ markerpress }| ) ) ).
 
   ENDMETHOD.
 

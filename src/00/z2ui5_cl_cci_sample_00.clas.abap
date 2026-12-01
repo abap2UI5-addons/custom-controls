@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _20.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _24.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -355,11 +355,31 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         description = `A page to draw a form on: texts, tables, images and barcodes, moved and resized with the mouse`
         library     = `pdfme`
         app         = |{ demo }19| )
+      ( name        = `WakeLock`
+        module      = `z2ui5_cci/cc/WakeLock`
+        description = `Keeps the screen of the device on while the view is shown - wall screens, forklift terminals`
+        library     = `none`
+        app         = |{ demo }20| )
+      ( name        = `Speech`
+        module      = `z2ui5_cci/cc/Speech`
+        description = `The browser reads a bound text aloud, and writes what it understood back`
+        library     = `none`
+        app         = |{ demo }21| )
+      ( name        = `Heatmap`
+        module      = `z2ui5_cci/cc/Heatmap`
+        description = `A table of cells, each the darker the larger its value; a click reports row and column`
+        library     = `none`
+        app         = |{ demo }22| )
+      ( name        = `FloorPlan routes`
+        module      = `z2ui5_cci/cc/FloorPlan`
+        description = `Lines and markers on a FloorPlan, and the shortest way around its boxes worked out in ABAP`
+        library     = `none`
+        app         = |{ demo }23| )
       ( name        = `KeyPress`
         module      = `z2ui5_cci/cc/KeyPress`
         description = `A key pressed while the focus is in one control - Delete in a list - and not while the user types in a field`
         library     = `none`
-        app         = |{ demo }20| ) ).
+        app         = |{ demo }24| ) ).
 
   ENDMETHOD.
 

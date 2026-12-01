@@ -1,10 +1,14 @@
-"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - KeyPress demo</p>
+"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - WakeLock demo</p>
 "!
 "! Start with: <em>?app_start=z2ui5_cl_cci_sample_20</em>
 "!
-"! A list whose selected row goes with the Delete key - while the focus is in
-"! the list. In the input field above it the same key deletes a character,
-"! as it should: a key bound for the whole page would be taken from it.
+"! The screen of the device stays on while this page is shown: leave it alone
+"! for longer than the device's display timeout and it does not dim. The
+"! switch releases the lock and takes it again, and the text below says what
+"! the browser answered - <em>active</em>, <em>released</em>, or why not.
+"!
+"! The control shows nothing itself. It needs https; a desktop browser
+"! grants the lock as well, there is just no display timeout to see it by.
 CLASS z2ui5_cl_cci_sample_20 DEFINITION
   PUBLIC
   FINAL
@@ -13,15 +17,9 @@ CLASS z2ui5_cl_cci_sample_20 DEFINITION
   PUBLIC SECTION.
     INTERFACES z2ui5_if_app.
 
-    TYPES:
-      BEGIN OF ty_s_row,
-        title    TYPE string,
-        selected TYPE abap_bool,
-      END OF ty_s_row.
-    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
-
-    DATA t_rows TYPE ty_t_row.
-    DATA note   TYPE string.
+    " ONLY bound data here - PUBLIC attributes are serialized every roundtrip
+    DATA keep_awake TYPE abap_bool.
+    DATA status     TYPE string.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -39,27 +37,20 @@ CLASS z2ui5_cl_cci_sample_20 IMPLEMENTATION.
     me->client = client.
 
     IF client->check_on_init( ).
-      t_rows = VALUE #( ( title = `Hexagon nut M8` selected = abap_true )
-                        ( title = `Washer 8.4` )
-                        ( title = `Bolt M8 x 40` )
-                        ( title = `Spring ring` ) ).
-      note = `Delete a character of this text: the list keeps its rows`.
+      keep_awake = abap_true.
       view_display( ).
-    ELSEIF client->check_on_event( ).
-      IF client->get( )-event = `DELETE`.
-        " the selection is bound: the row that has it goes, the next one takes it
-        DATA(lv_index) = line_index( t_rows[ selected = abap_true ] ).
-        IF lv_index > 0.
-          DELETE t_rows INDEX lv_index.
-          lv_index = nmin( val1 = lv_index
-                           val2 = lines( t_rows ) ).
-          IF lv_index > 0.
-            t_rows[ lv_index ]-selected = abap_true.
-          ENDIF.
-        ENDIF.
-      ENDIF.
     ELSEIF client->check_on_navigated( ).
       view_display( ).
+    ELSEIF client->check_on_event( ).
+      IF client->get( )-event = `STATUS`.
+        DATA(lv_status) = client->get_event_arg( ).
+        client->message_toast_display( SWITCH #( lv_status
+            WHEN z2ui5_cl_cci_wake_lock=>cs_status-active      THEN `The screen stays on.`
+            WHEN z2ui5_cl_cci_wake_lock=>cs_status-released    THEN `The screen may dim again.`
+            WHEN z2ui5_cl_cci_wake_lock=>cs_status-unsupported THEN `This browser cannot keep the screen on (no Screen Wake Lock API, or no https).`
+            WHEN z2ui5_cl_cci_wake_lock=>cs_status-denied      THEN `The browser refused - battery saving mode?`
+            ELSE lv_status ) ).
+      ENDIF.
     ENDIF.
 
   ENDMETHOD.
@@ -84,37 +75,40 @@ CLASS z2ui5_cl_cci_sample_20 IMPLEMENTATION.
 
         )->ele( `Page`
             )->a( n = `title`
-                  v = `abap2UI5 - KeyPress` ).
+                  v = `abap2UI5 - WakeLock` ).
 
-    page->tag( `Input`
-        )->a( n = `value`
-              v = client->_bind( note )
+    DATA(box) = page->ele( `VBox`
         )->a( n = `class`
-              v = `sapUiSmallMargin`
-        )->a( n = `width`
-              v = `30rem` ).
+              v = `sapUiSmallMargin` ).
 
-    page->ele( `List`
-        )->a( n = `id`
-              v = `parts`
-        )->a( n = `headerText`
-              v = `Click a row, then press Delete`
-        )->a( n = `mode`
-              v = `SingleSelectMaster`
-        )->a( n = `items`
-              v = client->_bind( t_rows )
-        )->ele( `items`
-            )->tag( `StandardListItem`
-                )->a( n = `title`
-                      v = `{TITLE}`
-                )->a( n = `selected`
-                      v = `{SELECTED}` ).
+    box->tag( `Text`
+        )->a( n = `text`
+              v = `While the switch is on, this device does not dim or lock its screen as long as the page is shown.` ).
 
-    " Delete, while the focus is in the list - and nowhere else
-    z2ui5_cl_cci_key_press=>render( view   = page
-                                    keys   = `Delete`
-                                    within = `parts`
-                                    press  = client->_event( `DELETE` ) ).
+    DATA(row) = box->ele( `HBox`
+        )->a( n = `alignItems`
+              v = `Center`
+        )->a( n = `class`
+              v = `sapUiSmallMarginTop` ).
+
+    row->tag( `Switch`
+        )->a( n = `state`
+              v = client->_bind( keep_awake ) ).
+    row->tag( `ObjectStatus`
+        )->a( n = `title`
+              v = `Status`
+        )->a( n = `text`
+              v = client->_bind( status )
+        )->a( n = `class`
+              v = `sapUiSmallMarginBegin` ).
+
+    " the status binding is two-way: the control writes, the backend reads it
+    " on the next roundtrip - the event is only there to show it at once
+    z2ui5_cl_cci_wake_lock=>render( view   = box
+                                    active = client->_bind( keep_awake )
+                                    status = client->_bind( status )
+                                    change = client->_event( val = `STATUS`
+                                                             arg = `${$parameters>/status}` ) ).
 
     client->view_display( view->stringify( ) ).
 

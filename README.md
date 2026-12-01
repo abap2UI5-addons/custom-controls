@@ -10,13 +10,14 @@
 [![check-abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fcheck-abap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 [![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fabap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 
-**Twenty ready-to-use custom controls for
+**Twenty-three ready-to-use custom controls for
 [abap2UI5](https://github.com/abap2UI5/abap2UI5)** — signature pad, charts,
 barcodes, a scanner that reads several barcodes at once, Excel export, form
 validation, product tours, Font Awesome, animations, clickable image maps,
 Markdown, a code editor, a rich text editor, a network status display, a
 clock, a scan field, a gauge with a needle, a grid of boxes the user can
-rearrange, a zoomable floor plan and a page to draw a PDF form on. Each one is
+rearrange, a zoomable floor plan with routes and markers, a page to draw a PDF
+form on, a screen wake lock, speech output and a heatmap. Each one is
 a builder class
 with one `render( )` method, for abap2UI5 developers who need a control UI5
 does not bring along.
@@ -149,7 +150,11 @@ and events arrive in `on_event` like for any built-in control.
 | GridStack | boxes on a grid, shown or dragged and resized by the user, positions written back into the ABAP table, with [gridstack.js](https://gridstackjs.com) | `z2ui5_cl_cci_gridstack` | `..._sample_17` |
 | FloorPlan | a zoomable plan of boxes with a state and a fill level — a storage hall, a shop floor — that shows more of each box the closer the view | `z2ui5_cl_cci_floor_plan` | `..._sample_18` |
 | PdfDesigner | a page to draw a form on — texts, lines, boxes, tables, images and barcodes, moved and resized with the mouse, written back into the ABAP table — with [pdfme](https://pdfme.com) | `z2ui5_cl_cci_pdf_designer` | `..._sample_19` |
-| KeyPress | a key pressed while the focus is in one control — Delete in a list, Enter in a form — and not while the user types in a field | `z2ui5_cl_cci_key_press` | `..._sample_20` |
+| WakeLock | keeps the screen of the device on while the view is shown - a wall screen, a forklift terminal | `z2ui5_cl_cci_wake_lock` | `..._sample_20` |
+| Speech | the browser reads a bound text aloud, and writes back what it understood | `z2ui5_cl_cci_speech` | `..._sample_21` |
+| Heatmap | a table of cells, each the darker the larger its value; a click reports row and column | `z2ui5_cl_cci_heatmap` | `..._sample_22` |
+| FloorPlan routes | lines and markers on a FloorPlan, and the shortest way around its boxes worked out in ABAP | `z2ui5_cl_cci_floor_route` | `..._sample_23` |
+| KeyPress | a key pressed while the focus is in one control — Delete in a list, Enter in a form — and not while the user types in a field | `z2ui5_cl_cci_key_press` | `..._sample_24` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -728,8 +733,10 @@ message, leave it on.
 
 `items` (bind of a `ty_t_item` table), `areas` (bind of a `ty_t_area` table),
 `selectedkeys` (bind), `highlightkeys`, `fitkeys`, `selectionmode`,
-`showcontrols`, `zoomable`, `width`, `height` · event `itempress`
-(`$parameters>/key`, `/selected`, `/keys`).
+`showcontrols`, `zoomable`, `width`, `height`, `lines` (bind of a `ty_t_line`
+table), `markers` (bind of a `ty_t_marker` table) · events `itempress`
+(`$parameters>/key`, `/selected`, `/keys`) and `markerpress`
+(`$parameters>/key`).
 
 A plan seen from above that the user zooms and pans. Every row of the table is
 one box at a fixed place: `key`, `x`, `y`, `width`, `height` in plan units,
@@ -787,6 +794,54 @@ A few hundred boxes are what it is made for: each one is an SVG element, so
 draw lanes or bins, not every pallet in them.
 
 <img width="1250" height="600" alt="The FloorPlan sample" src="img/floor-plan.png" />
+
+#### Lines and markers
+
+Two more tables are drawn above the boxes, both optional:
+
+- **`lines`** - a way through the hall, a move from one lane to another. A line
+  runs along its `points` (a table of `x`, `y`) when there are at least two,
+  else straight from `from` to `to` (item keys, taken at their centre), else
+  from (`x1`, `y1`) to (`x2`, `y2`). `state` or `color` paint it, `width` is in
+  pixels, `dashed` and `arrow` say how it looks, `title` is a word at its
+  middle. A line takes no click.
+- **`markers`** - what is AT a place and moves: a forklift, "you are here". A
+  dot of a fixed size at the centre of the item `at` names, else at (`x`, `y`),
+  with `text` inside (one or two characters) and `title` beside it. A click
+  raises `markerpress`; `disabled` switches that off.
+
+Both keep their size in pixels at every zoom and follow the plan when it is
+zoomed and panned. A change of either table redraws only that layer - boxes,
+viewport and selection stay - so a marker can move every few seconds.
+
+**`z2ui5_cl_cci_floor_route=>shortest( )`** works a way out in ABAP: from an
+item or a point to an item or a point, around every box of the plan, as the
+`points` of a line and as a `distance` in plan units - so the backend can
+compare ways (which forklift is nearest) and not only draw them.
+
+```abap
+DATA(route) = z2ui5_cl_cci_floor_route=>shortest(
+    items      = t_item
+    areas      = t_area
+    from_point = VALUE #( x = forklift-x y = forklift-y )
+    to         = `205`          " an item key
+    cell       = 1 ).           " about the width of what drives, in plan units
+
+IF route-found = abap_true.
+  t_line = VALUE #( ( key = `ROUTE` points = route-points arrow = abap_true
+                      title = |{ route-distance DECIMALS = 0 } m| ) ).
+ENDIF.
+```
+
+The plan is laid out as a grid of `cell`-sized squares and searched breadth
+first; the corners of the way are then pulled straight wherever nothing stands
+in between. Every item is an obstacle, grown by half a cell: a gap narrower
+than one cell is closed, an aisle needs about two cells. A wall is an item
+(`blocked`, `disabled`). Where the plan has areas, no way leaves the rectangle
+around them. A point at (0, 0) counts as not given. The class has ABAP Unit
+tests (`npm run test:unit`); it has not run on an ABAP system.
+
+<img width="1250" height="795" alt="Lines and markers on a FloorPlan" src="img/floor-plan-routes.png" />
 
 ### PdfDesigner
 
@@ -868,6 +923,90 @@ what it sits in: give that a height.
 
 <img width="1250" height="700" alt="The PdfDesigner sample" src="img/pdf-designer.png" />
 
+## Two things to know
+
+### WakeLock
+
+`active` (default true), `status` (bind; the control writes a value of
+`cs_status`) · event `change` (`$parameters>/status`).
+
+Keeps the screen of the device on while the view is shown: a wall screen
+nobody touches, a terminal on a forklift, a hand-held scanner between two
+scans. The control shows nothing and asks the browser for a screen wake lock.
+
+```abap
+z2ui5_cl_cci_wake_lock=>render( view   = page
+                                status = client->_bind( wake_status ) ).
+```
+
+The browser takes the lock away whenever the page is hidden, and the control
+asks again when it comes back. It needs https, and the browser may refuse -
+in battery saving mode, or where it has no Screen Wake Lock API. `status` then
+reads `denied` or `unsupported` and nothing else happens; `active`, `released`
+are the two states of a working lock. What decides is tested
+(`tools/wake-lock.test.mjs`); whether a given device grants the lock is only
+seen on that device.
+
+### Speech
+
+`text` (bind), `trigger` (bind of an integer), `lang`, `rate`, `pitch`,
+`volume`, `enabled`, `listen` (bind two-way), `heard` (bind), `status` (bind),
+`canlisten` (bind) · events `onresult` (`$parameters>/text`, `/confidence`)
+and `onerror` (`$parameters>/reason`).
+
+The browser reads a text aloud, and listens. The control shows nothing.
+
+```abap
+instruction = `Bin 12-04-03, six pieces.`.
+speak       = speak + 1.          " raise the trigger: the text is said
+
+z2ui5_cl_cci_speech=>render( view    = page
+                             text    = client->_bind( instruction )
+                             trigger = client->_bind( speak )
+                             lang    = `en-US` ).
+```
+
+- **Speaking** uses the voices of the device and needs no network. A new text
+  replaces the one being said. A view that is rebuilt does not repeat the last
+  text. Browsers stay silent until the user touched the page once.
+- **Listening** - set `listen`; the control writes what it understood into
+  `heard`, fires `onresult` and sets `listen` back. Chrome and Safari can,
+  Firefox cannot - `canlisten` says which, so an app shows its microphone
+  button only then. Chrome sends the audio to a service of its vendor: it
+  needs a network and the sound leaves the building. Good for a few words, not
+  a replacement for an industrial voice system.
+
+### Heatmap
+
+`rows`, `columns` (binds of `ty_t_axis` tables), `cells` (bind of a
+`ty_t_cell` table), `min`, `max`, `color`, `showvalues`, `width`,
+`cellheight` · event `cellpress` (`$parameters>/row`, `/column`, `/value`).
+
+A table of cells, each the darker the larger its value: the load by weekday
+and hour, the picks per aisle and shift. `rows` and `columns` are the axes in
+the order they are drawn, `cells` holds one row per crossing that has a value
+(`row`, `column`, `value`, optionally `text` and `color`). A crossing without
+a cell stays empty and takes no click.
+
+```abap
+z2ui5_cl_cci_heatmap=>render(
+    view      = page
+    rows      = client->_bind( t_weekday )
+    columns   = client->_bind( t_hour )
+    cells     = client->_bind( t_load )
+    cellpress = client->_event( val   = `CELL`
+                                t_arg = VALUE #( ( `${$parameters>/row}` )
+                                                 ( `${$parameters>/column}` ) ) ) ).
+```
+
+The scale runs from the smallest to the largest value, or from `min` to `max`
+- set both to give two heatmaps the same scale. No library: a cell has one
+colour (the theme's, `color`, or its own) and the value sets its opacity, so
+the heatmap follows the theme. Bind the tables without `omit_initial` - a
+value of 0 is a value.
+
+<img width="1250" height="477" alt="The Heatmap sample" src="img/heatmap.png" />
+
 ### KeyPress
 
 `keys`, `within`, `inputs`, event `press`.
@@ -897,8 +1036,6 @@ z2ui5_cl_cci_key_press=>render(
 
 The control draws nothing and loads no library; put it anywhere in the view.
 A key it raises `press` for does not reach the browser's own handling.
-
-## Two things to know
 
 ### Binding a configuration structure
 
@@ -946,10 +1083,10 @@ pdfme 6.
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
-The other ten need nothing: SignaturePad, Validator, NetworkStatus, Clock,
-ScanInput and KeyPress are self-contained, ExportSpreadsheet and CodeEditor use libraries
-the UI5 distribution already carries, and ImageMapster and FloorPlan draw their
-own SVG.
+The other thirteen need nothing: SignaturePad, Validator, NetworkStatus, Clock,
+ScanInput, WakeLock, Speech and KeyPress are self-contained, ExportSpreadsheet and
+CodeEditor use libraries the UI5 distribution already carries, ImageMapster
+and FloorPlan draw their own SVG, and Heatmap plain HTML.
 
 **Everything ships with the repository.** Each library is generated into an
 ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 12 MB of

@@ -210,13 +210,110 @@ sap.ui.define([], () => {
     return turned > flat ? { count: turned, vertical: true } : { count: flat, vertical: false };
   }
 
+  /** The centre of a box, in plan units. */
+  const centre = (row) => {
+    const b = box(row);
+    return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  };
+
+  /**
+   * A place on the plan: the centre of the item `key` names, else the point
+   * (x, y). An end that names an unknown item, or no item and no coordinate
+   * at all, is no place - null.
+   */
+  function anchor(key, x, y, items) {
+    const name = String(key ?? "").trim();
+    if (name) {
+      const hit = (items || []).find((item) => item && String(item.KEY ?? "") === name);
+      return hit ? centre(hit) : null;
+    }
+    const px = num(x, NaN);
+    const py = num(y, NaN);
+    return Number.isFinite(px) && Number.isFinite(py) ? { x: px, y: py } : null;
+  }
+
+  /**
+   * The points a line runs through, in plan units.
+   *
+   * POINTS, a table of { X, Y }, is the line as it is - a route somebody
+   * worked out, with its corners. Without it the line is straight, from FROM
+   * to TO (item keys, taken at their centre) or from (X1, Y1) to (X2, Y2).
+   * A line with fewer than two places is no line: [].
+   */
+  function path(line, items) {
+    const given = (Array.isArray(line?.POINTS) ? line.POINTS : [])
+      .map((point) => anchor("", point?.X, point?.Y))
+      .filter(Boolean);
+    if (given.length >= 2) return given;
+
+    const from = anchor(line?.FROM, line?.X1, line?.Y1, items);
+    const to = anchor(line?.TO, line?.X2, line?.Y2, items);
+    return from && to ? [from, to] : [];
+  }
+
+  /** The length of a path, in the units of its points. */
+  const pathLength = (points) =>
+    (points || []).reduce(
+      (sum, point, index) =>
+        index ? sum + Math.hypot(point.x - points[index - 1].x, point.y - points[index - 1].y) : 0,
+      0,
+    );
+
+  /** The point halfway along a path - where its label goes. */
+  function midpoint(points) {
+    const list = points || [];
+    if (!list.length) return null;
+    let rest = pathLength(list) / 2;
+    for (let i = 1; i < list.length; i += 1) {
+      const a = list[i - 1];
+      const b = list[i];
+      const step = Math.hypot(b.x - a.x, b.y - a.y);
+      if (step >= rest && step > 0) {
+        const t = rest / step;
+        return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      }
+      rest -= step;
+    }
+    return { ...list[list.length - 1] };
+  }
+
+  /** A plan point as a pixel of the stage, for a viewport and its scale. */
+  const toScreen = (point, view, scale) => ({
+    x: (point.x - view.x) * scale,
+    y: (point.y - view.y) * scale,
+  });
+
+  /**
+   * The head of an arrow that ends in `tip` and comes from `from`: the three
+   * corners of a triangle, `size` long. null when the two are the same point -
+   * an arrow without a direction has no head.
+   */
+  function arrowHead(from, tip, size = 10) {
+    const dx = tip.x - from.x;
+    const dy = tip.y - from.y;
+    const length = Math.hypot(dx, dy);
+    if (!(length > 0)) return null;
+    const ux = dx / length;
+    const uy = dy / length;
+    const back = { x: tip.x - ux * size, y: tip.y - uy * size };
+    const half = size * 0.45;
+    return [
+      { x: tip.x, y: tip.y },
+      { x: back.x - uy * half, y: back.y + ux * half },
+      { x: back.x + uy * half, y: back.y - ux * half },
+    ];
+  }
+
   /** The rows whose KEY is in `keys`. */
   const pick = (rows, keys) => (rows || []).filter((row) => row && keys.includes(String(row.KEY ?? "")));
 
   return {
     STATES,
+    anchor,
+    arrowHead,
     blend,
     box,
+    centre,
     clamp,
     colourOf,
     extent,
@@ -224,9 +321,13 @@ sap.ui.define([], () => {
     fit,
     labelLayout,
     limit,
+    midpoint,
     num,
+    path,
+    pathLength,
     pick,
     reshape,
+    toScreen,
     zoom,
   };
 });
