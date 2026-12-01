@@ -149,6 +149,7 @@ and events arrive in `on_event` like for any built-in control.
 | GridStack | boxes on a grid, shown or dragged and resized by the user, positions written back into the ABAP table, with [gridstack.js](https://gridstackjs.com) | `z2ui5_cl_cci_gridstack` | `..._sample_17` |
 | FloorPlan | a zoomable plan of boxes with a state and a fill level — a storage hall, a shop floor — that shows more of each box the closer the view | `z2ui5_cl_cci_floor_plan` | `..._sample_18` |
 | PdfDesigner | a page to draw a form on — texts, lines, boxes, tables, images and barcodes, moved and resized with the mouse, written back into the ABAP table — with [pdfme](https://pdfme.com) | `z2ui5_cl_cci_pdf_designer` | `..._sample_19` |
+| KeyPress | a key pressed while the focus is in one control — Delete in a list, Enter in a form — and not while the user types in a field | `z2ui5_cl_cci_key_press` | `..._sample_20` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -867,6 +868,36 @@ what it sits in: give that a height.
 
 <img width="1250" height="700" alt="The PdfDesigner sample" src="img/pdf-designer.png" />
 
+### KeyPress
+
+`keys`, `within`, `inputs`, event `press`.
+
+A key pressed while the focus is in one part of the page: Delete in a list,
+Enter in a form, F2 on a table. abap2UI5 binds a key for the whole page
+(`cs_event-keyboard_shortcut`) — right for Ctrl+S, wrong for a key that means
+something only where the focus is, because a key bound for the page is taken
+from every input field. This control listens inside one control:
+
+```abap
+z2ui5_cl_cci_key_press=>render(
+    view   = page
+    keys   = `Delete`
+    within = `parts`
+    press  = client->_event( `DELETE` ) ).
+```
+
+- **`keys`** — comma separated, each as the browser names it
+  (`KeyboardEvent.key`) with its modifiers before it: `Delete`, `Ctrl+Enter`,
+  `F2`, `Shift+ArrowDown`. The modifiers have to be the same ones: `Delete` is
+  not Shift+Delete. The parameter `key` of `press` is the entry that matched.
+- **`within`** — the id of the control the focus has to be in, as it is
+  written in the view. Without one the key counts on the whole page.
+- **`inputs`** — by default a key is left alone while the user types in an
+  input field, a text area or a select; `true` takes it there too.
+
+The control draws nothing and loads no library; put it anywhere in the view.
+A key it raises `press` for does not reach the browser's own handling.
+
 ## Two things to know
 
 ### Binding a configuration structure
@@ -915,8 +946,8 @@ pdfme 6.
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
-The other nine need nothing: SignaturePad, Validator, NetworkStatus, Clock and
-ScanInput are self-contained, ExportSpreadsheet and CodeEditor use libraries
+The other ten need nothing: SignaturePad, Validator, NetworkStatus, Clock,
+ScanInput and KeyPress are self-contained, ExportSpreadsheet and CodeEditor use libraries
 the UI5 distribution already carries, and ImageMapster and FloorPlan draw their
 own SVG.
 
