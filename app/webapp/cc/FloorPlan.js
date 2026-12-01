@@ -18,6 +18,20 @@
 // drag, no pinch, no keys and no buttons, the page scrolls as usual, and a
 // click still selects - for a plan small enough to be read as it is.
 //
+// On top of the boxes the plan draws two more tables, both optional:
+//
+//   lines     a way through the hall, a move from one lane to another: from
+//             one item or point to another, or along POINTS somebody worked
+//             out, with an arrow head and a word about it
+//   markers   something that is AT a place and moves - a forklift, "you are
+//             here": a dot of a fixed size with a short text in it and a
+//             label beside it. A click raises `markerPress`
+//
+// Both follow the plan when it is zoomed and panned and keep their size in
+// pixels, like the labels. Changing either table redraws only that layer:
+// the boxes, the viewport and the selection stay as they are, so a marker can
+// move every few seconds.
+//
 // No library. Zoom is the viewBox of one SVG element, and the arithmetic sits
 // in FloorPlanMath where it is tested without a browser.
 //
@@ -41,6 +55,11 @@ sap.ui.define(
 
     const SVG_NS = "http://www.w3.org/2000/svg";
     const { box, colourOf, fillBar, labelLayout } = FloorPlanMath;
+
+    // lines and markers, in pixels - they keep their size at every zoom
+    const LINE_PX_WIDE = 3;
+    const ARROW_PX = 12;
+    const MARKER_PX = 11;
 
     const FONT_PX = 12;
     const LINE_PX = FONT_PX * 1.3;
@@ -87,6 +106,13 @@ sap.ui.define(
           // boxes: a hall, a zone. Not clickable
           areas: { type: "object[]", defaultValue: [] },
           // comma separated keys of the selected items; bind two-way
+          // [{ KEY, FROM, TO, X1, Y1, X2, Y2, POINTS: [{ X, Y }], STATE,
+          //    COLOR, WIDTH, DASHED, ARROW, TITLE }] - ways and moves, drawn
+          // above the boxes. Not clickable
+          lines: { type: "object[]", defaultValue: [] },
+          // [{ KEY, AT, X, Y, STATE, COLOR, TEXT, TITLE, DISABLED }] - dots
+          // of a fixed size at an item or a point
+          markers: { type: "object[]", defaultValue: [] },
           selectedKeys: { type: "string", defaultValue: "" },
           // comma separated keys to point out; every other item is dimmed
           highlightKeys: { type: "string", defaultValue: "" },
@@ -109,6 +135,12 @@ sap.ui.define(
               key: { type: "string" },
               selected: { type: "boolean" },
               keys: { type: "string" },
+            },
+          },
+          // a marker was clicked
+          markerPress: {
+            parameters: {
+              key: { type: "string" },
             },
           },
         },
@@ -357,10 +389,34 @@ sap.ui.define(
           fontSize: `${FONT_PX}px`,
         });
 
+        // lines and markers: above the labels, so that a route is never
+        // hidden behind the name of the lane it passes. The layer itself
+        // takes no pointer - the plan below keeps its gestures - only a
+        // marker does
+        const overlay = svgNode("svg", { focusable: "false" });
+        Object.assign(overlay.style, {
+          position: "absolute",
+          left: "0",
+          top: "0",
+          width: "100%",
+          height: "100%",
+          pointerEvents: "none",
+          fontSize: `${FONT_PX}px`,
+        });
+        overlay.addEventListener("click", (event) => {
+          const node = event.target.closest ? event.target.closest("[data-marker]") : null;
+          if (!node) return;
+          const marker = (this.getMarkers() || [])[Number(node.getAttribute("data-marker"))];
+          if (marker && !marker.DISABLED) this.fireMarkerPress({ key: String(marker.KEY ?? "") });
+        });
+
         stage.appendChild(svg);
         stage.appendChild(labels);
+        stage.appendChild(overlay);
         this._svg = svg;
         this._labels = labels;
+        this._overlay = overlay;
+        this._buildOverlay();
 
         this._wire(svg);
         this._paint();
@@ -392,6 +448,150 @@ sap.ui.define(
           if (shape.text) shape.text.style.opacity = shape.dimmed ? "0.25" : "1";
           // a selected frame must not be half hidden under its neighbours
           if (selected) shape.group.parentNode.appendChild(shape.group);
+        });
+      },
+
+      // The nodes of every line and marker, without a place yet: where they
+      // are depends on the viewport, and _placeOverlay puts them there.
+      _buildOverlay() {
+        const overlay = this._overlay;
+        if (!overlay) return;
+        while (overlay.firstChild) overlay.removeChild(overlay.firstChild);
+
+        const halo = (node) => {
+          node.style.paintOrder = "stroke";
+          node.style.stroke = COLOURS.box;
+          node.style.strokeWidth = "3px";
+          node.style.strokeOpacity = "0.85";
+          node.style.strokeLinejoin = "round";
+        };
+
+        this._ways = [];
+        (this.getLines() || []).forEach((line) => {
+          const points = FloorPlanMath.path(line, this.getItems());
+          if (points.length < 2) {
+            Util.logError(`FloorPlan: line '${line?.KEY ?? ""}' has no two places`);
+            return;
+          }
+          const colour = colourOf(line);
+          const width = Math.max(FloorPlanMath.num(line.WIDTH), 0) || LINE_PX_WIDE;
+
+          const stroke = svgNode("polyline");
+          stroke.style.fill = "none";
+          stroke.style.stroke = colour;
+          stroke.style.strokeWidth = `${width}px`;
+          stroke.style.strokeLinecap = "round";
+          stroke.style.strokeLinejoin = "round";
+          if (line.DASHED) stroke.style.strokeDasharray = `${width * 2.5} ${width * 2}`;
+          overlay.appendChild(stroke);
+
+          let head = null;
+          if (line.ARROW) {
+            head = svgNode("polygon");
+            head.style.fill = colour;
+            overlay.appendChild(head);
+          }
+
+          let text = null;
+          const title = String(line.TITLE ?? "");
+          if (title) {
+            text = svgNode("text", { "text-anchor": "middle" });
+            text.textContent = title;
+            text.style.fill = COLOURS.text;
+            text.style.fontWeight = "bold";
+            halo(text);
+            overlay.appendChild(text);
+          }
+
+          this._ways.push({ points, width, stroke, head, text });
+        });
+
+        this._pins = [];
+        (this.getMarkers() || []).forEach((marker, index) => {
+          const at = FloorPlanMath.anchor(marker?.AT, marker?.X, marker?.Y, this.getItems());
+          if (!at) {
+            Util.logError(`FloorPlan: marker '${marker?.KEY ?? ""}' has no place`);
+            return;
+          }
+
+          const group = svgNode("g", { "data-marker": index });
+          if (!marker.DISABLED) {
+            group.style.pointerEvents = "auto";
+            group.style.cursor = "pointer";
+          }
+
+          const dot = svgNode("circle", { r: MARKER_PX });
+          dot.style.fill = colourOf(marker);
+          dot.style.stroke = COLOURS.box;
+          dot.style.strokeWidth = "2px";
+          group.appendChild(dot);
+
+          const inner = svgNode("text", { "text-anchor": "middle" });
+          inner.textContent = String(marker.TEXT ?? "");
+          inner.style.fill = "#ffffff";
+          inner.style.fontWeight = "bold";
+          inner.style.fontSize = `${FONT_PX - 1}px`;
+          group.appendChild(inner);
+
+          let label = null;
+          const title = String(marker.TITLE ?? "");
+          if (title) {
+            label = svgNode("text", { "text-anchor": "start" });
+            label.textContent = title;
+            label.style.fill = COLOURS.text;
+            label.style.fontWeight = "bold";
+            halo(label);
+            group.appendChild(label);
+
+            const tip = svgNode("title");
+            tip.textContent = title;
+            group.appendChild(tip);
+          }
+
+          overlay.appendChild(group);
+          this._pins.push({ at, dot, inner, label });
+        });
+
+        this._placeOverlay();
+      },
+
+      // Puts every line and marker where the viewport shows its place - on
+      // every zoom and pan, so nothing is created here.
+      _placeOverlay() {
+        const view = this._viewport;
+        const size = this._stageSize();
+        if (!this._overlay || !view || !size.w || !size.h) return;
+        const scale = size.w / view.w;
+        const px = (point) => FloorPlanMath.toScreen(point, view, scale);
+        const pair = (point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`;
+
+        (this._ways || []).forEach((way) => {
+          const points = way.points.map(px);
+          way.stroke.setAttribute("points", points.map(pair).join(" "));
+
+          if (way.head) {
+            const size2 = Math.max(ARROW_PX, way.width * 3.5);
+            const corners = FloorPlanMath.arrowHead(points[points.length - 2], points[points.length - 1], size2);
+            way.head.setAttribute("points", corners ? corners.map(pair).join(" ") : "");
+          }
+
+          if (way.text) {
+            const middle = FloorPlanMath.midpoint(points);
+            way.text.setAttribute("x", String(middle.x));
+            way.text.setAttribute("y", String(middle.y - way.width - 4));
+          }
+        });
+
+        (this._pins || []).forEach((pin) => {
+          const at = px(pin.at);
+          pin.dot.setAttribute("cx", String(at.x));
+          pin.dot.setAttribute("cy", String(at.y));
+          pin.inner.setAttribute("x", String(at.x));
+          pin.inner.setAttribute("y", String(at.y + (FONT_PX - 1) * 0.35));
+          if (pin.label) {
+            pin.label.setAttribute("x", String(at.x + MARKER_PX + 5));
+            pin.label.setAttribute("y", String(at.y + FONT_PX * 0.35));
+          }
         });
       },
 
@@ -496,6 +696,8 @@ sap.ui.define(
           zone.text.setAttribute("y", String(Math.max(p.y, 0) + FONT_PX + 4));
           zone.text.style.display = "";
         });
+
+        this._placeOverlay();
       },
 
       // ------------------------------------------------------------------
@@ -631,20 +833,20 @@ sap.ui.define(
         svg.addEventListener("pointerup", (event) => release(event, false));
         svg.addEventListener("pointercancel", (event) => release(event, true));
 
+        const onWheel = (event) => {
+          // a fixed plan lets the wheel scroll the page
+          if (!this._viewport || !zoomable) return;
+          event.preventDefault();
+          const point = local(event);
+          // deltaMode 1 counts lines, not pixels
+          const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+          this._zoomBy(Math.exp(-delta * 0.0015), point.x, point.y);
+        };
         // not passive: the wheel zooms the plan instead of scrolling the page
-        svg.addEventListener(
-          "wheel",
-          (event) => {
-            // a fixed plan lets the wheel scroll the page
-            if (!this._viewport || !zoomable) return;
-            event.preventDefault();
-            const point = local(event);
-            // deltaMode 1 counts lines, not pixels
-            const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
-            this._zoomBy(Math.exp(-delta * 0.0015), point.x, point.y);
-          },
-          { passive: false },
-        );
+        svg.addEventListener("wheel", onWheel, { passive: false });
+        // a marker takes the pointer, so the wheel above one arrives at the
+        // layer of the markers - it zooms all the same
+        if (this._overlay) this._overlay.addEventListener("wheel", onWheel, { passive: false });
       },
 
       // The plan itself is one tab stop: + and - zoom, 0 shows all, the
@@ -715,6 +917,20 @@ sap.ui.define(
         return this;
       },
 
+      // only the layer above the boxes is drawn again: a marker that moves
+      // must not rebuild the plan under it
+      setLines(value) {
+        this.setProperty("lines", value, true);
+        if (this._svg) this._buildOverlay();
+        return this;
+      },
+
+      setMarkers(value) {
+        this.setProperty("markers", value, true);
+        if (this._svg) this._buildOverlay();
+        return this;
+      },
+
       setSelectedKeys(value) {
         this.setProperty("selectedKeys", value, true);
         if (this._svg) this._paint();
@@ -741,13 +957,16 @@ sap.ui.define(
         this._stopFlight();
         if (this._labelFrame) window.cancelAnimationFrame(this._labelFrame);
         this._labelFrame = null;
-        [this._svg, this._labels].forEach((node) => {
+        [this._svg, this._labels, this._overlay].forEach((node) => {
           if (node && node.parentNode) node.parentNode.removeChild(node);
         });
         this._svg = null;
         this._labels = null;
+        this._overlay = null;
         this._shapes = [];
         this._zones = [];
+        this._ways = [];
+        this._pins = [];
       },
 
       _unobserve() {

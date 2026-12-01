@@ -22,7 +22,8 @@ features:
   - title: "SignaturePad, Validator, ExportSpreadsheet, CodeEditor, NetworkStatus, Clock, ScanInput without external libraries"
   - title: "ChartJs, Barcode, DriverJs, FontAwesome, AnimateCss, Markdown, Gauge wrap well-known JS libraries"
   - title: "GridStack shows boxes on a grid or lets the user drag and resize them, positions go back into the ABAP table"
-  - title: "FloorPlan draws a zoomable plan of boxes with a fill level, more detail the closer the view, no library"
+  - title: "FloorPlan draws a zoomable plan of boxes with a fill level, more detail the closer the view, no library - with lines, markers and the shortest way around the boxes worked out in ABAP"
+  - title: "WakeLock keeps the screen on, Speech reads a text aloud, Heatmap colours a table of cells by value - no library"
   - title: "PdfDesigner is a page to draw a form on - texts, lines, boxes, tables, images and barcodes, with pdfme"
   - title: "BarcodeScanner reads every barcode in the picture at once, or counts identical labels"
   - title: "RichTextEditor (SunEditor) works on OpenUI5 too, with DOMPurify sanitizing"
@@ -32,7 +33,7 @@ features:
 
 ## What it does
 
-A library of twenty custom controls for abap2UI5: signature pad, Chart.js charts, barcodes, a camera scanner that reads several barcodes at once, Excel export, form validation, product tours, Font Awesome, animations, clickable image maps, Markdown, a code editor, a rich text editor, a network status display, a clock, a scan field, a gauge with a needle, a grid of boxes the user can rearrange, a zoomable floor plan and a page to draw a PDF form on. The controls ship as ABAP classes the abap2UI5 endpoint serves, so nothing in abap2UI5 or its frontend has to change. Each control is used from ABAP through a builder class with one render( ) method; properties bind, values come back into ABAP variables and events arrive in the app like for any built-in control. The overview app z2ui5_cl_cci_sample_00 lists every control with its sample.
+A library of twenty-three custom controls for abap2UI5: signature pad, Chart.js charts, barcodes, a camera scanner that reads several barcodes at once, Excel export, form validation, product tours, Font Awesome, animations, clickable image maps, Markdown, a code editor, a rich text editor, a network status display, a clock, a scan field, a gauge with a needle, a grid of boxes the user can rearrange, a zoomable floor plan with routes and markers, a page to draw a PDF form on, a screen wake lock, speech output and a heatmap. The controls ship as ABAP classes the abap2UI5 endpoint serves, so nothing in abap2UI5 or its frontend has to change. Each control is used from ABAP through a builder class with one render( ) method; properties bind, values come back into ABAP variables and events arrive in the app like for any built-in control. The overview app z2ui5_cl_cci_sample_00 lists every control with its sample.
 
 ## Requirements
 

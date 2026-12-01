@@ -166,8 +166,11 @@ JavaScript checks are this repository's own jobs in the same workflow:
   (`npm run rename`, see "Namespace rename" below); `build-rename` (manual)
   pushes a renamed branch `rename_<name>`
 
-No sibling addon, so no `.github/deps.json`; no ABAP Unit tests, so no `unit`
-job. The job names above are the required status checks of the branch
+No sibling addon, so no `.github/deps.json`. One class has ABAP Unit tests -
+`z2ui5_cl_cci_floor_route`, the only one here that computes instead of
+emitting an element: `npm run test:unit` runs them in the transpiled backend
+(`abap2ui5-unit` of `@abap2ui5/mcp-server`, no SAP system), as a step of the
+`js` job, so there is still no `unit` job. The job names above are the required status checks of the branch
 protection.
 
 ## Namespace rename
