@@ -10,6 +10,12 @@ Legend
 
 
 unreleased
+* ChartJs: a chart with the annotation plugin next to a chart without it left the page with no chart at all when the other chart was drawn first - the plugin is registered page-wide and keeps a state per chart that only a chart constructed after the registration gets. The charts that are already there are built again when the plugin arrives
++ WakeLock (z2ui5_cl_cci_wake_lock, sample 20): keeps the screen of the device on while the view is shown, with the Screen Wake Lock API - for a wall screen, a forklift terminal, a hand-held scanner. "status" says active, released, unsupported or denied
++ Speech (z2ui5_cl_cci_speech, sample 21): the browser reads the bound "text" aloud when "trigger" is raised, with a voice of the device; "listen" starts speech recognition where the browser has it ("canlisten") and writes the result into "heard"
++ Heatmap (z2ui5_cl_cci_heatmap, sample 22): a table of cells from three ABAP tables, each cell the darker the larger its value; a click raises "cellPress" with row, column and value. Plain HTML, no library
++ FloorPlan: "lines" (a way, a move - along points or from item to item, with an arrow head and a word) and "markers" (a dot of a fixed size at an item or a point, e.g. a forklift; a click raises "markerPress"). A change of either table redraws only that layer
++ z2ui5_cl_cci_floor_route=>shortest( ) (sample 23): the shortest way between two places of a FloorPlan around its boxes, as the points of a line and as a distance - worked out in ABAP on a grid, with ABAP Unit tests (npm run test:unit)
 ----------
 + PdfDesigner: the property selected - the position of the row whose element the canvas shows as selected (counted from 0, -1 for none), for an app that has a list of the elements next to the canvas. render( selected = ... ) binds it. The control reads it and never writes it; a row the user has just clicked is not selected a second time
 + PdfDesigner: the event select - a click on an element that is a row of the bound table raises it with the position of that row (parameter index, counted from 0), so that an app shows the properties of what was clicked. render( select = ... ) wires it; an element drawn on the canvas is a row only after change and raises nothing before

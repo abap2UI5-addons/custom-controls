@@ -12,6 +12,7 @@
     "check:cloud": "abaplint .github/abaplint/abap_cloud.jsonc",
     "test": "node --test 'tools/**/*.test.mjs'",
     "check:browser": "node tools/overlay-check.mjs",
+    "test:unit": "npx --yes -p @abap2ui5/mcp-server abap2ui5-unit src/z2ui5_cl_cci.clas.abap src/z2ui5_cl_cci.clas.xml src/z2ui5_cl_cci_floor_plan.clas.abap src/z2ui5_cl_cci_floor_plan.clas.xml src/z2ui5_cl_cci_floor_route.clas.abap src/z2ui5_cl_cci_floor_route.clas.xml src/z2ui5_cl_cci_floor_route.clas.testclasses.abap",
     "check:702": "bash .github/scripts/check-702.sh",
     "check:abap2ui5": "abap2ui5lint",
     "check:js": "for f in app/webapp/cc/*.js; do node --check \"$f\" || exit 1; done",

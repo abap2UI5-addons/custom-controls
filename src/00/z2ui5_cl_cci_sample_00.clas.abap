@@ -354,7 +354,27 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/PdfDesigner`
         description = `A page to draw a form on: texts, tables, images and barcodes, moved and resized with the mouse`
         library     = `pdfme`
-        app         = |{ demo }19| ) ).
+        app         = |{ demo }19| )
+      ( name        = `WakeLock`
+        module      = `z2ui5_cci/cc/WakeLock`
+        description = `Keeps the screen of the device on while the view is shown - wall screens, forklift terminals`
+        library     = `none`
+        app         = |{ demo }20| )
+      ( name        = `Speech`
+        module      = `z2ui5_cci/cc/Speech`
+        description = `The browser reads a bound text aloud, and writes what it understood back`
+        library     = `none`
+        app         = |{ demo }21| )
+      ( name        = `Heatmap`
+        module      = `z2ui5_cci/cc/Heatmap`
+        description = `A table of cells, each the darker the larger its value; a click reports row and column`
+        library     = `none`
+        app         = |{ demo }22| )
+      ( name        = `FloorPlan routes`
+        module      = `z2ui5_cci/cc/FloorPlan`
+        description = `Lines and markers on a FloorPlan, and the shortest way around its boxes worked out in ABAP`
+        library     = `none`
+        app         = |{ demo }23| ) ).
 
   ENDMETHOD.
 

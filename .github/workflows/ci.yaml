@@ -26,7 +26,8 @@ name: ci
 # The abap2UI5-linter's headless view render is deliberately off: it
 # validates views against the UI5 metadata snapshot, which does not know
 # z2ui5_cci.cc.SignaturePad - a custom control is invisible to it by
-# definition. No ABAP Unit tests here, so no unit job.
+# definition. The ABAP Unit tests of z2ui5_cl_cci_floor_route run as a step
+# of the js job (npm run test:unit), so no unit job.
 
 on:
   push:
@@ -100,6 +101,10 @@ jobs:
         run: for f in app/webapp/cc/*.js; do node --check "$f"; done
       - name: unit tests
         run: npm test
+      # the one class that computes (z2ui5_cl_cci_floor_route), transpiled
+      # and run without an SAP system
+      - name: ABAP Unit tests
+        run: npm run test:unit
       # The ImageMapster overlay is geometry, and geometry needs a layout
       # engine: this drives the control in headless Chromium and checks that a
       # click at a point in the picture lands on the region drawn there, before
