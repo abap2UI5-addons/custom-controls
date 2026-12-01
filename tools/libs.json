@@ -423,7 +423,7 @@
       },
       "target": "pdfme.js",
       "kind": "bundle",
-      "notice": "@pdfme/ui is published as one file that holds its own dependencies (React, Ant Design and others); their notices are among the ones listed after the packages of the bundle."
+      "notice": "@pdfme/ui is published as one file that holds its own dependencies (React, Ant Design and others); their notices are among the ones listed after the packages of the bundle. @pdfme/common carries a font as data, the default font of the canvas: Roboto Regular, version 2.137, Copyright 2011 Google Inc. All Rights Reserved, licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0) - the text of that licence is printed in this file with the packages that are under it."
     },
     {
       "key": "fontAwesomeCss",
