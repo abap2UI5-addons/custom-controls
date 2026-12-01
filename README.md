@@ -850,6 +850,10 @@ of the border of a box. `color` and `fill` are `RRGGBB`. The page is `A3`,
   position of that row, counted from 0 - for an app that shows the
   properties of the element next to the canvas. An element the user has just
   drawn is a row after `change`, and raises nothing before.
+- **What the app selects** - `selected = client->_bind( mv_row )` is the
+  position of the row whose element the canvas shows as selected, counted
+  from 0 (-1 for none): the other direction of `select`, for a list of the
+  elements next to the canvas. The control reads it and never writes it.
 - **From ABAP** - change the table or the page and the canvas draws it again;
   rows that say what it already shows leave selection and zoom alone.
 

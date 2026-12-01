@@ -165,6 +165,10 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
     "! @parameter select   | raised when the user clicked an element that is
     "!                       a row of the table; its parameter index is the
     "!                       position of that row, counted from 0
+    "! @parameter selected | bind of an integer: the position of the row whose
+    "!                       element the canvas shows as selected, counted
+    "!                       from 0; -1 for none. Read, never written - select
+    "!                       says what the user clicked
     "! @parameter width    | a CSS size, default 100%
     "! @parameter height   | a CSS size, default 100%
     "! @parameter liburl   | where to load pdfme from; default: see LibUrls
@@ -177,6 +181,7 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
         values        TYPE string OPTIONAL
         change        TYPE string OPTIONAL
         select        TYPE string OPTIONAL
+        selected      TYPE string OPTIONAL
         width         TYPE string OPTIONAL
         height        TYPE string OPTIONAL
         liburl        TYPE string OPTIONAL
@@ -201,6 +206,7 @@ CLASS z2ui5_cl_cci_pdf_designer IMPLEMENTATION.
                                                 ( |values={ values }| )
                                                 ( |change={ change }| )
                                                 ( |select={ select }| )
+                                                ( |selected={ selected }| )
                                                 ( |width={ width }| )
                                                 ( |height={ height }| )
                                                 ( |libUrl={ liburl }| ) ) ).

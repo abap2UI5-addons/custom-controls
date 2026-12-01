@@ -635,6 +635,14 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     return -1;
   }
 
+  // The name the canvas gives the element of a row - the other direction of
+  // rowOf( ): empty for a position that is no row the canvas drew.
+  function nameOf(template, index) {
+    const schemas = (template && Array.isArray(template.schemas) && template.schemas[0]) || [];
+    const schema = schemas.find((entry) => String(entry.zkey === undefined ? "" : entry.zkey) === String(index));
+    return schema && typeof schema.name === "string" ? schema.name : "";
+  }
+
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   return Control.extend("z2ui5_cci.cc.PdfDesigner", {
@@ -648,6 +656,11 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
         elements: { type: "object", defaultValue: null },
         // rows of { PATH, VALUE }: what a placeholder shows on the canvas
         values: { type: "object", defaultValue: null },
+        // the position of the row whose element the canvas shows as
+        // selected, counted from 0; -1 for none of the app's choosing. The
+        // app's word only: the control does not write it, select says what
+        // the user clicked
+        selected: { type: "int", defaultValue: -1 },
         width: { type: "sap.ui.core.CSSSize", defaultValue: "100%" },
         height: { type: "sap.ui.core.CSSSize", defaultValue: "100%" },
         libUrl: { type: "string", defaultValue: LibUrls.pdfme },
@@ -672,6 +685,49 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       this.setProperty("elements", value, true);
       this._refresh();
       return this;
+    },
+
+    setSelected(value) {
+      this.setProperty("selected", value, true);
+      this._select();
+      return this;
+    },
+
+    // Show the element of the row `selected` as selected. pdfme has no call
+    // for that, and it selects on the mouse: the control hands it a press
+    // and a release on the element, at its place. Not when the user has just
+    // clicked that element - the app only says back what select told it, and
+    // a press of the control's would end a drag the user has begun since.
+    _select() {
+      const index = this.getSelected();
+      const container = this.getDomRef("canvas");
+      if (!this._designer || !container || index < 0 || index === this._picked) return;
+      let name = "";
+      try {
+        name = nameOf(this._designer.getTemplate(), index);
+      } catch (e) {
+        Util.logError("PdfDesigner: could not read the element to select", e);
+      }
+      if (!name) return;
+      const element = [...container.querySelectorAll(".selectable")].find((node) => node.getAttribute("title") === name);
+      if (!element) return;
+      const box = element.getBoundingClientRect();
+      const at = {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        button: 0,
+        clientX: box.left + Math.min(box.width / 2, 8),
+        clientY: box.top + box.height / 2,
+      };
+      this._selecting = true;
+      try {
+        element.dispatchEvent(new MouseEvent("mousedown", { ...at, buttons: 1 }));
+        element.dispatchEvent(new MouseEvent("mouseup", { ...at, buttons: 0 }));
+      } finally {
+        this._selecting = false;
+      }
+      this._picked = index;
     },
 
     setValues(value) {
@@ -699,6 +755,18 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       } finally {
         this._drawing = false;
       }
+      this._reselect();
+    },
+
+    // A new drawing has no selection: the row the app chose is selected
+    // again, once pdfme has put the elements on the page.
+    _reselect() {
+      this._picked = undefined;
+      clearTimeout(this._selectTimer);
+      if (this.getSelected() < 0) return;
+      this._selectTimer = setTimeout(() => {
+        if (!Util.isDestroyed(this)) this._select();
+      }, 150);
     },
 
     // The model changed: draw it again, unless it says what the canvas
@@ -736,7 +804,8 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     _onPointerUp(event) {
       const target = event && event.target;
       const element = target && typeof target.closest === "function" ? target.closest(".selectable") : null;
-      if (!element || !this._designer) return;
+      // a press of the control's own is no click of the user
+      if (!element || !this._designer || this._selecting) return;
       const name = element.getAttribute("title") || "";
       setTimeout(() => {
         if (Util.isDestroyed(this) || !this._designer) return;
@@ -746,12 +815,17 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
         } catch (e) {
           Util.logError("PdfDesigner: could not read the selected element", e);
         }
-        if (index >= 0) this.fireSelect({ index });
+        if (index < 0) return;
+        // what the user picked is what the canvas shows: the app saying the
+        // same back selects nothing again
+        this._picked = index;
+        this.fireSelect({ index });
       }, 0);
     },
 
     _destroyDesigner() {
       clearTimeout(this._timer);
+      clearTimeout(this._selectTimer);
       if (!this._designer) return;
       try {
         this._designer.destroy();
@@ -786,6 +860,7 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       this._designer.onChangeTemplate((template) => this._onChange(template));
       // the container is new with every rendering, and so is its listener
       container.addEventListener("mouseup", (event) => this._onPointerUp(event));
+      this._reselect();
     },
 
     onAfterRendering() {
@@ -833,5 +908,6 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     toTemplate,
     toRows,
     rowOf,
+    nameOf,
   });
 });

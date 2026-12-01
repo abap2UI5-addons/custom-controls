@@ -1280,26 +1280,34 @@ CLASS z2ui5_cl_cci_bundle_cc IMPLEMENTATION.
              `=>{if(nowColumns[at][part]!==thenColumns[at][part])merged[part]=nowColumns[at][part]});return merged}))}}result.push(next)});added.forEach(schema=>{result.push({...EMPTY,...fromSchema(schema,[])})});r` &&
              `eturn result}function rowOf(template,rows,name){const schemas=template&&Array.isArray(template.schemas)&&template.schemas[0]||[];const count=readRows(rows).length;const seen=new Set;for(const schema o` &&
              `f schemas){const key=String(schema.zkey===undefined?"":schema.zkey);const first=key!==""&&!seen.has(key);seen.add(key);if(schema.name!==name)continue;const index=/^\d+$/.test(key)?Number(key):-1;retur` &&
-             `n first&&index<count?index:-1}return-1}const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);return Control.extend("z2ui5_cci.cc.PdfDesigner",{metadata:{properties:{page:{type:"object",defaultValue:` &&
-             `null},elements:{type:"object",defaultValue:null},values:{type:"object",defaultValue:null},width:{type:"sap.ui.core.CSSSize",defaultValue:"100%"},height:{type:"sap.ui.core.CSSSize",defaultValue:"100%"}` &&
-             `,libUrl:{type:"string",defaultValue:LibUrls.pdfme}},events:{change:{},select:{parameters:{index:{type:"int"}}}}},setPage(value){this.setProperty("page",value,true);this._refresh();return this},setElem` &&
-             `ents(value){this.setProperty("elements",value,true);this._refresh();return this},setValues(value){this.setProperty("values",value,true);this._refresh();return this},_template(){return toTemplate(this.` &&
-             `getPage(),this.getElements(),this.getValues())},_stateNow(){return{page:pageOf(this.getPage()),rows:readRows(this.getElements()),values:this.getValues()}},_draw(){this._drawing=true;try{this._designer` &&
-             `.updateTemplate(this._template())}finally{this._drawing=false}},_refresh(){if(!this._designer)return;const state=this._stateNow();if(same(state,this._state))return;this._state=state;this._draw()},_onC` &&
-             `hange(template){if(this._drawing)return;const before=readRows(this.getElements());const rows=toRows(template,this.getPage(),this.getElements(),this.getValues());if(same(rows,before))return;this._state` &&
-             `={page:pageOf(this.getPage()),rows,values:this.getValues()};this.setProperty("elements",rows,true);this._draw();clearTimeout(this._timer);this._timer=setTimeout(()=>{if(!Util.isDestroyed(this))this.fi` &&
-             `reChange()},300)},_onPointerUp(event){const target=event&&event.target;const element=target&&typeof target.closest==="function"?target.closest(".selectable"):null;if(!element||!this._designer)return;c` &&
-             `onst name=element.getAttribute("title")||"";setTimeout(()=>{if(Util.isDestroyed(this)||!this._designer)return;let index=-1;try{index=rowOf(this._designer.getTemplate(),this.getElements(),name)}catch(e` &&
-             `){Util.logError("PdfDesigner: could not read the selected element",e)}if(index>=0)this.fireSelect({index})},0)},_destroyDesigner(){clearTimeout(this._timer);if(!this._designer)return;try{this._designe` &&
-             `r.destroy()}catch(e){Util.logError("PdfDesigner: could not destroy the canvas",e)}this._designer=null},_create(lib){const container=this.getDomRef("canvas");if(!container)return;this._state=this._stat` &&
-             `eNow();this._designer=new lib.Designer({domContainer:container,template:this._template(),plugins:{Text:lib.multiVariableText,"Plain text":lib.text,Table:lib.table,Line:lib.line,Box:lib.rectangle,Image` &&
-             `:lib.image,Barcode:lib.barcodes.code128,"EAN-13":lib.barcodes.ean13,"QR code":lib.barcodes.qrcode,"Data Matrix (GS1)":lib.barcodes.gs1datamatrix},options:{lang:"en",zoomLevel:1,sidebarOpen:false}});th`.
+             `n first&&index<count?index:-1}return-1}function nameOf(template,index){const schemas=template&&Array.isArray(template.schemas)&&template.schemas[0]||[];const schema=schemas.find(entry=>String(entry.zk` &&
+             `ey===undefined?"":entry.zkey)===String(index));return schema&&typeof schema.name==="string"?schema.name:""}const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);return Control.extend("z2ui5_cci.cc.P` &&
+             `dfDesigner",{metadata:{properties:{page:{type:"object",defaultValue:null},elements:{type:"object",defaultValue:null},values:{type:"object",defaultValue:null},selected:{type:"int",defaultValue:-1},widt` &&
+             `h:{type:"sap.ui.core.CSSSize",defaultValue:"100%"},height:{type:"sap.ui.core.CSSSize",defaultValue:"100%"},libUrl:{type:"string",defaultValue:LibUrls.pdfme}},events:{change:{},select:{parameters:{inde` &&
+             `x:{type:"int"}}}}},setPage(value){this.setProperty("page",value,true);this._refresh();return this},setElements(value){this.setProperty("elements",value,true);this._refresh();return this},setSelected(v` &&
+             `alue){this.setProperty("selected",value,true);this._select();return this},_select(){const index=this.getSelected();const container=this.getDomRef("canvas");if(!this._designer||!container||index<0||ind` &&
+             `ex===this._picked)return;let name="";try{name=nameOf(this._designer.getTemplate(),index)}catch(e){Util.logError("PdfDesigner: could not read the element to select",e)}if(!name)return;const element=[..` &&
+             `.container.querySelectorAll(".selectable")].find(node=>node.getAttribute("title")===name);if(!element)return;const box=element.getBoundingClientRect();const at={bubbles:true,cancelable:true,view:windo` &&
+             `w,button:0,clientX:box.left+Math.min(box.width/2,8),clientY:box.top+box.height/2};this._selecting=true;try{element.dispatchEvent(new MouseEvent("mousedown",{...at,buttons:1}));element.dispatchEvent(ne` &&
+             `w MouseEvent("mouseup",{...at,buttons:0}))}finally{this._selecting=false}this._picked=index},setValues(value){this.setProperty("values",value,true);this._refresh();return this},_template(){return toTe` &&
+             `mplate(this.getPage(),this.getElements(),this.getValues())},_stateNow(){return{page:pageOf(this.getPage()),rows:readRows(this.getElements()),values:this.getValues()}},_draw(){this._drawing=true;try{th` &&
+             `is._designer.updateTemplate(this._template())}finally{this._drawing=false}this._reselect()},_reselect(){this._picked=undefined;clearTimeout(this._selectTimer);if(this.getSelected()<0)return;this._sele` &&
+             `ctTimer=setTimeout(()=>{if(!Util.isDestroyed(this))this._select()},150)},_refresh(){if(!this._designer)return;const state=this._stateNow();if(same(state,this._state))return;this._state=state;this._dra` &&
+             `w()},_onChange(template){if(this._drawing)return;const before=readRows(this.getElements());const rows=toRows(template,this.getPage(),this.getElements(),this.getValues());if(same(rows,before))return;th`.
     result = result &&
-             `is._designer.onChangeTemplate(template=>this._onChange(template));container.addEventListener("mouseup",event=>this._onPointerUp(event))},onAfterRendering(){this._destroyDesigner();Util.loadScript(this` &&
-             `.getLibUrl(),()=>library()!==undefined).then(()=>{if(Util.isDestroyed(this)||!this.getDomRef()||this._designer)return;const lib=library();if(!lib)throw new Error("the script did not set z2ui5CciPdfme"` &&
-             `);this._create(lib)}).catch(e=>Util.logError("PdfDesigner: the canvas could not be created",e))},exit(){this._destroyDesigner()},renderer:{apiVersion:2,render(rm,control){rm.openStart("div",control);r` &&
-             `m.style("width",control.getWidth());rm.style("height",control.getHeight());rm.style("position","relative");rm.openEnd();rm.openStart("div",``${control.getId()}-canvas``);rm.style("width","100%");rm.st` &&
-             `yle("height","100%");rm.openEnd();rm.close("div");rm.close("div")}},readRows,readColumns,writeColumns,columnShares,pageOf,plan,toTemplate,toRows,rowOf})});`.
+             `is._state={page:pageOf(this.getPage()),rows,values:this.getValues()};this.setProperty("elements",rows,true);this._draw();clearTimeout(this._timer);this._timer=setTimeout(()=>{if(!Util.isDestroyed(this` &&
+             `))this.fireChange()},300)},_onPointerUp(event){const target=event&&event.target;const element=target&&typeof target.closest==="function"?target.closest(".selectable"):null;if(!element||!this._designer` &&
+             `||this._selecting)return;const name=element.getAttribute("title")||"";setTimeout(()=>{if(Util.isDestroyed(this)||!this._designer)return;let index=-1;try{index=rowOf(this._designer.getTemplate(),this.g` &&
+             `etElements(),name)}catch(e){Util.logError("PdfDesigner: could not read the selected element",e)}if(index<0)return;this._picked=index;this.fireSelect({index})},0)},_destroyDesigner(){clearTimeout(this.` &&
+             `_timer);clearTimeout(this._selectTimer);if(!this._designer)return;try{this._designer.destroy()}catch(e){Util.logError("PdfDesigner: could not destroy the canvas",e)}this._designer=null},_create(lib){c` &&
+             `onst container=this.getDomRef("canvas");if(!container)return;this._state=this._stateNow();this._designer=new lib.Designer({domContainer:container,template:this._template(),plugins:{Text:lib.multiVaria` &&
+             `bleText,"Plain text":lib.text,Table:lib.table,Line:lib.line,Box:lib.rectangle,Image:lib.image,Barcode:lib.barcodes.code128,"EAN-13":lib.barcodes.ean13,"QR code":lib.barcodes.qrcode,"Data Matrix (GS1)"` &&
+             `:lib.barcodes.gs1datamatrix},options:{lang:"en",zoomLevel:1,sidebarOpen:false}});this._designer.onChangeTemplate(template=>this._onChange(template));container.addEventListener("mouseup",event=>this._o` &&
+             `nPointerUp(event));this._reselect()},onAfterRendering(){this._destroyDesigner();Util.loadScript(this.getLibUrl(),()=>library()!==undefined).then(()=>{if(Util.isDestroyed(this)||!this.getDomRef()||this` &&
+             `._designer)return;const lib=library();if(!lib)throw new Error("the script did not set z2ui5CciPdfme");this._create(lib)}).catch(e=>Util.logError("PdfDesigner: the canvas could not be created",e))},exi` &&
+             `t(){this._destroyDesigner()},renderer:{apiVersion:2,render(rm,control){rm.openStart("div",control);rm.style("width",control.getWidth());rm.style("height",control.getHeight());rm.style("position","rela` &&
+             `tive");rm.openEnd();rm.openStart("div",``${control.getId()}-canvas``);rm.style("width","100%");rm.style("height","100%");rm.openEnd();rm.close("div");rm.close("div")}},readRows,readColumns,writeColumn` &&
+             `s,columnShares,pageOf,plan,toTemplate,toRows,rowOf,nameOf})});`.
 
   ENDMETHOD.
 

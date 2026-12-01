@@ -301,6 +301,7 @@ async function pdfDesigner() {
     getPage: () => page,
     getElements: () => rows,
     getValues: () => values,
+    getSelected: () => -1,
     setProperty: (name, value) => { if (name === "elements") rows = value; },
     fireChange: () => { changes += 1; },
     fireSelect: (parameters) => { selects.push(parameters.index); },
@@ -340,6 +341,22 @@ async function pdfDesigner() {
   if (sheet) sheet.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
   await later(50);
   assert(selects.join(",") === "3", "PdfDesigner: a click on an element raises select with the position of its row, a click beside none (" + selects.join(",") + ")");
+
+  // the app chooses the element: the canvas shows it as selected - pdfme
+  // puts its handles around it - and that is no click of the user
+  const handles = () => [...document.querySelectorAll("#pdf-canvas .moveable-control-box")].filter((box) => box.style.display !== "none").length;
+  control.getSelected = () => 1;
+  control._picked = undefined;
+  control._select();
+  await later(300);
+  assert(handles() === 1, "PdfDesigner: the row the app selects has the handles of the canvas (" + handles() + ")");
+  assert(selects.join(",") === "3", "PdfDesigner: and select is not raised for it (" + selects.join(",") + ")");
+  // what the user has just clicked is not selected a second time
+  let presses = 0;
+  const window1 = drawn().find((node) => node.getAttribute("title") === "Window");
+  if (window1) window1.addEventListener("mousedown", () => { presses += 1; });
+  control._select();
+  assert(presses === 0, "PdfDesigner: the same row once more is left alone (" + presses + ")");
 
   def.exit.call(control);
   await later(50);

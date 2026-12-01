@@ -34,7 +34,7 @@ function load() {
   return made;
 }
 
-const { toTemplate, toRows, readRows, columnShares, pageOf, rowOf } = load();
+const { toTemplate, toRows, readRows, columnShares, pageOf, rowOf, nameOf } = load();
 
 const PAGE = { FORMAT: "A4", ORIENTATION: "P", MARGIN_LEFT: 20, MARGIN_TOP: 25, MARGIN_RIGHT: 15, MARGIN_BOTTOM: 30 };
 const VALUES = [{ PATH: "VBELN", VALUE: "80004711" }];
@@ -257,6 +257,21 @@ test("PdfDesigner: the row of a clicked element: its position, and none for what
   assert.equal(rowOf(changed, ROWS, "Window copy"), -1);
   assert.equal(rowOf(changed, ROWS, "Fresh"), -1);
   assert.equal(rowOf(changed, ROWS, nameOf(0)), 0);
+});
+
+test("PdfDesigner: the element of a row: its name on the canvas, and none for what was not drawn", () => {
+  const drawn = template();
+  // there and back: the name of a row is the name its click is found by
+  [0, 2, 3, 6].forEach((index) => {
+    const name = nameOf(drawn, index);
+    assert.notEqual(name, "");
+    assert.equal(rowOf(drawn, ROWS, name), index);
+  });
+  // a row the canvas cannot draw, a position that is none, no canvas
+  assert.equal(nameOf(drawn, 4), "");
+  assert.equal(nameOf(drawn, 99), "");
+  assert.equal(nameOf(drawn, -1), "");
+  assert.equal(nameOf(undefined, 0), "");
 });
 
 test("PdfDesigner: the rows as the model has them: lower case, initial fields left out", () => {
