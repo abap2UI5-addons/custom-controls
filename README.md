@@ -154,6 +154,7 @@ and events arrive in `on_event` like for any built-in control.
 | Speech | the browser reads a bound text aloud, and writes back what it understood | `z2ui5_cl_cci_speech` | `..._sample_21` |
 | Heatmap | a table of cells, each the darker the larger its value; a click reports row and column | `z2ui5_cl_cci_heatmap` | `..._sample_22` |
 | FloorPlan routes | lines and markers on a FloorPlan, and the shortest way around its boxes worked out in ABAP | `z2ui5_cl_cci_floor_route` | `..._sample_23` |
+| KeyPress | a key pressed while the focus is in one control — Delete in a list, Enter in a form — and not while the user types in a field | `z2ui5_cl_cci_key_press` | `..._sample_24` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -1006,6 +1007,36 @@ value of 0 is a value.
 
 <img width="1250" height="477" alt="The Heatmap sample" src="img/heatmap.png" />
 
+### KeyPress
+
+`keys`, `within`, `inputs`, event `press`.
+
+A key pressed while the focus is in one part of the page: Delete in a list,
+Enter in a form, F2 on a table. abap2UI5 binds a key for the whole page
+(`cs_event-keyboard_shortcut`) — right for Ctrl+S, wrong for a key that means
+something only where the focus is, because a key bound for the page is taken
+from every input field. This control listens inside one control:
+
+```abap
+z2ui5_cl_cci_key_press=>render(
+    view   = page
+    keys   = `Delete`
+    within = `parts`
+    press  = client->_event( `DELETE` ) ).
+```
+
+- **`keys`** — comma separated, each as the browser names it
+  (`KeyboardEvent.key`) with its modifiers before it: `Delete`, `Ctrl+Enter`,
+  `F2`, `Shift+ArrowDown`. The modifiers have to be the same ones: `Delete` is
+  not Shift+Delete. The parameter `key` of `press` is the entry that matched.
+- **`within`** — the id of the control the focus has to be in, as it is
+  written in the view. Without one the key counts on the whole page.
+- **`inputs`** — by default a key is left alone while the user types in an
+  input field, a text area or a select; `true` takes it there too.
+
+The control draws nothing and loads no library; put it anywhere in the view.
+A key it raises `press` for does not reach the browser's own handling.
+
 ### Binding a configuration structure
 
 Five controls take a whole configuration as one property (Chart.js config,
@@ -1052,8 +1083,8 @@ pdfme 6.
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
-The other twelve need nothing: SignaturePad, Validator, NetworkStatus, Clock,
-ScanInput, WakeLock and Speech are self-contained, ExportSpreadsheet and
+The other thirteen need nothing: SignaturePad, Validator, NetworkStatus, Clock,
+ScanInput, WakeLock, Speech and KeyPress are self-contained, ExportSpreadsheet and
 CodeEditor use libraries the UI5 distribution already carries, ImageMapster
 and FloorPlan draw their own SVG, and Heatmap plain HTML.
 
