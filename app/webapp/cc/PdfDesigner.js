@@ -16,7 +16,8 @@
 // printout looks like is ABAP's business. What it cannot draw - a line that
 // is not horizontal, an element without a place, one of every page it only
 // shows - goes back as it came, and so does every field of a row the user did
-// not change. An image is drawn from its bytes (IMAGE, a data URI) or as a
+// not change. A click on an element raises `select` with the position of its
+// row, so that an app can show the properties of what was clicked. An image is drawn from its bytes (IMAGE, a data URI) or as a
 // grey box when the app has none for it; a barcode in its symbology (Code
 // 128, EAN-13, QR, Data Matrix) of its text, with the values in the place of
 // its placeholders. A REPEAT element is a tinted box: the elements of its
@@ -613,6 +614,27 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     return result;
   }
 
+  // The row an element of the canvas was made of: its position in `rows`,
+  // counted from 0 - or -1 for one that is no row yet (drawn on the canvas, a
+  // copy of another one) and for a name the canvas does not have. The canvas
+  // names an element in its DOM by the name of its schema, which is unique
+  // there; the key of the schema is the position of its row.
+  function rowOf(template, rows, name) {
+    const schemas = (template && Array.isArray(template.schemas) && template.schemas[0]) || [];
+    const count = readRows(rows).length;
+    const seen = new Set();
+    for (const schema of schemas) {
+      const key = String(schema.zkey === undefined ? "" : schema.zkey);
+      // a copy carries the key of its original, which comes first
+      const first = key !== "" && !seen.has(key);
+      seen.add(key);
+      if (schema.name !== name) continue;
+      const index = /^\d+$/.test(key) ? Number(key) : -1;
+      return first && index < count ? index : -1;
+    }
+    return -1;
+  }
+
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   return Control.extend("z2ui5_cci.cc.PdfDesigner", {
@@ -633,6 +655,10 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       events: {
         // the user changed the drawing; `elements` holds the new rows
         change: {},
+        // the user clicked an element that is a row of `elements`: `index` is
+        // the position of that row, counted from 0. An element drawn on the
+        // canvas is a row only after `change`, and raises nothing before
+        select: { parameters: { index: { type: "int" } } },
       },
     },
 
@@ -703,6 +729,27 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
       }, 300);
     },
 
+    // A click or the end of a drag on an element: say which row it is. pdfme
+    // has no event for its selection, and its DOM names an element by the
+    // name of its schema (the title of .selectable). The rows are read after
+    // the gesture has reached them - a drag ends in _onChange first.
+    _onPointerUp(event) {
+      const target = event && event.target;
+      const element = target && typeof target.closest === "function" ? target.closest(".selectable") : null;
+      if (!element || !this._designer) return;
+      const name = element.getAttribute("title") || "";
+      setTimeout(() => {
+        if (Util.isDestroyed(this) || !this._designer) return;
+        let index = -1;
+        try {
+          index = rowOf(this._designer.getTemplate(), this.getElements(), name);
+        } catch (e) {
+          Util.logError("PdfDesigner: could not read the selected element", e);
+        }
+        if (index >= 0) this.fireSelect({ index });
+      }, 0);
+    },
+
     _destroyDesigner() {
       clearTimeout(this._timer);
       if (!this._designer) return;
@@ -737,6 +784,8 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
         options: { lang: "en", zoomLevel: 1, sidebarOpen: false },
       });
       this._designer.onChangeTemplate((template) => this._onChange(template));
+      // the container is new with every rendering, and so is its listener
+      container.addEventListener("mouseup", (event) => this._onPointerUp(event));
     },
 
     onAfterRendering() {
@@ -783,5 +832,6 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     plan,
     toTemplate,
     toRows,
+    rowOf,
   });
 });

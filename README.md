@@ -845,6 +845,11 @@ of the border of a box. `color` and `fill` are `RRGGBB`. The page is `A3`,
   in `cs_type`, a line that is not horizontal, and `font` and `source`, which
   the canvas does not read. A row with `every_page` is shown and cannot be
   changed there.
+- **What was clicked** - `select = client->_event( val = `SELECT` arg = `${$parameters>/index}` )`
+  is raised by a click on an element that is a row of the table, with the
+  position of that row, counted from 0 - for an app that shows the
+  properties of the element next to the canvas. An element the user has just
+  drawn is a row after `change`, and raises nothing before.
 - **From ABAP** - change the table or the page and the canvas draws it again;
   rows that say what it already shows leave selection and zoom alone.
 

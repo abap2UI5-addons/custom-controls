@@ -11,6 +11,7 @@ Legend
 
 unreleased
 ----------
++ PdfDesigner: the event select - a click on an element that is a row of the bound table raises it with the position of that row (parameter index, counted from 0), so that an app shows the properties of what was clicked. render( select = ... ) wires it; an element drawn on the canvas is a row only after change and raises nothing before
 + PdfDesigner (z2ui5_cl_cci_pdf_designer, sample 19): a page to draw a form on - texts, lines, boxes, tables, images and barcodes at places of their own, moved, resized, added and removed with the mouse on the Designer of pdfme 6.2.8. The elements are a bound ABAP table (ty_t_element); what the user drew is written back into it before change is raised, and a row keeps every field the user did not change. The control draws the page and knows nothing of a PDF - what prints the form is the app's
 + pdfme ships as lib/pdfme.js: 7.3 MB of script in ten classes (z2ui5_cl_cci_lib_pdfme, _2 to _10), loaded when the first PdfDesigner is drawn. src/01 grows from about 5.9 MB to 13.8 MB
 + tools/libs.json: an entry of kind "bundle" - a library published as ES modules is made one script by esbuild (entry, global, define) before it is printed; the licence texts of every package in the bundle and the notices their sources carry go into LICENSES-THIRD-PARTY.txt
