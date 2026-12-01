@@ -34,7 +34,7 @@ function load() {
   return made;
 }
 
-const { toTemplate, toRows, readRows, columnShares, pageOf } = load();
+const { toTemplate, toRows, readRows, columnShares, pageOf, rowOf } = load();
 
 const PAGE = { FORMAT: "A4", ORIENTATION: "P", MARGIN_LEFT: 20, MARGIN_TOP: 25, MARGIN_RIGHT: 15, MARGIN_BOTTOM: 30 };
 const VALUES = [{ PATH: "VBELN", VALUE: "80004711" }];
@@ -235,6 +235,28 @@ test("PdfDesigner: a copy on the canvas carries the key of its original: it is a
   // ABAP finds an element by the id of its row: the copy has none
   assert.equal(rows[0].ID, "1");
   assert.equal(rows[9].ID, "");
+});
+
+test("PdfDesigner: the row of a clicked element: its position, and none for what is no row yet", () => {
+  const drawn = template();
+  // the canvas names an element by the name of its schema
+  const nameOf = (index) => drawn.schemas[0].find((schema) => schema.zkey === String(index)).name;
+  assert.equal(rowOf(drawn, ROWS, nameOf(0)), 0);
+  assert.equal(rowOf(drawn, ROWS, nameOf(2)), 2);
+  assert.equal(rowOf(drawn, ROWS, nameOf(3)), 3);
+  assert.equal(rowOf(drawn, ROWS, nameOf(6)), 6);
+  // a name the canvas does not have, and no canvas at all
+  assert.equal(rowOf(drawn, ROWS, "Nothing of that name"), -1);
+  assert.equal(rowOf(undefined, ROWS, nameOf(0)), -1);
+
+  // drawn on the canvas, or a copy that carries the key of its original:
+  // rows only after the change that makes them some
+  const changed = clone(drawn);
+  changed.schemas[0].push({ ...changed.schemas[0][0], name: "Window copy" });
+  changed.schemas[0].push({ name: "Fresh", type: "text", position: { x: 1, y: 1 }, width: 10, height: 5 });
+  assert.equal(rowOf(changed, ROWS, "Window copy"), -1);
+  assert.equal(rowOf(changed, ROWS, "Fresh"), -1);
+  assert.equal(rowOf(changed, ROWS, nameOf(0)), 0);
 });
 
 test("PdfDesigner: the rows as the model has them: lower case, initial fields left out", () => {

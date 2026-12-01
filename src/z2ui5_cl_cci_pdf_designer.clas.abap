@@ -162,6 +162,9 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
     "! @parameter values   | bind of a ty_t_value table: what the placeholders show
     "! @parameter change   | raised when the user changed the drawing - once
     "!                       for a gesture, shortly after it ended
+    "! @parameter select   | raised when the user clicked an element that is
+    "!                       a row of the table; its parameter index is the
+    "!                       position of that row, counted from 0
     "! @parameter width    | a CSS size, default 100%
     "! @parameter height   | a CSS size, default 100%
     "! @parameter liburl   | where to load pdfme from; default: see LibUrls
@@ -173,6 +176,7 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
         elements      TYPE string
         values        TYPE string OPTIONAL
         change        TYPE string OPTIONAL
+        select        TYPE string OPTIONAL
         width         TYPE string OPTIONAL
         height        TYPE string OPTIONAL
         liburl        TYPE string OPTIONAL
@@ -196,6 +200,7 @@ CLASS z2ui5_cl_cci_pdf_designer IMPLEMENTATION.
                                                 ( |elements={ elements }| )
                                                 ( |values={ values }| )
                                                 ( |change={ change }| )
+                                                ( |select={ select }| )
                                                 ( |width={ width }| )
                                                 ( |height={ height }| )
                                                 ( |libUrl={ liburl }| ) ) ).

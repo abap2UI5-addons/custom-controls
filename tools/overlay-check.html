@@ -293,6 +293,7 @@ async function pdfDesigner() {
     { ID: "ITEMS", TYPE: "TABLE", NAME: "Items", X: 20, Y: 112, W: 170, H: 30, COLUMNS: "POSNR|Item|20|R\nARKTX|Description|0|L" },
   ];
   let changes = 0;
+  const selects = [];
   const control = Object.create(def);
   Object.assign(control, {
     getId: () => "pdf",
@@ -302,6 +303,7 @@ async function pdfDesigner() {
     getValues: () => values,
     setProperty: (name, value) => { if (name === "elements") rows = value; },
     fireChange: () => { changes += 1; },
+    fireSelect: (parameters) => { selects.push(parameters.index); },
   });
   control._create(lib);
 
@@ -329,6 +331,15 @@ async function pdfDesigner() {
     "PdfDesigner: a row the user did not touch stays where it is, and the grey square is no picture");
   await later(400);
   assert(changes === settled + 1, "PdfDesigner: change is raised once for the gesture (" + (changes - settled) + ")");
+
+  // a click on an element says which row it is - a real mouseup on what
+  // pdfme drew, so that the listener and the name in its DOM are checked
+  const table = drawn().find((node) => node.getAttribute("title") === "Items");
+  if (table) table.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  const sheet = document.querySelector("#pdf-canvas");
+  if (sheet) sheet.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  await later(50);
+  assert(selects.join(",") === "3", "PdfDesigner: a click on an element raises select with the position of its row, a click beside none (" + selects.join(",") + ")");
 
   def.exit.call(control);
   await later(50);
