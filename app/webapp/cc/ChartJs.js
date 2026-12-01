@@ -131,6 +131,19 @@ sap.ui.define(
       return out;
     }
 
+    // The controls that hold a chart, and the plugins Chart.register took.
+    //
+    // A plugin that is registered page-wide (annotation) keeps a state per
+    // chart, and it creates that state in beforeInit - when the chart is
+    // constructed. A chart that was already on the page when the plugin
+    // arrived never ran that hook: every later hook of the plugin then reads
+    // a state that is not there and throws, on each redraw and each click -
+    // and the exception stops the animation frame all charts share, so the
+    // page ends with no chart at all. So the first chart that brings such a
+    // plugin has every chart that is already there built again.
+    const live = new Set();
+    const registered = new Set();
+
     return Control.extend("z2ui5_cci.cc.ChartJs", {
       metadata: {
         properties: {
@@ -187,12 +200,29 @@ sap.ui.define(
               } else if (entry.register) {
                 // idempotent - Chart.js keeps one entry per plugin id
                 window.Chart.register(plugin);
+                if (!registered.has(name)) {
+                  registered.add(name);
+                  // see `live`: the charts that were there before the plugin
+                  live.forEach((other) => {
+                    if (other !== this) other._rebuild();
+                  });
+                }
               } else {
                 inline.push(plugin);
               }
             });
             return inline;
           });
+      },
+
+      // Throws the chart away and draws it again from the config - for a
+      // chart a page-wide plugin arrived after, see `live`.
+      _rebuild() {
+        if (!this._chart) return;
+        this._chart.destroy();
+        this._chart = null;
+        live.delete(this);
+        this._render();
       },
 
       _draw(plugins) {
@@ -240,6 +270,7 @@ sap.ui.define(
         try {
           this._chart = new window.Chart(canvas, next);
           this._pluginKey = pluginKey;
+          live.add(this);
         } catch (e) {
           Util.logError("ChartJs: could not create the chart", e);
         }
@@ -275,6 +306,7 @@ sap.ui.define(
       },
 
       exit() {
+        live.delete(this);
         if (this._chart) {
           this._chart.destroy();
           this._chart = null;

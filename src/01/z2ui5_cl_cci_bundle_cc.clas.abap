@@ -515,20 +515,22 @@ CLASS z2ui5_cl_cci_bundle_cc IMPLEMENTATION.
              `ize","includeBounds","intersect","offset","propagate","responsive","showLabelBackdrop","showLine"]);const NUMBERS=new Set(["stepSize","suggestedMin","suggestedMax","from","to"]);function normalize(val` &&
              `ue){if(Array.isArray(value))return value.map(normalize);if(value===null||typeof value!=="object")return value;const out={};for(const[rawKey,entry]of Object.entries(value)){const key=Util.camelCase(raw` &&
              `Key);if((FLAGS.has(key)||NUMBERS.has(key))&&typeof entry==="string"){const next=FLAGS.has(key)?Util.toFlag(entry):Util.toNumber(entry);if(next!==undefined)out[key]=next;continue}out[RENAME[key]||key]=` &&
-             `normalize(entry)}return out}return Control.extend("z2ui5_cci.cc.ChartJs",{metadata:{properties:{config:{type:"object",defaultValue:null},width:{type:"string",defaultValue:"100%"},height:{type:"string"` &&
-             `,defaultValue:"300px"},plugins:{type:"string",defaultValue:""},libUrl:{type:"string",defaultValue:CHART_URL}},events:{elementPress:{parameters:{index:{type:"int"},datasetIndex:{type:"int"},label:{type` &&
-             `:"string"}}}}},_normalize:normalize,_canvas(){return document.getElementById(``${this.getId()}-canvas``)},_load(){const names=Util.toList(this.getPlugins());const unknown=names.filter(name=>!PLUGINS[n` &&
-             `ame]);if(unknown.length){Util.logError(``ChartJs: unknown plugin(s) ${unknown.join(", ")}``)}const known=names.filter(name=>PLUGINS[name]);return Util.loadScript(this.getLibUrl(),()=>typeof window.Cha` &&
-             `rt!=="undefined").then(()=>Util.loadScripts(known.map(name=>PLUGINS[name].url))).then(()=>{const inline=[];known.forEach(name=>{const entry=PLUGINS[name];if(!entry.global)return;const plugin=window[en` &&
-             `try.global];if(!plugin){Util.logError(``ChartJs: plugin '${name}' did not expose ${entry.global}``)}else if(entry.register){window.Chart.register(plugin)}else{inline.push(plugin)}});return inline})},_` &&
-             `draw(plugins){const canvas=this._canvas();const config=this.getConfig();if(!canvas||!config)return;const next=normalize(config);next.plugins=plugins||[];next.options=next.options||{};next.options.onCl` &&
-             `ick=(event,elements)=>{if(!elements||!elements.length)return;const hit=elements[0];const labels=next.data&&next.data.labels||[];this.fireElementPress({index:hit.index,datasetIndex:hit.datasetIndex,lab` &&
-             `el:String(labels[hit.index]??"")})};const pluginKey=this.getPlugins();if(this._chart&&(this._chart.config.type!==next.type||this._pluginKey!==pluginKey)){this._chart.destroy();this._chart=null}if(this` &&
-             `._chart){this._chart.data=next.data;this._chart.options=next.options;this._chart.update();return}try{this._chart=new window.Chart(canvas,next);this._pluginKey=pluginKey}catch(e){Util.logError("ChartJs` &&
-             `: could not create the chart",e)}},_render(){this._load().then(plugins=>{if(Util.isDestroyed(this))return;this._draw(plugins)}).catch(e=>Util.logError("ChartJs: library not available",e))},setConfig(v` &&
-             `alue){this.setProperty("config",value,true);if(this.getDomRef())this._render();return this},onAfterRendering(){if(this._chart){this._chart.destroy();this._chart=null}this._render()},exit(){if(this._ch` &&
-             `art){this._chart.destroy();this._chart=null}},renderer:{apiVersion:2,render(rm,control){rm.openStart("div",control);rm.style("width",Util.toCssSize(control.getWidth()));rm.style("height",Util.toCssSiz` &&
-             `e(control.getHeight()));rm.style("position","relative");rm.openEnd();rm.openStart("canvas",``${control.getId()}-canvas``);rm.openEnd();rm.close("canvas");rm.close("div")}}})});`.
+             `normalize(entry)}return out}const live=new Set;const registered=new Set;return Control.extend("z2ui5_cci.cc.ChartJs",{metadata:{properties:{config:{type:"object",defaultValue:null},width:{type:"string` &&
+             `",defaultValue:"100%"},height:{type:"string",defaultValue:"300px"},plugins:{type:"string",defaultValue:""},libUrl:{type:"string",defaultValue:CHART_URL}},events:{elementPress:{parameters:{index:{type:` &&
+             `"int"},datasetIndex:{type:"int"},label:{type:"string"}}}}},_normalize:normalize,_canvas(){return document.getElementById(``${this.getId()}-canvas``)},_load(){const names=Util.toList(this.getPlugins())` &&
+             `;const unknown=names.filter(name=>!PLUGINS[name]);if(unknown.length){Util.logError(``ChartJs: unknown plugin(s) ${unknown.join(", ")}``)}const known=names.filter(name=>PLUGINS[name]);return Util.loadS` &&
+             `cript(this.getLibUrl(),()=>typeof window.Chart!=="undefined").then(()=>Util.loadScripts(known.map(name=>PLUGINS[name].url))).then(()=>{const inline=[];known.forEach(name=>{const entry=PLUGINS[name];if` &&
+             `(!entry.global)return;const plugin=window[entry.global];if(!plugin){Util.logError(``ChartJs: plugin '${name}' did not expose ${entry.global}``)}else if(entry.register){window.Chart.register(plugin);if` &&
+             `(!registered.has(name)){registered.add(name);live.forEach(other=>{if(other!==this)other._rebuild()})}}else{inline.push(plugin)}});return inline})},_rebuild(){if(!this._chart)return;this._chart.destroy` &&
+             `();this._chart=null;live.delete(this);this._render()},_draw(plugins){const canvas=this._canvas();const config=this.getConfig();if(!canvas||!config)return;const next=normalize(config);next.plugins=plug` &&
+             `ins||[];next.options=next.options||{};next.options.onClick=(event,elements)=>{if(!elements||!elements.length)return;const hit=elements[0];const labels=next.data&&next.data.labels||[];this.fireElementP` &&
+             `ress({index:hit.index,datasetIndex:hit.datasetIndex,label:String(labels[hit.index]??"")})};const pluginKey=this.getPlugins();if(this._chart&&(this._chart.config.type!==next.type||this._pluginKey!==plu` &&
+             `ginKey)){this._chart.destroy();this._chart=null}if(this._chart){this._chart.data=next.data;this._chart.options=next.options;this._chart.update();return}try{this._chart=new window.Chart(canvas,next);th` &&
+             `is._pluginKey=pluginKey;live.add(this)}catch(e){Util.logError("ChartJs: could not create the chart",e)}},_render(){this._load().then(plugins=>{if(Util.isDestroyed(this))return;this._draw(plugins)}).ca` &&
+             `tch(e=>Util.logError("ChartJs: library not available",e))},setConfig(value){this.setProperty("config",value,true);if(this.getDomRef())this._render();return this},onAfterRendering(){if(this._chart){thi` &&
+             `s._chart.destroy();this._chart=null}this._render()},exit(){live.delete(this);if(this._chart){this._chart.destroy();this._chart=null}},renderer:{apiVersion:2,render(rm,control){rm.openStart("div",contr` &&
+             `ol);rm.style("width",Util.toCssSize(control.getWidth()));rm.style("height",Util.toCssSize(control.getHeight()));rm.style("position","relative");rm.openEnd();rm.openStart("canvas",``${control.getId()}-` &&
+             `canvas``);rm.openEnd();rm.close("canvas");rm.close("div")}}})});`.
 
   ENDMETHOD.
 

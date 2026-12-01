@@ -10,6 +10,7 @@ Legend
 
 
 unreleased
+* ChartJs: a chart with the annotation plugin next to a chart without it left the page with no chart at all when the other chart was drawn first - the plugin is registered page-wide and keeps a state per chart that only a chart constructed after the registration gets. The charts that are already there are built again when the plugin arrives
 + WakeLock (z2ui5_cl_cci_wake_lock, sample 20): keeps the screen of the device on while the view is shown, with the Screen Wake Lock API - for a wall screen, a forklift terminal, a hand-held scanner. "status" says active, released, unsupported or denied
 + Speech (z2ui5_cl_cci_speech, sample 21): the browser reads the bound "text" aloud when "trigger" is raised, with a voice of the device; "listen" starts speech recognition where the browser has it ("canlisten") and writes the result into "heard"
 + Heatmap (z2ui5_cl_cci_heatmap, sample 22): a table of cells from three ABAP tables, each cell the darker the larger its value; a click raises "cellPress" with row, column and value. Plain HTML, no library
