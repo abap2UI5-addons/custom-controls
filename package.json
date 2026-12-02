@@ -22,9 +22,7 @@
     "downport": "abaplint --fix .github/abaplint/abap_702.jsonc",
     "auto_downport": "(abaplint --fix .github/abaplint/abap_702.jsonc || true) && npm run strip_trailing_ws && abaplint .github/abaplint/abap_702.jsonc && cp -f .github/abaplint/abap_702.jsonc abaplint.jsonc && npm run abaplintpathfix",
     "rename": "node .github/scripts/rename.mjs",
-    "deps:post": "npm run build",
-    "site": "npm run build --prefix site",
-    "site:dev": "npm run dev --prefix site"
+    "deps:post": "npm run build"
   },
   "repository": {
     "type": "git",
