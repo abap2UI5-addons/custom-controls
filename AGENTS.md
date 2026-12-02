@@ -159,7 +159,7 @@ JavaScript checks are this repository's own jobs in the same workflow:
 * `ci-702` - on every push to `main` `npm run auto_downport` (against
   `.github/abaplint/abap_702.jsonc`), a force-push to the branch `702`, then
   abaplint on that branch. Never commit to `702` by hand.
-* `deploy-pages`, `bump-deps` (monthly; the template pin moves only with the
+* `bump-deps` (monthly; the template pin moves only with the
   `DEPS_TOKEN` secret)
 
 * `ci` also runs `check / rename`, the namespace rename check
