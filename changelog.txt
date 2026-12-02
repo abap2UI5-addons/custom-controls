@@ -10,6 +10,7 @@ Legend
 
 
 unreleased
+* ScanInput: on a touch device the soft keyboard came up and went away at once when it was switched on with the keyboard icon. The press arrives with the touch and focuses the field; the mousedown the browser derives from the touch afterwards landed on the icon and took the focus to the page. That mousedown no longer moves the focus
 * ScanInput: the browser no longer offers earlier scans as a history list under the field. sap.m.Input writes autocomplete="off" only with showSuggestion or showValueStateMessage, so a field with showvaluestatemessage = `false` had none; the control now sets it itself after every rendering
 * LICENSES-THIRD-PARTY.txt names the font pdfme carries as data: Roboto Regular 2.137, Copyright 2011 Google Inc., Apache License 2.0. It has no licence file in a package and no banner in the script, so the generated file did not list it; a test now reads the font's own name table and holds the notice to it
 * ChartJs: a chart with the annotation plugin next to a chart without it left the page with no chart at all when the other chart was drawn first - the plugin is registered page-wide and keeps a state per chart that only a chart constructed after the registration gets. The charts that are already there are built again when the plugin arrives
