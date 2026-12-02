@@ -772,6 +772,10 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
         const dom = this.getFocusDomRef();
         this._renderedMode = dom && dom.getAttribute ? dom.getAttribute("inputmode") : null;
         this._applyMode();
+        // sap.m.Input writes autocomplete="off" only with showSuggestion or
+        // showValueStateMessage; without it the browser offers earlier
+        // scans as a history list under the field
+        if (dom && dom.setAttribute && dom !== this.getDomRef()) dom.setAttribute("autocomplete", "off");
         this._applyToggleState();
         register(this);
         if (this.getKeepFocus()) schedule(0);

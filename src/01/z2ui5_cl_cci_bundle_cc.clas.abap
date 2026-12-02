@@ -1576,10 +1576,10 @@ CLASS z2ui5_cl_cci_bundle_cc IMPLEMENTATION.
              `p.apply(this,arguments);if(!this._selectPending)return;this._selectPending=false;if(event&&event.preventDefault)event.preventDefault();this._select()},ontouchend(){if(Input.prototype.ontouchend)Input.` &&
              `prototype.ontouchend.apply(this,arguments);if(this._selectPending)setTimeout(()=>this._select(),0)},onBeforeRendering(){Input.prototype.onBeforeRendering.apply(this,arguments);try{if(this.getShowKeybo` &&
              `ardToggle()||this._toggle){this._getToggle().setProperty("visible",this.getShowKeyboardToggle(),true)}}catch(e){logError("ScanInput: keyboard toggle",e)}},onAfterRendering(){Input.prototype.onAfterRen` &&
-             `dering.apply(this,arguments);try{const dom=this.getFocusDomRef();this._renderedMode=dom&&dom.getAttribute?dom.getAttribute("inputmode"):null;this._applyMode();this._applyToggleState();register(this);i` &&
-             `f(this.getKeepFocus())schedule(0)}catch(e){logError("ScanInput: after rendering",e)}},exit(){unregister(this);clearTimeout(this._awaitCheck);if(Input.prototype.exit)Input.prototype.exit.apply(this,arg` &&
-             `uments)}});ScanInput.normalizeMode=normalizeMode;ScanInput.effectiveMode=effectiveMode;ScanInput.isTextEntry=isTextEntry;ScanInput.whyNot=whyNot;ScanInput.toUpper=toUpper;ScanInput.focusOrder=focusOrd` &&
-             `er;ScanInput.errorSignal=errorSignal;ScanInput.successSignal=successSignal;return ScanInput});`.
+             `dering.apply(this,arguments);try{const dom=this.getFocusDomRef();this._renderedMode=dom&&dom.getAttribute?dom.getAttribute("inputmode"):null;this._applyMode();if(dom&&dom.setAttribute&&dom!==this.getD` &&
+             `omRef())dom.setAttribute("autocomplete","off");this._applyToggleState();register(this);if(this.getKeepFocus())schedule(0)}catch(e){logError("ScanInput: after rendering",e)}},exit(){unregister(this);cl` &&
+             `earTimeout(this._awaitCheck);if(Input.prototype.exit)Input.prototype.exit.apply(this,arguments)}});ScanInput.normalizeMode=normalizeMode;ScanInput.effectiveMode=effectiveMode;ScanInput.isTextEntry=isT` &&
+             `extEntry;ScanInput.whyNot=whyNot;ScanInput.toUpper=toUpper;ScanInput.focusOrder=focusOrder;ScanInput.errorSignal=errorSignal;ScanInput.successSignal=successSignal;return ScanInput});`.
 
   ENDMETHOD.
 
