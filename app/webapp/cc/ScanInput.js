@@ -626,6 +626,30 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
       }
     },
 
+    // A tap on the icon must not take the focus out of the field. On a touch
+    // device the press arrives with the touch (tap) and _onToggle focuses
+    // the field - and then the browser sends the mouse events it derives
+    // from the touch: the mousedown on the icon, which is not focusable,
+    // moves the focus to the page. The soft keyboard came up and went away
+    // at once. Without its default action the mousedown moves nothing; the
+    // press is not affected. A listener of the DOM, on the field's root and
+    // not a delegate of the icon: UI5 keeps the mouse events a touch is
+    // followed by away from the controls, and the icon is rendered anew
+    // without the root being replaced.
+    _guardToggle() {
+      const root = this.getDomRef();
+      if (!root || !root.addEventListener || root === this._guarded) return;
+      this._guarded = root;
+      root.addEventListener(
+        "mousedown",
+        (event) => {
+          const icon = this._toggle && !destroyed(this._toggle) ? this._toggle.getDomRef() : null;
+          if (icon && event.target && icon.contains(event.target)) event.preventDefault();
+        },
+        true,
+      );
+    },
+
     _applyToggleState() {
       const icon = this._toggle;
       if (!icon || destroyed(icon)) return;
@@ -777,6 +801,7 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
         // scans as a history list under the field
         if (dom && dom.setAttribute && dom !== this.getDomRef()) dom.setAttribute("autocomplete", "off");
         this._applyToggleState();
+        this._guardToggle();
         register(this);
         if (this.getKeepFocus()) schedule(0);
       } catch (e) {

@@ -19,7 +19,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function amd(file) {
   const source = readFileSync(join(ROOT, "app", "webapp", "cc", file), "utf8");
-  const stub = { extend: (name, definition) => ({ ...definition }) };
+  // one stub for every dependency: Input.extend, and of Util what a method
+  // under test calls
+  const stub = { extend: (name, definition) => ({ ...definition }), isDestroyed: () => false, logError() {} };
   let result;
   const sap = {
     ui: {
@@ -233,4 +235,35 @@ test("ScanInput: one change is never both an error and a success", () => {
     const change = { previous: "None", next, rendered: true, awaiting: true };
     assert.equal(errorSignal(change) && successSignal(change), false, next);
   }
+});
+
+// On a touch device the press comes with the touch, and the mousedown the
+// browser derives from it afterwards took the focus out of the field again:
+// the soft keyboard came up and went away at once
+test("ScanInput: a mousedown on the keyboard icon does not move the focus", () => {
+  const listeners = [];
+  const iconDom = { contains: (target) => target === iconDom || target === "inside" };
+  const root = { addEventListener: (type, fn, capture) => listeners.push({ type, fn, capture }) };
+  const field = {
+    _toggle: { getDomRef: () => iconDom },
+    getDomRef: () => root,
+  };
+  ScanInput._guardToggle.call(field);
+  // once per root, however often the field is rendered
+  ScanInput._guardToggle.call(field);
+  assert.equal(listeners.length, 1);
+  assert.equal(listeners[0].type, "mousedown");
+  assert.equal(listeners[0].capture, true);
+
+  const fire = (target) => {
+    let prevented = false;
+    listeners[0].fn({ target, preventDefault: () => (prevented = true) });
+    return prevented;
+  };
+  assert.equal(fire("inside"), true);
+  // a mousedown on the field itself places the caret as always
+  assert.equal(fire("the input"), false);
+  // no icon: nothing to guard
+  field._toggle = null;
+  assert.equal(fire("inside"), false);
 });
