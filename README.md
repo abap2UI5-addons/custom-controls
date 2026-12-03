@@ -1269,7 +1269,7 @@ controls.
 This repository is for controls worth sharing. For a customer's **own**
 frontend artefacts — an in-house reuse library, a corporate icon font, company
 CSS — use
-[abap2UI5-addons/custom-controls-customer](https://github.com/abap2UI5-addons/custom-controls-customer).
+[abap2UI5-addons/customer-frontend-extension](https://github.com/abap2UI5-addons/customer-frontend-extension).
 It has a reserved resourceRoot of its own (`z2ui5_ccc` instead of
 `z2ui5_cci`) and still ships as a BSP application, so the two can be installed
 side by side and neither needs a change to abap2UI5.

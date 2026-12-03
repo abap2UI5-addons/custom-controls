@@ -102,7 +102,7 @@ then `npm run app2abap`) and commit what it writes.
   switched off for `src/01/`.
 
 `tools/app2bsp.mjs` is gone from this repository. It used to be the same
-file, byte for byte, as in custom-controls-customer; that sibling keeps its
+file, byte for byte, as in customer-frontend-extension; that sibling keeps its
 BSP and its `app2bsp`, and the two repositories no longer share the file.
 
 Nothing in this repository runs on an ABAP system. What the tests prove
@@ -138,7 +138,7 @@ proves and how the abap2UI5-linter baseline works.
 
 The ABAP checks come from the shared CI template of abap2UI5-addons (reusable
 workflows in
-[rap-ext](https://github.com/abap2UI5-addons/rap-ext/blob/main/.github/ci/README.md),
+[rap-runtime](https://github.com/abap2UI5-addons/rap-runtime/blob/main/.github/ci/README.md),
 pinned by commit in the `uses:` lines and moved by `bump-deps`); the
 JavaScript checks are this repository's own jobs in the same workflow:
 
