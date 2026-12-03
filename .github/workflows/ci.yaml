@@ -1,7 +1,7 @@
 name: ci
 
 # The checks of this repository. The ABAP side comes from the shared CI
-# template of abap2UI5-addons (rap-ext, .github/ci/README.md), the JavaScript
+# template of abap2UI5-addons (rap-runtime, .github/ci/README.md), the JavaScript
 # side - the classes generated into src/01, the shipped libraries, the
 # controls themselves - is this repository's own and stays here as jobs of its
 # own:
@@ -53,7 +53,7 @@ jobs:
     # request; every job that runs the code keeps a read-only token
     permissions:
       contents: write
-    uses: abap2UI5-addons/rap-ext/.github/workflows/addon-check.yaml@d1df7e4eed5e835f7d36857b1b31bfefe30a1598 # ci-v1.2.0
+    uses: abap2UI5-addons/rap-runtime/.github/workflows/addon-check.yaml@d1df7e4eed5e835f7d36857b1b31bfefe30a1598 # ci-v1.2.0
     with:
       abaplint: '["./abaplint.jsonc", ".github/abaplint/abap_cloud.jsonc"]'
       npm-scripts: '["check:702"]'
