@@ -18,11 +18,21 @@
 //     of the range; a click flips a flag;
 //   * copies a range (Ctrl+C) and pastes one from Excel (Ctrl+V) into the
 //     editable cells from the selected one on - a value that does not fit its
-//     column keeps the old one, a number takes a decimal comma or point.
-// Every edit, paste and deletion is written into the bound rows - numbers
-// as numbers, flags and dates in the shape they came in - and raises `change`
-// once, with the changed cells in `changes` ([{ ROW, FIELD, OLD, NEW }], ROW
-// counted from 1 like sy-tabix). Bind `rows` two-way to read them back.
+//     column keeps the old one, a number takes a decimal comma or point;
+//     with `addRows` a paste longer than the rows below appends rows;
+//   * undoes the last action - an edit, a paste, a Delete, the rows a paste
+//     added - with Ctrl+Z as one step, and does it again with Ctrl+Y or
+//     Ctrl+Shift+Z.
+// Every edit, paste, deletion, undo and redo is written into the bound rows
+// - numbers as numbers, flags and dates in the shape they came in - and
+// raises `change` once, with the changed cells in `changes` ([{ ROW, FIELD,
+// OLD, NEW }], ROW counted from 1 like sy-tabix). Bind `rows` two-way to read
+// them back.
+//
+// The history is the control's own (DataGridMath.actionHistory): Tabulator's
+// knows single cell edits only, not a paste or a Delete of a range, nor rows
+// it did not add itself. Rows from ABAP that differ from what the control
+// wrote clear it.
 //
 // With `selectionMode` Single or Multi a column of check boxes writes the
 // field `selectedField` (SELECTED) of the rows and raises `selectionChange`.
@@ -91,6 +101,9 @@ sap.ui.define(
           selectedField: { type: "string", defaultValue: "SELECTED" },
           // false: nothing can be edited, whatever the columns say
           editable: { type: "boolean", defaultValue: true },
+          // true: a paste of more lines than there are rows below the
+          // selected cell appends rows to the bound table
+          addRows: { type: "boolean", defaultValue: false },
           // the language of numbers and dates (de, en-US ...); empty: UI5's
           language: { type: "string", defaultValue: "" },
           // CSS height; empty or auto: as high as the rows
@@ -100,8 +113,18 @@ sap.ui.define(
           cssUrl: { type: "string", defaultValue: LibUrls.tabulatorCss },
         },
         events: {
-          // cells were edited, pasted or emptied; `changes` holds them
-          change: { parameters: { count: { type: "int" }, fields: { type: "string" } } },
+          // cells were edited, pasted or emptied, or that was undone or done
+          // again; `changes` holds them. added: rows appended by a paste,
+          // negative for rows an undo dropped. action: edit, paste, delete,
+          // undo or redo
+          change: {
+            parameters: {
+              count: { type: "int" },
+              fields: { type: "string" },
+              added: { type: "int" },
+              action: { type: "string" },
+            },
+          },
           // the check boxes changed; rows: positions from 1, comma separated
           selectionChange: { parameters: { rows: { type: "string" } } },
           // a click on the number of a row; row: its position from 1
@@ -135,12 +158,13 @@ sap.ui.define(
       // the rows as Tabulator holds them: copies, with their position in the
       // bound table, the sums of SUM_OF worked out and the check box
       _data() {
-        const field = String(this.getSelectedField() || "").trim();
-        return M.withSums(this._rowsList(), this._specs).map((row, i) => {
-          const data = { ...row, [ROW]: i };
-          if (this._selectable()) data[SELECT] = M.flag(row?.[field]);
-          return data;
-        });
+        return M.withSums(this._rowsList(), this._specs).map((row, i) => this._rowData(row, i));
+      },
+
+      _rowData(row, i) {
+        const data = { ...row, [ROW]: i };
+        if (this._selectable()) data[SELECT] = M.flag(row?.[String(this.getSelectedField() || "").trim()]);
+        return data;
       },
 
       // an editor of the control's own: a text field that shows a number with
@@ -327,7 +351,8 @@ sap.ui.define(
             return cells.length ? cells : false;
           },
           clipboardPasteAction: (cells) => this._paste(cells),
-          history: true,
+          // the control keeps its own history - see _commit
+          history: false,
           columnCalcs: groupBy ? "both" : true,
         };
         if (height && height.toLowerCase() !== "auto") options.height = Util.toCssSize(height);
@@ -348,7 +373,8 @@ sap.ui.define(
       },
 
       // the cells of the clipboard into the editable cells from the active
-      // one on: a range larger than the clipboard is filled by repeating it
+      // one on: a range larger than the clipboard is filled by repeating it;
+      // with addRows a clipboard longer than the rows below appends rows
       _paste(cells) {
         const table = this._table;
         const range = table && table.getRanges ? table.getRanges()[0] : null;
@@ -368,19 +394,15 @@ sap.ui.define(
         const height = Math.max(endRow - startRow + 1, cells.length);
         const bySpec = new Map(this._specs.map((spec) => [spec.field, spec]));
         const columns = fields.slice(startCol, startCol + width).map((field) => bySpec.get(field) || null);
-        const targets = rows.slice(startRow, startRow + height);
         const bound = this._rowsList();
-        const likes = targets.map((row) => bound[row.getIndex()] || {});
-        const repeated = targets.map((row, r) => {
-          const source = cells[r % cells.length];
-          return columns.map((column, i) => source[i % source.length]);
-        });
-        const patches = M.pastePatches(repeated, columns, likes, this._seps, this._dayFirst);
-        targets.forEach((row, r) => {
-          if (Object.keys(patches[r]).length) row.update(patches[r]);
-        });
-        this._sync();
-        return targets;
+        const targets = rows.slice(startRow, startRow + height).map((row) => row.getIndex());
+        if (this.getAddRows()) {
+          for (let i = 0; targets.length < height; i += 1) targets.push(bound.length + i);
+        }
+        const selectedField = this._selectable() ? String(this.getSelectedField() || "").trim() : "";
+        const blank = M.blankRow(bound, this._specs, selectedField);
+        this._commit(M.pasteAction(bound, targets, columns, cells, blank, this._seps, this._dayFirst), "paste");
+        return [];
       },
 
       // Delete and Backspace empty the editable cells of the range; a key
@@ -388,8 +410,16 @@ sap.ui.define(
       // flips a flag
       _onKeyDown(e) {
         const table = this._table;
-        if (!table || !this.getEditable() || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!table || !this.getEditable()) return;
+        // in an editor Ctrl+Z is the editor's
         if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+        const step = M.historyKey(e);
+        if (step) {
+          e.preventDefault();
+          this._step(step);
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const range = table.getRanges ? table.getRanges()[0] : null;
         if (!range) return;
         const bySpec = new Map(this._specs.map((spec) => [spec.field, spec]));
@@ -407,7 +437,7 @@ sap.ui.define(
           });
           if (any) {
             e.preventDefault();
-            this._sync();
+            this._sync("delete");
           }
           return;
         }
@@ -434,8 +464,8 @@ sap.ui.define(
       },
 
       // what the grid holds, compared with the bound rows: the cells that
-      // changed go into the rows, into `changes` and into one `change`
-      _sync() {
+      // changed are one action
+      _sync(kind = "edit") {
         const table = this._table;
         if (!table || Util.isDestroyed(this)) return;
         const before = this._rowsList();
@@ -449,24 +479,62 @@ sap.ui.define(
           after,
           editable.map((spec) => spec.field),
         );
-        if (!changes.length) return;
-        const rows = M.apply(before, changes, this._specs);
-        // the grid shows what the rows now hold - the sums, a rounded number
-        const touched = [...new Set(changes.map((change) => change.ROW - 1))];
-        table.updateData(
-          touched.map((index) => {
-            const update = { [ROW]: index };
-            this._specs.forEach((spec) => {
-              update[spec.field] = rows[index][spec.field];
-            });
-            return update;
-          }),
-        );
+        this._commit(M.changeAction(before, changes), kind);
+      },
+
+      // Ctrl+Z and Ctrl+Y: the last action undone or done again, in one step
+      _step(step) {
+        const history = this._history;
+        const action = history ? (step === "undo" ? history.undo() : history.redo()) : null;
+        if (action) this._commit(action, step);
+      },
+
+      // an action into the bound rows, `changes`, the grid and one `change`;
+      // a new one - not an undo or a redo - into the history
+      _commit(action, kind) {
+        const table = this._table;
+        if (!table || Util.isDestroyed(this) || !action) return;
+        const before = this._rowsList();
+        const result = M.applyAction(before, action, this._specs, kind === "undo");
+        if (!result.changes.length && !result.added) return;
+        if (kind !== "undo" && kind !== "redo") this._history.push(action);
+        const rows = result.rows;
+        // the grid shows what the rows now hold - the sums, a rounded number,
+        // the rows a paste added or an undo dropped
+        const kept = Math.min(before.length, rows.length);
+        const touched = [...new Set(result.changes.map((change) => change.ROW - 1))].filter((index) => index < kept);
+        const fail = (e) => Util.logError("DataGrid: the grid could not follow the rows", e);
+        if (touched.length) {
+          table
+            .updateData(
+              touched.map((index) => {
+                const update = { [ROW]: index };
+                this._specs.forEach((spec) => {
+                  update[spec.field] = rows[index][spec.field];
+                });
+                return update;
+              }),
+            )
+            .catch(fail);
+        }
+        if (result.added > 0) {
+          const added = rows.slice(before.length).map((row, i) => this._rowData(row, before.length + i));
+          table.addData(added, false).catch(fail);
+        } else if (result.added < 0) {
+          const dropped = [];
+          for (let i = rows.length; i < before.length; i += 1) dropped.push(i);
+          table.deleteRow(dropped).catch(fail);
+        }
         this._signature = JSON.stringify(rows);
         this.setProperty("rows", rows, true);
-        const list = changes.map(({ ROW: row, FIELD, OLD, NEW }) => ({ ROW: row, FIELD, OLD, NEW }));
+        const list = result.changes.map(({ ROW: row, FIELD, OLD, NEW }) => ({ ROW: row, FIELD, OLD, NEW }));
         this.setProperty("changes", list, true);
-        this.fireChange({ count: list.length, fields: [...new Set(list.map((change) => change.FIELD))].join(",") });
+        this.fireChange({
+          count: list.length,
+          fields: [...new Set(list.map((change) => change.FIELD))].join(","),
+          added: result.added,
+          action: kind,
+        });
       },
 
       _toggle(cell) {
@@ -494,6 +562,7 @@ sap.ui.define(
         this._seps = M.separators(this._localeName);
         this._dayFirst = M.dayFirst(this._localeName);
         this._signature = JSON.stringify(this._rowsList());
+        this._history = M.actionHistory();
         this._shape = JSON.stringify([this.getColumns(), this.getGroupBy(), this.getSelectionMode(), this.getEditable()]);
         const holder = document.createElement("div");
         stage.appendChild(holder);
@@ -505,9 +574,7 @@ sap.ui.define(
           return;
         }
         const table = this._table;
-        table.on("cellEdited", () => this._sync());
-        table.on("historyUndo", () => this._sync());
-        table.on("historyRedo", () => this._sync());
+        table.on("cellEdited", () => this._sync("edit"));
         this._keyDown = (e) => this._onKeyDown(e);
         holder.addEventListener("keydown", this._keyDown);
       },
@@ -523,11 +590,13 @@ sap.ui.define(
       },
 
       // rows from ABAP: the same cells - what the control wrote back - change
-      // nothing; others replace the data where the user scrolled to
+      // nothing; others replace the data where the user scrolled to, and the
+      // history, which names rows by their position, starts anew
       setRows(value) {
         this.setProperty("rows", value, true);
         if (!this._table || JSON.stringify(value) === this._signature) return this;
         this._signature = JSON.stringify(value);
+        if (this._history) this._history.clear();
         this._table.replaceData(this._data());
         return this;
       },

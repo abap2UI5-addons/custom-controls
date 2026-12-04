@@ -1546,8 +1546,9 @@ not available the control says so instead of drawing.
 `columns` (bind of a `ty_t_column` table), `rows` (bind of the app's own
 table, two-way), `changes` (bind of a `ty_t_change` table), `groupby`,
 `selectionmode` (`cs_selection_mode`: None, Single, Multi), `selectedfield`,
-`editable`, `language`, `height`, `width` · events `change` (`/count`,
-`/fields`), `selectionchange` (`/rows`), `rowpress` (`/row`).
+`editable`, `addrows`, `language`, `height`, `width` · events `change`
+(`/count`, `/fields`, `/added`, `/action`), `selectionchange` (`/rows`),
+`rowpress` (`/row`).
 
 A grid of cells for mass data entry where `sap.ui.table` is too rigid -
 planning values per month, a price list, quantities per plant. The rows are
@@ -1572,21 +1573,37 @@ z2ui5_cl_cci_data_grid=>render(
 
 The user moves with the arrow keys, Tab and Enter, selects a range with the
 mouse or Shift and the arrows, starts editing by typing, Enter or a double
-click, empties a range with Delete, flips a flag with a click or Space and
-undoes with Ctrl+Z. Ctrl+C copies a range, Ctrl+V pastes a range copied from
-Excel into the editable cells from the selected one on - a range larger than
-the clipboard is filled by repeating it, a column that is not editable keeps
-its values, a value that does not fit its column keeps the old one, and
-nothing is added below the last row. A number may come with a decimal comma
-or a decimal point, groups of thousands, blanks or a minus at the end
-(`1.234,56-`); a date as `2026-12-04`, `4.12.2026` or in the order of the
-locale.
+click, empties a range with Delete and flips a flag with a click or Space.
+Ctrl+C copies a range, Ctrl+V pastes a range copied from Excel into the
+editable cells from the selected one on - a range larger than the clipboard
+is filled by repeating it, a column that is not editable keeps its values, a
+value that does not fit its column keeps the old one. A number may come with
+a decimal comma or a decimal point, groups of thousands, blanks or a minus at
+the end (`1.234,56-`); a date as `2026-12-04`, `4.12.2026` or in the order of
+the locale.
 
-Every edit, paste and deletion is written into the bound rows - a number as
-a number, a flag as `X` or `abap_true` the way it came, a date as ISO or as a
-DATS the way it came - and raises `change` once, with the cells it changed in
-`changes`: `row` (the line of the table, counted from 1 like `sy-tabix`),
-`field`, `old` and `new` as text. With `selectionmode` a column of check
+A paste of more lines than there are rows below the selected cell stops at
+the last row - unless the app passes `addrows` as `true`: then the missing
+rows are appended to the bound table. A new row has the components of the
+last row with their initial values (0, `abap_false`, blank, `00000000` for a
+DATS) and the pasted values in the editable columns; a column that is not
+editable stays initial, a column with `sum_of` adds up the new row.
+
+Ctrl+Z undoes the last action as one step - an edit, a flag, the Delete of a
+range, the paste of a range and the rows it added - and Ctrl+Y or
+Ctrl+Shift+Z does it again, up to 100 actions back. The history is the
+control's own: Tabulator's knows single cell edits only. It names cells by
+their line, so rows from ABAP that differ from what the control wrote
+(a reset, a value ABAP worked out) start it anew.
+
+Every edit, paste, deletion, undo and redo is written into the bound rows - a
+number as a number, a flag as `X` or `abap_true` the way it came, a date as
+ISO or as a DATS the way it came - and raises `change` once, with the cells
+it changed in `changes`: `row` (the line of the table, counted from 1 like
+`sy-tabix`), `field`, `old` and `new` as text - `old` empty in a row the
+paste added, no line for a row an undo dropped. `/added` is the number of
+rows a paste appended (negative: dropped again by an undo), `/action` one of
+`edit`, `paste`, `delete`, `undo`, `redo`. With `selectionmode` a column of check
 boxes writes `selectedfield` (default `SELECTED`, an `abap_bool`) of the rows
 and raises `selectionchange` with their lines; a click on the number of a
 row raises `rowpress`. Titles, group names and texts are written as text,
@@ -1691,7 +1708,19 @@ written back into the bound table in the shape its dates came in -
 is selected raises `select` for ABAP to create an entry; the arrows, today
 and the view buttons write `viewname` and `date` back and raise
 `dateschange`. Drawn with EventCalendar 5; titles and texts are text, never
-HTML, and the buttons speak German or English after the language of UI5.
+HTML.
+
+The texts of the calendar follow the language of UI5, or `locale` where the
+app passes one: the buttons (today, day, week, month, list, the views of
+the resources), the labels of the arrows and of folding a resource, "all
+day", "+2 more" and "no events". Today and the names of day, week, month and
+year come from the browser (`Intl.RelativeTimeFormat` and
+`Intl.DisplayNames`), the rest from a table of the languages SAP ships most:
+de, en, fr, es, it, nl, pt, pl, cs, sv, da, fi, nb (no), ja, zh (traditional
+for zh-TW, zh-HK), ko, ru and tr - which also holds the words an older
+browser without `Intl.DisplayNames` cannot derive. Another language gets
+what the browser knows of it and English for the rest. Dates, times and the
+title follow the locale through EventCalendar itself.
 
 ### ProjectGantt
 

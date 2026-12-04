@@ -165,7 +165,7 @@ test("Scheduler: a moved event keeps the other fields and the shape of its dates
   assert.equal(M.changed(rows, "Z", new Date(), new Date(), false), null);
 });
 
-test("Scheduler: a selection, the toolbar and the labels", () => {
+test("Scheduler: a selection and the toolbar", () => {
   assert.deepEqual(M.selection(new Date(2026, 11, 7, 8), new Date(2026, 11, 7, 10, 30), false), {
     start: "2026-12-07 08:00",
     end: "2026-12-07 10:30",
@@ -173,8 +173,75 @@ test("Scheduler: a selection, the toolbar and the labels", () => {
   assert.deepEqual(M.selection(new Date(2026, 11, 7), new Date(2026, 11, 9), true), { start: "2026-12-07", end: "2026-12-08" });
   assert.deepEqual(M.toolbar(""), { start: "prev,next today", center: "title", end: "" });
   assert.equal(M.toolbar("resourcetimelineday, resourceTimelineWeek,resourceTimelineWeek").end, "resourceTimelineDay,resourceTimelineWeek");
-  assert.equal(M.buttonText("de-DE").today, "Heute");
-  assert.equal(M.buttonText("en"), null);
   assert.equal(M.sameDay(new Date(2026, 11, 7, 1), new Date(2026, 11, 7, 23)), true);
   assert.equal(M.sameDay(new Date(2026, 11, 7), new Date(2026, 11, 8)), false);
+});
+
+const LANGUAGES = ["de", "en", "fr", "es", "it", "nl", "pt", "pl", "cs", "sv", "da", "fi", "nb", "ja", "zh", "ko", "ru", "tr"];
+
+test("Scheduler: the texts of the languages SAP ships most", () => {
+  const keys = Object.keys(M.TEXTS.en);
+  [...LANGUAGES, "zh-hant"].forEach((language) => {
+    assert.deepEqual(Object.keys(M.TEXTS[language]), keys, `${language}: every text`);
+    Object.values(M.TEXTS[language]).forEach((value) => assert.ok(value.trim(), `${language}: no empty text`));
+    assert.ok(M.TEXTS[language].more.includes("{0}"), `${language}: more names the number`);
+  });
+  assert.equal(M.textKey("de-DE"), "de");
+  assert.equal(M.textKey("DE_ch"), "de");
+  assert.equal(M.textKey("zh-CN"), "zh");
+  assert.equal(M.textKey("zh_TW"), "zh-hant");
+  assert.equal(M.textKey("zh-Hant-HK"), "zh-hant");
+  assert.equal(M.textKey("no"), "nb");
+  assert.equal(M.textKey("hu"), "");
+  assert.equal(M.textKey(""), "");
+});
+
+test("Scheduler: today and the units from Intl, the same as the table", () => {
+  // Node has full ICU: what a browser derives is what the table holds for
+  // an older one
+  [...LANGUAGES, "zh-TW"].forEach((language) => {
+    const own = M.intlUnits(language);
+    assert.ok(own, `${language}: Intl knows it`);
+    const table = M.TEXTS[M.textKey(language)];
+    ["today", "day", "week", "month", "year"].forEach((key) => assert.equal(own[key], table[key], `${language}: ${key}`));
+  });
+  assert.deepEqual(M.intlUnits("de-DE"), { today: "Heute", day: "Tag", week: "Woche", month: "Monat", year: "Jahr" });
+  assert.equal(M.intlUnits("tr").today, "Bugün");
+  assert.equal(M.capitalize("istanbul", "tr"), "İstanbul", "the casing of the language");
+  assert.equal(M.capitalize("", "de"), "");
+  // a language the table does not have: Intl's words, English for the rest
+  const hu = M.texts("hu-HU");
+  assert.equal(hu.today, "Ma");
+  assert.equal(hu.list, "List");
+  // no Intl, an Intl without DisplayNames, a tag Intl refuses: the table
+  assert.equal(M.intlUnits("de", null), null);
+  assert.equal(M.intlUnits("de", { RelativeTimeFormat: Intl.RelativeTimeFormat, getCanonicalLocales: Intl.getCanonicalLocales }), null);
+  assert.equal(M.intlUnits("not a tag!"), null);
+  const old = { getCanonicalLocales: Intl.getCanonicalLocales };
+  assert.equal(M.texts("fr", old).today, "Aujourd’hui");
+  assert.equal(M.texts("xx", old).today, "Today");
+  assert.equal(M.texts("ru").more(3), "+ ещё 3");
+  assert.equal(M.texts("de").more(2), "+2 weitere");
+  assert.equal(M.texts("ja").allDay, "終日");
+  assert.equal(M.texts("").noEvents, "No events");
+});
+
+test("Scheduler: buttonText is a function of EventCalendar's texts", () => {
+  const defaults = { today: "today", resourceTimelineDay: "day", next: "Next day", prev: "Previous day", custom: "kept" };
+  const de = M.buttonText("de-DE")(defaults);
+  assert.equal(de.today, "Heute");
+  assert.equal(de.resourceTimelineDay, "Tag");
+  assert.equal(de.resourceTimelineWeek, "Woche");
+  assert.equal(de.dayGridMonth, "Monat");
+  assert.equal(de.listWeek, "Liste");
+  assert.equal(de.next, "Weiter");
+  assert.equal(de.close, "Schließen");
+  assert.equal(de.custom, "kept", "a text the control does not know stays");
+  const en = M.buttonText("en-US")(defaults);
+  assert.equal(en.today, "Today");
+  assert.equal(en.timeGridWeek, "Week");
+  assert.equal(M.buttonText("fr")({}).today, "Aujourd’hui");
+  assert.equal(M.buttonText("es")(undefined).resourceTimelineMonth, "Mes");
+  assert.equal(M.buttonText("zh-TW")({}).timeGridWeek, "週");
+  assert.equal(M.buttonText("zh-CN")({}).timeGridWeek, "周");
 });

@@ -12,7 +12,10 @@
 "! <li>Copy a block of numbers in Excel and paste it with Ctrl+V into the
 "! selected cell - a decimal comma or a decimal point, groups of thousands
 "! and a minus at the end are read. A cell that is no number keeps its
-"! value.</li>
+"! value. A block longer than the rows below adds cost centres at the end -
+"! paste a cost centre, its name and its months from the first column on.</li>
+"! <li>Ctrl+Z undoes the last edit, paste or deletion at once, the rows a
+"! paste added too; Ctrl+Y does it again.</li>
 "! <li>Every edit and every paste is written into the bound table and
 "! raises one event; ABAP lists the cells it changed below the grid and adds
 "! up the plan.</li>
@@ -127,7 +130,13 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
         WHILE lines( t_log ) > 20.
           DELETE t_log INDEX lines( t_log ).
         ENDWHILE.
-        info = |{ client->get_event_arg( ) } cell(s) changed: { client->get_event_arg( 2 ) }.|.
+        info = |{ client->get_event_arg( ) } cell(s) changed ({ client->get_event_arg( 4 ) }): { client->get_event_arg( 2 ) }.|.
+        DATA(lv_added) = CONV i( client->get_event_arg( 3 ) ).
+        IF lv_added > 0.
+          info = |{ info } { lv_added } cost centre(s) added below - Ctrl+Z takes them out again.|.
+        ELSEIF lv_added < 0.
+          info = |{ info } { abs( lv_added ) } cost centre(s) taken out again.|.
+        ENDIF.
         total = total_text( ).
 
       WHEN `SELECT`.
@@ -180,14 +189,24 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
       lv_sum = lv_sum + ls_plan-m01 + ls_plan-m02 + ls_plan-m03 + ls_plan-m04 + ls_plan-m05 + ls_plan-m06
                       + ls_plan-m07 + ls_plan-m08 + ls_plan-m09 + ls_plan-m10 + ls_plan-m11 + ls_plan-m12.
     ENDLOOP.
-    result = |Plan total, added up in ABAP: { lv_sum NUMBER = USER }|.
+    result = |{ lines( t_plan ) } cost centres, plan total added up in ABAP: { lv_sum NUMBER = USER }|.
 
   ENDMETHOD.
 
   METHOD columns_init.
 
-    t_column = VALUE #( ( field = `KOSTL` title = `Cost centre` width = `110` frozen = abap_true header_filter = abap_true )
-                        ( field = `KTEXT` title = `Name`        width = `170` frozen = abap_true header_filter = abap_true ) ).
+    t_column = VALUE #( ( field         = `KOSTL`
+                          title         = `Cost centre`
+                          width         = `110`
+                          frozen        = abap_true
+                          header_filter = abap_true
+                          editable      = abap_true )
+                        ( field         = `KTEXT`
+                          title         = `Name`
+                          width         = `170`
+                          frozen        = abap_true
+                          header_filter = abap_true
+                          editable      = abap_true ) ).
 
     DATA(lv_months) = ``.
     DO 12 TIMES.
@@ -268,7 +287,7 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
       INSERT ls_plan INTO TABLE t_plan.
     ENDLOOP.
 
-    info = `Click a cell and type, or paste a block copied from Excel with Ctrl+V.`.
+    info = `Click a cell and type, or paste a block copied from Excel with Ctrl+V - longer than the rows below, it adds cost centres. Ctrl+Z undoes.`.
     total = total_text( ).
 
   ENDMETHOD.
@@ -364,10 +383,13 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
         changes         = client->_bind( t_change )
         groupby         = `DEPT`
         selectionmode   = z2ui5_cl_cci_data_grid=>cs_selection_mode-multi
+        addrows         = `true`
         height          = `460px`
         change          = client->_event( val   = `CHANGE`
                                           t_arg = VALUE #( ( `${$parameters>/count}` )
-                                                           ( `${$parameters>/fields}` ) ) )
+                                                           ( `${$parameters>/fields}` )
+                                                           ( `${$parameters>/added}` )
+                                                           ( `${$parameters>/action}` ) ) )
         selectionchange = client->_event( val = `SELECT`
                                           arg = `${$parameters>/rows}` )
         rowpress        = client->_event( val = `ROW`

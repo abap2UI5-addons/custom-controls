@@ -236,3 +236,167 @@ test("DataGrid: what the grid holds that differs from the bound row", () => {
   assert.deepEqual(M.changedValues(specs, { ...row, M02: 42000 }, row, DE, true), {}, "42000 is the 42000.00 ABAP sent as text");
   assert.deepEqual(M.changedValues(specs, { ...row, M01: 2, OK: false, D: "2026-12-05" }, row, DE, true), { M01: 2, OK: "", D: "20261205" });
 });
+
+test("DataGrid: a new row has the shape of the last one, every value initial", () => {
+  const specs = M.columns([
+    { FIELD: "KOSTL", EDITABLE: true },
+    { FIELD: "M01", TYPE: "number", EDITABLE: true },
+    { FIELD: "NEW", TYPE: "boolean" },
+  ]);
+  const blank = M.blankRow(
+    [{ KOSTL: "1000", M01: 5, D: "20261204", ISO: "2026-12-04", OK: "X", ON: true, T: [1], S: { A: 1, B: "x" }, N: null }],
+    specs,
+    "SELECTED",
+  );
+  assert.deepEqual(blank, {
+    KOSTL: "",
+    M01: 0,
+    D: "00000000",
+    ISO: "",
+    OK: "",
+    ON: false,
+    T: [],
+    S: { A: 0, B: "" },
+    N: null,
+    NEW: false,
+    SELECTED: false,
+  });
+  assert.deepEqual(M.blankRow([], specs, ""), { KOSTL: "", M01: 0, NEW: false }, "no rows: the columns give the shape");
+});
+
+const PLAN = M.columns([
+  { FIELD: "KOSTL", EDITABLE: true },
+  { FIELD: "DEPT" },
+  { FIELD: "M01", TYPE: "number", EDITABLE: true },
+  { FIELD: "M02", TYPE: "number", EDITABLE: true },
+  { FIELD: "TOTAL", SUM_OF: "M01,M02" },
+]);
+const planRows = () => [
+  { KOSTL: "1000", DEPT: "Sales", M01: 1, M02: 2, TOTAL: 3 },
+  { KOSTL: "2000", DEPT: "Sales", M01: 5, M02: "5.00", TOTAL: 10 },
+];
+
+test("DataGrid: a paste longer than the rows below appends rows", () => {
+  const rows = planRows();
+  const blank = M.blankRow(rows, PLAN, "");
+  // from M01 of the second row: three lines, the columns M01, M02, TOTAL
+  const columns = [PLAN[2], PLAN[3], PLAN[4]];
+  const cells = [
+    ["5", "5", "99"],
+    ["7,5", "x", "99"],
+    ["", "3", "99"],
+  ];
+  const action = M.pasteAction(rows, [1, 2, 3], columns, cells, blank, DE, true);
+  assert.equal(action.at, 2);
+  assert.equal(action.added.length, 2);
+  assert.deepEqual(action.added[0], { KOSTL: "", DEPT: "", M01: 0, M02: 0, TOTAL: 0 });
+  assert.deepEqual(
+    action.cells,
+    [
+      { index: 2, field: "M01", before: 0, after: 7.5 },
+      { index: 3, field: "M02", before: 0, after: 3 },
+    ],
+    "5 and 5.00 are the values ABAP sent; x is no number; an empty number is the 0 the new row has",
+  );
+  const done = M.applyAction(rows, action, PLAN);
+  assert.equal(done.added, 2);
+  assert.equal(done.rows.length, 4);
+  assert.equal(done.rows[0], rows[0], "an untouched row is the same object");
+  assert.deepEqual(done.rows[2], { KOSTL: "", DEPT: "", M01: 7.5, M02: 0, TOTAL: 7.5 }, "a new row with its sum, initial elsewhere");
+  assert.deepEqual(done.rows[3], { KOSTL: "", DEPT: "", M01: 0, M02: 3, TOTAL: 3 });
+  assert.deepEqual(
+    done.changes.map(({ ROW, FIELD, OLD, NEW }) => [ROW, FIELD, OLD, NEW]),
+    [
+      [3, "M01", "", "7.5"],
+      [4, "M02", "", "3"],
+    ],
+    "a new row's old values are empty",
+  );
+  assert.equal(rows.length, 2, "the bound rows are not changed in place");
+
+  const undone = M.applyAction(done.rows, action, PLAN, true);
+  assert.equal(undone.added, -2);
+  assert.deepEqual(undone.rows, rows, "undo drops the rows again");
+  assert.deepEqual(undone.changes, [], "no change is named in a row that is gone");
+  const redone = M.applyAction(undone.rows, action, PLAN);
+  assert.deepEqual(redone.rows, done.rows, "redo is the paste again");
+  // rows that are not the ones the action saw: nothing happens
+  assert.equal(M.applyAction(rows, action, PLAN, true).added, 0);
+});
+
+test("DataGrid: without new rows the paste stops at the last row", () => {
+  const rows = planRows();
+  const action = M.pasteAction(rows, [1], [PLAN[2]], [["8"], ["9"]], M.blankRow(rows, PLAN, ""), DE, true);
+  assert.deepEqual(action, { at: 2, added: [], cells: [{ index: 1, field: "M01", before: 5, after: 8 }] });
+  const twice = M.pasteAction(rows, [0, 1], [PLAN[2]], [["4"]], {}, DE, true);
+  assert.deepEqual(
+    twice.cells.map((cell) => cell.after),
+    [4, 4],
+    "a range larger than the clipboard repeats it",
+  );
+  assert.deepEqual(M.pasteAction(rows, [0], [PLAN[2]], [], {}, DE).cells, []);
+});
+
+test("DataGrid: an edit or a Delete of a range is one action, undone and done again", () => {
+  const rows = planRows();
+  const changes = M.diff(
+    rows,
+    [
+      { index: 0, values: { M01: 0, M02: 0 } },
+      { index: 1, values: { M01: 0 } },
+    ],
+    ["M01", "M02"],
+  );
+  const action = M.changeAction(rows, changes);
+  assert.deepEqual(action.cells, [
+    { index: 0, field: "M01", before: 1, after: 0 },
+    { index: 0, field: "M02", before: 2, after: 0 },
+    { index: 1, field: "M01", before: 5, after: 0 },
+  ]);
+  const done = M.applyAction(rows, action, PLAN);
+  assert.equal(done.rows[0].TOTAL, 0);
+  assert.equal(done.rows[1].TOTAL, 5, "the sum of a touched row is worked out again");
+  const undone = M.applyAction(done.rows, action, PLAN, true);
+  assert.deepEqual(
+    undone.changes.map(({ ROW, FIELD, OLD, NEW }) => [ROW, FIELD, OLD, NEW]),
+    [
+      [1, "M01", "0", "1"],
+      [1, "M02", "0", "2"],
+      [2, "M01", "0", "5"],
+    ],
+    "an undo names the cells it wrote back, OLD is what it undid",
+  );
+  assert.deepEqual(undone.rows[0], rows[0]);
+  assert.equal(undone.rows[1].M02, "5.00", "the value ABAP sent comes back as it was");
+  assert.equal(undone.added, 0);
+  assert.deepEqual(M.applyAction(rows, { at: 2, added: [], cells: [] }, PLAN), { rows, changes: [], added: 0 });
+});
+
+test("DataGrid: the history of actions, and the keys that walk it", () => {
+  const history = M.actionHistory(2);
+  const a = { at: 0, added: [], cells: [{ index: 0, field: "A", before: 1, after: 2 }] };
+  const b = { ...a };
+  const c = { ...a };
+  assert.equal(history.undo(), null);
+  history.push({ at: 0, added: [], cells: [] });
+  assert.equal(history.canUndo, false, "an action that changes nothing is not kept");
+  history.push(a);
+  history.push(b);
+  history.push(c);
+  assert.equal(history.undo(), c);
+  assert.equal(history.undo(), b);
+  assert.equal(history.undo(), null, "at most limit actions");
+  assert.equal(history.redo(), b);
+  history.push(a);
+  assert.equal(history.canRedo, false, "a new action forgets what was undone");
+  assert.equal(history.redo(), null);
+  history.clear();
+  assert.equal(history.canUndo, false);
+  assert.equal(M.historyKey({ key: "z", ctrlKey: true }), "undo");
+  assert.equal(M.historyKey({ key: "z", metaKey: true }), "undo");
+  assert.equal(M.historyKey({ key: "Z", ctrlKey: true, shiftKey: true }), "redo");
+  assert.equal(M.historyKey({ key: "y", ctrlKey: true }), "redo");
+  assert.equal(M.historyKey({ key: "z" }), "");
+  assert.equal(M.historyKey({ key: "z", ctrlKey: true, altKey: true }), "");
+  assert.equal(M.historyKey({ key: "c", ctrlKey: true }), "");
+});
