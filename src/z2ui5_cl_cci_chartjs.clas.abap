@@ -27,7 +27,13 @@
 "! data_matrix, data_geo - and the control fills in what ABAP cannot send:
 "! the colours of nodes, groups and cells, the size of a cell, the
 "! countries of the world atlas for a country code. z2ui5_cl_cci_chartjs_cfg
-"! builds all five from typed tables.
+"! builds all five from typed tables. A box plot or a violin (plugin
+"! boxplot) takes the raw values of each box from data_lists, a funnel
+"! (plugin funnel) its values from data.
+"!
+"! A colour per bar or per point - background_color_t, border_color_t,
+"! point_background_color_t, point_border_color_t - is sent as the option
+"! without _t: set the one or the other.
 "!
 "! Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_chartjs). The type
 "! tree is carried over unchanged, the JavaScript is now a real module in this
@@ -124,6 +130,16 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         color TYPE string,
       END OF ty_tree_data.
     TYPES ty_tree_data_t TYPE STANDARD TABLE OF ty_tree_data WITH EMPTY KEY.
+    "! The data of a box plot or a violin: per label the raw values of its
+    "! box - numbers as text, see ty_number
+    TYPES ty_list_data_t TYPE STANDARD TABLE OF string_table WITH EMPTY KEY.
+    TYPES:
+      "! Which property of a data object is read for which axis: x_axis_key
+      "! `y` and y_axis_key `x` draw the floating bars of data_span upright
+      BEGIN OF ty_parsing,
+        x_axis_key TYPE string,
+        y_axis_key TYPE string,
+      END OF ty_parsing.
 
     TYPES:
       BEGIN OF ty_padding,
@@ -192,49 +208,65 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
 
     TYPES:
       BEGIN OF ty_dataset,
-        label              TYPE string,
-        type               TYPE string,
-        data               TYPE string_table,
-        data_venn          TYPE ty_data_venn_t,
-        data_radial        TYPE ty_x_y_r_data_t,
+        label                    TYPE string,
+        type                     TYPE string,
+        data                     TYPE string_table,
+        data_venn                TYPE ty_data_venn_t,
+        data_radial              TYPE ty_x_y_r_data_t,
         "! floating bars, see ty_span_data - sent as data
-        data_span          TYPE ty_span_data_t,
+        data_span                TYPE ty_span_data_t,
         "! the flows of a sankey chart - sent as data
-        data_flow          TYPE ty_flow_data_t,
+        data_flow                TYPE ty_flow_data_t,
         "! the cells of a matrix chart - sent as data
-        data_matrix        TYPE ty_matrix_data_t,
+        data_matrix              TYPE ty_matrix_data_t,
         "! the countries of a choropleth, the points of a bubbleMap
-        data_geo           TYPE ty_geo_data_t,
+        data_geo                 TYPE ty_geo_data_t,
+        "! the raw values of the boxes of a box plot or a violin - sent as
+        "! data
+        data_lists               TYPE ty_list_data_t,
         "! the leaves of a treemap
-        tree               TYPE ty_tree_data_t,
+        tree                     TYPE ty_tree_data_t,
         "! sankey: the texts and colours of the nodes
-        nodes              TYPE ty_node_t,
+        nodes                    TYPE ty_node_t,
         "! sankey: gradient (default), from or to
-        color_mode         TYPE string,
+        color_mode               TYPE string,
         "! matrix: a colour whose opacity follows the value of a cell
-        value_color        TYPE string,
+        value_color              TYPE string,
         "! choropleth, bubbleMap: the outline of the countries
-        show_outline       TYPE ty_flag,
+        show_outline             TYPE ty_flag,
         "! choropleth, bubbleMap: the lines of latitude and longitude
-        show_graticule     TYPE abap_bool,
-        border_width       TYPE i,
-        border_color       TYPE string,
-        border_radius      TYPE i,
-        border_skipped     TYPE abap_bool,
-        show_line          TYPE ty_flag,
-        background_color_t TYPE ty_bg_color,
-        background_color   TYPE string,
-        hover_offset       TYPE i,
-        order              TYPE i,
-        fill               TYPE string,
-        hidden             TYPE abap_bool,
-        point_style        TYPE string,
-        point_border_color TYPE string,
-        point_radius       TYPE i,
-        point_hover_radius TYPE i,
-        rtl                TYPE abap_bool,
-        datalabels         TYPE ty_datalabels,
-        tension            TYPE string,
+        show_graticule           TYPE abap_bool,
+        border_width             TYPE i,
+        border_color             TYPE string,
+        border_radius            TYPE i,
+        border_skipped           TYPE abap_bool,
+        show_line                TYPE ty_flag,
+        "! a colour per bar, sent as background_color
+        background_color_t       TYPE ty_bg_color,
+        background_color         TYPE string,
+        "! a colour per bar, sent as border_color
+        border_color_t           TYPE ty_bg_color,
+        "! a dashed line - the segment lengths
+        border_dash              TYPE ty_dash,
+        "! a colour per point, sent as point_background_color
+        point_background_color_t TYPE ty_bg_color,
+        "! a colour per point, sent as point_border_color
+        point_border_color_t     TYPE ty_bg_color,
+        "! the scale of the values - y1 for a second axis on the right
+        y_axis_id                TYPE string,
+        "! see ty_parsing
+        parsing                  TYPE ty_parsing,
+        hover_offset             TYPE i,
+        order                    TYPE i,
+        fill                     TYPE string,
+        hidden                   TYPE abap_bool,
+        point_style              TYPE string,
+        point_border_color       TYPE string,
+        point_radius             TYPE i,
+        point_hover_radius       TYPE i,
+        rtl                      TYPE abap_bool,
+        datalabels               TYPE ty_datalabels,
+        tension                  TYPE string,
       END OF ty_dataset.
 
     TYPES ty_datasets TYPE STANDARD TABLE OF ty_dataset WITH EMPTY KEY.
@@ -597,6 +629,9 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         r          TYPE ty_scale,
         "! geo charts: how the globe is drawn flat
         projection TYPE ty_scale,
+        "! a second value axis, on the right - a dataset names it in
+        "! y_axis_id
+        y1         TYPE ty_scale,
         "! choropleth: value to colour
         color      TYPE ty_scale,
         "! bubbleMap: value to radius
@@ -756,6 +791,10 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         "! the `choropleth` and `bubbleMap` chart types, with the world
         "! atlas (countries at 1:110m) they draw on
         geo        TYPE string VALUE `geo`,
+        "! the `boxplot` and `violin` chart types - the spread of values
+        boxplot    TYPE string VALUE `boxplot`,
+        "! the `funnel` chart type - steps that get narrower
+        funnel     TYPE string VALUE `funnel`,
       END OF cs_plugin.
 
     CONSTANTS:
@@ -766,6 +805,9 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         matrix     TYPE string VALUE `matrix`,
         choropleth TYPE string VALUE `choropleth`,
         bubble_map TYPE string VALUE `bubbleMap`,
+        boxplot    TYPE string VALUE `boxplot`,
+        violin     TYPE string VALUE `violin`,
+        funnel     TYPE string VALUE `funnel`,
       END OF cs_type.
 
     "! Emit &lt;z2ui5_cci:ChartJs/&gt; into an existing view.

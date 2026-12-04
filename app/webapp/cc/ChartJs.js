@@ -24,7 +24,8 @@
 //      every other chart the page drew afterwards, its neighbours' included.
 //   4. the chart types of the plugins sankey, treemap, matrix and geo need
 //      functions and GeoJSON an ABAP structure cannot send - ChartTypes fills
-//      them in after normalize, see there.
+//      them in after normalize, see there. So do boxplot, violin and funnel
+//      (numbers out of text) and floating bars (their datalabels).
 sap.ui.define(
   ["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls", "z2ui5_cci/cc/ChartTypes"],
   (Control, Util, LibUrls, ChartTypes) => {
@@ -48,11 +49,12 @@ sap.ui.define(
     //                   configures no options.plugins.annotation.annotations.
     //   venn, wordcloud, no `global`. These are chart TYPES: their builds add a
     //   sankey, treemap, controller and element classes to the registry on
-    //   matrix, geo     load, which is the only way Chart.js finds a chart
-    //                   type. A controller only acts on a chart of its own
+    //   matrix, geo,    load, which is the only way Chart.js finds a chart
+    //   boxplot, funnel type. A controller only acts on a chart of its own
     //                   `type`, so the other charts on the page are not
     //                   affected. geo brings the choropleth and the bubbleMap
-    //                   and, as `data`, the world atlas they draw on.
+    //                   and, as `data`, the world atlas they draw on; boxplot
+    //                   the boxplot and the violin.
     const PLUGINS = {
       datalabels: {
         url: LibUrls.chartJsDatalabels,
@@ -93,24 +95,43 @@ sap.ui.define(
         // registers itself on window.z2ui5_cci_data, see tools/embed-json.mjs
         data: LibUrls.worldAtlas110m,
       },
+      // boxplot and violin - also a tooltip positioner `average`, which its
+      // charts name in their defaults
+      boxplot: {
+        url: LibUrls.chartJsBoxplot,
+      },
+      funnel: {
+        url: LibUrls.chartJsFunnel,
+      },
     };
 
     // Keys an ABAP structure cannot spell the way Chart.js wants them.
     //
     //   dataVenn/dataRadial/ ABAP needs one component per shape of `data`
     //   dataSpan/dataFlow/   (a string table, a set list, x/y/r points,
-    //   dataMatrix           floating bars, the flows of a sankey, the cells
-    //                        of a matrix) and cannot give them one name.
-    //                        dataGeo is turned into data by ChartTypes
-    //   scaleID/xScaleID     camelCase from an ABAP field lower-cases its
-    //                        trailing capitals, so scale_id arrives as
-    //                        scaleid and the annotation plugin ignores it
+    //   dataMatrix/          floating bars, the flows of a sankey, the cells
+    //   dataLists            of a matrix, the values of each box of a box
+    //                        plot) and cannot give them one name. dataGeo is
+    //                        turned into data by ChartTypes
+    //   backgroundColorT/... an option that takes one colour or one per
+    //                        element: the table of colours has a component
+    //                        of its own, ending in _t - set one of the two
+    //   scaleID/xScaleID/    camelCase from an ABAP field lower-cases its
+    //   yAxisID              trailing capitals, so scale_id arrives as
+    //                        scaleid and the annotation plugin ignores it,
+    //                        y_axis_id as yAxisId and Chart.js ignores it
     const RENAME = {
       dataVenn: "data",
       dataRadial: "data",
       dataSpan: "data",
       dataFlow: "data",
       dataMatrix: "data",
+      dataLists: "data",
+      backgroundColorT: "backgroundColor",
+      borderColorT: "borderColor",
+      pointBackgroundColorT: "pointBackgroundColor",
+      pointBorderColorT: "pointBorderColor",
+      yAxisId: "yAxisID",
       scaleid: "scaleID",
       xScaleid: "xScaleID",
       yScaleid: "yScaleID",

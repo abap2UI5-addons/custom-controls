@@ -435,6 +435,16 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         description = `A warehouse hall in 3D - racks with a fill level, doors, forklifts and routes; a click reports the bay`
         library     = `three.js`
         app         = |{ demo }35| )
+      ( name        = `Chart.js finance and quality`
+        module      = `z2ui5_cci/cc/ChartJs`
+        description = `Waterfall, control chart, Pareto, burn-down, box plot and funnel, built from typed tables`
+        library     = `Chart.js and its plugins`
+        app         = |{ demo }36| )
+      ( name        = `PaymentQr`
+        module      = `z2ui5_cci/cc/Barcode`
+        description = `The EPC QR code (GiroCode) and the Swiss QR-bill code built and checked in ABAP, drawn as a QR code`
+        library     = `bwip-js`
+        app         = |{ demo }37| )
       ( name        = `Kanban`
         module      = `z2ui5_cci/cc/Kanban`
         description = `A board of columns with cards dragged from one to the next - the new order goes back into the table`

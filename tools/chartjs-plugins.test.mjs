@@ -73,7 +73,7 @@ test("every named Chart.js plugin reaches the chart, not the page", async () => 
   // eslint-disable-next-line no-new-func
   new Function("sap", "window", source)(sap, sandbox);
 
-  const plugins = "datalabels,autocolors,deferred,annotation,venn,wordcloud,sankey,treemap,matrix,geo";
+  const plugins = "datalabels,autocolors,deferred,annotation,venn,wordcloud,sankey,treemap,matrix,geo,boxplot,funnel";
   run(LIB_URLS.chartJs);
   const registered = [];
   const register = sandbox.Chart.register.bind(sandbox.Chart);
@@ -102,11 +102,15 @@ test("every named Chart.js plugin reaches the chart, not the page", async () => 
   // the two chart types register their controllers on load
   assert.ok(sandbox.Chart.registry.getController("venn"));
   assert.ok(sandbox.Chart.registry.getController("wordCloud"));
-  // ... and so do the four of the plugins sankey, treemap, matrix and geo
-  for (const type of ["sankey", "treemap", "matrix", "choropleth", "bubbleMap"]) {
+  // ... and so do the plugins sankey, treemap, matrix, geo, boxplot and
+  // funnel - the last two need chart.js/helpers, which they find as
+  // Chart.helpers on the global Chart of the UMD build
+  for (const type of ["sankey", "treemap", "matrix", "choropleth", "bubbleMap", "boxplot", "violin", "funnel"]) {
     assert.ok(sandbox.Chart.registry.getController(type), `${type} is not registered`);
   }
   assert.ok(sandbox.ChartGeo.topojson, "ChartGeo.topojson is not exposed");
+  assert.ok(sandbox.ChartBoxPlot && sandbox.ChartBoxPlot.BoxPlotController, "ChartBoxPlot is not exposed");
+  assert.ok(sandbox.ChartFunnel && sandbox.ChartFunnel.FunnelController, "ChartFunnel is not exposed");
   // geo loads the world atlas with it, registered for the control
   assert.ok(sandbox.z2ui5_cci_data["countries-110m.json"].objects.countries);
 });
