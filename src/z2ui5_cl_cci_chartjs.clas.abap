@@ -58,6 +58,14 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
       END OF ty_x_y_r_data.
 
     TYPES ty_x_y_r_data_t TYPE STANDARD TABLE OF ty_x_y_r_data WITH EMPTY KEY.
+    TYPES:
+      "! A floating bar of a horizontal bar chart: x from where to where
+      "! (two values), y the label of its row
+      BEGIN OF ty_span_data,
+        x TYPE string_table,
+        y TYPE string,
+      END OF ty_span_data.
+    TYPES ty_span_data_t TYPE STANDARD TABLE OF ty_span_data WITH EMPTY KEY.
     TYPES ty_bg_color TYPE STANDARD TABLE OF string WITH EMPTY KEY.
 
     TYPES:
@@ -132,6 +140,8 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         data               TYPE string_table,
         data_venn          TYPE ty_data_venn_t,
         data_radial        TYPE ty_x_y_r_data_t,
+        "! floating bars, see ty_span_data - sent as data
+        data_span          TYPE ty_span_data_t,
         border_width       TYPE i,
         border_color       TYPE string,
         border_radius      TYPE i,
@@ -312,6 +322,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         font             TYPE ty_font,
         x_value          TYPE string,
         y_value          TYPE string,
+        position         TYPE string,
       END OF ty_label.
 
     TYPES:
@@ -587,16 +598,18 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
 
     TYPES:
       BEGIN OF ty_options,
-        scales      TYPE ty_scales,
-        responsive  TYPE ty_flag,
-        plugins     TYPE ty_plugins,
-        hover       TYPE ty_hover,
-        interaction TYPE ty_interaction,
-        animations  TYPE ty_animations,
-        layout      TYPE ty_layout,
-        elements    TYPE ty_elements,
-        index_axis  TYPE string,
-        events      TYPE string_table,
+        scales                TYPE ty_scales,
+        responsive            TYPE ty_flag,
+        "! cs_flag-false: the chart fills the height of the control
+        maintain_aspect_ratio TYPE ty_flag,
+        plugins               TYPE ty_plugins,
+        hover                 TYPE ty_hover,
+        interaction           TYPE ty_interaction,
+        animations            TYPE ty_animations,
+        layout                TYPE ty_layout,
+        elements              TYPE ty_elements,
+        index_axis            TYPE string,
+        events                TYPE string_table,
       END OF ty_options .
 
     "ChartJS Configuration

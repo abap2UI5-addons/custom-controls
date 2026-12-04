@@ -379,7 +379,22 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/KeyPress`
         description = `A key pressed while the focus is in one control - Delete in a list - and not while the user types in a field`
         library     = `none`
-        app         = |{ demo }24| ) ).
+        app         = |{ demo }24| )
+      ( name        = `FloorPlan layout`
+        module      = `z2ui5_cci/cc/FloorPlan`
+        description = `Places for the boxes nobody measured, below the others, and an outline around every group`
+        library     = `none`
+        app         = |{ demo }25| )
+      ( name        = `Bands and levels`
+        module      = `ABAP only`
+        description = `A number as a colour of the theme by thresholds, and values ranked into terciles`
+        library     = `none`
+        app         = |{ demo }26| )
+      ( name        = `Chart.js configs`
+        module      = `z2ui5_cci/cc/ChartJs`
+        description = `Stacked bars, bars with a line and a threshold, and a timeline built from typed tables`
+        library     = `Chart.js`
+        app         = |{ demo }27| ) ).
 
   ENDMETHOD.
 

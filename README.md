@@ -155,6 +155,9 @@ and events arrive in `on_event` like for any built-in control.
 | Heatmap | a table of cells, each the darker the larger its value; a click reports row and column | `z2ui5_cl_cci_heatmap` | `..._sample_22` |
 | FloorPlan routes | lines and markers on a FloorPlan, and the shortest way around its boxes worked out in ABAP | `z2ui5_cl_cci_floor_route` | `..._sample_23` |
 | KeyPress | a key pressed while the focus is in one control — Delete in a list, Enter in a form — and not while the user types in a field | `z2ui5_cl_cci_key_press` | `..._sample_24` |
+| FloorPlan layout | places for the boxes nobody measured, below the others, and an outline around every group | `z2ui5_cl_cci_floor_layout` | `..._sample_25` |
+| Bands and levels | a number as a colour of the theme by thresholds or bands, values ranked into terciles | `z2ui5_cl_cci_band` | `..._sample_26` |
+| Chart.js configs | stacked bars, bars and lines with a threshold, a timeline - a `ty_chart` from typed tables | `z2ui5_cl_cci_chartjs_cfg` | `..._sample_27` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -235,7 +238,16 @@ drop an `abap_false`, and Chart.js would fall back to true), `cs_flag-true` or
 (`border_dash`, `tick_border_dash`, `dash`) a `ty_dash` table of segment
 lengths, and the numbers where `0` or a fraction counts (`ticks-step_size`,
 `suggested_min`, `suggested_max`, the tension animation's `from` and `to`) a
-`ty_number` text.
+`ty_number` text. `maintain_aspect_ratio = cs_flag-false` lets the chart fill
+the height of the control; a dataset's `data_span` holds floating bars
+(`x` from and to, `y` the row) and is sent as its `data`.
+
+**`z2ui5_cl_cci_chartjs_cfg`** fills a `ty_chart` from typed tables for three
+charts that come up again and again: `stacked_bar( labels series )`,
+`bar_line( labels bars lines thresholds )` - the thresholds horizontal lines of
+the `annotation` plugin, which the chart is then rendered with - and
+`timeline( rows series axis_min axis_max )`, bars from an hour to an hour. The
+result is a `ty_chart` like any other (sample 27).
 
 <img width="1248" height="630" alt="The ChartJs sample" src="https://github.com/user-attachments/assets/7b20eb12-1823-4b25-a3ad-0dfcab95077a" />
 
@@ -842,6 +854,24 @@ around them. A point at (0, 0) counts as not given. The class has ABAP Unit
 tests (`npm run test:unit`); it has not run on an ABAP system.
 
 <img width="1250" height="795" alt="Lines and markers on a FloorPlan" src="img/floor-plan-routes.png" />
+
+**`z2ui5_cl_cci_floor_layout`** places what has no place yet. `flow( )` keeps
+the boxes that are `placed` and puts the others below them - in the order
+given, a block of rows per `group`, at most `per_row` a row, `gap`, `row_gap`
+and `group_gap` between them. `areas( )` gives one outline per group: the
+rectangle around its boxes plus `margin`, and `title_space` more on top.
+
+```abap
+DATA(boxes) = z2ui5_cl_cci_floor_layout=>flow( boxes = boxes per_row = 30 ).
+t_area = z2ui5_cl_cci_floor_layout=>areas( boxes = boxes margin = 2 ).
+```
+
+**`z2ui5_cl_cci_band`** turns a number into a value of `cs_state`:
+`state( val warning error low_is_bad )` by two thresholds,
+`state_by_bands( val bands above )` by bands ascending (a fill level that is a
+warning nearly empty and an error above full), and `levels( values levels )`
+ranks values into equal parts - terciles by default, values of 0 left out.
+Both classes have ABAP Unit tests (`npm run test:unit`).
 
 ### PdfDesigner
 

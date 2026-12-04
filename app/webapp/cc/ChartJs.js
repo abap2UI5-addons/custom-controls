@@ -77,15 +77,16 @@ sap.ui.define(
 
     // Keys an ABAP structure cannot spell the way Chart.js wants them.
     //
-    //   dataVenn/dataRadial  ABAP needs one component per shape of `data`
-    //                        (a string table, a set list, x/y/r points) and
-    //                        cannot give three of them the same name
+    //   dataVenn/dataRadial/ ABAP needs one component per shape of `data`
+    //   dataSpan             (a string table, a set list, x/y/r points,
+    //                        floating bars) and cannot give them one name
     //   scaleID/xScaleID     camelCase from an ABAP field lower-cases its
     //                        trailing capitals, so scale_id arrives as
     //                        scaleid and the annotation plugin ignores it
     const RENAME = {
       dataVenn: "data",
       dataRadial: "data",
+      dataSpan: "data",
       scaleid: "scaleID",
       xScaleid: "xScaleID",
       yScaleid: "yScaleID",
@@ -101,8 +102,8 @@ sap.ui.define(
     const FLAGS = new Set([
       "autoPadding", "autoSkip", "capBezierPoints", "circular", "clip",
       "display", "displayColors", "drawOnChartArea", "drawTicks", "enabled",
-      "fullSize", "includeBounds", "intersect", "offset", "propagate",
-      "responsive", "showLabelBackdrop", "showLine",
+      "fullSize", "includeBounds", "intersect", "maintainAspectRatio", "offset",
+      "propagate", "responsive", "showLabelBackdrop", "showLine",
     ]);
 
     // Numbers ABAP sends as text, so that 0 and fractions survive

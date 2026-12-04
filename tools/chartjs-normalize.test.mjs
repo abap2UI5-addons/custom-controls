@@ -90,3 +90,17 @@ test("ChartJs: booleans, numbers and text outside the flags are untouched", () =
     { title: { display: true, text: "false" }, datalabels: { offset: 4 } },
   );
 });
+
+test("ChartJs: floating bars of DATA_SPAN arrive as data", () => {
+  assert.deepEqual(
+    normalize({ DATA_SPAN: [{ X: ["6", "8"], Y: "Dock 1" }] }),
+    { data: [{ x: ["6", "8"], y: "Dock 1" }] },
+  );
+});
+
+test("ChartJs: maintainAspectRatio can be switched off from ABAP", () => {
+  assert.deepEqual(
+    normalize({ OPTIONS: { MAINTAIN_ASPECT_RATIO: "false" } }),
+    { options: { maintainAspectRatio: false } },
+  );
+});
