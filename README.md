@@ -197,6 +197,8 @@ UI5's own sap.ui.codeeditor, reachable from a view - the editor on the left of t
 - **JS library:** sap.ui.codeeditor, comes with UI5
 - **Demo app:** Markdown - [`z2ui5_cl_cci_sample_10`](src/00/z2ui5_cl_cci_sample_10.clas.abap)
 
+<img width="704" height="352" alt="The CodeEditor in the Markdown sample" src="img/code-editor.png" />
+
 ### BarcodeScanner
 
 Scans every barcode in the camera picture at once, into an ABAP table.
