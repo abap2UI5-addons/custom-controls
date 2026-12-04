@@ -19,7 +19,10 @@
 // WebGL 2, and says so where it has none), the DataGrid against Tabulator (an
 // edit, a paste of what Excel copies and a deletion reach the bound rows as
 // one change each) and the DocPreview against docx-preview, JSZip and
-// Viewer.js (a .docx is drawn, an SVG is never inline).
+// Viewer.js (a .docx is drawn, an SVG is never inline), and the Scheduler and
+// the ProjectGantt against EventCalendar and dhtmlxGantt as read back from
+// src/01 (the rows are drawn, a drag with the mouse reaches them, two charts
+// on one page).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -88,10 +91,7 @@ writeFileSync(join(ROOT, "build", "check", "cci.js"), controlScript("Util", cont
 // z2ui5_cl_cci_bundle joins them. The same for lib/cytoscape_dagre.js, the
 // layout of OrgChart, a bundle esbuild made that exists nowhere else.
 const part = (file) => Number(/_(\d+)\.clas\.abap$/.exec(file)?.[1] ?? 1);
-for (const [key, name] of [
-  ["pdfme", "pdfme.js"],
-  ["cytoscapeDagre", "cytoscape_dagre.js"],
-]) {
+function servedLibrary(key, name) {
   const entry = loadConfig().entries.find((candidate) => candidate.key === key);
   const classes = readdirSync(join(ROOT, "src", "01"))
     .filter((file) => new RegExp(`^${LIB_CLASS_PREFIX}${entry.id}(_\\d+)?\\.clas\\.abap$`).test(file))
@@ -102,6 +102,14 @@ for (const [key, name] of [
     "utf8",
   );
 }
+servedLibrary("pdfme", "pdfme.js");
+servedLibrary("cytoscapeDagre", "cytoscape_dagre.js");
+// ...and EventCalendar and dhtmlxGantt the same way, for the Scheduler and
+// the ProjectGantt
+servedLibrary("eventCalendar", "event_calendar.js");
+servedLibrary("eventCalendarCss", "event_calendar.css");
+servedLibrary("dhtmlxGantt", "dhtmlx_gantt.js");
+servedLibrary("dhtmlxGanttCss", "dhtmlx_gantt.css");
 
 // ...and lib/three.js the same way, for ModelViewer, with the models it is
 // checked with: the pump of its demo, and a GLB and a .gltf whose triangle

@@ -40,7 +40,9 @@
 //
 // A stylesheet that would request anything - a relative url( ), an @import -
 // is refused: served by the endpoint, a relative URL would resolve against
-// the endpoint.
+// the endpoint. A web font from another host is dropped by name
+// ('dropFontFaces', dhtmlx-gantt's Inter); data URIs the published file
+// carries stay.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -132,6 +134,34 @@ function inlineFontAwesome(source, pkg, families, log) {
     `  fontawesome: inlined ${inlined.size} webfont(s), dropped ${dropped} alias @font-face rule(s), added ${collections.length} IconPool famil(ies)`,
   );
   return out + collections.join("");
+}
+
+// Removes the @font-face rules of the named families from a stylesheet
+// ('dropFontFaces' of an entry in tools/libs.json).
+//
+// For a stylesheet that declares a web font it loads from a third-party host
+// (dhtmlx-gantt: Inter from fonts.gstatic.com). The page could not load it -
+// the Content-Security-Policy allows no such host, and nothing here is
+// fetched from one - and the rule would make the stylesheet one that
+// requests something. Without the rule the font stack of the stylesheet
+// falls through to its next family; the control sets the theme's font
+// anyway. Every family named has to be found, so a version that drops or
+// renames one fails here instead of shipping a rule nobody looked at.
+export function dropFontFaces(source, families, target = "", log = () => {}) {
+  const drop = new Set(families);
+  const found = new Set();
+  let dropped = 0;
+  const out = source.replace(/@font-face\s*\{[^}]*\}/g, (block) => {
+    const family = /font-family:\s*(["']?)([^;"'}]+)\1/.exec(block)?.[2].trim();
+    if (!family || !drop.has(family)) return block;
+    found.add(family);
+    dropped += 1;
+    return "";
+  });
+  const missing = families.filter((family) => !found.has(family));
+  if (missing.length) throw new Error(`${target}: no @font-face rule of ${missing.join(", ")} to drop`);
+  log(`  ${target}: dropped ${dropped} @font-face rule(s) of ${families.join(", ")}`);
+  return out;
 }
 
 // The IconPool collections this repository can fill from the free package:
@@ -308,6 +338,7 @@ function vendor(entry, config, log) {
       if (entry.generator === "fontawesome") {
         content = inlineFontAwesome(content, entry.package, config.fontAwesome.families, log);
       }
+      if (entry.dropFontFaces) content = dropFontFaces(content, entry.dropFontFaces, entry.target, log);
       text = asciiCss(stripSourceMap(content).replace(/\r\n?/g, "\n"));
       const external = externalCssUrls(text);
       if (external.length) {

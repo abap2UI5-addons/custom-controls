@@ -10,7 +10,7 @@
 [![check-abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fcheck-abap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 [![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fabap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 
-**Thirty-five ready-to-use custom controls for
+**Thirty-seven ready-to-use custom controls for
 [abap2UI5](https://github.com/abap2UI5/abap2UI5)** — signature pad, charts,
 barcodes, a scanner that reads several barcodes at once, Excel export, form
 validation, product tours, Font Awesome, animations, clickable image maps,
@@ -175,6 +175,8 @@ and events arrive in `on_event` like for any built-in control.
 | ModelViewer | a 3D model of a product or a spare part - glTF, STL or OBJ - turned and zoomed, parts coloured by a state, hidden or see-through, with [three.js](https://threejs.org); a click reports the part | `z2ui5_cl_cci_model_viewer` | `..._sample_44` |
 | DataGrid | cells to type into and paste into from Excel, like a spreadsheet - planning values, price lists; every edit goes back into the bound table, with [Tabulator](https://tabulator.info) | `z2ui5_cl_cci_data_grid` | `..._sample_42` |
 | DocPreview | an attachment shown without a download - a Word document with [docx-preview](https://github.com/VolodymyrBaydalka/docxjs), pictures with zoom and a gallery with [Viewer.js](https://fengyuanchen.github.io/viewerjs), a PDF, a text | `z2ui5_cl_cci_doc_preview` | `..._sample_43` |
+| Scheduler | entries on resources over time - service orders per technician, room bookings - in timeline, week, month and list views; dragged, stretched and newly selected entries go back to ABAP, with [EventCalendar](https://github.com/vkurko/calendar) | `z2ui5_cl_cci_scheduler` | `..._sample_40` |
+| ProjectGantt | a project plan - phases, tasks, milestones and their FS/SS/FF/SF links in a grid and on a time axis; dragged dates, progress and new links go back into the tables, with [dhtmlxGantt](https://github.com/DHTMLX/gantt) (Community Edition) | `z2ui5_cl_cci_proj_gantt` | `..._sample_41` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -1648,6 +1650,97 @@ library needs `'unsafe-eval'` or a worker. What each kind needs beyond
 
 A policy that blocks one of these blocks it silently; the control listens
 for the browser's report and raises `error` with the directive.
+### Scheduler
+
+`events` (bind of a `ty_t_event` table), `resources` (bind of a
+`ty_t_resource` table), `viewname` (`cs_view`: resourceTimelineDay, -Week,
+-Month, resourceTimeGridDay, -Week, timeGridWeek, dayGridMonth, listWeek),
+`date`, `viewbuttons`, `slotduration`, `slotwidth`, `mintime`, `maxtime`,
+`firstday`, `locale`, `editable`, `selectable`, `nowindicator`, `height`,
+`width` · events `eventpress` (`/key`), `eventchange` (`/key`, `/start`,
+`/end`, `/resource`), `select` (`/start`, `/end`, `/resource`, `/allDay`),
+`dateschange` (`/start`, `/end`, `/view`, `/date`).
+
+Entries on resources over time: the service orders of technicians, the
+bookings of rooms. A resource is a line with a `title`, below another
+(`parent`) or in a `group`; an event names its `resource` and has a `start`
+and an `end` as the Gantt writes them - `z2ui5_cl_cci_gantt=>date( )`
+`2026-12-04`, `datetime( )` `2026-12-04 06:30` - a `title`, a `text`, a
+`state` or `color`, `all_day` and `readonly`. An entry without times is drawn
+all day; entries that overlap are stacked.
+
+```abap
+z2ui5_cl_cci_scheduler=>render(
+    view        = page
+    events      = client->_bind( t_event )
+    resources   = client->_bind( t_resource )
+    viewname    = client->_bind( view_name )
+    date        = client->_bind( date )
+    eventchange = client->_event( val = `MOVED`
+                                  arg = `${$parameters>/key}` )
+    select      = client->_event( val   = `NEW`
+                                  t_arg = VALUE #( ( `${$parameters>/start}` )
+                                                   ( `${$parameters>/end}` )
+                                                   ( `${$parameters>/resource}` ) ) ) ).
+```
+
+An entry that is dragged to another time or resource, or stretched, is
+written back into the bound table in the shape its dates came in -
+`to_date( )` and `to_time( )` of `z2ui5_cl_cci_gantt` read them - and
+`eventchange` is raised once, when the mouse is released. A free range that
+is selected raises `select` for ABAP to create an entry; the arrows, today
+and the view buttons write `viewname` and `date` back and raise
+`dateschange`. Drawn with EventCalendar 5; titles and texts are text, never
+HTML, and the buttons speak German or English after the language of UI5.
+
+### ProjectGantt
+
+`tasks` (bind of a `ty_t_task` table), `links` (bind of a `ty_t_link` table),
+`columns` (bind of a `ty_t_column` table), `scale` (`cs_scale`: day, week,
+month, quarter), `progressscale`, `editable`, `todaymarker`, `locale`,
+`gridwidth`, `height`, `width` · events `taskpress` (`/id`), `taskchange`
+(`/id`, `/start`, `/end`, `/progress`), `linkadd` (`/id`, `/source`,
+`/target`, `/type`), `linkdelete` (`/id`).
+
+A project plan: the tasks as a tree in a grid on the left, their bars on a
+time axis on the right, the links between them. A task has a `parent`, a
+`text`, a `start` and an `end` or a `duration` in days (dates as the Gantt
+writes them), a `progress` in percent, a `type` (`cs_type`: task, project -
+a summary task whose bar spans the tasks below it, without dates of its own
+if it likes - or milestone), `closed`, a `state` or `color` and `readonly`. A
+link goes from `source` to `target` with a `type` (`cs_link`: FS, SS, FF,
+SF). The grid shows the text, start and duration unless `columns` says
+otherwise (`cs_column`, with a title and a width each).
+
+```abap
+z2ui5_cl_cci_proj_gantt=>render(
+    view       = page
+    tasks      = client->_bind( t_task )
+    links      = client->_bind( t_link )
+    scale      = z2ui5_cl_cci_proj_gantt=>cs_scale-week
+    taskchange = client->_event( val = `CHANGED`
+                                 arg = `${$parameters>/id}` ) ).
+```
+
+A bar that is dragged, stretched or whose progress is dragged is written back
+into the bound row - start, end or duration and progress in the shape they
+came in, the summary tasks above it too - and `taskchange` is raised once,
+when the mouse is released. A link drawn from one bar to another becomes a
+row of the links (`SOURCE-TARGET` as its id) and raises `linkadd`; a link
+that is double-clicked is deleted after dhtmlxGantt asks, and raises
+`linkdelete`. Opening and closing a summary task writes `closed` back. There
+is no editor dialog: what a task is called and holds is changed in ABAP.
+
+Drawn with dhtmlxGantt 10, Community Edition (MIT): every control has a chart
+of its own (`Gantt.getGanttInstance( )`), so two on one page are fine. The
+critical path, auto-scheduling, resources, baselines and dhtmlxGantt's today
+marker are PRO - the column of today is tinted by the control. The grid and
+the dialogs speak the language of UI5, from the locales dhtmlxGantt has
+built in; a task's text is escaped before dhtmlxGantt writes it as HTML. The
+stylesheet's web font
+(Inter, from Google's servers) is dropped when the library is generated -
+the chart takes the font of the theme; its icons and images travel inside the
+stylesheet as data URIs, like Font Awesome's fonts.
 
 ### Binding a configuration structure
 
@@ -1688,7 +1781,7 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 ### Third-party libraries
 
-Twenty-one controls wrap a library that is not part of UI5 — Chart.js 4 (with
+Twenty-three controls wrap a library that is not part of UI5 — Chart.js 4 (with
 its plugins, among them chartjs-chart-geo 4 and the world atlas of
 world-atlas 2, chartjs-chart-boxplot 4 and chartjs-chart-funnel 4), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
 marked 18 and SunEditor 3 (each together with DOMPurify 3), zxing-wasm 3,
@@ -1696,7 +1789,8 @@ canvas-gauges 2, gridstack.js 14, pdfme 6, jsvectormap 1 (WorldMap),
 Cytoscape.js 3 with cytoscape-dagre 4 (DocFlow, OrgChart), Frappe Gantt 1,
 Konva 10 (ImageMarkup), three.js (Hall3D and ModelViewer, one bundle),
 SortableJS 1 (Kanban), Tabulator 6 (DataGrid) and docx-preview 0.4 with
-JSZip 3 and Viewer.js 1 (DocPreview).
+JSZip 3 and Viewer.js 1 (DocPreview), EventCalendar 5 (Scheduler) and
+dhtmlxGantt 10, Community Edition (ProjectGantt).
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
@@ -1706,11 +1800,12 @@ CodeEditor use libraries the UI5 distribution already carries, ImageMapster,
 FloorPlan, MicroChart and FillLevel draw their own SVG, and Heatmap plain HTML.
 
 **Everything ships with the repository.** Each library is generated into an
-ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 14.5 MB of
-text in all - 7.3 MB of it pdfme, 1.25 MB the barcode reader's WebAssembly
-module, 1.1 MB bwip-js, 0.85 MB SunEditor, 0.66 MB three.js, 0.48 MB
-Cytoscape.js with dagre, 0.47 MB Tabulator, 0.23 MB docx-preview with JSZip
-and Viewer.js) and served by the abap2UI5
+ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 16.4 MB of
+text in all - 7.3 MB of it pdfme, 1.4 MB dhtmlxGantt with its stylesheet,
+1.25 MB the barcode reader's WebAssembly module, 1.1 MB bwip-js, 0.85 MB
+SunEditor, 0.66 MB three.js, 0.48 MB Cytoscape.js with dagre, 0.47 MB
+Tabulator, 0.23 MB docx-preview with JSZip and Viewer.js, 0.16 MB
+EventCalendar) and served by the abap2UI5
 endpoint:
 
 ```

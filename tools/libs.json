@@ -34,7 +34,12 @@
     "repository that imports what a control needs, esbuild makes one script of",
     "it and everything it imports, and that script sets the variable 'global'.",
     "'define' replaces expressions while bundling, as esbuild's option does.",
-    "'package' is the package the bundle is named after and versioned by."
+    "'package' is the package the bundle is named after and versioned by.",
+    "",
+    "'dropFontFaces' (a css entry) lists font families whose @font-face rules",
+    "are removed - a web font the stylesheet would load from another host.",
+    "'notice' is printed into LICENSES-THIRD-PARTY.txt with the package: what",
+    "its licence file does not say, or its licence when it ships no file."
   ],
   "resourceRoot": "z2ui5_cci",
   "entries": [
@@ -597,6 +602,49 @@
       "file": "konva.min.js",
       "target": "konva.js",
       "kind": "js"
+    },
+    {
+      "key": "eventCalendar",
+      "id": "evcal",
+      "_comment": [
+        "EventCalendar by vkurko, the standalone build of @event-calendar/core with every plugin - the resource timeline and time grid views among them - for the control Scheduler. The script sets 'EventCalendar' with create( ) and destroy( ). The package ships no licence file: the notice carries the MIT licence of its repository."
+      ],
+      "package": "@event-calendar/build",
+      "file": "dist/event-calendar.min.js",
+      "target": "event_calendar.js",
+      "kind": "js",
+      "notice": "@event-calendar/build is published without a licence file; its package.json says MIT, and the repository it is built from (https://github.com/vkurko/calendar) carries this licence:\n\nMIT License\n\nCopyright (c) 2021 vkurko\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    },
+    {
+      "key": "eventCalendarCss",
+      "id": "evcalcss",
+      "package": "@event-calendar/build",
+      "file": "dist/event-calendar.min.css",
+      "target": "event_calendar.css",
+      "kind": "css"
+    },
+    {
+      "key": "dhtmlxGantt",
+      "id": "dhxgnt",
+      "_comment": [
+        "dhtmlxGantt, Community Edition (MIT from 10.0.0 on), for the control ProjectGantt. The script sets 'gantt' (one instance) and 'Gantt', whose getGanttInstance( ) makes one chart per control."
+      ],
+      "package": "dhtmlx-gantt",
+      "file": "codebase/dhtmlxgantt.js",
+      "target": "dhtmlx_gantt.js",
+      "kind": "js"
+    },
+    {
+      "key": "dhtmlxGanttCss",
+      "id": "dhxgcss",
+      "_comment": [
+        "The stylesheet declares the font Inter, loaded from fonts.gstatic.com: those @font-face rules are dropped (dropFontFaces) - the control sets the font of the UI5 theme. The icon font and two images it carries as data URIs stay."
+      ],
+      "package": "dhtmlx-gantt",
+      "file": "codebase/dhtmlxgantt.css",
+      "target": "dhtmlx_gantt.css",
+      "kind": "css",
+      "dropFontFaces": ["Inter"]
     },
     {
       "key": "three",

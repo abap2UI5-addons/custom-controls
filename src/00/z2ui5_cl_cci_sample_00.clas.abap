@@ -455,6 +455,16 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         description = `An organisation chart laid out top down, teams folded with a click; a click reports the person`
         library     = `Cytoscape.js, cytoscape-dagre`
         app         = |{ demo }39| )
+      ( name        = `Scheduler`
+        module      = `z2ui5_cci/cc/Scheduler`
+        description = `Service orders on technicians over a week; dragged, stretched and new orders go back into the table`
+        library     = `EventCalendar`
+        app         = |{ demo }40| )
+      ( name        = `ProjectGantt`
+        module      = `z2ui5_cci/cc/ProjectGantt`
+        description = `A project plan - phases, tasks, milestones and their links; dragged dates and new links go back into the tables`
+        library     = `dhtmlxGantt`
+        app         = |{ demo }41| )
       ( name        = `DataGrid`
         module      = `z2ui5_cci/cc/DataGrid`
         description = `Cells to type and paste into like a spreadsheet - planning values, price lists; every edit goes back into the table`
