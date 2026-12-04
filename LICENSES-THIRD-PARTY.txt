@@ -5,7 +5,9 @@ Each of them is generated into an ABAP class under src/01
 JavaScript is a reprint of the published file without comments and
 layout, the stylesheets are the published files; neither is changed in
 what it does. The licence banners removed with the comments are replaced
-by this file.
+by this file, by the header of the first class of every library - which
+carries the texts of that library, so they reach every system the classes
+are installed in - and by a short notice in front of the served file.
 
 ============================================================================
 chart.js 4.6.1  -  MIT
@@ -393,6 +395,7 @@ SOFTWARE.
 
 zxing_reader.wasm, the WebAssembly module the reader runs, is compiled from ZXing-C++ (https://github.com/zxing-cpp/zxing-cpp), licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
+
 ============================================================================
 driver.js 1.10.2  -  MIT
 https://driverjs.com
@@ -419,6 +422,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
 
 ============================================================================
 animate.css 4.1.1  -  MIT
@@ -732,6 +736,31 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ============================================================================
 canvas-gauges 2.1.7  -  MIT
 
@@ -786,6 +815,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+
 ============================================================================
 jsvectormap 1.7.0  -  MIT
 https://jvm-docs.vercel.app
@@ -812,6 +842,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+
 
 ============================================================================
 @pdfme/ui 6.2.8  -  MIT
@@ -2241,6 +2274,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+
 ============================================================================
 konva 10.12.0  -  MIT
 https://konvajs.org/
@@ -2300,6 +2334,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+The build has the runtime of Svelte (https://svelte.dev) built in, Copyright (c) 2016-2025 Svelte Contributors (https://github.com/sveltejs/svelte/graphs/contributors), licensed under the MIT License - the same text as above, with that copyright line.
+
+
 ============================================================================
 dhtmlx-gantt 10.1.1  -  MIT
 https://dhtmlx.com/docs/products/dhtmlxGantt/
@@ -2326,6 +2363,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
 
 ============================================================================
 three 0.187.0  -  MIT
@@ -2421,6 +2459,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
 
 ============================================================================
 jszip 3.10.2  -  (MIT OR GPL-3.0-or-later)
@@ -3079,7 +3118,7 @@ copy of the Program in return for a fee.
 
                      END OF TERMS AND CONDITIONS
 
-JSZip is dual-licensed under the MIT license or the GPL version 3 (package.json: (MIT OR GPL-3.0-or-later)). abap2UI5 custom-controls uses and distributes it under the terms of the MIT license, the first of the two texts above. JSZip carries pako (https://github.com/nodeca/pako), Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn, licensed under the MIT License.
+JSZip is dual-licensed under the MIT license or the GPL version 3 (package.json: (MIT OR GPL-3.0-or-later)). abap2UI5 custom-controls uses and distributes it under the terms of the MIT license, the first of the two texts above. The browser build of JSZip has these packages built in, each licensed under the MIT License - the same text as the first one above, with its own copyright line: pako 1.0 (https://github.com/nodeca/pako), Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn; lie 3.3 (https://github.com/calvinmetcalf/lie), Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband; immediate 3.0 (https://github.com/calvinmetcalf/immediate), Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, Domenic Denicola, Brian Cavalier; setimmediate 1.0 (https://github.com/YuzuJS/setImmediate), Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, and Domenic Denicola. pako is a port of zlib, and its package names the zlib licence beside the MIT one (MIT AND Zlib): (C) 1995-2013 Jean-loup Gailly and Mark Adler; (C) 2014-2017 Vitaly Puzrin and Andrei Tuputcyn. This software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software. Permission is granted to anyone to use this software for any purpose, including commercial applications, and to alter it and redistribute it freely, subject to the following restrictions: 1. The origin of this software must not be misrepresented; you must not claim that you wrote the original software. If you use this software in a product, an acknowledgment in the product documentation would be appreciated but is not required. 2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software. 3. This notice may not be removed or altered from any source distribution.
 
 ============================================================================
 docx-preview 0.4.1  -  Apache-2.0
@@ -3314,4 +3353,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
 

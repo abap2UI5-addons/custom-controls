@@ -4,7 +4,217 @@
 * Licence: Apache-2.0 - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/docx_preview.js, hash 089f30818928faa4.
+* Served as z2ui5-name=lib/docx_preview.js, hash 65152ab1dfc60f31.
+*
+* The copyright notices and licence texts of what this file carries:
+*
+* ============================================================================
+* docx-preview 0.4.1  -  Apache-2.0
+*
+* ============================================================================
+*
+*                                  Apache License
+*                            Version 2.0, January 2004
+*                         http://www.apache.org/licenses/
+*
+*    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+*
+*    1. Definitions.
+*
+*       "License" shall mean the terms and conditions for use, reproduction,
+*       and distribution as defined by Sections 1 through 9 of this document.
+*
+*       "Licensor" shall mean the copyright owner or entity authorized by
+*       the copyright owner that is granting the License.
+*
+*       "Legal Entity" shall mean the union of the acting entity and all
+*       other entities that control, are controlled by, or are under common
+*       control with that entity. For the purposes of this definition,
+*       "control" means (i) the power, direct or indirect, to cause the
+*       direction or management of such entity, whether by contract or
+*       otherwise, or (ii) ownership of fifty percent (50%) or more of the
+*       outstanding shares, or (iii) beneficial ownership of such entity.
+*
+*       "You" (or "Your") shall mean an individual or Legal Entity
+*       exercising permissions granted by this License.
+*
+*       "Source" form shall mean the preferred form for making modifications,
+*       including but not limited to software source code, documentation
+*       source, and configuration files.
+*
+*       "Object" form shall mean any form resulting from mechanical
+*       transformation or translation of a Source form, including but
+*       not limited to compiled object code, generated documentation,
+*       and conversions to other media types.
+*
+*       "Work" shall mean the work of authorship, whether in Source or
+*       Object form, made available under the License, as indicated by a
+*       copyright notice that is included in or attached to the work
+*       (an example is provided in the Appendix below).
+*
+*       "Derivative Works" shall mean any work, whether in Source or Object
+*       form, that is based on (or derived from) the Work and for which the
+*       editorial revisions, annotations, elaborations, or other modifications
+*       represent, as a whole, an original work of authorship. For the purposes
+*       of this License, Derivative Works shall not include works that remain
+*       separable from, or merely link (or bind by name) to the interfaces of,
+*       the Work and Derivative Works thereof.
+*
+*       "Contribution" shall mean any work of authorship, including
+*       the original version of the Work and any modifications or additions
+*       to that Work or Derivative Works thereof, that is intentionally
+*       submitted to Licensor for inclusion in the Work by the copyright owner
+*       or by an individual or Legal Entity authorized to submit on behalf of
+*       the copyright owner. For the purposes of this definition, "submitted"
+*       means any form of electronic, verbal, or written communication sent
+*       to the Licensor or its representatives, including but not limited to
+*       communication on electronic mailing lists, source code control systems,
+*       and issue tracking systems that are managed by, or on behalf of, the
+*       Licensor for the purpose of discussing and improving the Work, but
+*       excluding communication that is conspicuously marked or otherwise
+*       designated in writing by the copyright owner as "Not a Contribution."
+*
+*       "Contributor" shall mean Licensor and any individual or Legal Entity
+*       on behalf of whom a Contribution has been received by Licensor and
+*       subsequently incorporated within the Work.
+*
+*    2. Grant of Copyright License. Subject to the terms and conditions of
+*       this License, each Contributor hereby grants to You a perpetual,
+*       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+*       copyright license to reproduce, prepare Derivative Works of,
+*       publicly display, publicly perform, sublicense, and distribute the
+*       Work and such Derivative Works in Source or Object form.
+*
+*    3. Grant of Patent License. Subject to the terms and conditions of
+*       this License, each Contributor hereby grants to You a perpetual,
+*       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+*       (except as stated in this section) patent license to make, have made,
+*       use, offer to sell, sell, import, and otherwise transfer the Work,
+*       where such license applies only to those patent claims licensable
+*       by such Contributor that are necessarily infringed by their
+*       Contribution(s) alone or by combination of their Contribution(s)
+*       with the Work to which such Contribution(s) was submitted. If You
+*       institute patent litigation against any entity (including a
+*       cross-claim or counterclaim in a lawsuit) alleging that the Work
+*       or a Contribution incorporated within the Work constitutes direct
+*       or contributory patent infringement, then any patent licenses
+*       granted to You under this License for that Work shall terminate
+*       as of the date such litigation is filed.
+*
+*    4. Redistribution. You may reproduce and distribute copies of the
+*       Work or Derivative Works thereof in any medium, with or without
+*       modifications, and in Source or Object form, provided that You
+*       meet the following conditions:
+*
+*       (a) You must give any other recipients of the Work or
+*           Derivative Works a copy of this License; and
+*
+*       (b) You must cause any modified files to carry prominent notices
+*           stating that You changed the files; and
+*
+*       (c) You must retain, in the Source form of any Derivative Works
+*           that You distribute, all copyright, patent, trademark, and
+*           attribution notices from the Source form of the Work,
+*           excluding those notices that do not pertain to any part of
+*           the Derivative Works; and
+*
+*       (d) If the Work includes a "NOTICE" text file as part of its
+*           distribution, then any Derivative Works that You distribute must
+*           include a readable copy of the attribution notices contained
+*           within such NOTICE file, excluding those notices that do not
+*           pertain to any part of the Derivative Works, in at least one
+*           of the following places: within a NOTICE text file distributed
+*           as part of the Derivative Works; within the Source form or
+*           documentation, if provided along with the Derivative Works; or,
+*           within a display generated by the Derivative Works, if and
+*           wherever such third-party notices normally appear. The contents
+*           of the NOTICE file are for informational purposes only and
+*           do not modify the License. You may add Your own attribution
+*           notices within Derivative Works that You distribute, alongside
+*           or as an addendum to the NOTICE text from the Work, provided
+*           that such additional attribution notices cannot be construed
+*           as modifying the License.
+*
+*       You may add Your own copyright statement to Your modifications and
+*       may provide additional or different license terms and conditions
+*       for use, reproduction, or distribution of Your modifications, or
+*       for any such Derivative Works as a whole, provided Your use,
+*       reproduction, and distribution of the Work otherwise complies with
+*       the conditions stated in this License.
+*
+*    5. Submission of Contributions. Unless You explicitly state otherwise,
+*       any Contribution intentionally submitted for inclusion in the Work
+*       by You to the Licensor shall be under the terms and conditions of
+*       this License, without any additional terms or conditions.
+*       Notwithstanding the above, nothing herein shall supersede or modify
+*       the terms of any separate license agreement you may have executed
+*       with Licensor regarding such Contributions.
+*
+*    6. Trademarks. This License does not grant permission to use the trade
+*       names, trademarks, service marks, or product names of the Licensor,
+*       except as required for reasonable and customary use in describing the
+*       origin of the Work and reproducing the content of the NOTICE file.
+*
+*    7. Disclaimer of Warranty. Unless required by applicable law or
+*       agreed to in writing, Licensor provides the Work (and each
+*       Contributor provides its Contributions) on an "AS IS" BASIS,
+*       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+*       implied, including, without limitation, any warranties or conditions
+*       of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+*       PARTICULAR PURPOSE. You are solely responsible for determining the
+*       appropriateness of using or redistributing the Work and assume any
+*       risks associated with Your exercise of permissions under this License.
+*
+*    8. Limitation of Liability. In no event and under no legal theory,
+*       whether in tort (including negligence), contract, or otherwise,
+*       unless required by applicable law (such as deliberate and grossly
+*       negligent acts) or agreed to in writing, shall any Contributor be
+*       liable to You for damages, including any direct, indirect, special,
+*       incidental, or consequential damages of any character arising as a
+*       result of this License or out of the use or inability to use the
+*       Work (including but not limited to damages for loss of goodwill,
+*       work stoppage, computer failure or malfunction, or any and all
+*       other commercial damages or losses), even if such Contributor
+*       has been advised of the possibility of such damages.
+*
+*    9. Accepting Warranty or Additional Liability. While redistributing
+*       the Work or Derivative Works thereof, You may choose to offer,
+*       and charge a fee for, acceptance of support, warranty, indemnity,
+*       or other liability obligations and/or rights consistent with this
+*       License. However, in accepting such obligations, You may act only
+*       on Your own behalf and on Your sole responsibility, not on behalf
+*       of any other Contributor, and only if You agree to indemnify,
+*       defend, and hold each Contributor harmless for any liability
+*       incurred by, or claims asserted against, such Contributor by reason
+*       of your accepting any such warranty or additional liability.
+*
+*    END OF TERMS AND CONDITIONS
+*
+*    APPENDIX: How to apply the Apache License to your work.
+*
+*       To apply the Apache License to your work, attach the following
+*       boilerplate notice, with the fields enclosed by brackets "{}"
+*       replaced with your own identifying information. (Don't include
+*       the brackets!)  The text should be enclosed in the appropriate
+*       comment syntax for the file format. We also recommend that a
+*       file or class name and description of purpose be included on the
+*       same "printed page" as the copyright notice for easier
+*       identification within third-party archives.
+*
+*    Copyright (c) 2016-2023 Volodymyr Baydalka
+*
+*    Licensed under the Apache License, Version 2.0 (the "License");
+*    you may not use this file except in compliance with the License.
+*    You may obtain a copy of the License at
+*
+*        http://www.apache.org/licenses/LICENSE-2.0
+*
+*    Unless required by applicable law or agreed to in writing, software
+*    distributed under the License is distributed on an "AS IS" BASIS,
+*    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+*    See the License for the specific language governing permissions and
+*    limitations under the License.
+*
 * Generated by tools/app2abap.mjs. Change the sources and run
 * 'npm run build' to regenerate; CI fails any manual edit here.
 * =====================================================================
@@ -40,7 +250,14 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports,require("jszip")):"function"==typeof define&&define.amd?define(["exports","jszip"],t):t((e="undefined"!=typeof globalThis?` &&
+    result = `/*! docx-preview 0.4.1 - Apache-2.0` && |\n| &&
+             ` * copyright notice that is included in or attached to the work` && |\n| &&
+             ` * copyright license to reproduce, prepare Derivative Works of,` && |\n| &&
+             ` * (c) You must retain, in the Source form of any Derivative Works` && |\n| &&
+             ` * Copyright (c) 2016-2023 Volodymyr Baydalka` && |\n| &&
+             ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
+             ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
+             `!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports,require("jszip")):"function"==typeof define&&define.amd?define(["exports","jszip"],t):t((e="undefined"!=typeof globalThis?` &&
              `globalThis:e||self).docx={},e.JSZip)}(this,function(e,t){"use strict";var r;function a(e){return/^[^"'].*\s.*[^"']$/.test(e)?``'${e}'``:e}function s(e){let t=e.lastIndexOf("/")+1;return[0==t?"":e.subs` &&
              `tring(0,t),0==t?e:e.substring(t)]}function n(e,t){try{const r="http://docx/";return new URL(e,r+t).toString().substring(r.length)}catch{return``${t}${e}``}}function l(e,t){return e.reduce((e,r)=>(e[t(` &&
              `r)]=r,e),{})}function o(e){return e&&"object"==typeof e&&!Array.isArray(e)}function i(e){return"string"==typeof e||e instanceof String}function c(e,...t){if(!t.length)return e;const r=t.shift();if(o(e` &&
@@ -105,7 +322,8 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `ol",e.BookmarkStart="bookmarkStart",e.BookmarkEnd="bookmarkEnd",e.Footer="footer",e.Header="header",e.FootnoteReference="footnoteReference",e.EndnoteReference="endnoteReference",e.Footnote="footnote",` &&
              `e.Endnote="endnote",e.SimpleField="simpleField",e.ComplexField="complexField",e.Instruction="instruction",e.VmlPicture="vmlPicture",e.MmlMath="mmlMath",e.MmlMathParagraph="mmlMathParagraph",e.MmlFract` &&
              `ion="mmlFraction",e.MmlFunction="mmlFunction",e.MmlFunctionName="mmlFunctionName",e.MmlNumerator="mmlNumerator",e.MmlDenominator="mmlDenominator",e.MmlRadical="mmlRadical",e.MmlBase="mmlBase",e.MmlDeg` &&
-             `ree="mmlDegree",e.MmlSuperscript="mmlSuperscript",e.MmlSubscript="mmlSubscript",e.MmlPreSubSuper="mmlPreSubSuper",e.MmlSubArgument="mmlSubArgument",e.MmlSuperArgument="mmlSuperArgument",e.MmlNary="mml` &&
+             `ree="mmlDegree",e.MmlSuperscript="mmlSuperscript",e.MmlSubscript="mmlSubscript",e.MmlPreSubSuper="mmlPreSubSuper",e.MmlSubArgument="mmlSubArgument",e.MmlSuperArgument="mmlSuperArgument",e.MmlNary="mml`.
+    result = result &&
              `Nary",e.MmlDelimiter="mmlDelimiter",e.MmlRun="mmlRun",e.MmlEquationArray="mmlEquationArray",e.MmlLimit="mmlLimit",e.MmlLimitLower="mmlLimitLower",e.MmlMatrix="mmlMatrix",e.MmlMatrixRow="mmlMatrixRow",` &&
              `e.MmlBox="mmlBox",e.MmlBar="mmlBar",e.MmlGroupChar="mmlGroupChar",e.VmlElement="vmlElement",e.Inserted="inserted",e.Deleted="deleted",e.DeletedText="deletedText",e.Comment="comment",e.CommentReference` &&
              `="commentReference",e.CommentRangeStart="commentRangeStart",e.CommentRangeEnd="commentRangeEnd",e.AltChunk="altChunk"}(B||(B={}));class q{constructor(){this.children=[],this.cssStyle={}}}class J exten` &&
@@ -119,8 +337,7 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `language":r.language=a.textContent;break;case"lastModifiedBy":r.lastModifiedBy=a.textContent;break;case"revision":a.textContent&&(r.revision=parseInt(a.textContent))}return r}(e,this._package.xmlParse` &&
              `r)}}class ae{}function se(e,t){var r={name:t.attr(e,"name"),colors:{}};for(let n of t.elements(e)){var a=t.element(n,"srgbClr"),s=t.element(n,"sysClr");a?r.colors[n.localName]=t.attr(a,"val"):s&&(r.co` &&
              `lors[n.localName]=t.attr(s,"lastClr"))}return r}function ne(e,t){var r={name:t.attr(e,"name")};for(let a of t.elements(e))switch(a.localName){case"majorFont":r.majorFont=le(a,t);break;case"minorFont":` &&
-             `r.minorFont=le(a,t)}return r}function le(e,t){return{latinTypeface:t.elementAttr(e,"latin","typeface"),eaTypeface:t.elementAttr(e,"ea","typeface"),csTypeface:t.elementAttr(e,"cs","typeface")}}class oe`.
-    result = result &&
+             `r.minorFont=le(a,t)}return r}function le(e,t){return{latinTypeface:t.elementAttr(e,"latin","typeface"),eaTypeface:t.elementAttr(e,"ea","typeface"),csTypeface:t.elementAttr(e,"cs","typeface")}}class oe` &&
              ` extends P{constructor(e,t){super(e,t)}parseXml(e){this.theme=function(e,t){var r=new ae,a=t.element(e,"themeElements");for(let e of t.elements(a))switch(e.localName){case"clrScheme":r.colorScheme=se(` &&
              `e,t);break;case"fontScheme":r.fontScheme=ne(e,t)}return r}(e,this._package.xmlParser)}}class ie{}class ce extends ie{constructor(){super(...arguments),this.type=B.Footnote}}class he extends ie{constru` &&
              `ctor(){super(...arguments),this.type=B.Endnote}}class me extends P{constructor(e,t,r){super(e,t),this._documentParser=r}}class ue extends me{constructor(e,t,r){super(e,t,r)}parseXml(e){this.notes=this` &&
@@ -185,7 +402,8 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `,"shape"),a=r&&w.element(r,"imagedata");return a?{id:w.intAttr(e,"numPicBulletId"),src:w.attr(a,"id"),style:w.attr(r,"style")}:null}parseAbstractNumbering(e,t){var r=[],a=w.attr(e,"abstractNumId");for` &&
              `(const s of w.elements(e))if("lvl"===s.localName)r.push(this.parseNumberingLevel(a,s,t));return r}parseNumberingLevel(e,t,r){var a={id:e,level:w.intAttr(t,"ilvl"),start:1,pStyleName:void 0,pStyle:{},r` &&
              `Style:{},suff:"tab"};for(const e of w.elements(t))switch(e.localName){case"start":a.start=w.intAttr(e,"val");break;case"pPr":this.parseDefaultProperties(e,a.pStyle);break;case"rPr":this.parseDefaultPr` &&
-             `operties(e,a.rStyle);break;case"lvlPicBulletId":var s=w.intAttr(e,"val");a.bullet=r.find(e=>e?.id==s);break;case"lvlText":a.levelText=w.attr(e,"val");break;case"pStyle":a.pStyleName=w.attr(e,"val");br` &&
+             `operties(e,a.rStyle);break;case"lvlPicBulletId":var s=w.intAttr(e,"val");a.bullet=r.find(e=>e?.id==s);break;case"lvlText":a.levelText=w.attr(e,"val");break;case"pStyle":a.pStyleName=w.attr(e,"val");br`.
+    result = result &&
              `eak;case"numFmt":a.format=w.attr(e,"val");break;case"suff":a.suff=w.attr(e,"val")}return a}parseSdt(e,t){const r=w.element(e,"sdtContent");return r?t(r):[]}parseChange(e,t,r){return{type:e,children:r(` &&
              `t)?.children??[],id:w.attr(t,"id"),author:w.attr(t,"author"),date:w.attr(t,"date")}}parseAltChunk(e){return{type:B.AltChunk,children:[],id:w.attr(e,"id")}}parseParagraph(e){var t={type:B.Paragraph,chi` &&
              `ldren:[]};for(let r of w.elements(e))switch(r.localName){case"pPr":this.parseParagraphProperties(r,t);break;case"r":t.children.push(this.parseRun(r,t));break;case"hyperlink":t.children.push(this.parse` &&
@@ -199,8 +417,7 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `(const t of w.elements(e))switch(t.localName){case"r":r.children.push(this.parseRun(t,r));break;case"smartTag":r.children.push(this.parseSmartTag(t,r))}return r}parseRun(e,t){var r={type:B.Run,parent:` &&
              `t,children:[]};for(let t of w.elements(e))switch(t=this.checkAlternateContent(t),t?.localName){case"t":r.children.push({type:B.Text,text:t.textContent});break;case"delText":r.children.push({type:B.Del` &&
              `etedText,text:t.textContent});break;case"commentReference":r.children.push(new Ee(w.attr(t,"id")));break;case"fldSimple":r.children.push({type:B.SimpleField,instruction:w.attr(t,"instr"),lock:w.boolAt` &&
-             `tr(t,"lock",!1),dirty:w.boolAttr(t,"dirty",!1)});break;case"instrText":r.fieldRun=!0,r.children.push({type:B.Instruction,text:t.textContent});break;case"fldChar":r.fieldRun=!0,r.children.push({type:B.`.
-    result = result &&
+             `tr(t,"lock",!1),dirty:w.boolAttr(t,"dirty",!1)});break;case"instrText":r.fieldRun=!0,r.children.push({type:B.Instruction,text:t.textContent});break;case"fldChar":r.fieldRun=!0,r.children.push({type:B.` &&
              `ComplexField,charType:w.attr(t,"fldCharType"),lock:w.boolAttr(t,"lock",!1),dirty:w.boolAttr(t,"dirty",!1)});break;case"noBreakHyphen":r.children.push({type:B.NoBreakHyphen});break;case"br":r.children.` &&
              `push({type:B.Break,break:w.attr(t,"type")||"textWrapping"});break;case"lastRenderedPageBreak":r.children.push({type:B.Break,break:"lastRenderedPageBreak"});break;case"sym":r.children.push({type:B.Symb` &&
              `ol,font:a(w.attr(t,"font")),char:w.hexAttr(t,"char")});break;case"tab":r.children.push({type:B.Tab});break;case"footnoteReference":r.children.push({type:B.FootnoteReference,id:w.attr(t,"id")});break;c` &&
@@ -265,7 +482,8 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `alueOfBorder(r)}}}const _e=["black","blue","cyan","darkBlue","darkCyan","darkGray","darkGreen","darkMagenta","darkRed","darkYellow","green","lightGray","magenta","none","red","white","yellow"];class j` &&
              `e{static colorAttr(e,t,r=null,a="black"){var s=w.attr(e,t);if(s)return"auto"==s?a:_e.includes(s)?s:``#${s}``;var n=w.attr(e,"themeColor");return n?``var(--docx-${n}-color)``:r}}class ze{static themeVa` &&
              `lue(e,t){var r=w.attr(e,t);return r?``var(--docx-${r}-font)``:null}static valueOfSize(e,t){var r=u;switch(w.attr(e,"type")){case"dxa":break;case"pct":r=b;break;case"auto":return"auto"}return w.lengthA` &&
-             `ttr(e,t,r)}static valueOfMargin(e){return w.lengthAttr(e,"w")}static valueOfBorder(e){var t=ze.parseBorderType(w.attr(e,"val"));if("none"==t)return"none";var r=je.colorAttr(e,"color");return``${w.leng` &&
+             `ttr(e,t,r)}static valueOfMargin(e){return w.lengthAttr(e,"w")}static valueOfBorder(e){var t=ze.parseBorderType(w.attr(e,"val"));if("none"==t)return"none";var r=je.colorAttr(e,"color");return``${w.leng`.
+    result = result &&
              `thAttr(e,"sz",g)} ${t} ${"auto"==r?$e:r}``}static parseBorderType(e){switch(e){case"single":case"dashDotStroked":case"thick":case"thickThinLargeGap":case"thickThinMediumGap":case"thickThinSmallGap":ca` &&
              `se"thinThickLargeGap":case"thinThickMediumGap":case"thinThickSmallGap":case"thinThickThinLargeGap":case"thinThickThinMediumGap":case"thinThickThinSmallGap":case"threeDEmboss":case"threeDEngrave":case"` &&
              `wave":return"solid";case"dashed":case"dashSmallGap":return"dashed";case"dotDash":case"dotDotDash":case"dotted":return"dotted";case"double":case"doubleWave":case"triple":return"double";case"inset":retu` &&
@@ -279,8 +497,7 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `st-row"),(w.boolAttr(e,"firstColumn")||128&t)&&(r+=" first-col"),(w.boolAttr(e,"lastColumn")||256&t)&&(r+=" last-col"),(w.boolAttr(e,"noHBand")||512&t)&&(r+=" no-hband"),(w.boolAttr(e,"noVBand")||1024` &&
              `&t)&&(r+=" no-vband"),r.trim()}}const Ve={pos:0,leader:"none",style:"left"};function We(e,t,r,a=.75){const s=e.closest("p"),n=e.getBoundingClientRect(),l=s.getBoundingClientRect(),o=getComputedStyle(s` &&
              `),i=t?.length>0?t.map(e=>({pos:Xe(e.position),leader:e.leader,style:e.style})).sort((e,t)=>e.pos-t.pos):[Ve],c=i[i.length-1],h=l.width*a,m=Xe(r);let u=c.pos+m;if(u<h)for(;u<h&&i.length<50;u+=m)i.push(` &&
-             `{...Ve,pos:u});const p=parseFloat(o.marginLeft),d=l.left+p,g=(n.left-d)*a,f=i.find(e=>"clear"!=e.style&&e.pos>g);if(null==f)return;let b=1;if("right"==f.style||"center"==f.style){const t=Array.from(s.`.
-    result = result &&
+             `{...Ve,pos:u});const p=parseFloat(o.marginLeft),d=l.left+p,g=(n.left-d)*a,f=i.find(e=>"clear"!=e.style&&e.pos>g);if(null==f)return;let b=1;if("right"==f.style||"center"==f.style){const t=Array.from(s.` &&
              `querySelectorAll(``.${e.className}``)),r=t.indexOf(e)+1,n=document.createRange();n.setStart(e,1),r<t.length?n.setEndBefore(t[r]):n.setEndAfter(s);const o="center"==f.style?.5:1,i=n.getBoundingClientRe` &&
              `ct(),c=i.left+o*i.width-(l.left-p);b=f.pos-c*a}else b=f.pos-g;switch(e.innerHTML="&nbsp;",e.style.textDecoration="inherit",e.style.wordSpacing=``${b.toFixed(0)}pt``,f.leader){case"dot":case"middleDot"` &&
              `:e.style.textDecoration="underline",e.style.textDecorationStyle="dotted";break;case"hyphen":case"heavy":case"underscore":e.style.textDecoration="underline"}}function Xe(e){return parseFloat(e)}var Ge;` &&
@@ -345,7 +562,8 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `renderStyles(e){var t="";const r=this.styleMap,a=l(e.filter(e=>e.isDefault),e=>e.target);for(const l of e){var s=l.styles;if(l.linked){var n=l.linked&&r[l.linked];n?s=s.concat(n.styles):this.options.d` &&
              `ebug&&console.warn(``Can't find linked style ${l.linked}``)}for(const e of s){var o=``${l.target??""}.${l.cssName}``;l.target!=e.target&&(o+=`` ${e.target}``),a[l.target]==l&&(o=``.${this.className} $` &&
              `{l.target}, ``+o),t+=this.styleToString(o,e.values)}}return[this.h({tagName:"#comment",children:["docxjs document styles"]}),this.h({tagName:"style",children:[t]})]}renderNotes(e,t){var r=e.map(e=>t[e` &&
-             `]).filter(e=>e);if(r.length>0)return this.h({tagName:"ol",children:this.renderElements(r)})}renderElement(e){switch(e.type){case B.Paragraph:return this.renderParagraph(e);case B.BookmarkStart:return ` &&
+             `]).filter(e=>e);if(r.length>0)return this.h({tagName:"ol",children:this.renderElements(r)})}renderElement(e){switch(e.type){case B.Paragraph:return this.renderParagraph(e);case B.BookmarkStart:return `.
+    result = result &&
              `this.renderBookmarkStart(e);case B.BookmarkEnd:return null;case B.Run:return this.renderRun(e);case B.Table:return this.renderTable(e);case B.Row:return this.renderTableRow(e);case B.Cell:return this.` &&
              `renderTableCell(e);case B.Hyperlink:return this.renderHyperlink(e);case B.SmartTag:return this.renderSmartTag(e);case B.Drawing:return this.renderDrawing(e);case B.Image:return this.renderImage(e);cas` &&
              `e B.Text:case B.Text:return this.renderText(e);case B.DeletedText:return this.renderDeletedText(e);case B.Tab:return this.renderTab(e);case B.Symbol:return this.renderSymbol(e);case B.Break:return thi` &&
@@ -359,8 +577,7 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `:case B.MmlSuperArgument:case B.MmlSubArgument:return this.renderContainerNS(e,Ge.mathML,"mn");case B.MmlFunctionName:return this.renderContainerNS(e,Ge.mathML,"ms");case B.MmlDelimiter:return this.re` &&
              `nderMmlDelimiter(e);case B.MmlRun:return this.renderMmlRun(e);case B.MmlNary:return this.renderMmlNary(e);case B.MmlPreSubSuper:return this.renderMmlPreSubSuper(e);case B.MmlBar:return this.renderMmlB` &&
              `ar(e);case B.MmlEquationArray:return this.renderMllList(e);case B.Inserted:return this.renderInserted(e);case B.Deleted:return this.renderDeleted(e);case B.CommentRangeStart:return this.renderCommentR` &&
-             `angeStart(e);case B.CommentRangeEnd:return this.renderCommentRangeEnd(e);case B.CommentReference:return this.renderCommentReference(e);case B.AltChunk:return this.renderAltChunk(e)}return null}renderE`.
-    result = result &&
+             `angeStart(e);case B.CommentRangeEnd:return this.renderCommentRangeEnd(e);case B.CommentReference:return this.renderCommentReference(e);case B.AltChunk:return this.renderAltChunk(e)}return null}renderE` &&
              `lements(e,t){if(null==e)return null;var r=e.flatMap(e=>this.renderElement(e)).filter(e=>null!=e);return t&&r.forEach(e=>t.appendChild(i(e)?document.createTextNode(e):e)),r}renderContainer(e,t,r){retur` &&
              `n this.h({tagName:t,children:this.renderElements(e.children),...r})}renderContainerNS(e,t,r,a){return this.h({ns:t,tagName:r,children:this.renderElements(e.children),...a})}renderParagraph(e){var t=th` &&
              `is.toHTML(e,Ge.html,"p");const r=this.findStyle(e.styleName);e.tabs??(e.tabs=r?.paragraphProps?.tabs);const a=e.numbering??r?.paragraphProps?.numbering;return a&&t.classList.add(this.numberingClass(a.` &&

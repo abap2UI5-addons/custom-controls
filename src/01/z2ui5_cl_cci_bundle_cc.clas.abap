@@ -2405,23 +2405,23 @@ CLASS z2ui5_cl_cci_bundle_cc IMPLEMENTATION.
              `vectormap.css",jsVectorMapWorld:"lib/jsvectormap_world.js",jsVectorMapWorldMerc:"lib/jsvectormap_world_merc.js",pdfme:"lib/pdfme.js",fontAwesomeCss:"lib/fontawesome.css",cytoscape:"lib/cytoscape.js",c` &&
              `ytoscapeDagre:"lib/cytoscape_dagre.js",frappeGantt:"lib/frappe_gantt.js",frappeGanttCss:"lib/frappe_gantt.css",konva:"lib/konva.js",eventCalendar:"lib/event_calendar.js",eventCalendarCss:"lib/event_ca` &&
              `lendar.css",dhtmlxGantt:"lib/dhtmlx_gantt.js",dhtmlxGanttCss:"lib/dhtmlx_gantt.css",three:"lib/three.js",sortable:"lib/sortable.js",tabulator:"lib/tabulator.js",tabulatorCss:"lib/tabulator.css",jszip:` &&
-             `"lib/jszip.js",docxPreview:"lib/docx_preview.js",viewerJs:"lib/viewer.js",viewerJsCss:"lib/viewer.css",hashes:{"lib/chart.umd.js":"6f68f215fd87b8f2","lib/chartjs_plugin_datalabels.js":"dfe73b3dd211a63` &&
-             `2","lib/chartjs_plugin_autocolors.js":"f369b36b84a0a1c7","lib/chartjs_plugin_deferred.js":"8a7abafb8ee631aa","lib/chartjs_plugin_annotation.js":"3d2eb6a0af90fb0c","lib/chartjs_chart_venn.js":"5817427a` &&
-             `47940ae9","lib/chartjs_chart_wordcloud.js":"490adfa433bfc893","lib/chartjs_chart_geo.js":"7f0dec3374d3528c","lib/world_atlas_countries_110m.js":"900612ab1c125bb6","lib/chartjs_chart_sankey.js":"80d051` &&
-             `310980492d","lib/chartjs_chart_treemap.js":"5f76efb8bed36488","lib/chartjs_chart_matrix.js":"bd9c4a0391aa3768","lib/chartjs_chart_boxplot.js":"5acfe8b93b3ae8cd","lib/chartjs_chart_funnel.js":"2bdc69f8` &&
-             `d3ef7616","lib/bwip_js.js":"670ef7c85122af1c","lib/zxing_reader.js":"17435e4881279a29","lib/zxing_reader_wasm.js":"fef71f3a23caf95e","lib/driver.js":"8dc9f485accaef7d","lib/driver.css":"ff1934a5a7ef3f` &&
-             `50","lib/animate.css":"5fbaeb9f8e25d7e0","lib/marked.js":"a4a652b07ba841bc","lib/purify.js":"5746bc47026d0870","lib/suneditor.js":"b093f0270c91d6c4","lib/suneditor.css":"f0837e39db50e946","lib/sunedit` &&
-             `or_lang_ckb.js":"b1ac0a2fcd833231","lib/suneditor_lang_cs.js":"d4d7116ac1646a5e","lib/suneditor_lang_da.js":"e29a961be6e78167","lib/suneditor_lang_de.js":"d9d6209609e25455","lib/suneditor_lang_es.js":` &&
-             `"559dd1ef754caaac","lib/suneditor_lang_fa.js":"d922b9b49ea34a81","lib/suneditor_lang_fr.js":"a2c9be57004f6305","lib/suneditor_lang_he.js":"cdf1672861662b52","lib/suneditor_lang_hu.js":"3315ec1a902fe56` &&
-             `c","lib/suneditor_lang_it.js":"4417f68968f40f09","lib/suneditor_lang_ja.js":"b8929eb0f5720ea8","lib/suneditor_lang_km.js":"4622529e5c20fdd2","lib/suneditor_lang_ko.js":"cb274dd963a2ceb3","lib/sunedito` &&
-             `r_lang_lv.js":"0cacca5577818912","lib/suneditor_lang_nl.js":"8e47d7974910f896","lib/suneditor_lang_pl.js":"7e874003b538c6b6","lib/suneditor_lang_pt_br.js":"7c36e233f9a08282","lib/suneditor_lang_ro.js"` &&
-             `:"dfb2d3750b7a4c80","lib/suneditor_lang_ru.js":"f3245c3e7228f510","lib/suneditor_lang_se.js":"d3bb9f96312e6cd0","lib/suneditor_lang_tr.js":"3afb9d1f553f99f8","lib/suneditor_lang_uk.js":"3364ee1aa69d6d` &&
-             `54","lib/suneditor_lang_ur.js":"2fa1372447f1e0dc","lib/suneditor_lang_zh_cn.js":"3a5fbcd75d0e1426","lib/canvas_gauges.js":"fe53e88c0e39a27d","lib/gridstack_all.js":"93f03ec59c65a011","lib/gridstack.cs` &&
-             `s":"74efc82159c5e8d2","lib/jsvectormap.js":"16415cb4b624d840","lib/jsvectormap.css":"66c86acfa5fe46cd","lib/jsvectormap_world.js":"97c93e6da5738eea","lib/jsvectormap_world_merc.js":"62d61178263c7b9f",` &&
-             `"lib/pdfme.js":"2c48b5f8389620cb","lib/fontawesome.css":"66f6cf15f0de7cc1","lib/cytoscape.js":"d05888a56708506f","lib/cytoscape_dagre.js":"fb2390414103bb49","lib/frappe_gantt.js":"a1483c21410c2def","l` &&
-             `ib/frappe_gantt.css":"74ccfd2390849e72","lib/konva.js":"025f4834427aa342","lib/event_calendar.js":"bd21dfa1b15d7e25","lib/event_calendar.css":"b7e5490235cc2695","lib/dhtmlx_gantt.js":"3cb94a97dc7e30b8` &&
-             `","lib/dhtmlx_gantt.css":"1bd98c8dd01e8a48","lib/three.js":"9eb620e8579648de","lib/sortable.js":"1db44ad534e1f299","lib/tabulator.js":"6c5b0e70f0ffbd16","lib/tabulator.css":"aa0b30cbf6231492","lib/jsz` &&
-             `ip.js":"f9132bcf9241a348","lib/docx_preview.js":"089f30818928faa4","lib/viewer.js":"a73d126db0b75310","lib/viewer.css":"24a43eb0b188c824"}}});`.
+             `"lib/jszip.js",docxPreview:"lib/docx_preview.js",viewerJs:"lib/viewer.js",viewerJsCss:"lib/viewer.css",hashes:{"lib/chart.umd.js":"60a1ddd648b845e3","lib/chartjs_plugin_datalabels.js":"376c56acd021cbb` &&
+             `0","lib/chartjs_plugin_autocolors.js":"77b2aa1079148418","lib/chartjs_plugin_deferred.js":"a5290ac4764b4ed8","lib/chartjs_plugin_annotation.js":"ccb1d08c7d4995fb","lib/chartjs_chart_venn.js":"70587c05` &&
+             `e4174510","lib/chartjs_chart_wordcloud.js":"7ac9fc7eae847a13","lib/chartjs_chart_geo.js":"f6d8bf752827f2d2","lib/world_atlas_countries_110m.js":"90d1bf525bfcce45","lib/chartjs_chart_sankey.js":"7b4bdf` &&
+             `18cc40892c","lib/chartjs_chart_treemap.js":"70c6e66e1a0d1951","lib/chartjs_chart_matrix.js":"29fe986a4ef22f72","lib/chartjs_chart_boxplot.js":"d5e117665ebba09d","lib/chartjs_chart_funnel.js":"dafee359` &&
+             `ba2386f6","lib/bwip_js.js":"2f363de305754b1b","lib/zxing_reader.js":"7efb72d3f8329c0b","lib/zxing_reader_wasm.js":"fd674256a6f4e1a5","lib/driver.js":"6a61b4e5766a6ef1","lib/driver.css":"8b63d93efaebce` &&
+             `fc","lib/animate.css":"9a35da5bc6d056d0","lib/marked.js":"276ee3efdd2bc937","lib/purify.js":"5419ca293c3aac40","lib/suneditor.js":"68f83daeaa54d957","lib/suneditor.css":"d35464a7c258015f","lib/sunedit` &&
+             `or_lang_ckb.js":"28dff0e2757bab63","lib/suneditor_lang_cs.js":"be937b9f0d70e776","lib/suneditor_lang_da.js":"038f797b58da7c23","lib/suneditor_lang_de.js":"9046455cd0a05bb6","lib/suneditor_lang_es.js":` &&
+             `"9e8cd2e6c40f823f","lib/suneditor_lang_fa.js":"3a02ea3c08510cc5","lib/suneditor_lang_fr.js":"7da7a5249d29bd87","lib/suneditor_lang_he.js":"797f4c290cc04d96","lib/suneditor_lang_hu.js":"4becd746f0702c1` &&
+             `8","lib/suneditor_lang_it.js":"458bfbe5875a6c82","lib/suneditor_lang_ja.js":"2c3bfcc203fb8a93","lib/suneditor_lang_km.js":"822f4f5d50cd9792","lib/suneditor_lang_ko.js":"0016de7e198b21b0","lib/sunedito` &&
+             `r_lang_lv.js":"8b82198c8e61d969","lib/suneditor_lang_nl.js":"8ec2981b86aef2c2","lib/suneditor_lang_pl.js":"99340294068d0c1e","lib/suneditor_lang_pt_br.js":"e4e432e124f750ff","lib/suneditor_lang_ro.js"` &&
+             `:"489eed38c82d5538","lib/suneditor_lang_ru.js":"6206f62dcd1e210d","lib/suneditor_lang_se.js":"f1f6b880ff6b5903","lib/suneditor_lang_tr.js":"d3860a34947e8b25","lib/suneditor_lang_uk.js":"dbe6e2520cec26` &&
+             `5c","lib/suneditor_lang_ur.js":"971cecdfc55711cd","lib/suneditor_lang_zh_cn.js":"9c4d0da3c7d02aaf","lib/canvas_gauges.js":"61db4adf88b5d4a8","lib/gridstack_all.js":"720a3c18164c6589","lib/gridstack.cs` &&
+             `s":"6f035964be42989b","lib/jsvectormap.js":"5a61e8e48fe9376f","lib/jsvectormap.css":"c6f89085948b8ab6","lib/jsvectormap_world.js":"f2bbbbbdd75871ec","lib/jsvectormap_world_merc.js":"0716cdd8734e838f",` &&
+             `"lib/pdfme.js":"4fd5f0606005a876","lib/fontawesome.css":"964d0b161b8c00af","lib/cytoscape.js":"49248f9bf349a625","lib/cytoscape_dagre.js":"85eae3f7c3bc2237","lib/frappe_gantt.js":"97c8cec183f84224","l` &&
+             `ib/frappe_gantt.css":"ba9968233a8aafd6","lib/konva.js":"70248e4d4f0d1c24","lib/event_calendar.js":"7ba76ca8b8c15dd0","lib/event_calendar.css":"069ada75aa9bcc47","lib/dhtmlx_gantt.js":"ade865cf62872977` &&
+             `","lib/dhtmlx_gantt.css":"8963c506c8d49ba8","lib/three.js":"b7e52e9267247769","lib/sortable.js":"79f9c81b7523ecf5","lib/tabulator.js":"e0428c91c0bc1951","lib/tabulator.css":"2dbf76108fe105da","lib/jsz` &&
+             `ip.js":"43910f353b65e136","lib/docx_preview.js":"65152ab1dfc60f31","lib/viewer.js":"060c6abf04ddf17d","lib/viewer.css":"8632d04e1ef12a96"}}});`.
 
   ENDMETHOD.
 

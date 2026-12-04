@@ -361,6 +361,12 @@ function vendor(entry, config, log) {
     );
   }
 
+  // the licence texts go into the header of the class; the served file
+  // names its authors and where the texts are
+  const licence = licenseLines(entry, config);
+  const license = meta.license ?? "see LICENSES-THIRD-PARTY.txt";
+  text = `${servedNotice(licence, { package: entry.package, version: meta.version, license })}${text}`;
+
   log(`  ${origin} -> ${LIB_PREFIX}${entry.target} (${(text.length / 1024).toFixed(0)} kB)`);
   return {
     key: entry.key,
@@ -369,7 +375,8 @@ function vendor(entry, config, log) {
     name: `${LIB_PREFIX}${entry.target}`,
     package: entry.package,
     version: meta.version,
-    license: meta.license ?? "see LICENSES-THIRD-PARTY.txt",
+    license,
+    licence,
     file,
     text,
     hash: hashOf(text),
@@ -420,11 +427,30 @@ export function licenseText() {
     "JavaScript is a reprint of the published file without comments and",
     "layout, the stylesheets are the published files; neither is changed in",
     "what it does. The licence banners removed with the comments are replaced",
-    "by this file.",
+    "by this file, by the header of the first class of every library - which",
+    "carries the texts of that library, so they reach every system the classes",
+    "are installed in - and by a short notice in front of the served file.",
     "",
   ];
-
   const seen = new Set();
+  for (const entry of config.entries) blocks.push(...licenseLines(entry, config, seen));
+  return `${blocks.join("\n")}\n`;
+}
+
+/**
+ * The licence texts of one library: the package it comes from, every
+ * package esbuild put into it, the notices its sources carry and the
+ * notice of tools/libs.json - what the file holds under a licence of its
+ * own. A package in `seen` is left out, so that LICENSES-THIRD-PARTY.txt
+ * prints each once.
+ *
+ * @param {object} entry an entry of tools/libs.json
+ * @param {object} config tools/libs.json
+ * @param {Set<string>} [seen] name@version of the packages printed before
+ * @returns {string[]} lines
+ */
+export function licenseLines(entry, config, seen = new Set()) {
+  const blocks = [];
   // One package: its name, version and licence, and the licence file it
   // ships. A package of another version is another package.
   const block = (name, dir, notices = []) => {
@@ -449,20 +475,21 @@ export function licenseText() {
     );
   };
 
-  for (const entry of config.entries) {
-    // what the package's own licence file does not say - code it bundles
-    // under another licence, for instance
-    const notices = config.entries
-      .filter((other) => other.package === entry.package && other.notice)
-      .map((other) => other.notice);
-    block(entry.package, join(NODE_MODULES, entry.package), notices);
+  // what the package's own licence file does not say - code it bundles
+  // under another licence, for instance
+  const notices = config.entries
+    .filter((other) => other.package === entry.package && other.notice)
+    .map((other) => other.notice);
+  block(entry.package, join(NODE_MODULES, entry.package), notices);
 
-    if (entry.kind !== "bundle") continue;
+  if (entry.kind === "bundle") {
     // a bundle is every package esbuild put into it, and what was bundled
     // into one of those before it was published says so in a comment only
     const { packages, notices: carried } = bundleOf(entry);
     for (const pkg of packages) block(pkg.name, pkg.dir);
-    if (carried.trim()) {
+    const key = `${entry.key}#carried`;
+    if (carried.trim() && !seen.has(key)) {
+      seen.add(key);
       blocks.push(
         "-".repeat(76),
         `The notices the sources bundled into ${LIB_PREFIX}${entry.target} carry`,
@@ -473,7 +500,32 @@ export function licenseText() {
       );
     }
   }
-  return `${blocks.join("\n")}\n`;
+  return blocks.join("\n").split("\n");
+}
+
+/**
+ * The comment in front of a served file: whose it is, under which licence,
+ * and where the texts are - the copyright lines of the licence texts
+ * themselves, so that the file a browser gets names its authors.
+ *
+ * @param {string[]} lines the licence texts of the library (licenseLines)
+ * @param {{ package: string, version: string, license: string }} lib
+ * @returns {string} one comment and a line break
+ */
+export function servedNotice(lines, lib) {
+  const owners = [...new Set(lines.map((line) => line.trim()).filter((line) => /^(?:\(c\)\s|copyright\b)/i.test(line)))];
+  const text = [
+    `${lib.package} ${lib.version} - ${lib.license}`,
+    ...owners,
+    "The licence texts: the header of the ABAP class that serves this file, and",
+    "LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls",
+  ]
+    .join("\n")
+    // 7-bit ASCII, and nothing that ends the comment early
+    .replace(/\u00a9/g, "(c)")
+    .replace(/[^\x00-\x7f]/gu, (ch) => `\\u${ch.codePointAt(0).toString(16).padStart(4, "0")}`)
+    .replace(/\*\//g, "* /");
+  return `/*! ${text.split("\n").join("\n * ")} */\n`;
 }
 
 // ---------------------------------------------------------------------------

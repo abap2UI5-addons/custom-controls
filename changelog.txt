@@ -10,6 +10,8 @@ Legend
 
 
 unreleased
+! the licence texts travel with the libraries: abapGit installs src/ only, so LICENSES-THIRD-PARTY.txt never reached a system and the reprint had dropped the banners. The header of the first class of every library under src/01 now carries the copyright notices and licence texts of what it serves, and every served file starts with a /*! */ comment naming the package, its licence and its copyright lines. tools/licences.test.mjs checks both
+* licences: the notice of EventCalendar names the Svelte runtime its build has built in, the one of JSZip lie, immediate, setimmediate and pako with the zlib licence beside the MIT one
 * ChartJs: min and max of a scale arrive as numbers - a "100" from ABAP was drawn as the tick label 100.000000000000. A date stays text
 * z2ui5_cl_cci_chartjs_cfg: waterfall( ) leaves room above the bars for their labels; box_plot( ) spans the axis over the values plus a tenth of their range instead of from 0, where a spread of a few grams at 500 g lay flat; funnel( ) hands the plugin shares of the largest step (it labels them in per cent - 1200 was drawn as 120,000 %) with the number in the label, in a smaller font
 * samples 40 and 44: the SegmentedButton gets a width of its own - inside the HBox its items came out too narrow for their texts; the Scheduler's hour slots are wider, for "10:00 AM"

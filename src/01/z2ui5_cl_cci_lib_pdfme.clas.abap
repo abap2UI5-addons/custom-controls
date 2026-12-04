@@ -8,7 +8,1472 @@
 * z2ui5_cl_cci_lib_pdfme_3, z2ui5_cl_cci_lib_pdfme_4, z2ui5_cl_cci_lib_pdfme_5,
 * z2ui5_cl_cci_lib_pdfme_6, z2ui5_cl_cci_lib_pdfme_7, z2ui5_cl_cci_lib_pdfme_8,
 * z2ui5_cl_cci_lib_pdfme_9, z2ui5_cl_cci_lib_pdfme_10.
-* Served as z2ui5-name=lib/pdfme.js, hash 2c48b5f8389620cb.
+* Served as z2ui5-name=lib/pdfme.js, hash 4fd5f0606005a876.
+*
+* The copyright notices and licence texts of what this file carries:
+*
+* ============================================================================
+* @pdfme/ui 6.2.8  -  MIT
+* https://pdfme.com
+* ============================================================================
+*
+* (no licence file in the package)
+*
+* @pdfme/ui is published as one file that holds its own dependencies (React, Ant Design and others);
+* their notices are among the ones listed after the packages of the bundle. @pdfme/common carries a
+* font as data, the default font of the canvas: Roboto Regular, version 2.137, Copyright 2011 Google
+* Inc. All Rights Reserved, licensed under the Apache License 2.0
+* (https://www.apache.org/licenses/LICENSE-2.0) - the text of that licence is printed in this file
+* with the packages that are under it.
+*
+* ============================================================================
+* @pdf-lib/standard-fonts 1.0.0  -  MIT
+* https://github.com/Hopding/standard-fonts
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2018 Andrew Dillon
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* @pdf-lib/upng 1.0.1  -  MIT
+*
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2017 Photopea
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* @pdfme/common 6.2.8  -  MIT
+* https://pdfme.com
+* ============================================================================
+*
+* (no licence file in the package)
+*
+* ============================================================================
+* @pdfme/converter 6.2.8  -  MIT
+* https://pdfme.com
+* ============================================================================
+*
+* (no licence file in the package)
+*
+* ============================================================================
+* @pdfme/pdf-lib 6.2.8  -  MIT
+* https://pdfme.com
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2019 Andrew Dillon
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* @pdfme/schemas 6.2.8  -  MIT
+* https://pdfme.com
+* ============================================================================
+*
+* (no licence file in the package)
+*
+* ============================================================================
+* @swc/helpers 0.5.24  -  Apache-2.0
+* https://swc.rs
+* ============================================================================
+*
+*                               Apache License
+*                         Version 2.0, January 2004
+*                      http://www.apache.org/licenses/
+*
+* TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+*
+* 1. Definitions.
+*
+*    "License" shall mean the terms and conditions for use, reproduction,
+*    and distribution as defined by Sections 1 through 9 of this document.
+*
+*    "Licensor" shall mean the copyright owner or entity authorized by
+*    the copyright owner that is granting the License.
+*
+*    "Legal Entity" shall mean the union of the acting entity and all
+*    other entities that control, are controlled by, or are under common
+*    control with that entity. For the purposes of this definition,
+*    "control" means (i) the power, direct or indirect, to cause the
+*    direction or management of such entity, whether by contract or
+*    otherwise, or (ii) ownership of fifty percent (50%) or more of the
+*    outstanding shares, or (iii) beneficial ownership of such entity.
+*
+*    "You" (or "Your") shall mean an individual or Legal Entity
+*    exercising permissions granted by this License.
+*
+*    "Source" form shall mean the preferred form for making modifications,
+*    including but not limited to software source code, documentation
+*    source, and configuration files.
+*
+*    "Object" form shall mean any form resulting from mechanical
+*    transformation or translation of a Source form, including but
+*    not limited to compiled object code, generated documentation,
+*    and conversions to other media types.
+*
+*    "Work" shall mean the work of authorship, whether in Source or
+*    Object form, made available under the License, as indicated by a
+*    copyright notice that is included in or attached to the work
+*    (an example is provided in the Appendix below).
+*
+*    "Derivative Works" shall mean any work, whether in Source or Object
+*    form, that is based on (or derived from) the Work and for which the
+*    editorial revisions, annotations, elaborations, or other modifications
+*    represent, as a whole, an original work of authorship. For the purposes
+*    of this License, Derivative Works shall not include works that remain
+*    separable from, or merely link (or bind by name) to the interfaces of,
+*    the Work and Derivative Works thereof.
+*
+*    "Contribution" shall mean any work of authorship, including
+*    the original version of the Work and any modifications or additions
+*    to that Work or Derivative Works thereof, that is intentionally
+*    submitted to Licensor for inclusion in the Work by the copyright owner
+*    or by an individual or Legal Entity authorized to submit on behalf of
+*    the copyright owner. For the purposes of this definition, "submitted"
+*    means any form of electronic, verbal, or written communication sent
+*    to the Licensor or its representatives, including but not limited to
+*    communication on electronic mailing lists, source code control systems,
+*    and issue tracking systems that are managed by, or on behalf of, the
+*    Licensor for the purpose of discussing and improving the Work, but
+*    excluding communication that is conspicuously marked or otherwise
+*    designated in writing by the copyright owner as "Not a Contribution."
+*
+*    "Contributor" shall mean Licensor and any individual or Legal Entity
+*    on behalf of whom a Contribution has been received by Licensor and
+*    subsequently incorporated within the Work.
+*
+* 2. Grant of Copyright License. Subject to the terms and conditions of
+*    this License, each Contributor hereby grants to You a perpetual,
+*    worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+*    copyright license to reproduce, prepare Derivative Works of,
+*    publicly display, publicly perform, sublicense, and distribute the
+*    Work and such Derivative Works in Source or Object form.
+*
+* 3. Grant of Patent License. Subject to the terms and conditions of
+*    this License, each Contributor hereby grants to You a perpetual,
+*    worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+*    (except as stated in this section) patent license to make, have made,
+*    use, offer to sell, sell, import, and otherwise transfer the Work,
+*    where such license applies only to those patent claims licensable
+*    by such Contributor that are necessarily infringed by their
+*    Contribution(s) alone or by combination of their Contribution(s)
+*    with the Work to which such Contribution(s) was submitted. If You
+*    institute patent litigation against any entity (including a
+*    cross-claim or counterclaim in a lawsuit) alleging that the Work
+*    or a Contribution incorporated within the Work constitutes direct
+*    or contributory patent infringement, then any patent licenses
+*    granted to You under this License for that Work shall terminate
+*    as of the date such litigation is filed.
+*
+* 4. Redistribution. You may reproduce and distribute copies of the
+*    Work or Derivative Works thereof in any medium, with or without
+*    modifications, and in Source or Object form, provided that You
+*    meet the following conditions:
+*
+*    (a) You must give any other recipients of the Work or
+*        Derivative Works a copy of this License; and
+*
+*    (b) You must cause any modified files to carry prominent notices
+*        stating that You changed the files; and
+*
+*    (c) You must retain, in the Source form of any Derivative Works
+*        that You distribute, all copyright, patent, trademark, and
+*        attribution notices from the Source form of the Work,
+*        excluding those notices that do not pertain to any part of
+*        the Derivative Works; and
+*
+*    (d) If the Work includes a "NOTICE" text file as part of its
+*        distribution, then any Derivative Works that You distribute must
+*        include a readable copy of the attribution notices contained
+*        within such NOTICE file, excluding those notices that do not
+*        pertain to any part of the Derivative Works, in at least one
+*        of the following places: within a NOTICE text file distributed
+*        as part of the Derivative Works; within the Source form or
+*        documentation, if provided along with the Derivative Works; or,
+*        within a display generated by the Derivative Works, if and
+*        wherever such third-party notices normally appear. The contents
+*        of the NOTICE file are for informational purposes only and
+*        do not modify the License. You may add Your own attribution
+*        notices within Derivative Works that You distribute, alongside
+*        or as an addendum to the NOTICE text from the Work, provided
+*        that such additional attribution notices cannot be construed
+*        as modifying the License.
+*
+*    You may add Your own copyright statement to Your modifications and
+*    may provide additional or different license terms and conditions
+*    for use, reproduction, or distribution of Your modifications, or
+*    for any such Derivative Works as a whole, provided Your use,
+*    reproduction, and distribution of the Work otherwise complies with
+*    the conditions stated in this License.
+*
+* 5. Submission of Contributions. Unless You explicitly state otherwise,
+*    any Contribution intentionally submitted for inclusion in the Work
+*    by You to the Licensor shall be under the terms and conditions of
+*    this License, without any additional terms or conditions.
+*    Notwithstanding the above, nothing herein shall supersede or modify
+*    the terms of any separate license agreement you may have executed
+*    with Licensor regarding such Contributions.
+*
+* 6. Trademarks. This License does not grant permission to use the trade
+*    names, trademarks, service marks, or product names of the Licensor,
+*    except as required for reasonable and customary use in describing the
+*    origin of the Work and reproducing the content of the NOTICE file.
+*
+* 7. Disclaimer of Warranty. Unless required by applicable law or
+*    agreed to in writing, Licensor provides the Work (and each
+*    Contributor provides its Contributions) on an "AS IS" BASIS,
+*    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+*    implied, including, without limitation, any warranties or conditions
+*    of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+*    PARTICULAR PURPOSE. You are solely responsible for determining the
+*    appropriateness of using or redistributing the Work and assume any
+*    risks associated with Your exercise of permissions under this License.
+*
+* 8. Limitation of Liability. In no event and under no legal theory,
+*    whether in tort (including negligence), contract, or otherwise,
+*    unless required by applicable law (such as deliberate and grossly
+*    negligent acts) or agreed to in writing, shall any Contributor be
+*    liable to You for damages, including any direct, indirect, special,
+*    incidental, or consequential damages of any character arising as a
+*    result of this License or out of the use or inability to use the
+*    Work (including but not limited to damages for loss of goodwill,
+*    work stoppage, computer failure or malfunction, or any and all
+*    other commercial damages or losses), even if such Contributor
+*    has been advised of the possibility of such damages.
+*
+* 9. Accepting Warranty or Additional Liability. While redistributing
+*    the Work or Derivative Works thereof, You may choose to offer,
+*    and charge a fee for, acceptance of support, warranty, indemnity,
+*    or other liability obligations and/or rights consistent with this
+*    License. However, in accepting such obligations, You may act only
+*    on Your own behalf and on Your sole responsibility, not on behalf
+*    of any other Contributor, and only if You agree to indemnify,
+*    defend, and hold each Contributor harmless for any liability
+*    incurred by, or claims asserted against, such Contributor by reason
+*    of your accepting any such warranty or additional liability.
+*
+* END OF TERMS AND CONDITIONS
+*
+* APPENDIX: How to apply the Apache License to your work.
+*
+*    To apply the Apache License to your work, attach the following
+*    boilerplate notice, with the fields enclosed by brackets "[]"
+*    replaced with your own identifying information. (Don't include
+*    the brackets!)  The text should be enclosed in the appropriate
+*    comment syntax for the file format. We also recommend that a
+*    file or class name and description of purpose be included on the
+*    same "printed page" as the copyright notice for easier
+*    identification within third-party archives.
+*
+* Copyright 2024 SWC contributors.
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*
+* ============================================================================
+* acorn 8.19.0  -  MIT
+* https://github.com/acornjs/acorn
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (C) 2012-2022 by various contributors (see AUTHORS)
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in
+* all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+* THE SOFTWARE.
+*
+* ============================================================================
+* air-datepicker 3.6.0  -  MIT
+* https://air-datepicker.com
+* ============================================================================
+*
+* (no licence file in the package)
+*
+* ============================================================================
+* base64-js 1.5.1  -  MIT
+* https://github.com/beatgammit/base64-js
+* ============================================================================
+*
+* The MIT License (MIT)
+*
+* Copyright (c) 2014 Jameson Little
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in
+* all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+* THE SOFTWARE.
+*
+* ============================================================================
+* brotli 1.3.3  -  MIT
+* https://github.com/devongovett/brotli.js
+* ============================================================================
+*
+* (no licence file in the package)
+*
+* ============================================================================
+* buffer 6.0.3  -  MIT
+* https://github.com/feross/buffer
+* ============================================================================
+*
+* The MIT License (MIT)
+*
+* Copyright (c) Feross Aboukhadijeh, and other contributors.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in
+* all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+* THE SOFTWARE.
+*
+* ============================================================================
+* bwip-js 4.11.4  -  MIT
+* https://github.com/metafloor/bwip-js
+* ============================================================================
+*
+* bwip-js : Barcode Writer in Pure JavaScript
+*
+* Copyright (c) 2011-2026 Mark Warren
+*
+* The MIT License
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in
+* all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+* THE SOFTWARE.
+*
+* ============================================================================
+* clawpdf 0.3.2  -  MIT
+*
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2026 openclaw
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* clone 2.1.2  -  MIT
+*
+* ============================================================================
+*
+* Copyright (c) 2011-2015 Paul Vorbach <paul@vorba.ch>
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy of
+* this software and associated documentation files (the \u201cSoftware\u201d), to deal in
+* the Software without restriction, including without limitation the rights to
+* use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+* the Software, and to permit persons to whom the Software is furnished to do so,
+* subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED \u201cAS IS\u201d, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+* FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+* COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+* IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, OUT OF OR IN CONNECTION WITH THE
+* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*
+* ============================================================================
+* color 5.0.3  -  MIT
+*
+* ============================================================================
+*
+* Copyright (c) 2012 Heather Arthur
+*
+* Permission is hereby granted, free of charge, to any person obtaining
+* a copy of this software and associated documentation files (the
+* "Software"), to deal in the Software without restriction, including
+* without limitation the rights to use, copy, modify, merge, publish,
+* distribute, sublicense, and/or sell copies of the Software, and to
+* permit persons to whom the Software is furnished to do so, subject to
+* the following conditions:
+*
+* The above copyright notice and this permission notice shall be
+* included in all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+* LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+* OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+* WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*
+* ============================================================================
+* color-convert 3.1.3  -  MIT
+*
+* ============================================================================
+*
+* Copyright (c) 2011-2016 Heather Arthur <fayearthur@gmail.com>.
+* Copyright (c) 2016-2021 Josh Junon <josh@junon.me>.
+*
+* Permission is hereby granted, free of charge, to any person obtaining
+* a copy of this software and associated documentation files (the
+* "Software"), to deal in the Software without restriction, including
+* without limitation the rights to use, copy, modify, merge, publish,
+* distribute, sublicense, and/or sell copies of the Software, and to
+* permit persons to whom the Software is furnished to do so, subject to
+* the following conditions:
+*
+* The above copyright notice and this permission notice shall be
+* included in all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+* LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+* OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+* WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*
+* ============================================================================
+* color-name 2.1.1  -  MIT
+* https://github.com/colorjs/color-name
+* ============================================================================
+*
+* The MIT License (MIT)
+* Copyright (c) 2015 Dmitry Ivanov
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+* associated documentation files (the "Software"), to deal in the Software without restriction,
+* including without limitation the rights to use, copy, modify, merge, publish, distribute,
+* sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all copies or substantial
+* portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+* NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+* OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+* CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*
+* ============================================================================
+* color-string 2.1.4  -  MIT
+*
+* ============================================================================
+*
+* Copyright (c) 2011 Heather Arthur <fayearthur@gmail.com>
+*
+* Permission is hereby granted, free of charge, to any person obtaining
+* a copy of this software and associated documentation files (the
+* "Software"), to deal in the Software without restriction, including
+* without limitation the rights to use, copy, modify, merge, publish,
+* distribute, sublicense, and/or sell copies of the Software, and to
+* permit persons to whom the Software is furnished to do so, subject to
+* the following conditions:
+*
+* The above copyright notice and this permission notice shall be
+* included in all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+* LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+* OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+* WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*
+* ============================================================================
+* date-fns 4.4.0  -  MIT
+*
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2021 Sasha Koss and Lesha Koss https://kossnocorp.mit-license.org
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* dfa 1.2.0  -  MIT
+* https://github.com/devongovett/dfa#readme
+* ============================================================================
+*
+* (no licence file in the package)
+*
+* ============================================================================
+* dompurify 3.4.17  -  (MPL-2.0 OR Apache-2.0)
+* https://github.com/cure53/DOMPurify
+* ============================================================================
+*
+*
+*                                  Apache License
+*                            Version 2.0, January 2004
+*                         http://www.apache.org/licenses/
+*
+*    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+*
+*    1. Definitions.
+*
+*       "License" shall mean the terms and conditions for use, reproduction,
+*       and distribution as defined by Sections 1 through 9 of this document.
+*
+*       "Licensor" shall mean the copyright owner or entity authorized by
+*       the copyright owner that is granting the License.
+*
+*       "Legal Entity" shall mean the union of the acting entity and all
+*       other entities that control, are controlled by, or are under common
+*       control with that entity. For the purposes of this definition,
+*       "control" means (i) the power, direct or indirect, to cause the
+*       direction or management of such entity, whether by contract or
+*       otherwise, or (ii) ownership of fifty percent (50%) or more of the
+*       outstanding shares, or (iii) beneficial ownership of such entity.
+*
+*       "You" (or "Your") shall mean an individual or Legal Entity
+*       exercising permissions granted by this License.
+*
+*       "Source" form shall mean the preferred form for making modifications,
+*       including but not limited to software source code, documentation
+*       source, and configuration files.
+*
+*       "Object" form shall mean any form resulting from mechanical
+*       transformation or translation of a Source form, including but
+*       not limited to compiled object code, generated documentation,
+*       and conversions to other media types.
+*
+*       "Work" shall mean the work of authorship, whether in Source or
+*       Object form, made available under the License, as indicated by a
+*       copyright notice that is included in or attached to the work
+*       (an example is provided in the Appendix below).
+*
+*       "Derivative Works" shall mean any work, whether in Source or Object
+*       form, that is based on (or derived from) the Work and for which the
+*       editorial revisions, annotations, elaborations, or other modifications
+*       represent, as a whole, an original work of authorship. For the purposes
+*       of this License, Derivative Works shall not include works that remain
+*       separable from, or merely link (or bind by name) to the interfaces of,
+*       the Work and Derivative Works thereof.
+*
+*       "Contribution" shall mean any work of authorship, including
+*       the original version of the Work and any modifications or additions
+*       to that Work or Derivative Works thereof, that is intentionally
+*       submitted to Licensor for inclusion in the Work by the copyright owner
+*       or by an individual or Legal Entity authorized to submit on behalf of
+*       the copyright owner. For the purposes of this definition, "submitted"
+*       means any form of electronic, verbal, or written communication sent
+*       to the Licensor or its representatives, including but not limited to
+*       communication on electronic mailing lists, source code control systems,
+*       and issue tracking systems that are managed by, or on behalf of, the
+*       Licensor for the purpose of discussing and improving the Work, but
+*       excluding communication that is conspicuously marked or otherwise
+*       designated in writing by the copyright owner as "Not a Contribution."
+*
+*       "Contributor" shall mean Licensor and any individual or Legal Entity
+*       on behalf of whom a Contribution has been received by Licensor and
+*       subsequently incorporated within the Work.
+*
+*    2. Grant of Copyright License. Subject to the terms and conditions of
+*       this License, each Contributor hereby grants to You a perpetual,
+*       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+*       copyright license to reproduce, prepare Derivative Works of,
+*       publicly display, publicly perform, sublicense, and distribute the
+*       Work and such Derivative Works in Source or Object form.
+*
+*    3. Grant of Patent License. Subject to the terms and conditions of
+*       this License, each Contributor hereby grants to You a perpetual,
+*       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+*       (except as stated in this section) patent license to make, have made,
+*       use, offer to sell, sell, import, and otherwise transfer the Work,
+*       where such license applies only to those patent claims licensable
+*       by such Contributor that are necessarily infringed by their
+*       Contribution(s) alone or by combination of their Contribution(s)
+*       with the Work to which such Contribution(s) was submitted. If You
+*       institute patent litigation against any entity (including a
+*       cross-claim or counterclaim in a lawsuit) alleging that the Work
+*       or a Contribution incorporated within the Work constitutes direct
+*       or contributory patent infringement, then any patent licenses
+*       granted to You under this License for that Work shall terminate
+*       as of the date such litigation is filed.
+*
+*    4. Redistribution. You may reproduce and distribute copies of the
+*       Work or Derivative Works thereof in any medium, with or without
+*       modifications, and in Source or Object form, provided that You
+*       meet the following conditions:
+*
+*       (a) You must give any other recipients of the Work or
+*           Derivative Works a copy of this License; and
+*
+*       (b) You must cause any modified files to carry prominent notices
+*           stating that You changed the files; and
+*
+*       (c) You must retain, in the Source form of any Derivative Works
+*           that You distribute, all copyright, patent, trademark, and
+*           attribution notices from the Source form of the Work,
+*           excluding those notices that do not pertain to any part of
+*           the Derivative Works; and
+*
+*       (d) If the Work includes a "NOTICE" text file as part of its
+*           distribution, then any Derivative Works that You distribute must
+*           include a readable copy of the attribution notices contained
+*           within such NOTICE file, excluding those notices that do not
+*           pertain to any part of the Derivative Works, in at least one
+*           of the following places: within a NOTICE text file distributed
+*           as part of the Derivative Works; within the Source form or
+*           documentation, if provided along with the Derivative Works; or,
+*           within a display generated by the Derivative Works, if and
+*           wherever such third-party notices normally appear. The contents
+*           of the NOTICE file are for informational purposes only and
+*           do not modify the License. You may add Your own attribution
+*           notices within Derivative Works that You distribute, alongside
+*           or as an addendum to the NOTICE text from the Work, provided
+*           that such additional attribution notices cannot be construed
+*           as modifying the License.
+*
+*       You may add Your own copyright statement to Your modifications and
+*       may provide additional or different license terms and conditions
+*       for use, reproduction, or distribution of Your modifications, or
+*       for any such Derivative Works as a whole, provided Your use,
+*       reproduction, and distribution of the Work otherwise complies with
+*       the conditions stated in this License.
+*
+*    5. Submission of Contributions. Unless You explicitly state otherwise,
+*       any Contribution intentionally submitted for inclusion in the Work
+*       by You to the Licensor shall be under the terms and conditions of
+*       this License, without any additional terms or conditions.
+*       Notwithstanding the above, nothing herein shall supersede or modify
+*       the terms of any separate license agreement you may have executed
+*       with Licensor regarding such Contributions.
+*
+*    6. Trademarks. This License does not grant permission to use the trade
+*       names, trademarks, service marks, or product names of the Licensor,
+*       except as required for reasonable and customary use in describing the
+*       origin of the Work and reproducing the content of the NOTICE file.
+*
+*    7. Disclaimer of Warranty. Unless required by applicable law or
+*       agreed to in writing, Licensor provides the Work (and each
+*       Contributor provides its Contributions) on an "AS IS" BASIS,
+*       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+*       implied, including, without limitation, any warranties or conditions
+*       of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+*       PARTICULAR PURPOSE. You are solely responsible for determining the
+*       appropriateness of using or redistributing the Work and assume any
+*       risks associated with Your exercise of permissions under this License.
+*
+*    8. Limitation of Liability. In no event and under no legal theory,
+*       whether in tort (including negligence), contract, or otherwise,
+*       unless required by applicable law (such as deliberate and grossly
+*       negligent acts) or agreed to in writing, shall any Contributor be
+*       liable to You for damages, including any direct, indirect, special,
+*       incidental, or consequential damages of any character arising as a
+*       result of this License or out of the use or inability to use the
+*       Work (including but not limited to damages for loss of goodwill,
+*       work stoppage, computer failure or malfunction, or any and all
+*       other commercial damages or losses), even if such Contributor
+*       has been advised of the possibility of such damages.
+*
+*    9. Accepting Warranty or Additional Liability. While redistributing
+*       the Work or Derivative Works thereof, You may choose to offer,
+*       and charge a fee for, acceptance of support, warranty, indemnity,
+*       or other liability obligations and/or rights consistent with this
+*       License. However, in accepting such obligations, You may act only
+*       on Your own behalf and on Your sole responsibility, not on behalf
+*       of any other Contributor, and only if You agree to indemnify,
+*       defend, and hold each Contributor harmless for any liability
+*       incurred by, or claims asserted against, such Contributor by reason
+*       of your accepting any such warranty or additional liability.
+*
+*    END OF TERMS AND CONDITIONS
+*
+*    APPENDIX: How to apply the Apache License to your work.
+*
+*       To apply the Apache License to your work, attach the following
+*       boilerplate notice, with the fields enclosed by brackets "[]"
+*       replaced with your own identifying information. (Don't include
+*       the brackets!)  The text should be enclosed in the appropriate
+*       comment syntax for the file format. We also recommend that a
+*       file or class name and description of purpose be included on the
+*       same "printed page" as the copyright notice for easier
+*       identification within third-party archives.
+*
+*    Copyright [yyyy] [name of copyright owner]
+*
+*    Licensed under the Apache License, Version 2.0 (the "License");
+*    you may not use this file except in compliance with the License.
+*    You may obtain a copy of the License at
+*
+*        http://www.apache.org/licenses/LICENSE-2.0
+*
+*    Unless required by applicable law or agreed to in writing, software
+*    distributed under the License is distributed on an "AS IS" BASIS,
+*    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+*    See the License for the specific language governing permissions and
+*    limitations under the License.
+*
+* ============================================================================
+* fast-deep-equal 3.1.3  -  MIT
+* https://github.com/epoberezkin/fast-deep-equal#readme
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2017 Evgeny Poberezkin
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* fontkit 2.0.4  -  MIT
+*
+* ============================================================================
+*
+* (no licence file in the package)
+*
+* ============================================================================
+* html-entities 2.6.0  -  MIT
+*
+* ============================================================================
+*
+* Copyright (c) 2021 Dulin Marat
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in
+* all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+* THE SOFTWARE.
+*
+* ============================================================================
+* ieee754 1.2.1  -  BSD-3-Clause
+*
+* ============================================================================
+*
+* Copyright 2008 Fair Oaks Labs, Inc.
+*
+* Redistribution and use in source and binary forms, with or without modification, are permitted
+* provided that the following conditions are met:
+*
+* 1. Redistributions of source code must retain the above copyright notice, this list of conditions
+* and the following disclaimer.
+*
+* 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions
+* and the following disclaimer in the documentation and/or other materials provided with the
+* distribution.
+*
+* 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse
+* or promote products derived from this software without specific prior written permission.
+*
+* THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
+* IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+* FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+* CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+* DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+* DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
+* IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF
+* THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*
+* ============================================================================
+* jpeg-js 0.4.4  -  BSD-3-Clause
+*
+* ============================================================================
+*
+* Copyright (c) 2014, Eugene Ware
+* All rights reserved.
+*
+* Redistribution and use in source and binary forms, with or without
+* modification, are permitted provided that the following conditions are met:
+*
+* 1. Redistributions of source code must retain the above copyright
+*    notice, this list of conditions and the following disclaimer.
+* 2. Redistributions in binary form must reproduce the above copyright
+*    notice, this list of conditions and the following disclaimer in the
+*    documentation and/or other materials provided with the distribution.
+* 3. Neither the name of Eugene Ware nor the names of its contributors
+*    may be used to endorse or promote products derived from this software
+*    without specific prior written permission.
+*
+* THIS SOFTWARE IS PROVIDED BY EUGENE WARE ''AS IS'' AND ANY
+* EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+* WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+* DISCLAIMED. IN NO EVENT SHALL EUGENE WARE BE LIABLE FOR ANY
+* DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+* (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+* LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+* ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+* (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+* SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*
+* ============================================================================
+* lucide 1.84.0  -  ISC
+* https://lucide.dev
+* ============================================================================
+*
+* ISC License
+*
+* Copyright (c) 2026 Lucide Icons and Contributors
+*
+* Permission to use, copy, modify, and/or distribute this software for any
+* purpose with or without fee is hereby granted, provided that the above
+* copyright notice and this permission notice appear in all copies.
+*
+* THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+* WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+* MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+* ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+* WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+* ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+* OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*
+* ---
+*
+* The following Lucide icons are derived from the Feather project:
+*
+* airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left,
+* arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right,
+* arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check,
+* chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right,
+* chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left,
+* corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up,
+* corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign,
+* download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout,
+* life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2,
+* minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music,
+* navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power,
+* radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2,
+* tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square,
+* x, zoom-in, zoom-out
+*
+* The MIT License (MIT) (for the icons listed above)
+*
+* Copyright (c) 2013-present Cole Bemis
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* node-html-better-parser 1.5.9  -  MIT
+* https://github.com/Sharcoux/node-html-parser
+* ============================================================================
+*
+* Copyright 2019 Tao Qiufeng
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+* associated documentation files (the "Software"), to deal in the Software without restriction,
+* including without limitation the rights to use, copy, modify, merge, publish, distribute,
+* sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all copies or substantial
+* portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+* NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+* OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+* CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*
+* ============================================================================
+* pako 1.0.11  -  (MIT AND Zlib)
+* https://github.com/nodeca/pako
+* ============================================================================
+*
+* (The MIT License)
+*
+* Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in
+* all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+* THE SOFTWARE.
+*
+* ============================================================================
+* pako 3.0.3  -  (MIT AND Zlib)
+*
+* ============================================================================
+*
+* (The MIT License)
+*
+* Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in
+* all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+* THE SOFTWARE.
+*
+* ============================================================================
+* restructure 3.0.2  -  MIT
+* https://github.com/devongovett/restructure
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2015-present Devon Govett
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* signature_pad 5.1.8  -  MIT
+* https://github.com/szimek/signature_pad
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2018 Szymon Nowak
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* tiny-inflate 1.0.3  -  MIT
+* https://github.com/devongovett/tiny-inflate
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2015-present Devon Govett
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ============================================================================
+* unicode-properties 1.4.1  -  MIT
+* https://github.com/devongovett/unicode-properties
+* ============================================================================
+*
+* Copyright 2018
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+* associated documentation files (the "Software"), to deal in the Software without restriction,
+* including without limitation the rights to use, copy, modify, merge, publish, distribute,
+* sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all copies or substantial
+* portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+* NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+* OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+* CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*
+* ============================================================================
+* unicode-trie 2.0.0  -  MIT
+* https://github.com/devongovett/unicode-trie
+* ============================================================================
+*
+* Copyright 2018
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+* associated documentation files (the "Software"), to deal in the Software without restriction,
+* including without limitation the rights to use, copy, modify, merge, publish, distribute,
+* sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all copies or substantial
+* portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+* NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+* OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+* CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*
+* ============================================================================
+* zod 4.6.7  -  MIT
+* https://zod.dev
+* ============================================================================
+*
+* MIT License
+*
+* Copyright (c) 2025 Colin McDonnell
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* ----------------------------------------------------------------------------
+* The notices the sources bundled into lib/pdfme.js carry
+* ----------------------------------------------------------------------------
+*
+* Bundled license information:
+*
+* ieee754/index.js:
+*   /*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> */
+*
+* buffer/index.js:
+*   /*!
+*    * The buffer module from node.js, for the browser.
+*    *
+*    * @author   Feross Aboukhadijeh <https://feross.org>
+*    * @license  MIT
+*    */
+*
+* signature_pad/dist/signature_pad.js:
+*   /*!
+*    * Signature Pad v5.1.8 | https://github.com/szimek/signature_pad
+*    * (c) 2026 Szymon Nowak | Released under the MIT license
+*    */
+*
+* @pdfme/ui/dist/index.js:
+*   /**
+*   * @license React
+*   * react.production.js
+*   *
+*   * Copyright (c) Meta Platforms, Inc. and affiliates.
+*   *
+*   * This source code is licensed under the MIT license found in the
+*   * LICENSE file in the root directory of this source tree.
+*   */
+*
+* @pdfme/ui/dist/index.js:
+*   /**
+*   * @license React
+*   * scheduler.production.js
+*   *
+*   * Copyright (c) Meta Platforms, Inc. and affiliates.
+*   *
+*   * This source code is licensed under the MIT license found in the
+*   * LICENSE file in the root directory of this source tree.
+*   */
+*   /**
+*   * @license React
+*   * react-dom.production.js
+*   *
+*   * Copyright (c) Meta Platforms, Inc. and affiliates.
+*   *
+*   * This source code is licensed under the MIT license found in the
+*   * LICENSE file in the root directory of this source tree.
+*   */
+*   /**
+*   * @license React
+*   * react-dom-client.production.js
+*   *
+*   * Copyright (c) Meta Platforms, Inc. and affiliates.
+*   *
+*   * This source code is licensed under the MIT license found in the
+*   * LICENSE file in the root directory of this source tree.
+*   */
+*   /*!
+*   * hotkeys-js v4.0.8
+*   * A simple micro-library for defining and dispatching keyboard shortcuts. It has no dependencies.
+*   *
+*   * @author kenny wong <wowohoo@qq.com>
+*   * @license MIT
+*   * @homepage https://jaywcjlove.github.io/hotkeys-js
+*   */
+*
+* @pdfme/ui/dist/index.js:
+*   /**
+*   * @license lucide v1.59.0 - ISC
+*   *
+*   * This source code is licensed under the ISC license.
+*   * See the LICENSE file in the root directory of this source tree.
+*   */
+*
+* @pdfme/ui/dist/index.js:
+*   /**
+*   * @license React
+*   * react-is.production.js
+*   *
+*   * Copyright (c) Meta Platforms, Inc. and affiliates.
+*   *
+*   * This source code is licensed under the MIT license found in the
+*   * LICENSE file in the root directory of this source tree.
+*   */
+*   /**
+*   * @license lucide-react v1.59.0 - ISC
+*   *
+*   * This source code is licensed under the ISC license.
+*   * See the LICENSE file in the root directory of this source tree.
+*   */
+*   /**
+*   * @license React
+*   * react-jsx-runtime.production.js
+*   *
+*   * Copyright (c) Meta Platforms, Inc. and affiliates.
+*   *
+*   * This source code is licensed under the MIT license found in the
+*   * LICENSE file in the root directory of this source tree.
+*   */
+*   /*! @license DOMPurify 3.4.17 | (c) Cure53 and other contributors | Released under the Apache
+*   license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE */
+*   /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT):
+*   https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
+*   /*!
+*   Copyright (c) 2018 Jed Watson.
+*   Licensed under the MIT License (MIT), see
+*   http://jedwatson.github.io/classnames
+*   */
+*   /**
+*   * @license React
+*   * use-sync-external-store-shim.production.js
+*   *
+*   * Copyright (c) Meta Platforms, Inc. and affiliates.
+*   *
+*   * This source code is licensed under the MIT license found in the
+*   * LICENSE file in the root directory of this source tree.
+*   */
+*   /**
+*   * @license React
+*   * use-sync-external-store-shim/with-selector.production.js
+*   *
+*   * Copyright (c) Meta Platforms, Inc. and affiliates.
+*   *
+*   * This source code is licensed under the MIT license found in the
+*   * LICENSE file in the root directory of this source tree.
+*   */
+*   /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT):
+*   https://github.com/facebook/regenerator/blob/main/LICENSE */
+*   /*
+*   object-assign
+*   (c) Sindre Sorhus
+*   @license MIT
+*   */
+*
+* @pdfme/ui/dist/index.js:
+*   /*! *****************************************************************************
+*   Copyright (c) Microsoft Corporation.
+*
+*   Permission to use, copy, modify, and/or distribute this software for any
+*   purpose with or without fee is hereby granted.
+*
+*   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+*   REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+*   AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+*   INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+*   LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+*   OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+*   PERFORMANCE OF THIS SOFTWARE.
+*   ***************************************************************************** */
+*   /*! *****************************************************************************
+*   Copyright (c) Microsoft Corporation. All rights reserved.
+*   Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+*   this file except in compliance with the License. You may obtain a copy of the
+*   License at http://www.apache.org/licenses/LICENSE-2.0
+*
+*   THIS CODE IS PROVIDED ON AN *AS IS* BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+*   KIND, EITHER EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION ANY IMPLIED
+*   WARRANTIES OR CONDITIONS OF TITLE, FITNESS FOR A PARTICULAR PURPOSE,
+*   MERCHANTABLITY OR NON-INFRINGEMENT.
+*
+*   See the Apache Version 2.0 License for specific language governing permissions
+*   and limitations under the License.
+*   ***************************************************************************** */
+*   /*!
+*   * Programatically add the following
+*   */
+*
+* lucide/dist/esm/icons/arrow-down-to-line.mjs:
+* lucide/dist/esm/icons/arrow-up-to-line.mjs:
+* lucide/dist/esm/icons/barcode.mjs:
+* lucide/dist/esm/icons/calendar-clock.mjs:
+* lucide/dist/esm/icons/calendar.mjs:
+* lucide/dist/esm/icons/chevron-down.mjs:
+* lucide/dist/esm/icons/circle-dot.mjs:
+* lucide/dist/esm/icons/circle.mjs:
+* lucide/dist/esm/icons/clock.mjs:
+* lucide/dist/esm/icons/image.mjs:
+* lucide/dist/esm/icons/list.mjs:
+* lucide/dist/esm/icons/minus.mjs:
+* lucide/dist/esm/icons/qr-code.mjs:
+* lucide/dist/esm/icons/route.mjs:
+* lucide/dist/esm/icons/square-check.mjs:
+* lucide/dist/esm/icons/square.mjs:
+* lucide/dist/esm/icons/strikethrough.mjs:
+* lucide/dist/esm/icons/table.mjs:
+* lucide/dist/esm/icons/text-align-center.mjs:
+* lucide/dist/esm/icons/text-align-end.mjs:
+* lucide/dist/esm/icons/text-align-justify.mjs:
+* lucide/dist/esm/icons/text-cursor-input.mjs:
+* lucide/dist/esm/icons/text-align-start.mjs:
+* lucide/dist/esm/icons/type.mjs:
+* lucide/dist/esm/icons/underline.mjs:
+* lucide/dist/esm/lucide.mjs:
+*   /**
+*    * @license lucide v1.84.0 - ISC
+*    *
+*    * This source code is licensed under the ISC license.
+*    * See the LICENSE file in the root directory of this source tree.
+*    */
+*
+* dompurify/dist/purify.es.mjs:
+*   /*! @license DOMPurify 3.4.17 | (c) Cure53 and other contributors | Released under the Apache
+*   license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE */
+*   /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT):
+*   https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
+*
 * Generated by tools/app2abap.mjs. Change the sources and run
 * 'npm run build' to regenerate; CI fails any manual edit here.
 * =====================================================================
@@ -49,7 +1514,49 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `var z2ui5CciPdfme=(()=>{var n3t=Object.create;var vG=Object.defineProperty;var a3t=Object.getOwnPropertyDescriptor;var i3t=Object.getOwnPropertyNames;var o3t=Object.getPrototypeOf,s3t=Object.prototype` &&
+    result = `/*! @pdfme/ui 6.2.8 - MIT` && |\n| &&
+             ` * Copyright (c) 2018 Andrew Dillon` && |\n| &&
+             ` * Copyright (c) 2017 Photopea` && |\n| &&
+             ` * Copyright (c) 2019 Andrew Dillon` && |\n| &&
+             ` * copyright notice that is included in or attached to the work` && |\n| &&
+             ` * copyright license to reproduce, prepare Derivative Works of,` && |\n| &&
+             ` * (c) You must retain, in the Source form of any Derivative Works` && |\n| &&
+             ` * Copyright 2024 SWC contributors.` && |\n| &&
+             ` * Copyright (C) 2012-2022 by various contributors (see AUTHORS)` && |\n| &&
+             ` * Copyright (c) 2014 Jameson Little` && |\n| &&
+             ` * Copyright (c) Feross Aboukhadijeh, and other contributors.` && |\n| &&
+             ` * Copyright (c) 2011-2026 Mark Warren` && |\n| &&
+             ` * Copyright (c) 2026 openclaw` && |\n| &&
+             ` * Copyright (c) 2011-2015 Paul Vorbach <paul@vorba.ch>` && |\n| &&
+             ` * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER` && |\n| &&
+             ` * Copyright (c) 2012 Heather Arthur` && |\n| &&
+             ` * Copyright (c) 2011-2016 Heather Arthur <fayearthur@gmail.com>.` && |\n| &&
+             ` * Copyright (c) 2016-2021 Josh Junon <josh@junon.me>.` && |\n| &&
+             ` * Copyright (c) 2015 Dmitry Ivanov` && |\n| &&
+             ` * Copyright (c) 2011 Heather Arthur <fayearthur@gmail.com>` && |\n| &&
+             ` * Copyright (c) 2021 Sasha Koss and Lesha Koss https://kossnocorp.mit-license.org` && |\n| &&
+             ` * Copyright [yyyy] [name of copyright owner]` && |\n| &&
+             ` * Copyright (c) 2017 Evgeny Poberezkin` && |\n| &&
+             ` * Copyright (c) 2021 Dulin Marat` && |\n| &&
+             ` * Copyright 2008 Fair Oaks Labs, Inc.` && |\n| &&
+             ` * Copyright (c) 2014, Eugene Ware` && |\n| &&
+             ` * Copyright (c) 2026 Lucide Icons and Contributors` && |\n| &&
+             ` * copyright notice and this permission notice appear in all copies.` && |\n| &&
+             ` * Copyright (c) 2013-present Cole Bemis` && |\n| &&
+             ` * Copyright 2019 Tao Qiufeng` && |\n| &&
+             ` * Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn` && |\n| &&
+             ` * Copyright (c) 2015-present Devon Govett` && |\n| &&
+             ` * Copyright (c) 2018 Szymon Nowak` && |\n| &&
+             ` * Copyright 2018` && |\n| &&
+             ` * Copyright (c) 2025 Colin McDonnell` && |\n| &&
+             ` * Copyright (c) 2018 Jed Watson.` && |\n| &&
+             ` * (c) Sindre Sorhus` && |\n| &&
+             ` * Copyright (c) Microsoft Corporation.` && |\n| &&
+             ` * Copyright (c) Microsoft Corporation. All rights reserved.` && |\n| &&
+             ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n|.
+    result = result &&
+             ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
+             `var z2ui5CciPdfme=(()=>{var n3t=Object.create;var vG=Object.defineProperty;var a3t=Object.getOwnPropertyDescriptor;var i3t=Object.getOwnPropertyNames;var o3t=Object.getPrototypeOf,s3t=Object.prototype` &&
              `.hasOwnProperty;var bG=(e=>typeof require<"u"?require:typeof Proxy<"u"?new Proxy(e,{get:(t,r)=>(typeof require<"u"?require:t)[r]}):e)(function(e){if(typeof require<"u")return require.apply(this,argume` &&
              `nts);throw Error('Dynamic require of "'+e+'" is not supported')});var yp=(e,t,r)=>()=>{if(r)throw r[0];try{return e&&(t=e(e=0)),t}catch(a){throw r=[a],a}};var Qa=(e,t)=>()=>{try{return t||e((t={export` &&
              `s:{}}).exports,t),t.exports}catch(r){throw t=0,r}},xp=(e,t)=>{for(var r in t)vG(e,r,{get:t[r],enumerable:!0})},D6e=(e,t,r,a)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of i3t(t))!s3t.c` &&
@@ -125,11 +1632,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `i<r;){let o=e[i],l=null,u=o>239?4:o>223?3:o>191?2:1;if(i+u<=r){let d,f,h,A;switch(u){case 1:o<128&&(l=o);break;case 2:d=e[i+1],(d&192)===128&&(A=(o&31)<<6|d&63,A>127&&(l=A));break;case 3:d=e[i+1],f=e[` &&
              `i+2],(d&192)===128&&(f&192)===128&&(A=(o&15)<<12|(d&63)<<6|f&63,A>2047&&(A<55296||A>57343)&&(l=A));break;case 4:d=e[i+1],f=e[i+2],h=e[i+3],(d&192)===128&&(f&192)===128&&(h&192)===128&&(A=(o&15)<<18|(d` &&
              `&63)<<12|(f&63)<<6|h&63,A>65535&&A<1114112&&(l=A))}}l===null?(l=65533,u=1):l>65535&&(l-=65536,a.push(l>>>10&1023|55296),l=56320|l&1023),a.push(l),i+=u}return D3t(a)}var T6e=4096;function D3t(e){let t=` &&
-             `e.length;if(t<=T6e)return String.fromCharCode.apply(String,e);let r="",a=0;for(;a<t;)r+=String.fromCharCode.apply(String,e.slice(a,a+=T6e));return r}function P3t(e,t,r){let a="";r=Math.min(e.length,r)` &&
+             `e.length;if(t<=T6e)return String.fromCharCode.apply(String,e);let r="",a=0;for(;a<t;)r+=String.fromCharCode.apply(String,e.slice(a,a+=T6e));return r}function P3t(e,t,r){let a="";r=Math.min(e.length,r)`.
+    result = result &&
              `;for(let i=t;i<r;++i)a+=String.fromCharCode(e[i]&127);return a}function _3t(e,t,r){let a="";r=Math.min(e.length,r);for(let i=t;i<r;++i)a+=String.fromCharCode(e[i]);return a}function k3t(e,t,r){let a=e` &&
              `.length;(!t||t<0)&&(t=0),(!r||r<0||r>a)&&(r=a);let i="";for(let o=t;o<r;++o)i+=j3t[e[o]];return i}function M3t(e,t,r){let a=e.slice(t,r),i="";for(let o=0;o<a.length-1;o+=2)i+=String.fromCharCode(a[o]+` &&
-             `a[o+1]*256);return i}on.prototype.slice=function(t,r){let a=this.length;t=~~t,r=r===void 0?a:~~r,t<0?(t+=a,t<0&&(t=0)):t>a&&(t=a),r<0?(r+=a,r<0&&(r=0)):r>a&&(r=a),r<t&&(r=t);let i=this.subarray(t,r);r`.
-    result = result &&
+             `a[o+1]*256);return i}on.prototype.slice=function(t,r){let a=this.length;t=~~t,r=r===void 0?a:~~r,t<0?(t+=a,t<0&&(t=0)):t>a&&(t=a),r<0?(r+=a,r<0&&(r=0)):r>a&&(r=a),r<t&&(r=t);let i=this.subarray(t,r);r` &&
              `eturn Object.setPrototypeOf(i,on.prototype),i};function g0(e,t,r){if(e%1!==0||e<0)throw new RangeError("offset is not uint");if(e+t>r)throw new RangeError("Trying to access beyond buffer length")}on.p` &&
              `rototype.readUintLE=on.prototype.readUIntLE=function(t,r,a){t=t>>>0,r=r>>>0,a||g0(t,r,this.length);let i=this[t],o=1,l=0;for(;++l<r&&(o*=256);)i+=this[t+l]*o;return i};on.prototype.readUintBE=on.proto` &&
              `type.readUIntBE=function(t,r,a){t=t>>>0,r=r>>>0,a||g0(t,r,this.length);let i=this[t+--r],o=1;for(;r>0&&(o*=256);)i+=this[t+--r]*o;return i};on.prototype.readUint8=on.prototype.readUInt8=function(t,r){` &&
@@ -205,11 +1712,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DU=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],WCt=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,7],iFe=[16,17,18,0,8,7,9,6,10,5,11,4,12,` &&
              `3,13,2,14,1,15],UCt=512,_3=new Array((SR+2)*2);JF(_3);var ER=new Array(ZF*2);JF(ER);var BR=new Array(UCt);JF(BR);var FR=new Array(QCt-zCt+1);JF(FR);var Ule=new Array(Qle);JF(Ule);var PU=new Array(ZF);` &&
              `JF(PU);function Ole(e,t,r,a,i){this.static_tree=e,this.extra_bits=t,this.extra_base=r,this.elems=a,this.max_length=i,this.has_stree=e&&e.length}var oFe,sFe,lFe;function Lle(e,t){this.dyn_tree=e,this.m` &&
-             `ax_code=0,this.stat_desc=t}function cFe(e){return e<256?BR[e]:BR[256+(e>>>7)]}function IR(e,t){e.pending_buf[e.pending++]=t&255,e.pending_buf[e.pending++]=t>>>8&255}function Dp(e,t,r){e.bi_valid>Tle-r` &&
+             `ax_code=0,this.stat_desc=t}function cFe(e){return e<256?BR[e]:BR[256+(e>>>7)]}function IR(e,t){e.pending_buf[e.pending++]=t&255,e.pending_buf[e.pending++]=t>>>8&255}function Dp(e,t,r){e.bi_valid>Tle-r`.
+    result = result &&
              `?(e.bi_buf|=t<<e.bi_valid&65535,IR(e,e.bi_buf),e.bi_buf=t>>Tle-e.bi_valid,e.bi_valid+=r-Tle):(e.bi_buf|=t<<e.bi_valid&65535,e.bi_valid+=r)}function Db(e,t,r){Dp(e,r[t*2],r[t*2+1])}function uFe(e,t){va` &&
              `r r=0;do{r|=e&1,e>>>=1,r<<=1}while(--t>0);return r>>>1}function HCt(e){e.bi_valid===16?(IR(e,e.bi_buf),e.bi_buf=0,e.bi_valid=0):e.bi_valid>=8&&(e.pending_buf[e.pending++]=e.bi_buf&255,e.bi_buf>>=8,e.b` &&
-             `i_valid-=8)}function VCt(e,t){var r=t.dyn_tree,a=t.max_code,i=t.stat_desc.static_tree,o=t.stat_desc.has_stree,l=t.stat_desc.extra_bits,u=t.stat_desc.extra_base,d=t.stat_desc.max_length,f,h,A,p,m,v,y=0`.
-    result = result &&
+             `i_valid-=8)}function VCt(e,t){var r=t.dyn_tree,a=t.max_code,i=t.stat_desc.static_tree,o=t.stat_desc.has_stree,l=t.stat_desc.extra_bits,u=t.stat_desc.extra_base,d=t.stat_desc.max_length,f,h,A,p,m,v,y=0` &&
              `;for(p=0;p<=QE;p++)e.bl_count[p]=0;for(r[e.heap[e.heap_max]*2+1]=0,f=e.heap_max+1;f<tFe;f++)h=e.heap[f],p=r[r[h*2+1]*2+1]+1,p>d&&(p=d,y++),r[h*2+1]=p,!(h>a)&&(e.bl_count[p]++,m=0,h>=u&&(m=l[h-u]),v=r[` &&
              `h*2],e.opt_len+=v*(p+m),o&&(e.static_len+=v*(i[h*2+1]+m)));if(y!==0){do{for(p=d-1;e.bl_count[p]===0;)p--;e.bl_count[p]--,e.bl_count[p+1]+=2,e.bl_count[d]--,y-=2}while(y>0);for(p=d;p!==0;p--)for(h=e.bl` &&
              `_count[p];h!==0;)A=e.heap[--f],!(A>a)&&(r[A*2+1]!==p&&(e.opt_len+=(p-r[A*2+1])*r[A*2],r[A*2+1]=p),h--)}}function dFe(e,t,r){var a=new Array(QE+1),i=0,o,l;for(o=1;o<=QE;o++)a[o]=i=i+r[o-1]<<1;for(l=0;l` &&
@@ -285,11 +1792,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ee=new yA.Buf16(CEt*2),this.dyn_dtree=new yA.Buf16((2*yEt+1)*2),this.bl_tree=new yA.Buf16((2*xEt+1)*2),cx(this.dyn_ltree),cx(this.dyn_dtree),cx(this.bl_tree),this.l_desc=null,this.d_desc=null,this.bl_` &&
              `desc=null,this.bl_count=new yA.Buf16(EEt+1),this.heap=new yA.Buf16(2*qle+1),cx(this.heap),this.heap_len=0,this.heap_max=0,this.depth=new yA.Buf16(2*qle+1),cx(this.depth),this.l_buf=0,this.lit_bufsize=` &&
              `0,this.last_lit=0,this.d_buf=0,this.opt_len=0,this.static_len=0,this.matches=0,this.insert=0,this.bi_buf=0,this.bi_valid=0}function EFe(e){var t;return!e||!e.state?dx(e,Tg):(e.total_in=e.total_out=0,e` &&
-             `.data_type=pEt,t=e.state,t.pending=0,t.pending_out=0,t.wrap<0&&(t.wrap=-t.wrap),t.status=t.wrap?LU:GE,e.adler=t.wrap===2?0:1,t.last_flush=HE,Rg._tr_init(t),_b)}function SFe(e){var t=EFe(e);return t===` &&
+             `.data_type=pEt,t=e.state,t.pending=0,t.pending_out=0,t.wrap<0&&(t.wrap=-t.wrap),t.status=t.wrap?LU:GE,e.adler=t.wrap===2?0:1,t.last_flush=HE,Rg._tr_init(t),_b)}function SFe(e){var t=EFe(e);return t===`.
+    result = result &&
              `_b&&_Et(e.state),t}function MEt(e,t){return!e||!e.state||e.state.wrap!==2?Tg:(e.state.gzhead=t,_b)}function BFe(e,t,r,a,i,o){if(!e)return Tg;var l=1;if(t===uEt&&(t=6),a<0?(l=0,a=-a):a>15&&(l=2,a-=16),` &&
              `i<1||i>mEt||r!==OU||a<8||a>15||t<0||t>9||o<0||o>hEt)return dx(e,Tg);a===8&&(a=9);var u=new kEt;return e.state=u,u.strm=e,u.wrap=l,u.gzhead=null,u.w_bits=a,u.w_size=1<<u.w_bits,u.w_mask=u.w_size-1,u.ha` &&
-             `sh_bits=i+7,u.hash_size=1<<u.hash_bits,u.hash_mask=u.hash_size-1,u.hash_shift=~~((u.hash_bits+Ts-1)/Ts),u.window=new yA.Buf8(u.w_size*2),u.head=new yA.Buf16(u.hash_size),u.prev=new yA.Buf16(u.w_size),`.
-    result = result &&
+             `sh_bits=i+7,u.hash_size=1<<u.hash_bits,u.hash_mask=u.hash_size-1,u.hash_shift=~~((u.hash_bits+Ts-1)/Ts),u.window=new yA.Buf8(u.w_size*2),u.head=new yA.Buf16(u.hash_size),u.prev=new yA.Buf16(u.w_size),` &&
              `u.lit_bufsize=1<<i+6,u.pending_buf_size=u.lit_bufsize*4,u.pending_buf=new yA.Buf8(u.pending_buf_size),u.d_buf=1*u.lit_bufsize,u.l_buf=3*u.lit_bufsize,u.level=t,u.strategy=o,u.method=r,SFe(e)}function ` &&
              `REt(e,t){return BFe(e,t,OU,gEt,vEt,AEt)}function TEt(e,t){var r,a,i,o;if(!e||!e.state||t>bFe||t<0)return e?dx(e,Tg):Tg;if(a=e.state,!e.output||!e.input&&e.avail_in!==0||a.status===_R&&t!==fx)return dx` &&
              `(e,e.avail_out===0?Yle:Tg);if(a.strm=e,r=a.last_flush,a.last_flush=t,a.status===LU)if(a.wrap===2)e.adler=0,kl(a,31),kl(a,139),kl(a,8),a.gzhead?(kl(a,(a.gzhead.text?1:0)+(a.gzhead.hcrc?2:0)+(a.gzhead.e` &&
@@ -365,11 +1872,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ate,t<0?(r=0,t=-t):(r=(t>>4)+1,t<48&&(t&=15)),t&&(t<8||t>15))?Og:(a.window!==null&&a.wbits!==t&&(a.window=null),a.wrap=r,a.wbits=t,y9e(e))}function C9e(e,t){var r,a;return e?(a=new l6t,e.state=a,a.win` &&
              `dow=null,r=x9e(e,t),r!==YE&&(e.state=null),r):Og}function c6t(e){return C9e(e,s6t)}var p9e=!0,sce,lce;function u6t(e){if(p9e){var t;for(sce=new Dm.Buf32(512),lce=new Dm.Buf32(32),t=0;t<144;)e.lens[t++` &&
              `]=8;for(;t<256;)e.lens[t++]=9;for(;t<280;)e.lens[t++]=7;for(;t<288;)e.lens[t++]=8;for(LR(m9e,e.lens,0,288,sce,0,e.work,{bits:9}),t=0;t<32;)e.lens[t++]=5;LR(g9e,e.lens,0,32,lce,0,e.work,{bits:5}),p9e=!` &&
-             `1}e.lencode=sce,e.lenbits=9,e.distcode=lce,e.distbits=5}function E9e(e,t,r,a){var i,o=e.state;return o.window===null&&(o.wsize=1<<o.wbits,o.wnext=0,o.whave=0,o.window=new Dm.Buf8(o.wsize)),a>=o.wsize?` &&
+             `1}e.lencode=sce,e.lenbits=9,e.distcode=lce,e.distbits=5}function E9e(e,t,r,a){var i,o=e.state;return o.window===null&&(o.wsize=1<<o.wbits,o.wnext=0,o.whave=0,o.window=new Dm.Buf8(o.wsize)),a>=o.wsize?`.
+    result = result &&
              `(Dm.arraySet(o.window,t,r-o.wsize,o.wsize,0),o.wnext=0,o.whave=o.wsize):(i=o.wsize-o.wnext,i>a&&(i=a),Dm.arraySet(o.window,t,r-a,i,o.wnext),a-=i,a?(Dm.arraySet(o.window,t,r-a,a,0),o.wnext=a,o.whave=o.` &&
              `wsize):(o.wnext+=i,o.wnext===o.wsize&&(o.wnext=0),o.whave<o.wsize&&(o.whave+=i))),0}function d6t(e,t){var r,a,i,o,l,u,d,f,h,A,p,m,v,y,x=0,C,I,E,F,S,D,_,k,R=new Dm.Buf8(4),N,L,O=[16,17,18,0,8,7,9,6,10,` &&
-             `5,11,4,12,3,13,2,14,1,15];if(!e||!e.state||!e.output||!e.input&&e.avail_in!==0)return Og;r=e.state,r.mode===M3&&(r.mode=ace),l=e.next_out,i=e.output,d=e.avail_out,o=e.next_in,a=e.input,u=e.avail_in,f=`.
-    result = result &&
+             `5,11,4,12,3,13,2,14,1,15];if(!e||!e.state||!e.output||!e.input&&e.avail_in!==0)return Og;r=e.state,r.mode===M3&&(r.mode=ace),l=e.next_out,i=e.output,d=e.avail_out,o=e.next_in,a=e.input,u=e.avail_in,f=` &&
              `r.hold,h=r.bits,A=u,p=d,k=YE;e:for(;;)switch(r.mode){case b9e:if(r.wrap===0){r.mode=ace;break}for(;h<16;){if(u===0)break e;u--,f+=a[o++]<<h,h+=8}if(r.wrap&2&&f===35615){r.check=0,R[0]=f&255,R[1]=f>>>8` &&
              `&255,r.check=Mb(r.check,R,2,0),f=0,h=0,r.mode=YFe;break}if(r.flags=0,r.head&&(r.head.done=!1),!(r.wrap&1)||(((f&255)<<8)+(f>>8))%31){e.msg="incorrect header check",r.mode=rd;break}if((f&15)!==VFe){e.m` &&
              `sg="unknown compression method",r.mode=rd;break}if(f>>>=4,h-=4,_=(f&15)+8,r.wbits===0)r.wbits=_;else if(_>r.wbits){e.msg="invalid window size",r.mode=rd;break}r.dmax=1<<_,e.adler=r.check=1,r.mode=f&51` &&
@@ -445,11 +1952,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `_stree=e&&e.length}var GIe,WIe,UIe;function Nce(e,t){this.dyn_tree=e,this.max_code=0,this.stat_desc=t}function HIe(e){return e<256?JR[e]:JR[256+(e>>>7)]}function tT(e,t){e.pending_buf[e.pending++]=t&2` &&
              `55,e.pending_buf[e.pending++]=t>>>8&255}function _p(e,t,r){e.bi_valid>Oce-r?(e.bi_buf|=t<<e.bi_valid&65535,tT(e,e.bi_buf),e.bi_buf=t>>Oce-e.bi_valid,e.bi_valid+=r-Oce):(e.bi_buf|=t<<e.bi_valid&65535,e` &&
              `.bi_valid+=r)}function Lb(e,t,r){_p(e,r[t*2],r[t*2+1])}function VIe(e,t){var r=0;do{r|=e&1,e>>>=1,r<<=1}while(--t>0);return r>>>1}function N8t(e){e.bi_valid===16?(tT(e,e.bi_buf),e.bi_buf=0,e.bi_valid=` &&
-             `0):e.bi_valid>=8&&(e.pending_buf[e.pending++]=e.bi_buf&255,e.bi_buf>>=8,e.bi_valid-=8)}function j8t(e,t){var r=t.dyn_tree,a=t.max_code,i=t.stat_desc.static_tree,o=t.stat_desc.has_stree,l=t.stat_desc.e` &&
+             `0):e.bi_valid>=8&&(e.pending_buf[e.pending++]=e.bi_buf&255,e.bi_buf>>=8,e.bi_valid-=8)}function j8t(e,t){var r=t.dyn_tree,a=t.max_code,i=t.stat_desc.static_tree,o=t.stat_desc.has_stree,l=t.stat_desc.e`.
+    result = result &&
              `xtra_bits,u=t.stat_desc.extra_base,d=t.stat_desc.max_length,f,h,A,p,m,v,y=0;for(p=0;p<=e6;p++)e.bl_count[p]=0;for(r[e.heap[e.heap_max]*2+1]=0,f=e.heap_max+1;f<LIe;f++)h=e.heap[f],p=r[r[h*2+1]*2+1]+1,p` &&
              `>d&&(p=d,y++),r[h*2+1]=p,!(h>a)&&(e.bl_count[p]++,m=0,h>=u&&(m=l[h-u]),v=r[h*2],e.opt_len+=v*(p+m),o&&(e.static_len+=v*(i[h*2+1]+m)));if(y!==0){do{for(p=d-1;e.bl_count[p]===0;)p--;e.bl_count[p]--,e.bl` &&
-             `_count[p+1]+=2,e.bl_count[d]--,y-=2}while(y>0);for(p=d;p!==0;p--)for(h=e.bl_count[p];h!==0;)A=e.heap[--f],!(A>a)&&(r[A*2+1]!==p&&(e.opt_len+=(p-r[A*2+1])*r[A*2],r[A*2+1]=p),h--)}}function YIe(e,t,r){v`.
-    result = result &&
+             `_count[p+1]+=2,e.bl_count[d]--,y-=2}while(y>0);for(p=d;p!==0;p--)for(h=e.bl_count[p];h!==0;)A=e.heap[--f],!(A>a)&&(r[A*2+1]!==p&&(e.opt_len+=(p-r[A*2+1])*r[A*2],r[A*2+1]=p),h--)}}function YIe(e,t,r){v` &&
              `ar a=new Array(e6+1),i=0,o,l;for(o=1;o<=e6;o++)a[o]=i=i+r[o-1]<<1;for(l=0;l<=t;l++){var u=e[l*2+1];u!==0&&(e[l*2]=VIe(a[u]++,u))}}function z8t(){var e,t,r,a,i,o=new Array(e6+1);for(r=0,a=0;a<Gce-1;a++` &&
              `)for(Hce[a]=r,e=0;e<1<<zce[a];e++)eT[r++]=a;for(eT[r-1]=a,i=0,a=0;a<16;a++)for(ZU[a]=i,e=0;e<1<<XU[a];e++)JR[i++]=a;for(i>>=7;a<m9;a++)for(ZU[a]=i<<7,e=0;e<1<<XU[a]-7;e++)JR[256+i++]=a;for(t=0;t<=e6;t` &&
              `++)o[t]=0;for(e=0;e<=143;)O3[e*2+1]=8,e++,o[8]++;for(;e<=255;)O3[e*2+1]=9,e++,o[9]++;for(;e<=279;)O3[e*2+1]=7,e++,o[7]++;for(;e<=287;)O3[e*2+1]=8,e++,o[8]++;for(YIe(O3,ZR+1,o),e=0;e<m9;e++)XR[e*2+1]=5` &&
@@ -525,11 +2032,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `nction oDe(e){var t;return!e||!e.state?wx(e,Ng):(e.total_in=e.total_out=0,e.data_type=lSt,t=e.state,t.pending=0,t.pending_out=0,t.wrap<0&&(t.wrap=-t.wrap),t.status=t.wrap?iH:t6,e.adler=t.wrap===2?0:1,` &&
              `t.last_flush=a6,Lg._tr_init(t),jb)}function sDe(e){var t=oDe(e);return t===jb&&ESt(e.state),t}function BSt(e,t){return!e||!e.state||e.state.wrap!==2?Ng:(e.state.gzhead=t,jb)}function lDe(e,t,r,a,i,o){` &&
              `if(!e)return Ng;var l=1;if(t===nSt&&(t=6),a<0?(l=0,a=-a):a>15&&(l=2,a-=16),i<1||i>cSt||r!==aH||a<8||a>15||t<0||t>9||o<0||o>oSt)return wx(e,Ng);a===8&&(a=9);var u=new SSt;return e.state=u,u.strm=e,u.wr` &&
-             `ap=l,u.gzhead=null,u.w_bits=a,u.w_size=1<<u.w_bits,u.w_mask=u.w_size-1,u.hash_bits=i+7,u.hash_size=1<<u.hash_bits,u.hash_mask=u.hash_size-1,u.hash_shift=~~((u.hash_bits+Os-1)/Os),u.window=new EA.Buf8(` &&
+             `ap=l,u.gzhead=null,u.w_bits=a,u.w_size=1<<u.w_bits,u.w_mask=u.w_size-1,u.hash_bits=i+7,u.hash_size=1<<u.hash_bits,u.hash_mask=u.hash_size-1,u.hash_shift=~~((u.hash_bits+Os-1)/Os),u.window=new EA.Buf8(`.
+    result = result &&
              `u.w_size*2),u.head=new EA.Buf16(u.hash_size),u.prev=new EA.Buf16(u.w_size),u.lit_bufsize=1<<i+6,u.pending_buf_size=u.lit_bufsize*4,u.pending_buf=new EA.Buf8(u.pending_buf_size),u.d_buf=1*u.lit_bufsize` &&
              `,u.l_buf=3*u.lit_bufsize,u.level=t,u.strategy=o,u.method=r,sDe(e)}function FSt(e,t){return lDe(e,t,aH,uSt,dSt,sSt)}function ISt(e,t){var r,a,i,o;if(!e||!e.state||t>tDe||t<0)return e?wx(e,Ng):Ng;if(a=e` &&
-             `.state,!e.output||!e.input&&e.avail_in!==0||a.status===aT&&t!==yx)return wx(e,e.avail_out===0?$ce:Ng);if(a.strm=e,r=a.last_flush,a.last_flush=t,a.status===iH)if(a.wrap===2)e.adler=0,Ml(a,31),Ml(a,139)`.
-    result = result &&
+             `.state,!e.output||!e.input&&e.avail_in!==0||a.status===aT&&t!==yx)return wx(e,e.avail_out===0?$ce:Ng);if(a.strm=e,r=a.last_flush,a.last_flush=t,a.status===iH)if(a.wrap===2)e.adler=0,Ml(a,31),Ml(a,139)` &&
              `,Ml(a,8),a.gzhead?(Ml(a,(a.gzhead.text?1:0)+(a.gzhead.hcrc?2:0)+(a.gzhead.extra?4:0)+(a.gzhead.name?8:0)+(a.gzhead.comment?16:0)),Ml(a,a.gzhead.time&255),Ml(a,a.gzhead.time>>8&255),Ml(a,a.gzhead.time>` &&
              `>16&255),Ml(a,a.gzhead.time>>24&255),Ml(a,a.level===9?2:a.strategy>=eH||a.level<2?4:0),Ml(a,a.gzhead.os&255),a.gzhead.extra&&a.gzhead.extra.length&&(Ml(a,a.gzhead.extra.length&255),Ml(a,a.gzhead.extra` &&
              `.length>>8&255)),a.gzhead.hcrc&&(e.adler=mx(e.adler,a.pending_buf,a.pending,0)),a.gzindex=0,a.status=Xce):(Ml(a,0),Ml(a,0),Ml(a,0),Ml(a,0),Ml(a,0),Ml(a,a.level===9?2:a.strategy>=eH||a.level<2?4:0),Ml(` &&
@@ -605,11 +2112,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `9}),t=0;t<32;)e.lens[t++]=5;uT(JDe,e.lens,0,32,cue,0,e.work,{bits:5}),XDe=!1}e.lencode=lue,e.lenbits=9,e.distcode=cue,e.distbits=5}function oPe(e,t,r,a){var i,o=e.state;return o.window===null&&(o.wsiz` &&
              `e=1<<o.wbits,o.wnext=0,o.whave=0,o.window=new km.Buf8(o.wsize)),a>=o.wsize?(km.arraySet(o.window,t,r-o.wsize,o.wsize,0),o.wnext=0,o.whave=o.wsize):(i=o.wsize-o.wnext,i>a&&(i=a),km.arraySet(o.window,t,` &&
              `r-a,i,o.wnext),a-=i,a?(km.arraySet(o.window,t,r-a,a,0),o.wnext=a,o.whave=o.wsize):(o.wnext+=i,o.wnext===o.wsize&&(o.wnext=0),o.whave<o.wsize&&(o.whave+=i))),0}function a7t(e,t){var r,a,i,o,l,u,d,f,h,A` &&
-             `,p,m,v,y,x=0,C,I,E,F,S,D,_,k,R=new km.Buf8(4),N,L,O=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];if(!e||!e.state||!e.output||!e.input&&e.avail_in!==0)return jg;r=e.state,r.mode===N3&&(r.mode=iue),` &&
+             `,p,m,v,y,x=0,C,I,E,F,S,D,_,k,R=new km.Buf8(4),N,L,O=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];if(!e||!e.state||!e.output||!e.input&&e.avail_in!==0)return jg;r=e.state,r.mode===N3&&(r.mode=iue),`.
+    result = result &&
              `l=e.next_out,i=e.output,d=e.avail_out,o=e.next_in,a=e.input,u=e.avail_in,f=r.hold,h=r.bits,A=u,p=d,k=o6;e:for(;;)switch(r.mode){case tPe:if(r.wrap===0){r.mode=iue;break}for(;h<16;){if(u===0)break e;u-` &&
              `-,f+=a[o++]<<h,h+=8}if(r.wrap&2&&f===35615){r.check=0,R[0]=f&255,R[1]=f>>>8&255,r.check=Qb(r.check,R,2,0),f=0,h=0,r.mode=DDe;break}if(r.flags=0,r.head&&(r.head.done=!1),!(r.wrap&1)||(((f&255)<<8)+(f>>` &&
-             `8))%31){e.msg="incorrect header check",r.mode=nd;break}if((f&15)!==IDe){e.msg="unknown compression method",r.mode=nd;break}if(f>>>=4,h-=4,_=(f&15)+8,r.wbits===0)r.wbits=_;else if(_>r.wbits){e.msg="inv`.
-    result = result &&
+             `8))%31){e.msg="incorrect header check",r.mode=nd;break}if((f&15)!==IDe){e.msg="unknown compression method",r.mode=nd;break}if(f>>>=4,h-=4,_=(f&15)+8,r.wbits===0)r.wbits=_;else if(_>r.wbits){e.msg="inv` &&
              `alid window size",r.mode=nd;break}r.dmax=1<<_,e.adler=r.check=1,r.mode=f&512?LDe:N3,f=0,h=0;break;case DDe:for(;h<16;){if(u===0)break e;u--,f+=a[o++]<<h,h+=8}if(r.flags=f,(r.flags&255)!==IDe){e.msg="u` &&
              `nknown compression method",r.mode=nd;break}if(r.flags&57344){e.msg="unknown header flags set",r.mode=nd;break}r.head&&(r.head.text=f>>8&1),r.flags&512&&(R[0]=f&255,R[1]=f>>>8&255,r.check=Qb(r.check,R,` &&
              `2,0)),f=0,h=0,r.mode=PDe;case PDe:for(;h<32;){if(u===0)break e;u--,f+=a[o++]<<h,h+=8}r.head&&(r.head.time=f),r.flags&512&&(R[0]=f&255,R[1]=f>>>8&255,R[2]=f>>>16&255,R[3]=f>>>24&255,r.check=Qb(r.check,` &&
@@ -685,11 +2192,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `zA-Z]+);?/g};Qg.namedReferences={};Qg.namedReferences.xml=wue(``lt~<~gt~>~quot~"~apos~'~amp~&``);Qg.namedReferences.html4=wue(``apos~'~OElig~\u0152~oelig~\u0153~Scaron~\u0160~scaron~\u0161~Yuml~\u0178` &&
              `~circ~\u02c6~tilde~\u02dc~ensp~\u2002~emsp~\u2003~thinsp~\u2009~zwnj~\u200c~zwj~\u200d~lrm~\u200e~rlm~\u200f~ndash~\u2013~mdash~\u2014~lsquo~\u2018~rsquo~\u2019~sbquo~\u201a~ldquo~\u201c~rdquo~\u201d~` &&
              `bdquo~\u201e~dagger~\u2020~Dagger~\u2021~permil~\u2030~lsaquo~\u2039~rsaquo~\u203a~euro~\u20ac~fnof~\u0192~Alpha~\u0391~Beta~\u0392~Gamma~\u0393~Delta~\u0394~Epsilon~\u0395~Zeta~\u0396~Eta~\u0397~Thet` &&
-             `a~\u0398~Iota~\u0399~Kappa~\u039a~Lambda~\u039b~Mu~\u039c~Nu~\u039d~Xi~\u039e~Omicron~\u039f~Pi~\u03a0~Rho~\u03a1~Sigma~\u03a3~Tau~\u03a4~Upsilon~\u03a5~Phi~\u03a6~Chi~\u03a7~Psi~\u03a8~Omega~\u03a9~a` &&
+             `a~\u0398~Iota~\u0399~Kappa~\u039a~Lambda~\u039b~Mu~\u039c~Nu~\u039d~Xi~\u039e~Omicron~\u039f~Pi~\u03a0~Rho~\u03a1~Sigma~\u03a3~Tau~\u03a4~Upsilon~\u03a5~Phi~\u03a6~Chi~\u03a7~Psi~\u03a8~Omega~\u03a9~a`.
+    result = result &&
              `lpha~\u03b1~beta~\u03b2~gamma~\u03b3~delta~\u03b4~epsilon~\u03b5~zeta~\u03b6~eta~\u03b7~theta~\u03b8~iota~\u03b9~kappa~\u03ba~lambda~\u03bb~mu~\u03bc~nu~\u03bd~xi~\u03be~omicron~\u03bf~pi~\u03c0~rho~\` &&
              `u03c1~sigmaf~\u03c2~sigma~\u03c3~tau~\u03c4~upsilon~\u03c5~phi~\u03c6~chi~\u03c7~psi~\u03c8~omega~\u03c9~thetasym~\u03d1~upsih~\u03d2~piv~\u03d6~bull~\u2022~hellip~\u2026~prime~\u2032~Prime~\u2033~oli` &&
-             `ne~\u203e~frasl~\u2044~weierp~\u2118~image~\u2111~real~\u211c~trade~\u2122~alefsym~\u2135~larr~\u2190~uarr~\u2191~rarr~\u2192~darr~\u2193~harr~\u2194~crarr~\u21b5~lArr~\u21d0~uArr~\u21d1~rArr~\u21d2~d`.
-    result = result &&
+             `ne~\u203e~frasl~\u2044~weierp~\u2118~image~\u2111~real~\u211c~trade~\u2122~alefsym~\u2135~larr~\u2190~uarr~\u2191~rarr~\u2192~darr~\u2193~harr~\u2194~crarr~\u21b5~lArr~\u21d0~uArr~\u21d1~rArr~\u21d2~d` &&
              `Arr~\u21d3~hArr~\u21d4~forall~\u2200~part~\u2202~exist~\u2203~empty~\u2205~nabla~\u2207~isin~\u2208~notin~\u2209~ni~\u220b~prod~\u220f~sum~\u2211~minus~\u2212~lowast~\u2217~radic~\u221a~prop~\u221d~in` &&
              `fin~\u221e~ang~\u2220~and~\u2227~or~\u2228~cap~\u2229~cup~\u222a~int~\u222b~there4~\u2234~sim~\u223c~cong~\u2245~asymp~\u2248~ne~\u2260~equiv~\u2261~le~\u2264~ge~\u2265~sub~\u2282~sup~\u2283~nsub~\u22` &&
              `84~sube~\u2286~supe~\u2287~oplus~\u2295~otimes~\u2297~perp~\u22a5~sdot~\u22c5~lceil~\u2308~rceil~\u2309~lfloor~\u230a~rfloor~\u230b~lang~\u2329~rang~\u232a~loz~\u25ca~spades~\u2660~clubs~\u2663~hearts` &&
@@ -765,11 +2272,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `rlywedge~\u22cf~curvearrowleft~\u21b6~curvearrowright~\u21b7~cuvee~\u22ce~cuwed~\u22cf~cwconint~\u2232~cwint~\u2231~cylcty~\u232d~dHar~\u2965~daleth~\u2138~dash~\u2010~dashv~\u22a3~dbkarow~\u290f~dbla` &&
              `c~\u02dd~dcaron~\u010f~dcy~\u0434~dd~\u2146~ddagger~\u2021~ddarr~\u21ca~ddotseq~\u2a77~demptyv~\u29b1~dfisht~\u297f~dfr~\u{1d521}~dharl~\u21c3~dharr~\u21c2~diam~\u22c4~diamond~\u22c4~diamondsuit~\u266` &&
              `6~die~\xa8~digamma~\u03dd~disin~\u22f2~div~\xf7~divideontimes~\u22c7~divonx~\u22c7~djcy~\u0452~dlcorn~\u231e~dlcrop~\u230d~dollar~$~dopf~\u{1d555}~dot~\u02d9~doteq~\u2250~doteqdot~\u2251~dotminus~\u22` &&
-             `38~dotplus~\u2214~dotsquare~\u22a1~doublebarwedge~\u2306~downarrow~\u2193~downdownarrows~\u21ca~downharpoonleft~\u21c3~downharpoonright~\u21c2~drbkarow~\u2910~drcorn~\u231f~drcrop~\u230c~dscr~\u{1d4b9` &&
+             `38~dotplus~\u2214~dotsquare~\u22a1~doublebarwedge~\u2306~downarrow~\u2193~downdownarrows~\u21ca~downharpoonleft~\u21c3~downharpoonright~\u21c2~drbkarow~\u2910~drcorn~\u231f~drcrop~\u230c~dscr~\u{1d4b9`.
+    result = result &&
              `}~dscy~\u0455~dsol~\u29f6~dstrok~\u0111~dtdot~\u22f1~dtri~\u25bf~dtrif~\u25be~duarr~\u21f5~duhar~\u296f~dwangle~\u29a6~dzcy~\u045f~dzigrarr~\u27ff~eDDot~\u2a77~eDot~\u2251~easter~\u2a6e~ecaron~\u011b~` &&
              `ecir~\u2256~ecolon~\u2255~ecy~\u044d~edot~\u0117~ee~\u2147~efDot~\u2252~efr~\u{1d522}~eg~\u2a9a~egs~\u2a96~egsdot~\u2a98~el~\u2a99~elinters~\u23e7~ell~\u2113~els~\u2a95~elsdot~\u2a97~emacr~\u0113~empt` &&
-             `yset~\u2205~emptyv~\u2205~emsp13~\u2004~emsp14~\u2005~eng~\u014b~eogon~\u0119~eopf~\u{1d556}~epar~\u22d5~eparsl~\u29e3~eplus~\u2a71~epsi~\u03b5~epsiv~\u03f5~eqcirc~\u2256~eqcolon~\u2255~eqsim~\u2242~e`.
-    result = result &&
+             `yset~\u2205~emptyv~\u2205~emsp13~\u2004~emsp14~\u2005~eng~\u014b~eogon~\u0119~eopf~\u{1d556}~epar~\u22d5~eparsl~\u29e3~eplus~\u2a71~epsi~\u03b5~epsiv~\u03f5~eqcirc~\u2256~eqcolon~\u2255~eqsim~\u2242~e` &&
              `qslantgtr~\u2a96~eqslantless~\u2a95~equals~=~equest~\u225f~equivDD~\u2a78~eqvparsl~\u29e5~erDot~\u2253~erarr~\u2971~escr~\u212f~esdot~\u2250~esim~\u2242~excl~!~expectation~\u2130~exponentiale~\u2147~f` &&
              `allingdotseq~\u2252~fcy~\u0444~female~\u2640~ffilig~\ufb03~fflig~\ufb00~ffllig~\ufb04~ffr~\u{1d523}~filig~\ufb01~fjlig~fj~flat~\u266d~fllig~\ufb02~fltns~\u25b1~fopf~\u{1d557}~fork~\u22d4~forkv~\u2ad9~` &&
              `fpartint~\u2a0d~frac13~\u2153~frac15~\u2155~frac16~\u2159~frac18~\u215b~frac23~\u2154~frac25~\u2156~frac35~\u2157~frac38~\u215c~frac45~\u2158~frac56~\u215a~frac58~\u215d~frac78~\u215e~frown~\u2322~fsc` &&
@@ -845,11 +2352,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `\u{1d4cf}~~AMP~&~COPY~\xa9~GT~>~LT~<~QUOT~"~REG~\xae',Qg.namedReferences.html4)});var CPe=Qa(pH=>{"use strict";Object.defineProperty(pH,"__esModule",{value:!0});pH.numericUnicodeMap=void 0;pH.numericU` &&
              `nicodeMap={0:65533,128:8364,130:8218,131:402,132:8222,133:8230,134:8224,135:8225,136:710,137:8240,138:352,139:8249,140:338,142:381,145:8216,146:8217,147:8220,148:8221,149:8226,150:8211,151:8212,152:73` &&
              `2,153:8482,154:353,155:8250,156:339,158:382,159:376}});var EPe=Qa(Gb=>{"use strict";Object.defineProperty(Gb,"__esModule",{value:!0});Gb.highSurrogateTo=Gb.highSurrogateFrom=Gb.getCodePoint=Gb.fromCod` &&
-             `ePoint=void 0;Gb.fromCodePoint=String.fromCodePoint||function(e){return String.fromCharCode(Math.floor((e-65536)/1024)+55296,(e-65536)%1024+56320)};Gb.getCodePoint=String.prototype.codePointAt?functio` &&
+             `ePoint=void 0;Gb.fromCodePoint=String.fromCodePoint||function(e){return String.fromCharCode(Math.floor((e-65536)/1024)+55296,(e-65536)%1024+56320)};Gb.getCodePoint=String.prototype.codePointAt?functio`.
+    result = result &&
              `n(e,t){return e.codePointAt(t)}:function(e,t){return(e.charCodeAt(t)-55296)*1024+e.charCodeAt(t+1)-56320+65536};Gb.highSurrogateFrom=55296;Gb.highSurrogateTo=56319});var DPe=Qa(c6=>{"use strict";var P` &&
              `9=c6&&c6.__assign||function(){return P9=Object.assign||function(e){for(var t,r=1,a=arguments.length;r<a;r++){t=arguments[r];for(var i in t)Object.prototype.hasOwnProperty.call(t,i)&&(e[i]=t[i])}return` &&
-             ` e},P9.apply(this,arguments)};Object.defineProperty(c6,"__esModule",{value:!0});c6.encode=M7t;c6.decodeEntity=N7t;c6.decode=j7t;var hT=xPe(),P7t=CPe(),BPe=EPe(),Cue=P9(P9({},hT.namedReferences),{all:h`.
-    result = result &&
+             ` e},P9.apply(this,arguments)};Object.defineProperty(c6,"__esModule",{value:!0});c6.encode=M7t;c6.decodeEntity=N7t;c6.decode=j7t;var hT=xPe(),P7t=CPe(),BPe=EPe(),Cue=P9(P9({},hT.namedReferences),{all:h` &&
              `T.namedReferences.html5}),_7t={specialChars:/[<>'"&]/g,nonAscii:/[<>'"&\u0080-\uD7FF\uE000-\uFFFF\uDC00-\uDFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]?/g,nonAsciiPrintable:/[<>'"&\x01-\x08\x11-\x15\x17-\x1F\x` &&
              `7f-\uD7FF\uE000-\uFFFF\uDC00-\uDFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]?/g,nonAsciiPrintableOnly:/[\x01-\x08\x11-\x15\x17-\x1F\x7f-\uD7FF\uE000-\uFFFF\uDC00-\uDFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]?/g,exten` &&
              `sive:/[\x01-\x0c\x0e-\x1f\x21-\x2c\x2e-\x2f\x3a-\x40\x5b-\x60\x7b-\x7d\x7f-\uD7FF\uE000-\uFFFF\uDC00-\uDFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]?/g},k7t={mode:"specialChars",level:"all",numeric:"decimal"};` &&
@@ -925,11 +2432,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `unction(){function K(bn){bn=bn.split("-")[0];for(var ha=bn.split(".").slice(0,3);ha.length<3;)ha.push("00");return ha=ha.map((ci,ji,Sa)=>ci.padStart(2,"0")),ha.join("")}var Se=bn=>[bn/1e4|0,(bn/100|0)` &&
              `%100,bn%100].join("."),et=2147483647,gt=typeof process<"u"&&process.versions?.node?K(process.versions.node):et;if(gt<180300)throw new Error(``This emscripten-generated code requires node v${Se(180300)` &&
              `} (detected v${Se(gt)})``);var Tt=typeof navigator<"u"&&navigator.userAgent;if(Tt){var ar=Tt.includes("Safari/")&&!Tt.includes("Chrome/")&&Tt.match(/Version\/(\d+\.?\d*\.?\d*)/)?K(Tt.match(/Version\/(` &&
-             `\d+\.?\d*\.?\d*)/)[1]):et;if(ar<15e4)throw new Error(``This emscripten-generated code requires Safari v${Se(15e4)} (detected v${ar})``);var kr=Tt.match(/Firefox\/(\d+(?:\.\d+)?)/)?parseFloat(Tt.match(` &&
+             `\d+\.?\d*\.?\d*)/)[1]):et;if(ar<15e4)throw new Error(``This emscripten-generated code requires Safari v${Se(15e4)} (detected v${ar})``);var kr=Tt.match(/Firefox\/(\d+(?:\.\d+)?)/)?parseFloat(Tt.match(`.
+    result = result &&
              `/Firefox\/(\d+(?:\.\d+)?)/)[1]):et;if(kr<79)throw new Error(``This emscripten-generated code requires Firefox v79 (detected v${kr})``);var Xr=Tt.match(/Chrome\/(\d+(?:\.\d+)?)/)?parseFloat(Tt.match(/C` &&
              `hrome\/(\d+(?:\.\d+)?)/)[1]):et;if(Xr<85)throw new Error(``This emscripten-generated code requires Chrome v85 (detected v${Xr})``)}})();var r=e,a=!!globalThis.window,i=!!globalThis.WorkerGlobalScope,o` &&
-             `=globalThis.process?.versions?.node&&globalThis.process?.type!="renderer",l=!a&&!o&&!i;if(o){let{createRequire:K}=await(import("node:module"));var u=K("https://pdfme.invalid/")}var d=[],f="./this.prog`.
-    result = result &&
+             `=globalThis.process?.versions?.node&&globalThis.process?.type!="renderer",l=!a&&!o&&!i;if(o){let{createRequire:K}=await(import("node:module"));var u=K("https://pdfme.invalid/")}var d=[],f="./this.prog` &&
              `ram",h=(K,Se)=>{throw Se},A="https://pdfme.invalid/",p="";function m(K){return r.locateFile?r.locateFile(K,p):p+K}var v,y;if(o){if(!(globalThis.process?.versions?.node&&globalThis.process?.type!="rend` &&
              `erer"))throw new Error("not compiled for this environment (did you build to HTML and try to run it not on the web, or set ENVIRONMENT to something - like node - and run it someplace else - like on the` &&
              ` web?)");var x=u("node:fs");A.startsWith("file:")&&(p=u("node:path").dirname(u("node:url").fileURLToPath(A))+"/"),y=Se=>{Se=D(Se)?new URL(Se):Se;var et=x.readFileSync(Se);return S(Buffer.isBuffer(et))` &&
@@ -1005,11 +2512,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `v.node,Tt.stream_ops=ct.ops_table.chrdev.stream),Tt.atime=Tt.mtime=Tt.ctime=Date.now(),K&&(K.contents[Se]=Tt,K.atime=K.mtime=K.ctime=Tt.atime),Tt},getFileDataAsTypedArray(K){return S(Re.isFile(K.mode)` &&
              `,"getFileDataAsTypedArray called on non-file"),K.contents.subarray(0,K.usedBytes)},expandFileStorage(K,Se){var et=K.contents.length;if(!(et>=Se)){var gt=1024*1024;Se=Math.max(Se,et*(et<gt?2:1.125)>>>0` &&
              `),et&&(Se=Math.max(Se,256));var Tt=ct.getFileDataAsTypedArray(K);K.contents=new Uint8Array(Se),K.contents.set(Tt)}},resizeFileStorage(K,Se){if(K.usedBytes!=Se){var et=K.contents;K.contents=new Uint8Ar` &&
-             `ray(Se),K.contents.set(et.subarray(0,Math.min(Se,K.usedBytes))),K.usedBytes=Se}},node_ops:{getattr(K){var Se={};return Se.dev=Re.isChrdev(K.mode)?K.id:1,Se.ino=K.id,Se.mode=K.mode,Se.nlink=1,Se.uid=0,` &&
+             `ray(Se),K.contents.set(et.subarray(0,Math.min(Se,K.usedBytes))),K.usedBytes=Se}},node_ops:{getattr(K){var Se={};return Se.dev=Re.isChrdev(K.mode)?K.id:1,Se.ino=K.id,Se.mode=K.mode,Se.nlink=1,Se.uid=0,`.
+    result = result &&
              `Se.gid=0,Se.rdev=K.rdev,Re.isDir(K.mode)?Se.size=4096:Re.isFile(K.mode)?Se.size=K.usedBytes:Re.isLink(K.mode)?Se.size=K.link.length:Se.size=0,Se.atime=new Date(K.atime),Se.mtime=new Date(K.mtime),Se.c` &&
              `time=new Date(K.ctime),Se.blksize=4096,Se.blocks=Math.ceil(Se.size/Se.blksize),Se},setattr(K,Se){for(let et of["mode","atime","mtime","ctime"])Se[et]!=null&&(K[et]=Se[et]);Se.size!==void 0&&ct.resizeF` &&
-             `ileStorage(K,Se.size)},lookup(K,Se){throw new Re.ErrnoError(44)},mknod(K,Se,et,gt){return ct.createNode(K,Se,et,gt)},rename(K,Se,et){var gt;try{gt=Re.lookupNode(Se,et)}catch{}if(gt){if(Re.isDir(K.mode`.
-    result = result &&
+             `ileStorage(K,Se.size)},lookup(K,Se){throw new Re.ErrnoError(44)},mknod(K,Se,et,gt){return ct.createNode(K,Se,et,gt)},rename(K,Se,et){var gt;try{gt=Re.lookupNode(Se,et)}catch{}if(gt){if(Re.isDir(K.mode` &&
              `))for(var Tt in gt.contents)throw new Re.ErrnoError(55);Re.hashRemoveNode(gt)}delete K.parent.contents[K.name],Se.contents[et]=K,K.name=et,Se.ctime=Se.mtime=K.parent.ctime=K.parent.mtime=Date.now()},u` &&
              `nlink(K,Se){delete K.contents[Se],K.ctime=K.mtime=Date.now()},rmdir(K,Se){var et=Re.lookupNode(K,Se);for(var gt in et.contents)throw new Re.ErrnoError(55);delete K.contents[Se],K.ctime=K.mtime=Date.no` &&
              `w()},readdir(K){return[".","..",...Object.keys(K.contents)]},symlink(K,Se,et){var gt=ct.createNode(K,Se,41471,0);return gt.link=et,gt},readlink(K){if(!Re.isLink(K.mode))throw new Re.ErrnoError(28);ret` &&
@@ -1085,11 +2592,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `untpoint(Tt))throw new Re.ErrnoError(10);et.node_ops.rmdir(et,gt),Re.destroyNode(Tt)},readdir(K){var Se=Re.lookupPath(K,{follow:!0}),et=Se.node,gt=Re.checkOpExists(et.node_ops.readdir,54);return gt(et` &&
              `)},unlink(K){var Se=Re.lookupPath(K,{parent:!0}),et=Se.node;if(!et)throw new Re.ErrnoError(44);var gt=Y.basename(K),Tt=Re.lookupNode(et,gt),ar=Re.mayDelete(et,gt,!1);if(ar)throw new Re.ErrnoError(ar);` &&
              `if(!et.node_ops.unlink)throw new Re.ErrnoError(63);if(Re.isMountpoint(Tt))throw new Re.ErrnoError(10);et.node_ops.unlink(et,gt),Re.destroyNode(Tt)},readlink(K){var Se=Re.lookupPath(K),et=Se.node;if(!e` &&
-             `t)throw new Re.ErrnoError(44);if(!et.node_ops.readlink)throw new Re.ErrnoError(28);return et.node_ops.readlink(et)},stat(K,Se){var et=Re.lookupPath(K,{follow:!Se}),gt=et.node,Tt=Re.checkOpExists(gt.no` &&
+             `t)throw new Re.ErrnoError(44);if(!et.node_ops.readlink)throw new Re.ErrnoError(28);return et.node_ops.readlink(et)},stat(K,Se){var et=Re.lookupPath(K,{follow:!Se}),gt=et.node,Tt=Re.checkOpExists(gt.no`.
+    result = result &&
              `de_ops.getattr,63);return Tt(gt)},fstat(K){var Se=Re.getStreamChecked(K),et=Se.node,gt=Se.stream_ops.getattr,Tt=gt?Se:et;return gt??=et.node_ops.getattr,Re.checkOpExists(gt,63),gt(Tt)},lstat(K){return` &&
              ` Re.stat(K,!0)},doChmod(K,Se,et,gt){Re.doSetAttr(K,Se,{mode:et&4095|Se.mode&-4096,ctime:Date.now(),dontFollow:gt})},chmod(K,Se,et){var gt;if(typeof K=="string"){var Tt=Re.lookupPath(K,{follow:!et});gt` &&
-             `=Tt.node}else gt=K;Re.doChmod(null,gt,Se,et)},lchmod(K,Se){Re.chmod(K,Se,!0)},fchmod(K,Se){var et=Re.getStreamChecked(K);Re.doChmod(et,et.node,Se,!1)},doChown(K,Se,et){Re.doSetAttr(K,Se,{timestamp:Dat`.
-    result = result &&
+             `=Tt.node}else gt=K;Re.doChmod(null,gt,Se,et)},lchmod(K,Se){Re.chmod(K,Se,!0)},fchmod(K,Se){var et=Re.getStreamChecked(K);Re.doChmod(et,et.node,Se,!1)},doChown(K,Se,et){Re.doSetAttr(K,Se,{timestamp:Dat` &&
              `e.now(),dontFollow:et})},chown(K,Se,et,gt){var Tt;if(typeof K=="string"){var ar=Re.lookupPath(K,{follow:!gt});Tt=ar.node}else Tt=K;Re.doChown(null,Tt,gt)},lchown(K,Se,et){Re.chown(K,Se,et,!0)},fchown(` &&
              `K,Se,et){var gt=Re.getStreamChecked(K);Re.doChown(gt,gt.node,!1)},doTruncate(K,Se,et){if(Re.isDir(Se.mode))throw new Re.ErrnoError(31);if(!Re.isFile(Se.mode))throw new Re.ErrnoError(28);var gt=Re.node` &&
              `Permissions(Se,"w");if(gt)throw new Re.ErrnoError(gt);Re.doSetAttr(K,Se,{size:et,timestamp:Date.now()})},truncate(K,Se){if(Se<0)throw new Re.ErrnoError(28);var et;if(typeof K=="string"){var gt=Re.look` &&
@@ -1165,11 +2672,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `*Tt,0),ar}catch(Pl){if(typeof Re>"u"||Pl.name!=="ErrnoError")throw Pl;return-Pl.errno}}function Sr(K,Se,et){yr.varargs=et;try{var gt=yr.getStreamFromFD(K);switch(Se){case 21509:return gt.tty?0:-59;cas` &&
              `e 21505:{if(!gt.tty)return-59;if(gt.tty.ops.ioctl_tcgets){var Tt=gt.tty.ops.ioctl_tcgets(gt),ar=Ve();be[ar>>2]=Tt.c_iflag||0,be[ar+4>>2]=Tt.c_oflag||0,be[ar+8>>2]=Tt.c_cflag||0,be[ar+12>>2]=Tt.c_lflag` &&
              `||0;for(var kr=0;kr<32;kr++)ye[ar+kr+17]=Tt.c_cc[kr]||0;return 0}return 0}case 21510:case 21511:case 21512:return gt.tty?0:-59;case 21506:case 21507:case 21508:{if(!gt.tty)return-59;if(gt.tty.ops.ioct` &&
-             `l_tcsets){for(var ar=Ve(),Xr=be[ar>>2],bn=be[ar+4>>2],ha=be[ar+8>>2],ci=be[ar+12>>2],ji=[],kr=0;kr<32;kr++)ji.push(ye[ar+kr+17]);return gt.tty.ops.ioctl_tcsets(gt.tty,Se,{c_iflag:Xr,c_oflag:bn,c_cflag` &&
+             `l_tcsets){for(var ar=Ve(),Xr=be[ar>>2],bn=be[ar+4>>2],ha=be[ar+8>>2],ci=be[ar+12>>2],ji=[],kr=0;kr<32;kr++)ji.push(ye[ar+kr+17]);return gt.tty.ops.ioctl_tcsets(gt.tty,Se,{c_iflag:Xr,c_oflag:bn,c_cflag`.
+    result = result &&
              `:ha,c_lflag:ci,c_cc:ji})}return 0}case 21519:{if(!gt.tty)return-59;var ar=Ve();return be[ar>>2]=0,0}case 21520:return gt.tty?-28:-59;case 21537:case 21531:{var ar=Ve();return Re.ioctl(gt,Se,ar)}case 2` &&
              `1523:{if(!gt.tty)return-59;if(gt.tty.ops.ioctl_tiocgwinsz){var Sa=gt.tty.ops.ioctl_tiocgwinsz(gt.tty),ar=Ve();ge[ar>>1]=Sa[0],ge[ar+2>>1]=Sa[1]}return 0}case 21524:return gt.tty?0:-59;case 21515:retur` &&
-             `n gt.tty?0:-59;default:return-28}}catch(Ei){if(typeof Re>"u"||Ei.name!=="ErrnoError")throw Ei;return-Ei.errno}}function tn(K,Se){try{return K=yr.getStr(K),yr.writeStat(Se,Re.lstat(K))}catch(et){if(typ`.
-    result = result &&
+             `n gt.tty?0:-59;default:return-28}}catch(Ei){if(typeof Re>"u"||Ei.name!=="ErrnoError")throw Ei;return-Ei.errno}}function tn(K,Se){try{return K=yr.getStr(K),yr.writeStat(Se,Re.lstat(K))}catch(et){if(typ` &&
              `eof Re>"u"||et.name!=="ErrnoError")throw et;return-et.errno}}function _n(K,Se,et,gt){try{Se=yr.getStr(Se);var Tt=gt&256,ar=gt&4096;return gt=gt&-6401,S(!gt,``unknown flags in __syscall_newfstatat: ${g` &&
              `t}``),Se=yr.calculateAt(K,Se,ar),yr.writeStat(et,Tt?Re.lstat(Se):Re.stat(Se))}catch(kr){if(typeof Re>"u"||kr.name!=="ErrnoError")throw kr;return-kr.errno}}function Tr(K,Se,et,gt){yr.varargs=gt;try{Se=` &&
              `yr.getStr(Se),Se=yr.calculateAt(K,Se);var Tt=gt?le():0;return et&64&&(Tt&=~yr.currentUmask),Re.open(Se,et,Tt).fd}catch(ar){if(typeof Re>"u"||ar.name!=="ErrnoError")throw ar;return-ar.errno}}function s` &&
@@ -1245,11 +2752,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `UTF8OnStack","writeArrayToMemory","JSEvents","specialHTMLTargets","findCanvasEventTarget","currentFullscreenStrategy","restoreOldWindowedStyle","UNWIND_CACHE","ExitStatus","getEnvStrings","doReadv","d` &&
              `oWritev","initRandomFill","randomFill","emSetImmediate","emClearImmediate_deps","emClearImmediate","promiseMap","uncaughtExceptionCount","exceptionCaught","Browser","requestFullscreen","requestFullScr` &&
              `een","setCanvasSize","getUserMedia","createContext","getPreloadedImageData__data","wget","MONTH_DAYS_REGULAR","MONTH_DAYS_LEAP","MONTH_DAYS_REGULAR_CUMULATIVE","MONTH_DAYS_LEAP_CUMULATIVE","isLeapYear` &&
-             `","ydayFromDate","SYSCALLS","preloadPlugins","FS_createPreloadedFile","FS_modeStringToFlags","FS_getMode","FS_fileDataToTypedArray","FS_stdin_getChar_buffer","FS_stdin_getChar","FS_readFile","FS_root"` &&
+             `","ydayFromDate","SYSCALLS","preloadPlugins","FS_createPreloadedFile","FS_modeStringToFlags","FS_getMode","FS_fileDataToTypedArray","FS_stdin_getChar_buffer","FS_stdin_getChar","FS_readFile","FS_root"`.
+    result = result &&
              `,"FS_mounts","FS_devices","FS_streams","FS_nextInode","FS_nameTable","FS_currentPath","FS_initialized","FS_ignorePermissions","FS_filesystems","FS_syncFSRequests","FS_lookupPath","FS_getPath","FS_hash` &&
              `Name","FS_hashAddNode","FS_hashRemoveNode","FS_lookupNode","FS_createNode","FS_destroyNode","FS_isRoot","FS_isMountpoint","FS_isFile","FS_isDir","FS_isLink","FS_isChrdev","FS_isBlkdev","FS_isFIFO","FS` &&
-             `_isSocket","FS_flagsToPermissionString","FS_nodePermissions","FS_mayLookup","FS_mayCreate","FS_mayDelete","FS_mayOpen","FS_checkOpExists","FS_nextfd","FS_getStreamChecked","FS_getStream","FS_createStr`.
-    result = result &&
+             `_isSocket","FS_flagsToPermissionString","FS_nodePermissions","FS_mayLookup","FS_mayCreate","FS_mayDelete","FS_mayOpen","FS_checkOpExists","FS_nextfd","FS_getStreamChecked","FS_getStream","FS_createStr` &&
              `eam","FS_closeStream","FS_dupStream","FS_doSetAttr","FS_chrdev_stream_ops","FS_major","FS_minor","FS_makedev","FS_registerDevice","FS_getDevice","FS_getMounts","FS_syncfs","FS_mount","FS_unmount","FS_` &&
              `lookup","FS_mknod","FS_statfs","FS_statfsStream","FS_statfsNode","FS_create","FS_mkdir","FS_mkdev","FS_symlink","FS_rename","FS_rmdir","FS_readdir","FS_readlink","FS_stat","FS_fstat","FS_lstat","FS_do` &&
              `Chmod","FS_chmod","FS_lchmod","FS_fchmod","FS_doChown","FS_chown","FS_lchown","FS_fchown","FS_doTruncate","FS_truncate","FS_ftruncate","FS_utime","FS_open","FS_close","FS_isClosed","FS_llseek","FS_rea` &&
@@ -1325,11 +2832,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `("_FPDFTextObj_GetText"),r3=r._FPDFTextObj_GetRenderedBitmap=T("_FPDFTextObj_GetRenderedBitmap"),oa=r._FPDFFont_Close=T("_FPDFFont_Close"),Nr=r._FPDFPageObj_CreateTextObj=T("_FPDFPageObj_CreateTextObj` &&
              `"),en=r._FPDFTextObj_GetTextRenderMode=T("_FPDFTextObj_GetTextRenderMode"),aa=r._FPDFTextObj_SetTextRenderMode=T("_FPDFTextObj_SetTextRenderMode"),xa=r._FPDFTextObj_GetFont=T("_FPDFTextObj_GetFont"),t` &&
              `s=r._FPDFFont_GetBaseFontName=T("_FPDFFont_GetBaseFontName"),qs=r._FPDFFont_GetFamilyName=T("_FPDFFont_GetFamilyName"),hs=r._FPDFFont_GetFontData=T("_FPDFFont_GetFontData"),$c=r._FPDFFont_GetIsEmbedde` &&
-             `d=T("_FPDFFont_GetIsEmbedded"),vu=r._FPDFFont_GetFlags=T("_FPDFFont_GetFlags"),Zu=r._FPDFFont_GetWeight=T("_FPDFFont_GetWeight"),C1=r._FPDFFont_GetItalicAngle=T("_FPDFFont_GetItalicAngle"),rs=r._FPDFF` &&
+             `d=T("_FPDFFont_GetIsEmbedded"),vu=r._FPDFFont_GetFlags=T("_FPDFFont_GetFlags"),Zu=r._FPDFFont_GetWeight=T("_FPDFFont_GetWeight"),C1=r._FPDFFont_GetItalicAngle=T("_FPDFFont_GetItalicAngle"),rs=r._FPDFF`.
+    result = result &&
              `ont_GetAscent=T("_FPDFFont_GetAscent"),U0=r._FPDFFont_GetDescent=T("_FPDFFont_GetDescent"),$f=r._FPDFFont_GetGlyphWidth=T("_FPDFFont_GetGlyphWidth"),df=r._FPDFFont_GetGlyphPath=T("_FPDFFont_GetGlyphPa` &&
              `th"),E1=r._FPDFGlyphPath_CountGlyphSegments=T("_FPDFGlyphPath_CountGlyphSegments"),fp=r._FPDFGlyphPath_GetGlyphPathSegment=T("_FPDFGlyphPath_GetGlyphPathSegment"),sA=r._FSDK_SetUnSpObjProcessHandler=T` &&
-             `("_FSDK_SetUnSpObjProcessHandler"),lA=r._FSDK_SetTimeFunction=T("_FSDK_SetTimeFunction"),wg=r._FSDK_SetLocaltimeFunction=T("_FSDK_SetLocaltimeFunction"),Sd=r._FPDFDoc_GetPageMode=T("_FPDFDoc_GetPageMo`.
-    result = result &&
+             `("_FSDK_SetUnSpObjProcessHandler"),lA=r._FSDK_SetTimeFunction=T("_FSDK_SetTimeFunction"),wg=r._FSDK_SetLocaltimeFunction=T("_FSDK_SetLocaltimeFunction"),Sd=r._FPDFDoc_GetPageMode=T("_FPDFDoc_GetPageMo` &&
              `de"),qc=r._FPDFPage_Flatten=T("_FPDFPage_Flatten"),ib=r._FPDFPage_HasFormFieldAtPoint=T("_FPDFPage_HasFormFieldAtPoint"),yg=r._FPDFPage_FormFieldZOrderAtPoint=T("_FPDFPage_FormFieldZOrderAtPoint"),ob=` &&
              `r._FPDFDOC_InitFormFillEnvironment=T("_FPDFDOC_InitFormFillEnvironment"),xg=r._FPDFDOC_ExitFormFillEnvironment=T("_FPDFDOC_ExitFormFillEnvironment"),H0=r._FORM_OnMouseMove=T("_FORM_OnMouseMove"),sb=r.` &&
              `_FORM_OnMouseWheel=T("_FORM_OnMouseWheel"),Z2=r._FORM_OnFocus=T("_FORM_OnFocus"),n3=r._FORM_OnLButtonDown=T("_FORM_OnLButtonDown"),lb=r._FORM_OnLButtonUp=T("_FORM_OnLButtonUp"),cb=r._FORM_OnLButtonDou` &&
@@ -1405,11 +2912,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ng Wasm export: FPDFPage_CloseAnnot"),S(typeof K.FPDFPage_RemoveAnnot<"u","missing Wasm export: FPDFPage_RemoveAnnot"),S(typeof K.FPDFAnnot_GetSubtype<"u","missing Wasm export: FPDFAnnot_GetSubtype"),` &&
              `S(typeof K.FPDFAnnot_IsObjectSupportedSubtype<"u","missing Wasm export: FPDFAnnot_IsObjectSupportedSubtype"),S(typeof K.FPDFAnnot_UpdateObject<"u","missing Wasm export: FPDFAnnot_UpdateObject"),S(type` &&
              `of K.FPDFAnnot_AddInkStroke<"u","missing Wasm export: FPDFAnnot_AddInkStroke"),S(typeof K.FPDFAnnot_RemoveInkList<"u","missing Wasm export: FPDFAnnot_RemoveInkList"),S(typeof K.FPDFAnnot_AppendObject<` &&
-             `"u","missing Wasm export: FPDFAnnot_AppendObject"),S(typeof K.FPDFAnnot_GetObjectCount<"u","missing Wasm export: FPDFAnnot_GetObjectCount"),S(typeof K.FPDFAnnot_GetObject<"u","missing Wasm export: FPD` &&
+             `"u","missing Wasm export: FPDFAnnot_AppendObject"),S(typeof K.FPDFAnnot_GetObjectCount<"u","missing Wasm export: FPDFAnnot_GetObjectCount"),S(typeof K.FPDFAnnot_GetObject<"u","missing Wasm export: FPD`.
+    result = result &&
              `FAnnot_GetObject"),S(typeof K.FPDFAnnot_RemoveObject<"u","missing Wasm export: FPDFAnnot_RemoveObject"),S(typeof K.FPDFAnnot_SetColor<"u","missing Wasm export: FPDFAnnot_SetColor"),S(typeof K.FPDFAnno` &&
              `t_GetColor<"u","missing Wasm export: FPDFAnnot_GetColor"),S(typeof K.FPDFAnnot_HasAttachmentPoints<"u","missing Wasm export: FPDFAnnot_HasAttachmentPoints"),S(typeof K.FPDFAnnot_SetAttachmentPoints<"u` &&
-             `","missing Wasm export: FPDFAnnot_SetAttachmentPoints"),S(typeof K.FPDFAnnot_AppendAttachmentPoints<"u","missing Wasm export: FPDFAnnot_AppendAttachmentPoints"),S(typeof K.FPDFAnnot_CountAttachmentPoi`.
-    result = result &&
+             `","missing Wasm export: FPDFAnnot_SetAttachmentPoints"),S(typeof K.FPDFAnnot_AppendAttachmentPoints<"u","missing Wasm export: FPDFAnnot_AppendAttachmentPoints"),S(typeof K.FPDFAnnot_CountAttachmentPoi` &&
              `nts<"u","missing Wasm export: FPDFAnnot_CountAttachmentPoints"),S(typeof K.FPDFAnnot_GetAttachmentPoints<"u","missing Wasm export: FPDFAnnot_GetAttachmentPoints"),S(typeof K.FPDFAnnot_SetRect<"u","mis` &&
              `sing Wasm export: FPDFAnnot_SetRect"),S(typeof K.FPDFAnnot_GetRect<"u","missing Wasm export: FPDFAnnot_GetRect"),S(typeof K.FPDFAnnot_GetVertices<"u","missing Wasm export: FPDFAnnot_GetVertices"),S(ty` &&
              `peof K.FPDFAnnot_GetInkListCount<"u","missing Wasm export: FPDFAnnot_GetInkListCount"),S(typeof K.FPDFAnnot_GetInkListPath<"u","missing Wasm export: FPDFAnnot_GetInkListPath"),S(typeof K.FPDFAnnot_Get` &&
@@ -1485,11 +2992,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `sing Wasm export: FPDFPageObj_SetLineCap"),S(typeof K.FPDFPageObj_GetDashPhase<"u","missing Wasm export: FPDFPageObj_GetDashPhase"),S(typeof K.FPDFPageObj_SetDashPhase<"u","missing Wasm export: FPDFPa` &&
              `geObj_SetDashPhase"),S(typeof K.FPDFPageObj_GetDashCount<"u","missing Wasm export: FPDFPageObj_GetDashCount"),S(typeof K.FPDFPageObj_GetDashArray<"u","missing Wasm export: FPDFPageObj_GetDashArray"),S` &&
              `(typeof K.FPDFPageObj_SetDashArray<"u","missing Wasm export: FPDFPageObj_SetDashArray"),S(typeof K.FPDFFormObj_CountObjects<"u","missing Wasm export: FPDFFormObj_CountObjects"),S(typeof K.FPDFFormObj_` &&
-             `GetObject<"u","missing Wasm export: FPDFFormObj_GetObject"),S(typeof K.FPDFFormObj_RemoveObject<"u","missing Wasm export: FPDFFormObj_RemoveObject"),S(typeof K.FPDFPageObj_CreateNewPath<"u","missing W` &&
+             `GetObject<"u","missing Wasm export: FPDFFormObj_GetObject"),S(typeof K.FPDFFormObj_RemoveObject<"u","missing Wasm export: FPDFFormObj_RemoveObject"),S(typeof K.FPDFPageObj_CreateNewPath<"u","missing W`.
+    result = result &&
              `asm export: FPDFPageObj_CreateNewPath"),S(typeof K.FPDFPageObj_CreateNewRect<"u","missing Wasm export: FPDFPageObj_CreateNewRect"),S(typeof K.FPDFPath_CountSegments<"u","missing Wasm export: FPDFPath_` &&
              `CountSegments"),S(typeof K.FPDFPath_GetPathSegment<"u","missing Wasm export: FPDFPath_GetPathSegment"),S(typeof K.FPDFPath_MoveTo<"u","missing Wasm export: FPDFPath_MoveTo"),S(typeof K.FPDFPath_LineTo` &&
-             `<"u","missing Wasm export: FPDFPath_LineTo"),S(typeof K.FPDFPath_BezierTo<"u","missing Wasm export: FPDFPath_BezierTo"),S(typeof K.FPDFPath_Close<"u","missing Wasm export: FPDFPath_Close"),S(typeof K.`.
-    result = result &&
+             `<"u","missing Wasm export: FPDFPath_LineTo"),S(typeof K.FPDFPath_BezierTo<"u","missing Wasm export: FPDFPath_BezierTo"),S(typeof K.FPDFPath_Close<"u","missing Wasm export: FPDFPath_Close"),S(typeof K.` &&
              `FPDFPath_SetDrawMode<"u","missing Wasm export: FPDFPath_SetDrawMode"),S(typeof K.FPDFPath_GetDrawMode<"u","missing Wasm export: FPDFPath_GetDrawMode"),S(typeof K.FPDFPathSegment_GetPoint<"u","missing ` &&
              `Wasm export: FPDFPathSegment_GetPoint"),S(typeof K.FPDFPathSegment_GetType<"u","missing Wasm export: FPDFPathSegment_GetType"),S(typeof K.FPDFPathSegment_GetClose<"u","missing Wasm export: FPDFPathSeg` &&
              `ment_GetClose"),S(typeof K.FPDFPageObj_NewTextObj<"u","missing Wasm export: FPDFPageObj_NewTextObj"),S(typeof K.FPDFText_SetText<"u","missing Wasm export: FPDFText_SetText"),S(typeof K.FPDFText_SetCha` &&
@@ -1565,11 +3072,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `xt_GetLooseCharBox<"u","missing Wasm export: FPDFText_GetLooseCharBox"),S(typeof K.FPDFText_GetMatrix<"u","missing Wasm export: FPDFText_GetMatrix"),S(typeof K.FPDFText_GetCharOrigin<"u","missing Wasm` &&
              ` export: FPDFText_GetCharOrigin"),S(typeof K.FPDFText_GetCharIndexAtPos<"u","missing Wasm export: FPDFText_GetCharIndexAtPos"),S(typeof K.FPDFText_GetText<"u","missing Wasm export: FPDFText_GetText"),` &&
              `S(typeof K.FPDFText_CountRects<"u","missing Wasm export: FPDFText_CountRects"),S(typeof K.FPDFText_GetRect<"u","missing Wasm export: FPDFText_GetRect"),S(typeof K.FPDFText_GetBoundedText<"u","missing ` &&
-             `Wasm export: FPDFText_GetBoundedText"),S(typeof K.FPDFText_FindStart<"u","missing Wasm export: FPDFText_FindStart"),S(typeof K.FPDFText_FindNext<"u","missing Wasm export: FPDFText_FindNext"),S(typeof ` &&
+             `Wasm export: FPDFText_GetBoundedText"),S(typeof K.FPDFText_FindStart<"u","missing Wasm export: FPDFText_FindStart"),S(typeof K.FPDFText_FindNext<"u","missing Wasm export: FPDFText_FindNext"),S(typeof `.
+    result = result &&
              `K.FPDFText_FindPrev<"u","missing Wasm export: FPDFText_FindPrev"),S(typeof K.FPDFText_GetSchResultIndex<"u","missing Wasm export: FPDFText_GetSchResultIndex"),S(typeof K.FPDFText_GetSchCount<"u","miss` &&
              `ing Wasm export: FPDFText_GetSchCount"),S(typeof K.FPDFText_FindClose<"u","missing Wasm export: FPDFText_FindClose"),S(typeof K.FPDFLink_LoadWebLinks<"u","missing Wasm export: FPDFLink_LoadWebLinks"),` &&
-             `S(typeof K.FPDFLink_CountWebLinks<"u","missing Wasm export: FPDFLink_CountWebLinks"),S(typeof K.FPDFLink_GetURL<"u","missing Wasm export: FPDFLink_GetURL"),S(typeof K.FPDFLink_CountRects<"u","missing `.
-    result = result &&
+             `S(typeof K.FPDFLink_CountWebLinks<"u","missing Wasm export: FPDFLink_CountWebLinks"),S(typeof K.FPDFLink_GetURL<"u","missing Wasm export: FPDFLink_GetURL"),S(typeof K.FPDFLink_CountRects<"u","missing ` &&
              `Wasm export: FPDFLink_CountRects"),S(typeof K.FPDFLink_GetRect<"u","missing Wasm export: FPDFLink_GetRect"),S(typeof K.FPDFLink_GetTextRange<"u","missing Wasm export: FPDFLink_GetTextRange"),S(typeof ` &&
              `K.FPDFLink_CloseWebLinks<"u","missing Wasm export: FPDFLink_CloseWebLinks"),S(typeof K.FPDFPage_GetDecodedThumbnailData<"u","missing Wasm export: FPDFPage_GetDecodedThumbnailData"),S(typeof K.FPDFPage` &&
              `_GetRawThumbnailData<"u","missing Wasm export: FPDFPage_GetRawThumbnailData"),S(typeof K.FPDFPage_GetThumbnailAsBitmap<"u","missing Wasm export: FPDFPage_GetThumbnailAsBitmap"),S(typeof K.FPDFPage_Set` &&
@@ -1645,11 +3152,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `tion=U("FPDFLink_GetAction",1),$u=r._FPDFLink_Enumerate=U("FPDFLink_Enumerate",3),Bu=r._FPDFLink_GetAnnot=U("FPDFLink_GetAnnot",2),Wf=r._FPDFLink_GetAnnotRect=U("FPDFLink_GetAnnotRect",2),pl=r._FPDFLi` &&
              `nk_CountQuadPoints=U("FPDFLink_CountQuadPoints",1),qu=r._FPDFLink_GetQuadPoints=U("FPDFLink_GetQuadPoints",3),$s=r._FPDF_GetPageAAction=U("FPDF_GetPageAAction",2),Uf=r._FPDF_GetFileIdentifier=U("FPDF_` &&
              `GetFileIdentifier",4),Hf=r._FPDF_GetMetaText=U("FPDF_GetMetaText",4),kc=r._FPDF_GetPageLabel=U("FPDF_GetPageLabel",4),Mc=r._FPDFPageObj_NewImageObj=U("FPDFPageObj_NewImageObj",1),Gd=r._FPDFImageObj_Lo` &&
-             `adJpegFile=U("FPDFImageObj_LoadJpegFile",4),Rc=r._FPDFImageObj_LoadJpegFileInline=U("FPDFImageObj_LoadJpegFileInline",4),Fu=r._FPDFImageObj_SetMatrix=U("FPDFImageObj_SetMatrix",7),xd=r._FPDFImageObj_S` &&
+             `adJpegFile=U("FPDFImageObj_LoadJpegFile",4),Rc=r._FPDFImageObj_LoadJpegFileInline=U("FPDFImageObj_LoadJpegFileInline",4),Fu=r._FPDFImageObj_SetMatrix=U("FPDFImageObj_SetMatrix",7),xd=r._FPDFImageObj_S`.
+    result = result &&
              `etBitmap=U("FPDFImageObj_SetBitmap",4),Yc=r._FPDFImageObj_GetBitmap=U("FPDFImageObj_GetBitmap",1),c0=r._FPDFImageObj_GetRenderedBitmap=U("FPDFImageObj_GetRenderedBitmap",3),nA=r._FPDFImageObj_GetImage` &&
              `DataDecoded=U("FPDFImageObj_GetImageDataDecoded",3),mu=r._FPDFImageObj_GetImageDataRaw=U("FPDFImageObj_GetImageDataRaw",3),tc=r._FPDFImageObj_GetImageFilterCount=U("FPDFImageObj_GetImageFilterCount",1` &&
-             `),fs=r._FPDFImageObj_GetImageFilter=U("FPDFImageObj_GetImageFilter",4),xi=r._FPDFImageObj_GetImageMetadata=U("FPDFImageObj_GetImageMetadata",3),Vf=r._FPDFImageObj_GetImagePixelSize=U("FPDFImageObj_Get`.
-    result = result &&
+             `),fs=r._FPDFImageObj_GetImageFilter=U("FPDFImageObj_GetImageFilter",4),xi=r._FPDFImageObj_GetImageMetadata=U("FPDFImageObj_GetImageMetadata",3),Vf=r._FPDFImageObj_GetImagePixelSize=U("FPDFImageObj_Get` &&
              `ImagePixelSize",3),gu=r._FPDFImageObj_GetIccProfileDataDecoded=U("FPDFImageObj_GetIccProfileDataDecoded",5),j0=r._FPDF_CreateNewDocument=U("FPDF_CreateNewDocument",0),uf=r._FPDFPage_Delete=U("FPDFPage` &&
              `_Delete",2),Ch=r._FPDF_MovePages=U("FPDF_MovePages",4),u0=r._FPDFPage_New=U("FPDFPage_New",4),d0=r._FPDFPage_GetRotation=U("FPDFPage_GetRotation",1),v1=r._FPDFPage_InsertObject=U("FPDFPage_InsertObjec` &&
              `t",2),Pi=r._FPDFPage_InsertObjectAtIndex=U("FPDFPage_InsertObjectAtIndex",3),yo=r._FPDFPage_RemoveObject=U("FPDFPage_RemoveObject",2),Jo=r._FPDFPage_CountObjects=U("FPDFPage_CountObjects",1),es=r._FPD` &&
@@ -1725,11 +3232,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `FPDFText_GetFontInfo=U("FPDFText_GetFontInfo",5),BB=r._FPDFText_GetFontWeight=U("FPDFText_GetFontWeight",2),F4=r._FPDFText_GetFillColor=U("FPDFText_GetFillColor",6),h3=r._FPDFText_GetStrokeColor=U("FP` &&
              `DFText_GetStrokeColor",6),rc=r._FPDFText_GetCharAngle=U("FPDFText_GetCharAngle",2),FB=r._FPDFText_GetCharBox=U("FPDFText_GetCharBox",6),KC=r._FPDFText_GetLooseCharBox=U("FPDFText_GetLooseCharBox",3),I` &&
              `B=r._FPDFText_GetMatrix=U("FPDFText_GetMatrix",3),Ab=r._FPDFText_GetCharOrigin=U("FPDFText_GetCharOrigin",4),Cg=r._FPDFText_GetCharIndexAtPos=U("FPDFText_GetCharIndexAtPos",5),DB=r._FPDFText_GetText=U` &&
-             `("FPDFText_GetText",4),XC=r._FPDFText_CountRects=U("FPDFText_CountRects",3),Ap=r._FPDFText_GetRect=U("FPDFText_GetRect",6),ff=r._FPDFText_GetBoundedText=U("FPDFText_GetBoundedText",7),I4=r._FPDFText_F` &&
+             `("FPDFText_GetText",4),XC=r._FPDFText_CountRects=U("FPDFText_CountRects",3),Ap=r._FPDFText_GetRect=U("FPDFText_GetRect",6),ff=r._FPDFText_GetBoundedText=U("FPDFText_GetBoundedText",7),I4=r._FPDFText_F`.
+    result = result &&
              `indStart=U("FPDFText_FindStart",4),PB=r._FPDFText_FindNext=U("FPDFText_FindNext",1),pb=r._FPDFText_FindPrev=U("FPDFText_FindPrev",1),D4=r._FPDFText_GetSchResultIndex=U("FPDFText_GetSchResultIndex",1),` &&
              `mb=r._FPDFText_GetSchCount=U("FPDFText_GetSchCount",1),ZC=r._FPDFText_FindClose=U("FPDFText_FindClose",1),JC=r._FPDFLink_LoadWebLinks=U("FPDFLink_LoadWebLinks",1),eE=r._FPDFLink_CountWebLinks=U("FPDFL` &&
-             `ink_CountWebLinks",1),A3=r._FPDFLink_GetURL=U("FPDFLink_GetURL",4),tE=r._FPDFLink_CountRects=U("FPDFLink_CountRects",2),gb=r._FPDFLink_GetRect=U("FPDFLink_GetRect",7),_B=r._FPDFLink_GetTextRange=U("FP`.
-    result = result &&
+             `ink_CountWebLinks",1),A3=r._FPDFLink_GetURL=U("FPDFLink_GetURL",4),tE=r._FPDFLink_CountRects=U("FPDFLink_CountRects",2),gb=r._FPDFLink_GetRect=U("FPDFLink_GetRect",7),_B=r._FPDFLink_GetTextRange=U("FP` &&
              `DFLink_GetTextRange",4),P4=r._FPDFLink_CloseWebLinks=U("FPDFLink_CloseWebLinks",1),V0=r._FPDFPage_GetDecodedThumbnailData=U("FPDFPage_GetDecodedThumbnailData",3),kB=r._FPDFPage_GetRawThumbnailData=U("` &&
              `FPDFPage_GetRawThumbnailData",3),pp=r._FPDFPage_GetThumbnailAsBitmap=U("FPDFPage_GetThumbnailAsBitmap",1),MB=r._FPDFPage_SetMediaBox=U("FPDFPage_SetMediaBox",5),S1=r._FPDFPage_SetCropBox=U("FPDFPage_S` &&
              `etCropBox",5),rv=r._FPDFPage_SetBleedBox=U("FPDFPage_SetBleedBox",5),p3=r._FPDFPage_SetTrimBox=U("FPDFPage_SetTrimBox",5),mp=r._FPDFPage_SetArtBox=U("FPDFPage_SetArtBox",5),m3=r._FPDFPage_GetMediaBox=` &&
@@ -1805,11 +3312,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `void 0&&(e[t]=r)}function kRe(e){if(!e)return;let t=e.match(/^D:?(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?/);if(!t)return;let[,r,a="01",i="01",o="00",l="00",u="00"]=t,d=new Date(Date.UTC(Number(` &&
              `r),Number(a)-1,Number(i),Number(o),Number(l),Number(u)));return Number.isNaN(d.getTime())?void 0:d}var _Re,ODt,LDt,BV,MRe=yp(()=>{wV();Tx();Jde();PRe();yV();_Re=new TextDecoder("utf-16le"),ODt=20,LDt=` &&
              `2e5,BV=class{engine;documentHandle;documentPtr;releaseDocument;onDestroy;#r=!1;#t=0;#e=0;#n;constructor(t,r,a,i,o){this.engine=t,this.documentHandle=r,this.documentPtr=a,this.releaseDocument=i,this.on` &&
-             `Destroy=o}get pageCount(){return this.assertLive(),this.engine.module._FPDF_GetPageCount(this.documentHandle)}get metadata(){return this.assertLive(),this.#n??=this.readMetadata(),this.#n}page(t){retu` &&
+             `Destroy=o}get pageCount(){return this.assertLive(),this.engine.module._FPDF_GetPageCount(this.documentHandle)}get metadata(){return this.assertLive(),this.#n??=this.readMetadata(),this.#n}page(t){retu`.
+    result = result &&
              `rn this.checkPageNumber(t),new SV(this,t)}*pages(t={}){this.assertLive();let r=t.from??1,a=t.to??this.pageCount;this.checkPageNumber(r),this.checkPageNumber(a);for(let i=r;i<=a;i+=1)yield this.page(i)` &&
              `}text(t={}){return this.extractText(t).text}async extract(t={}){return xV(this,t)}destroy(){this.#r||(this.#t&&(this.engine.module._FPDFDOC_ExitFormFillEnvironment(this.#t),this.#t=0),this.#e&&(this.e` &&
-             `ngine.module.wasmExports.free(this.#e),this.#e=0),this.engine.module._FPDF_CloseDocument(this.documentHandle),this.engine.module.wasmExports.free(this.documentPtr),this.#r=!0,this.releaseDocument(),th`.
-    result = result &&
+             `ngine.module.wasmExports.free(this.#e),this.#e=0),this.engine.module._FPDF_CloseDocument(this.documentHandle),this.engine.module.wasmExports.free(this.documentPtr),this.#r=!0,this.releaseDocument(),th` &&
              `is.onDestroy?.())}[Symbol.dispose](){this.destroy()}async[Symbol.asyncDispose](){this.destroy()}extractText(t={}){this.assertLive();let r=ERe("maxChars",t.maxChars??LDt),a=this.effectivePageNumbers(t)` &&
              `,i=[],o=[],l=0,u=!1;for(let d of a){let f=this.getPageText(d);if(o.push(d),!f)continue;let h=i.length?``\n\n``:"",A=r-l-h.length;if(A<=0){u=!0;break}let p=f.length>A?f.slice(0,A):f;if(h&&(i.push(h),l+` &&
              `=h.length),i.push(p),l+=p.length,p.length<f.length){u=!0;break}}return{text:i.join(""),pagesProcessed:o,truncated:u}}effectivePageNumbers(t={}){this.assertLive();let r=this.pageCount;if(t.pages){let i` &&
@@ -1885,11 +3392,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `16Array(16),this.trans=new Uint16Array(288)}function cTr(e,t){this.source=e,this.sourceIndex=0,this.tag=0,this.bitcount=0,this.dest=t,this.destLen=0,this.ltree=new Rz,this.dtree=new Rz}var B1t=new Rz,` &&
              `F1t=new Rz,K4e=new Uint8Array(30),X4e=new Uint16Array(30),I1t=new Uint8Array(30),D1t=new Uint16Array(30),uTr=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),x1t=new Rz,Lw=new Uint8Arr` &&
              `ay(320);function P1t(e,t,r,a){var i,o;for(i=0;i<r;++i)e[i]=0;for(i=0;i<30-r;++i)e[i+r]=i/r|0;for(o=a,i=0;i<30;++i)t[i]=o,o+=1<<e[i]}function dTr(e,t){var r;for(r=0;r<7;++r)e.table[r]=0;for(e.table[7]=` &&
-             `24,e.table[8]=152,e.table[9]=112,r=0;r<24;++r)e.trans[r]=256+r;for(r=0;r<144;++r)e.trans[24+r]=r;for(r=0;r<8;++r)e.trans[168+r]=280+r;for(r=0;r<112;++r)e.trans[176+r]=144+r;for(r=0;r<5;++r)t.table[r]=` &&
+             `24,e.table[8]=152,e.table[9]=112,r=0;r<24;++r)e.trans[r]=256+r;for(r=0;r<144;++r)e.trans[24+r]=r;for(r=0;r<8;++r)e.trans[168+r]=280+r;for(r=0;r<112;++r)e.trans[176+r]=144+r;for(r=0;r<5;++r)t.table[r]=`.
+    result = result &&
              `0;for(t.table[5]=32,r=0;r<32;++r)t.trans[r]=r}var C1t=new Uint16Array(16);function Y4e(e,t,r,a){var i,o;for(i=0;i<16;++i)e.table[i]=0;for(i=0;i<a;++i)e.table[t[r+i]]++;for(e.table[0]=0,o=0,i=0;i<16;++` &&
              `i)C1t[i]=o,o+=e.table[i];for(i=0;i<a;++i)t[r+i]&&(e.trans[C1t[t[r+i]]++]=i)}function fTr(e){e.bitcount--||(e.tag=e.source[e.sourceIndex++],e.bitcount=7);var t=e.tag&1;return e.tag>>>=1,t}function Nw(e` &&
-             `,t,r){if(!t)return r;for(;e.bitcount<24;)e.tag|=e.source[e.sourceIndex++]<<e.bitcount,e.bitcount+=8;var a=e.tag&65535>>>16-t;return e.tag>>>=t,e.bitcount-=t,a+r}function $4e(e,t){for(;e.bitcount<24;)e`.
-    result = result &&
+             `,t,r){if(!t)return r;for(;e.bitcount<24;)e.tag|=e.source[e.sourceIndex++]<<e.bitcount,e.bitcount+=8;var a=e.tag&65535>>>16-t;return e.tag>>>=t,e.bitcount-=t,a+r}function $4e(e,t){for(;e.bitcount<24;)e` &&
              `.tag|=e.source[e.sourceIndex++]<<e.bitcount,e.bitcount+=8;var r=0,a=0,i=0,o=e.tag;do{a=2*a+(o&1),o>>>=1,++i,r+=t.table[i],a-=t.table[i]}while(a>=0);return e.tag=o,e.bitcount-=i,t.trans[r+a]}function h` &&
              `Tr(e,t,r){var a,i,o,l,u,d;for(a=Nw(e,5,257),i=Nw(e,5,1),o=Nw(e,4,4),l=0;l<19;++l)Lw[l]=0;for(l=0;l<o;++l){var f=Nw(e,3,0);Lw[uTr[l]]=f}for(Y4e(x1t,Lw,0,19),u=0;u<a+i;){var h=$4e(e,x1t);switch(h){case ` &&
              `16:var A=Lw[u-1];for(d=Nw(e,2,3);d;--d)Lw[u++]=A;break;case 17:for(d=Nw(e,3,3);d;--d)Lw[u++]=0;break;case 18:for(d=Nw(e,7,11);d;--d)Lw[u++]=0;break;default:Lw[u++]=h;break}}Y4e(t,Lw,0,a),Y4e(r,Lw,a,i)` &&
@@ -1965,11 +3472,11 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `mHKN6LYaijb4wXxJn5A0FSDF5j+h1ooZx885Jt3ZKzO5n7Z5WfNEOtyyPqQEnn7WLv5Fis3PdgMshjF1FRydbNyeBbyKI1oN1TRVrVK7kgsb/zjX4NDPIRMctVeaxVB38Vh1x5KbeJbU138AM5KzmZu3uny0ErygxiJF7GVXUrPzFxrlx1uFdAaZFDN9cvIb74qD9tzB` &&
              `Mo7L7WIEYK+sla1DVMHpF0F7b3+Y6S+zjvLeDMCpapmJo1weBWuxKF3rOocih1gun4BoJh1kWnV/Jmiq6uOhK3VfKxEHEkafjLgK3oujaPzY6SXg8phhL4TNR1xvJd1Wa0aYFfPUMLrNBDCh4AuGRTbtKMc6Z1Udj8evY/ZpCuMAUefdo69DZUngoqE1P9A3PJfOf7Wi` &&
              `xCEj+Y6t7fYeHbbxUAoFV3M89cCKfma3fc1+jKRe7MFWEbQqEfyzO2x/wrO2VYH7iYdQ9BkPyI8/3kXBpLaCpU7eC0Yv/am/tEDu7HZpqg0EvHo0nf/R/gRzUWy33/HXMJQeu1GylKmOkXzlCfGFruAcPPhaGqZOtu19zsJ1SO2Jz4Ztth5cBX6mRQwWmDwryG9FUMlZ` &&
-             `zNckMdK+IoMJv1rOWnBamS2w2KHiaPMPLC15hCZm4KTpoZyj4E2TqC/P6r7/EhnDMhKicZZ1ZwxuC7DPzDGs53q8gXaI9kFTK+2LTq7bhwsTbrMV8Rsfua5lMS0FwbTitUVnVa1yTb5IX51mmYnUcP9wPr8Ji1tiYJeJV9GZTrQhF7vvdU2OTU42ogJ9FDwhmycI2LIg` &&
+             `zNckMdK+IoMJv1rOWnBamS2w2KHiaPMPLC15hCZm4KTpoZyj4E2TqC/P6r7/EhnDMhKicZZ1ZwxuC7DPzDGs53q8gXaI9kFTK+2LTq7bhwsTbrMV8Rsfua5lMS0FwbTitUVnVa1yTb5IX51mmYnUcP9wPr8Ji1tiYJeJV9GZTrQhF7vvdU2OTU42ogJ9FDwhmycI2LIg`.
+    result = result &&
              `++03C6scYhUyUuMV5tkw6kGUoL+mjNC38+wMdWNljn6tGPpRES7veqrSn5TRuv+dh6JVL/iDHU1db4c9WK3++OrH3PqziF916UMUKn8G67nN60GfWiHrXYhUG3yVWmyYak59NHj8t1smG4UDiWz2rPHNrKnN4Zo1LBbr2/eF9YZ0n0blx2nG4X+EKFxvS3W28JESD+FW` &&
              `k61VCD3z/URGHiJl++7TdBwkCj6tGOH3qDb0QqcOF9Kzpj0HUb/KyFW3Yhj2VMKJqGZleFBH7vqvf7WqLC3XMuHV8q8a4sTFuxUtkD/6JIBvKaVjv96ndgruKZ1k/BHzqf2K9fLk7HGXANyLDd1vxkK/i055pnzl+zw6zLnwXlVYVtfmacJgEpRP1hbGgrYPVN6v2lG+` &&
-             `idQNGmwcKXu/8xEj/P6qe/sB2WmwNp6pp8jaISMkwdleFXYK55NHWLTTbutSUqjBfDGWo/Yg918qQ+8BRZSAHZbfuNZz2O0sov1Ue4CWlVg3rFhM3Kljj9ksGd/NUhk4nH+a5UN2+1i8+NM3vRNp7uQ6sqexSCukEVlVZriHNqFi5rLm9TMWa4qm3idJqppQACol2l4V`.
-    result = result &&
+             `idQNGmwcKXu/8xEj/P6qe/sB2WmwNp6pp8jaISMkwdleFXYK55NHWLTTbutSUqjBfDGWo/Yg918qQ+8BRZSAHZbfuNZz2O0sov1Ue4CWlVg3rFhM3Kljj9ksGd/NUhk4nH+a5UN2+1i8+NM3vRNp7uQ6sqexSCukEVlVZriHNqFi5rLm9TMWa4qm3idJqppQACol2l4V` &&
              `SuvWLfta4JcXy3bROPNbXOgdOhG47LC0CwW/dMlSx4Jf17aEU3yA1x9p+Yc0jupXgcMuYNku64iYOkGToVDuJvlbEKlJqsmiHbvNrIVZEH+yFdF8DbleZ6iNiWwMqvtMp/mSpwx5KxRrT9p3MAPTHGtMbfvdFhyj9vhaKcn3At8Lc16Ai+vBcSp1ztXi7rCJZx/ql7TX` &&
              `cclq6Q76UeKWDy9boS0WHIjUuWhPG8LBmW5y2rhuTpM5vsLt+HOLh1Yf0DqXa9tsfC+kaKt2htA0ai/L2i7RKoNjEwztkmRU0GfgW1TxUvPFhg0V7DdfWJk5gfrccpYv+MA9M0dkGTLECeYwUixRzjRFdmjG7zdZIl3XKB9YliNKI31lfa7i2JG5C8Ss+rHe0D7Z696/` &&
              `V3DEAOWHnQ9yNahMUl5kENWS6pHKKp2D1BaSrrHdE1w2qNxIztpXgUIrF0bm15YML4b6V1k+GpNysTahKMVrrS85lTVo9OGJ96I47eAy5rYWpRf/mIzeoYU1DKaQCTUVwrhHeyNoDqHel+lLxr9WKzhSYw7vrR6+V5q0pfi2k3L1zqkubY6rrd9ZLvSuWNf0uqnkY+Fp` &&
@@ -2031,8 +3538,13 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `79k/43WzBZ+xR1L0uZfia70XP9soQReeuhZiUnXFDG1T8/OXNmssTSnYO+3kVLAgeiY719uDwL9FQycgLPessNihMZbAKG7qwPZyG11G1+ZA3jAX2yddpYfmaKBlmfcK/V0mwIRUDC0nJSOPUl2KB8h13F4dlVZiRhdGY5farwN+f9hEb1cRi41ZcGDn6Xe9MMSTOY81` &&
              `ULJyXIHSWFIQHstVYLiJEiUjktlHiGjntN5/btB8Fu+vp28zl2fZXN+dJDyN6EXhS+0yzqpl/LSJNEUVxmu7BsNdjAY0jVsAhkNuuY0E1G48ej25mSt+00yPbQ4SRCVkIwb6ISvYtmJRPz9Zt5dk76blf+lJwAPH5KDF+vHAmACLoCdG2Adii6dOHnNJnTmZtoOGO8Q1` &&
              `jy1veMw6gbLFToQmfJa7nT7Al89mRbRkZZQxJTKgK5Kc9INzmTJFp0tpAPzNmyL/F08bX3nhCumM/cR/2RPn9emZ3VljokttZD1zVWXlUIqEU7SLk5I0lFRU0AcENXBYazNaVzsVHA/sD3o9hm42wbHIRb/BBQTKzAi8s3+bMtpOOZgLdQzCYPfX3UUxKd1WYVkGH7lh` &&
-             `/RBBgMZZwXzU9+GYxdBqlGs0LP+DZ5g2BWNh6FAcR944B+K/JTWI3t9YyVyRhlP4CCoUk/mmF7+r2pilVBjxXBHFaBfBtr9hbVn2zDuI0kEOG3kBx8CGdPOjX1ph1POOZJUO1JEGG0jzUy2tK4X0CgVNYhmkqqQysRNtKuPdCJqK3WW57kaV17vXgiyPrl4KEEWgiGF1` &&
-             `euI4QkSFHFf0TDroQiLNKJiLbdhH0YBhriRNCHPxSqJmNNoketaioohqMglh6wLtEGWSM1EZbQg72h0UJAIPVFCAJOThpQGGdKfFovcwEeiBuZHN2Ob4uVM7+gwZLz1D9E7ta4RmMZ24OBBAg7Eh6dLXGofZ4U2TFOCQMKjwhVckjrydRS+YaqCw1kYt6UexuzbNEDyY` &&
+             `/RBBgMZZwXzU9+GYxdBqlGs0LP+DZ5g2BWNh6FAcR944B+K/JTWI3t9YyVyRhlP4CCoUk/mmF7+r2pilVBjxXBHFaBfBtr9hbVn2zDuI0kEOG3kBx8CGdPOjX1ph1POOZJUO1JEGG0jzUy2tK4X0CgVNYhmkqqQysRNtKuPdCJqK3WW57kaV17vXgiyPrl4KEEWgiGF1`.
+
+  ENDMETHOD.
+
+  METHOD part_02.
+
+    result = `euI4QkSFHFf0TDroQiLNKJiLbdhH0YBhriRNCHPxSqJmNNoketaioohqMglh6wLtEGWSM1EZbQg72h0UJAIPVFCAJOThpQGGdKfFovcwEeiBuZHN2Ob4uVM7+gwZLz1D9E7ta4RmMZ24OBBAg7Eh6dLXGofZ4U2TFOCQMKjwhVckjrydRS+YaqCw1kYt6UexuzbNEDyY` &&
              `LTZnrY1PzsHZJT4U+awO2xlqTSYu6n/U29O2wPXgGOEKDMSq+zTUtyc8+6iLp0ivav4FKx+xxVy4FxhIF/pucVDqpsVe2jFOfdZhTzLz2QjtzvsTCvDPU7bzDH2eXVKUV9TZ+qFtaSSxnYgYdXKwVreIgvWhT9eGDB2OvnWyPLfIIIfNnfIxU8nW7MbcH05nhlsYtaW9` &&
              `EZRsxWcKdEqInq1DiZPKCz7iGmAU9/ccnnQud2pNgIGFYOTAWjhIrd63aPDgfj8/sdlD4l+UTlcxTI9jbaMqqN0gQxSHs60IAcW3cH4p3V1aSciTKB29L1tz2eUQhRiTgTvmqc+sGtBNh4ky0mQJGsdycBREP+fAaSs1EREDVo5gvgi5+aCN7NECw30owbCc1mSpjiah` &&
              `yNVwJd1jiGgzSwfTpzf2c5XJvG/g1n0fH88KHNnf+u7ZiRMlXueSIsloJBUtW9ezvsx9grfsX/FNxnbxU1Lvg0hLxixypHKGFAaPu0xCD8oDTeFSyfRT6s8109GMUZL8m2xXp8X2dpPCWWdX84iga4BrTlOfqox4shqEgh/Ht4qRst52cA1xOIUuOxgfUivp6v5f8IVy` &&
@@ -2048,8 +3560,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `qQrUAhMwKVuxCmYTiD9q/O7GHtZvPSN0CAUQN/rymXZNniYLlJDE70bsk6Xxsh4kDOdxe7A2wo7P9F5YvqqRDI6brf79yPCSp4I0jVoO4YnLYtX5nzspR5WB4AKOYtR1ujXbOQpPyYDvfRE3FN5zw0i7reehdi7yV0YDRKRllGCGRk5Yz+Uv1fYl2ZwrnGsqsjgAVo0x` &&
              `EUba8ohjaNMJNwTwZA/wBDWFSCpg1eUH8MYL2zdioxRTqgGQrDZxQyNzyBJPXZF0+oxITJAbj7oNC5JwgDMUJaM5GqlGCWc//KCIrI+aclEe4IA0uzv7cuj6GCdaJONpi13O544vbtIHBF+A+JeDFUQNy61Gki3rtyQ4aUywn6ru314/dkGiP8Iwjo0J/2Txs49ZkwEl` &&
              `4mx+iYUUO55I6pJzU4P+7RRs+DXZkyKUYZqVWrPF4I94m4Wx1tXeE74o9GuX977yvJ/jkdak8+AmoHVjI15V+WwBdARFV2IPirJgVMdsg1Pez2VNHqa7EHWdTkl3XTcyjG9BiueWFvQfXI8aWSkuuRmqi/HUuzqyvLJfNfs0txMqldYYflWB1BS31WkuPJGGwXUCpjiQ` &&
-             `SktkuBMWwHjSkQxeehqw1Kgz0Trzm7QbtgxiEPDVmWCNCAeCfROTphd1ZNOhzLy6XfJyG6Xgd5MCAZw4xie0Sj5AnY1/akDgNS9YFl3Y06vd6FAsg2gVQJtzG7LVq1OH2frbXNHWH/NY89NNZ4QUSJqL2yEcGADbT38X0bGdukqYlSoliKOcsSTuqhcaemUeYLLoI8+M`.
-    result = result &&
+             `SktkuBMWwHjSkQxeehqw1Kgz0Trzm7QbtgxiEPDVmWCNCAeCfROTphd1ZNOhzLy6XfJyG6Xgd5MCAZw4xie0Sj5AnY1/akDgNS9YFl3Y06vd6FAsg2gVQJtzG7LVq1OH2frbXNHWH/NY89NNZ4QUSJqL2yEcGADbT38X0bGdukqYlSoliKOcsSTuqhcaemUeYLLoI8+M` &&
              `Zor2RxXTRThF1LrHfqf/5LcLAjdl4EERgUysYS2geE+yFdasU91UgUDsc2cSQ1ZoT9+uLOwdgAmifwQqF028INc2IQEDfTmUw3eZxvz7Ud1z3xc1PQfeCvfKsB9jOhRj7rFyb9XcDWLcYj0bByosychMezMLVkFiYcdBBQtvI6K0KRuOZQH2kBsYHJaXTkup8F0eIhO1` &&
              `/GcIwWKpr2mouB7g5TUDJNvORXPXa/mU8bh27TAZYBe2sKx4NSv5OjnHIWD2RuysCzBlUfeNXhDd2jxnHoUlheJ3jBApzURy0fwm2FwwsSU0caQGl0Kv8hopRQE211NnvtLRsmCNrhhpEDoNiZEzD2QdJWKbRRWnaFedXHAELSN0t0bfsCsMf0ktfBoXBoNA+nZN9+pS` &&
              `lmuzspFevmsqqcMllzzvkyXrzoA+Ryo1ePXpdGOoJvhyru+EBRsmOp7MXZ0vNUMUqHLUoKglg1p73sWeZmPc+KAw0pE2zIsFFE5H4192KwDvDxdxEYoDBDNZjbg2bmADTeUKK57IPD4fTYF4c6EnXx/teYMORBDtIhPJneiZny7Nv/zG+YmekIKCoxr6kauE2bZtBLuf` &&
@@ -2073,13 +3584,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `cbZMafp4wPOd5MdXoFY52V1A8M9hi3sso93+uprE0qYNMjkE22CvK4HuUxqN7oIz5pWuETq1lQAjqlSlqdD2Rnr/ggp/TVkQYjn9lMfYelk2sH5HPdopYo7MHwlV1or9Bxf+QCyLzm92vzG2wjiIjC/ZHEJzeroJl6bdFPTpZho5MV2U86fLQqxNlGIMqCGy+9WYhJ8o` &&
              `b1r0+Whxde9L2PdysETv97O+xVw+VNN1TZSQN5I6l9m5Ip6pLIqLm4a1B1ffH6gHyqT9p82NOjntRWGIofO3bJz5GhkvSWbsXueTAMaJDou99kGLqDlhwBZNEQ4mKPuDvVwSK4WmLluHyhA97pZiVe8g+JxmnJF8IkV/tCs4Jq/HgOoAEGR9tCDsDbDmi3OviUQpG5D8` &&
              `XmKcSAUaFLRXb2lmJTNYdhtYyfjBYZQmN5qT5CNuaD3BVnlkCk7bsMW3AtXkNMMTuW4HjUERSJnVQ0vsBGa1wo3Qh7115XGeTF3NTz8w0440AgU7c3bSXO/KMINaIWXd0oLpoq/0/QJxCQSJ9XnYy1W7TYLBJpHsVWD1ahsA7FjNvRd6mxCiHsm8g6Z0pnzqIpF1dHUt` &&
-             `P2ITU5Z1hZHbu+L3BEEStBbL9XYvGfEakv1bmf+bOZGnoiuHEdlBnaChxYKNzB23b8sw8YyT7Ajxfk49eJIAvdbVkdFCe2J0gMefhQ0bIZxhx3fzMIysQNiN8PgOUKxOMur10LduigREDRMZyP4oGWrP1GFY4t6groASsZ421os48wAdnrbovNhLt7ScNULkwZ5AIZJT`.
-
-  ENDMETHOD.
-
-  METHOD part_02.
-
-    result = `rbaKYTLjA1oJ3sIuN/aYocm/9uoQHEIlacF1s/TM1fLcPTL38O9fOsjMEIwoPKfvt7opuI9G2Hf/PR4aCLDQ7wNmIdEuXJ/QNL72k5q4NejAldPfe3UVVqzkys8YZ/jYOGOp6c+YzRCrCuq0M11y7TiN6qk7YXRMn/gukxrEimbMQjr3jwRM6dKVZ4RUfWQr8noPXLJq` &&
+             `P2ITU5Z1hZHbu+L3BEEStBbL9XYvGfEakv1bmf+bOZGnoiuHEdlBnaChxYKNzB23b8sw8YyT7Ajxfk49eJIAvdbVkdFCe2J0gMefhQ0bIZxhx3fzMIysQNiN8PgOUKxOMur10LduigREDRMZyP4oGWrP1GFY4t6groASsZ421os48wAdnrbovNhLt7ScNULkwZ5AIZJT` &&
+             `rbaKYTLjA1oJ3sIuN/aYocm/9uoQHEIlacF1s/TM1fLcPTL38O9fOsjMEIwoPKfvt7opuI9G2Hf/PR4aCLDQ7wNmIdEuXJ/QNL72k5q4NejAldPfe3UVVqzkys8YZ/jYOGOp6c+YzRCrCuq0M11y7TiN6qk7YXRMn/gukxrEimbMQjr3jwRM6dKVZ4RUfWQr8noPXLJq` &&
              `6yh5R3EH1IVOHESst/LItbG2D2vRsZRkAObzvQAAD3mb3/G4NzopI0FAiHfbpq0X72adg6SRj+8OHMShtFxxLZlf/nLgRLbClwl5WmaYSs+yEjkq48tY7Z2bE0N91mJwt+ua0NlRJIDh0HikF4UvSVorFj2YVu9YeS5tfvlVjPSoNu/Zu6dEUfBOT555hahBdN3Sa5Xu` &&
              `j2Rvau1lQNIaC944y0RWj9UiNDskAK1WoL+EfXcC6IbBXFRyVfX/WKXxPAwUyIAGW8ggZ08hcijKTt1YKnUO6QPvcrmDVAb0FCLIXn5id4fD/Jx4tw/gbXs7WF9b2RgXtPhLBG9vF5FEkdHAKrQHZAJC/HWvk7nvzzDzIXZlfFTJoC3JpGgLPBY7SQTjGlUvG577yNut` &&
              `Z1hTfs9/1nkSXK9zzKLRZ3VODeKUovJe0WCq1zVMYxCJMenmNzPIU2S8TA4E7wWmbNkxq9rI2dd6v0VpcAPVMxnDsvWTWFayyqvKZO7Z08a62i/oH2/jxf8rpmfO64in3FLiL1GX8IGtVE9M23yGsIqJbxDTy+LtaMWDaPqkymb5VrQdzOvqldeU0SUi6IirG8UZ3jcp` &&
@@ -2117,7 +3623,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `QmagXqJ2+FuqJ8f0XzXCVJFHQdMAw8xco11HhM347alrAu+wmX3pDFABOvkC+WPX0Uhg1Z5MVHKNROxaR84YV3s12UcM+70cJ460SzEaKLyh472vOMD3XnaK7zxZcXlWqenEvcjmgGNR2OKbI1s8U+iwiW+HotHalp3e1MGDy6BMVIvajnAzkFHbeVsgjmJUkrP9OAwn` &&
              `EHYXVBqYx3q7LvXjoVR0mY8h+ZaOnh053pdsGkmbqhyryN01eVHySr+CkDYkSMeZ1xjPNVM+gVLTDKu2VGsMUJqWO4TwPDP0VOg2/8ITbAUaMGb4LjL7L+Pi11lEVMXTYIlAZ/QHmTENjyx3kDkBdfcvvQt6tKk6jYFM4EG5UXDTaF5+1ZjRz6W7MdJPC+wTkbDUim4p` &&
              `5QQH3b9kGk2Bkilyeur8Bc20wm5uJSBO95GfYDI1EZipoRaH7uVveneqz43tlTZGRQ4a7CNmMHgXyOQQOL6WQkgMUTQDT8vh21aSdz7ERiZT1jK9F+v6wgFvuEmGngSvIUR2CJkc5tx1QygfZnAruONobB1idCLB1FCfO7N1ZdRocT8/Wye+EnDiO9pzqIpnLDl4bkaR` &&
-             `KW+ekBVwHn46Shw1X0tclt/0ROijuUB4kIInrVJU4buWf4YITJtjOJ6iKdr1u+flgQeFH70GxKjhdgt/MrwfB4K/sXczQ+9zYcrD4dhY6qZhZ010rrxggWA8JaZyg2pYij8ieYEg1aZJkZK9O1Re7sB0iouf60rK0Gd+AYlp7soqCBCDGwfKeUQhCBn0E0o0GS6PdmjL` &&
+             `KW+ekBVwHn46Shw1X0tclt/0ROijuUB4kIInrVJU4buWf4YITJtjOJ6iKdr1u+flgQeFH70GxKjhdgt/MrwfB4K/sXczQ+9zYcrD4dhY6qZhZ010rrxggWA8JaZyg2pYij8ieYEg1aZJkZK9O1Re7sB0iouf60rK0Gd+AYlp7soqCBCDGwfKeUQhCBn0E0o0GS6PdmjL`.
+    result = result &&
              `i0TtCYZeqazqwN+yNINIA8Lk3iPDnWUiIPLGNcHmZDxfeK0iAdxm/T7LnN+gemRL61hHIc0NCAZaiYJR+OHnLWSe8sLrK905B5eEJHNlWq4RmEXIaFTmo49f8w61+NwfEUyuJAwVqZCLFcyHBKAcIVj3sNzfEOXzVKIndxHw+AR93owhbCxUZf6Gs8cz6/1VdrFEPrv3` &&
              `30+9s6BtMVPJ3zl/Uf9rUi0Z/opexfdL3ykF76e999GPfVv8fJv/Y/+/5hEMon1tqNFyVRevV9y9/uIvsG3dbB8GRRrgaEXfhx+2xeOFt+cEn3RZanNxdEe2+B6MHpNbrRE53PlDifPvFcp4kO78ILR0T4xyW/WGPyBsqGdoA7zJJCu1TKbGfhnqgnRbxbB2B3UZoeQ2` &&
              `bz2sTVnUwokTcTU21RxN1PYPS3Sar7T0eRIsyCNowr9amwoMU/od9s2APtiKNL6ENOlyKADstAEWKA+sdKDhrJ6BOhRJmZ+QJbAaZ3/5Fq0/lumCgEzGEbu3yi0Y4I4EgVAjqxh4HbuQn0GrRhOWyAfsglQJAVL1y/6yezS2k8RE2MstJLh92NOB3GCYgFXznF4d25qi` &&
@@ -2158,8 +3665,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `+WMeaRIn0sAI6DDWDh158fqUb4YhAxhREbUN0qyyJYkBU4V2KARXDT65gW3gRsiv7xSPYEKLwzgriWcWgPr0sbZnv7m1XHNFW6xPdGNZUdxFiUYlmXNjDVWuu7LCkX/nVkrXaJhiYktBISC2xgBXQnNEP+cptWl1eG62a7CPXrnrkTQ5BQASbEqUZWMDiZUisKyHDeLF` &&
              `OaJILUo5f6iDt4ZO8MlqaKLto0AmTHVVbkGuyPa1R/ywZsWRoRDoRdNMMHwYTsklMVnlAd2S0282bgMI8fiJpDh69OSL6K3qbo20KfpNMurnYGQSr/stFqZ7hYsxKlLnKAKhsmB8AIpEQ4bd/NrTLTXefsE6ChRmKWjXKVgpGoPs8GAicgKVw4K0qgDgy1A6hFq1WRat` &&
              `3fHF+FkU+b6H4NWpOU3KXTxrIb2qSHAb+qhm8hiSROi/9ofapjxhyKxxntPpge6KL5Z4+WBMYkAcE6+0Hd3Yh2zBsK2MV3iW0Y6cvOCroXlRb2MMJtdWx+3dkFzGh2Pe3DZ9QpSqpaR/rE1ImOrHqYYyccpiLC22amJIjRWVAherTfpQLmo6/K2pna85GrDuQPlH1Tsa` &&
-             `r8isAJbXLafSwOof4gg9RkAGm/oYpBQQiPUoyDk2BCQ1k+KILq48ErFo4WSRhHLq/y7mgw3+L85PpP6xWr6cgp9sOjYjKagOrxF148uhuaWtjet953fh1IQiEzgC+d2IgBCcUZqgTAICm2bR8oCjDLBsmg+ThyhfD+zBalsKBY1Ce54Y/t9cwfbLu9SFwEgphfopNA3y`.
-    result = result &&
+             `r8isAJbXLafSwOof4gg9RkAGm/oYpBQQiPUoyDk2BCQ1k+KILq48ErFo4WSRhHLq/y7mgw3+L85PpP6xWr6cgp9sOjYjKagOrxF148uhuaWtjet953fh1IQiEzgC+d2IgBCcUZqgTAICm2bR8oCjDLBsmg+ThyhfD+zBalsKBY1Ce54Y/t9cwfbLu9SFwEgphfopNA3y` &&
              `NxgyDafUM3mYTovZNgPGdd4ZFFOj1vtfFW3u7N+iHEN1HkeesDMXKPyoCDCGVMo4GCCD6PBhQ3dRZIHy0Y/3MaE5zU9mTCrwwnZojtE+qNpMSkJSpmGe0EzLyFelMJqhfFQ7a50uXxZ8pCc2wxtAKWgHoeamR2O7R+bq7IbPYItO0esdRgoTaY38hZLJ5y02oIVwoPok` &&
              `GIzxAMDuanQ1vn2WDQ00Rh6o5QOaCRu99fwDbQcN0XAuqkFpxT/cfz3slGRVokrNU0iqiMAJFEbKScZdmSkTUznC0U+MfwFOGdLgsewRyPKwBZYSmy6U325iUhBQNxbAC3FLKDV9VSOuQpOOukJ/GAmu/tyEbX9DgEp6dv1zoU0IqzpG6gssSjIYRVPGgU1QAQYRgIT8` &&
              `gEV0EXr1sqeh2I6rXjtmoCYyEDCe/PkFEi/Q48FuT29p557iN+LCwk5CK/CZ2WdAdfQZh2Z9QGrzPLSNRj5igUWzl9Vi0rCqH8G1Kp4QMLkuwMCAypdviDXyOIk0AHTM8HBYKh3b0/F+DxoNj4ZdoZfCpQVdnZarqoMaHWnMLNVcyevytGsrXQEoIbubqWYNo7NRHzdc` &&
@@ -2197,7 +3703,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `k75EmdIKH7xlnmDrNM/XbTT6FzldcH/rcRGxlPrv4qDScqE7JSmQABJWqRT/TUcJSwoQM+1jvDigvrjjH8oeK2in1S+/yO1j8xAws/T5u0VnIvAPqaE1atNuN0cuRliLcH2j0nTL4JpcR7w9Qya0JoaHgsOiALLCCzRkl1UUESz+ze/gIXHGtDwgYrK6pCFKJ1webSDo` &&
              `g4zTlPkgXZqxlQDiYMjhDpwTtBW2WxthWbov9dt2X9XFLFmcF+eEc1UaQ74gqZiZsdj63pH1qcv3Vy8JYciogIVKsJ8Yy3J9w/GhjWVSQAmrS0BPOWK+RKV+0lWqXgYMnIFwpcZVD7zPSp547i9HlflB8gVnSTGmmq1ClO081OW/UH11pEQMfkEdDFzjLC1Cdo/BdL3s` &&
              `7cXb8J++Hzz1rhOUVZFIPehRiZ8VYu6+7Er7j5PSZu9g/GBdmNzJmyCD9wiswj9BZw+T3iBrg81re36ihMLjoVLoWc+62a1U/7qVX5CpvTVF7rocSAKwv4cBVqZm7lLDS/qoXs4fMs/VQi6BtVbNA3uSzKpQfjH1o3x4LrvkOn40zhm6hjduDglzJUwA0POabgdXIndp` &&
-             `9fzhOo23Pe+Rk9GSLX0d71Poqry8NQDTzNlsa+JTNG9+UrEf+ngxCjGEsDCc0bz+udVRyHQI1jmEO3S+IOQycEq7XwB6z3wfMfa73m8PVRp+iOgtZfeSBl01xn03vMaQJkyj7vnhGCklsCWVRUl4y+5oNUzQ63B2dbjDF3vikd/3RUMifPYnX5Glfuk2FsV/7RqjI9yK` &&
+             `9fzhOo23Pe+Rk9GSLX0d71Poqry8NQDTzNlsa+JTNG9+UrEf+ngxCjGEsDCc0bz+udVRyHQI1jmEO3S+IOQycEq7XwB6z3wfMfa73m8PVRp+iOgtZfeSBl01xn03vMaQJkyj7vnhGCklsCWVRUl4y+5oNUzQ63B2dbjDF3vikd/3RUMifPYnX5Glfuk2FsV/7RqjI9yK`.
+    result = result &&
              `TbE8wJY+74p7qXO8+dIYgjtLD/N8TJtRh04N9tXJA4H59IkMmLElgvr0Q5OCeVfdAt+5hkh4pQgfRMHpL74XatLQpPiOyHRs/OdmHtBf8nOZcxVKzdGclIN16lE7kJ+pVMjspOI+5+TqLRO6m0ZpNXJoZRv9MPDRcAfJUtNZHyig/s2wwReakFgPPJwCQmu1I30/tcBb` &&
              `ji+Na53i1W1N+BqoY7Zxo+U/M9XyJ4Ok2SSkBtoOrwuhAY3a03Eu6l8wFdIG1cN+e8hopTkiKF093KuH/BcB39rMiGDLn6XVhGKEaaT/vqb/lufuAdpGExevF1+J9itkFhCfymWr9vGb3BTK4j598zRH7+e+MU9maruZqb0pkGxRDRE1CD4Z8LV4vhgPidk5w2Bq816g` &&
              `3nHw1//j3JStz7NR9HIWELO8TMn3QrP/zZp//+Dv9p429/ogv+GATR+n/UdF+ns9xNkXZQJXY4t9jMkJNUFygAtzndXwjss+yWH9HAnLQQfhAskdZS2l01HLWv7L7us5uTH409pqitvfSOQg/c+Zt7k879P3K9+WV68n7+3cZfuRd/dDPP/03rn+d+/nBvWfgDlt8+Lz` &&
@@ -2238,8 +3745,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `XNUqqenjxNNsFXatZvlIhk7teUPfK+YL32F8McTnjv0BZNppb+vshoCrtLXjIWq3EJXpVXIlG6ZNL0dh6qEm2WMwDjD3LfOfkGh1/czYc/0qhiD2ozNnH4882MVVt3JbVFkbwowNCO3KL5IoYW5wlVeGCViOuv1svZx7FbzxKzA4zGqBlRRaRWCobXaVq4yYCWbZf8ei` &&
              `Jwt3OY+MFiSJengcFP2t0JMfzOiJ7cECvpx7neg1Rc5x+7myPJOXt2FohVRyXtD+/rDoTOyGYInJelZMjolecVHUhUNqvdZWg2J2t0jPmiLFeRD/8fOT4o+NGILb+TufCo9ceBBm3JLVn+MO2675n7qiEX/6W+188cYg3Zn5NSTjgOKfWFSAANa6raCxSoVU851oJLY1` &&
              `1WIoYK0du0ec5E4tCnAPoKh71riTsjVIp3gKvBbEYQiNYrmH22oLQWA2AdwMnID6PX9b58dR2QKo4qag1D1Z+L/FwEKTR7osOZPWECPJIHQqPUsM5i/CH5YupVPfFA5pHUBcsesh8eO5YhyWnaVRPZn/BmdXVumZWPxMP5e28zm2uqHgFoT9CymHYNNrzrrjlXZM06Hn` &&
-             `zDxYNlI5b/QosxLmmrqDFqmogQdqk0WLkUceoAvQxHgkIyvWU69BPFr24VB6+lx75Rna6dGtrmOxDnvBojvi1/4dHjVeg8owofPe1cOnxU1ioh016s/Vudv9mhV9f35At+Sh28h1bpp8xhr09+vf47Elx3Ms6hyp6QvB3t0vnLbOhwo660cp7K0vvepabK7YJfxEWWfr`.
-    result = result &&
+             `zDxYNlI5b/QosxLmmrqDFqmogQdqk0WLkUceoAvQxHgkIyvWU69BPFr24VB6+lx75Rna6dGtrmOxDnvBojvi1/4dHjVeg8owofPe1cOnxU1ioh016s/Vudv9mhV9f35At+Sh28h1bpp8xhr09+vf47Elx3Ms6hyp6QvB3t0vnLbOhwo660cp7K0vvepabK7YJfxEWWfr` &&
              `C2YzJfYOjygPwfwd/1amTqa0hZ5ueebhWYVMubRTwIjj+0Oq0ohU3zfRfuL8gt59XsHdwKtxTQQ4Y2qz6gisxnm2UdlmpEkgOsZz7iEk6QOt8BuPwr+NR01LTqXmJo1C76o1N274twJvl+I069TiLpenK/miRxhyY8jvYV6W1WuSwhH9q7kuwnJMtm7IWcqs7HsnyHSq` &&
              `WXLSpYtZGaR1V3t0gauninFPZGtWskF65rtti48UV9uV9KM8kfDYs0pgB00S+TlzTXV6P8mxq15b9En8sz3jWSszcifZa/NuufPNnNTb031pptt0+sRSH/7UG8pzbsgtt3OG3ut7B9JzDMt2mTZuyRNIV8D54TuTrpNcHtgmMlYJeiY9XS83NYJicjRjtJSf9BZLsQv6` &&
              `29QdDsKQhTK5CnXhpk7vMNkHzPhm0ExW/VCGApHfPyBagtZQTQmPHx7g5IXXsrQDPzIVhv2LB6Ih138iSDww1JNHrDvzUxvp73MsQBVhW8EbrReaVUcLB1R3PUXyaYG4HpJUcLVxMgDxcPkVRQpL7VTAGabDzbKcvg12t5P8TSGQkrj/gOrpnbiDHwluA73xbXts/L7u` &&
@@ -2277,7 +3783,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `vn0pWLfQz0lM0Yy8Mybgn84Ds3Q9bDP10bLyOV+qzxa4Rd9Dhu7cju8mMaONXK3UqmBQ9qIg7etIwEqM/kECk/Dzja4Bs1xR+Q/tCbc8IKrSGsTdJJ0vge7IG20W687uVmK6icWQ6cD3lwFzgNMGtFvO5qyJeKflGLAAcQZOrkxVwy3cWvqlGpvjmf9Qe6Ap20MPbV92` &&
              `DPV0OhFM4kz8Yr0ffC2zLWSQ1kqY6QdQrttR3kh1YLtQd1kCEv5hVoPIRWl5ERcUTttBIrWp6Xs5Ehh5OUUwI5aEBvuiDmUoENmnVw1FohCrbRp1A1E+XSlWVOTi7ADW+5Ohb9z1vK4qx5R5lPdGCPBJZ00mC+Ssp8VUbgpGAvXWMuWQQRbCqI6Rr2jtxZxtfP7W/8on` &&
              `z+yz0Gs76LaT5HX9ecyiZCB/ZR/gFtMxPsDwohoeCRtiuLxE1GM1vUEUgBv86+eehL58/P56QFGQ/MqOe/vC76L63jzmeax4exd/OKTUvkXg+fOJUHych9xt/9goJMrapSgvXrj8+8vk/N80f22Sewj6cyGqt1B6mztoeklVHHraouhvHJaG/OuBz6DHKMpFmQULU1bR` &&
-             `WlyYE0RPXYYkUycIemN7TLtgNCJX6BqdyxDKkegO7nJK5xQ7OVYDZTMf9bVHidtk6DQX9Et+V9M7esgbsYBdEeUpsB0Xvw2kd9+rI7V+m47u+O/tq7mw7262HU1WlS9uFzsV6JxIHNmUCy0QS9e077JGRFbG65z3/dOKB/Zk+yDdKpUmdXjn/aS3N5nv4fK7bMHHmPlH` &&
+             `WlyYE0RPXYYkUycIemN7TLtgNCJX6BqdyxDKkegO7nJK5xQ7OVYDZTMf9bVHidtk6DQX9Et+V9M7esgbsYBdEeUpsB0Xvw2kd9+rI7V+m47u+O/tq7mw7262HU1WlS9uFzsV6JxIHNmUCy0QS9e077JGRFbG65z3/dOKB/Zk+yDdKpUmdXjn/aS3N5nv4fK7bMHHmPlH`.
+    result = result &&
              `d4E2+iTbV5rpzScRnxk6KARuDTJ8Q1LpK2mP8gj1EbuJ9RIyY+EWK4hCiIDBAS1Tm2IEXAFfgKPgdL9O6mAa06wjCcUAL6EsxPQWO9VNegBPm/0GgkZbDxCynxujX/92vmGcjZRMAY45puak2sFLCLSwXpEsyy5fnF0jGJBhm+fNSHKKUUfy+276A7/feLOFxxUuHRNJ` &&
              `I2Osenxyvf8DAGObT60pfTTlhEg9u/KKkhJqm5U1/+BEcSkpFDA5XeCqxwXmPac1jcuZ3JWQ+p0NdWzb/5v1ZvF8GtMTFFEdQjpLO0bwPb0BHNWnip3liDXI2fXf05jjvfJ0NpjLCUgfTh9CMFYVFKEd4Z/OG/2C+N435mnK+9t1gvCiVcaaH7rK4+PjCvpVNiz+t2Qy` &&
              `qH1O8x3JKZVl6Q+Lp/XK8wMjVMslOq9FdSw5FtUs/CptXH9PW+wbWHgrV17R5jTVOtGtKFu3nb80T+E0tv9QkzW3J2dbaw/8ddAKZ0pxIaEqLjlPrji3VgJ3GvdFvlqD8075woxh4fVt0JZE0KVFsAvqhe0dqN9b35jtSpnYMXkU+vZq+IAHad3IHc2s/LYrnD1anfG4` &&
@@ -2318,8 +3825,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `177,5),new ua(209,5),new ua(241,6),new ua(305,6),new ua(369,7),new ua(497,8),new ua(753,9),new ua(1265,10),new ua(2289,11),new ua(4337,12),new ua(8433,13),new ua(16625,24)];h_.kInsertLengthPrefixCode=` &&
              `[new ua(0,0),new ua(1,0),new ua(2,0),new ua(3,0),new ua(4,0),new ua(5,0),new ua(6,1),new ua(8,1),new ua(10,2),new ua(14,2),new ua(18,3),new ua(26,3),new ua(34,4),new ua(50,4),new ua(66,5),new ua(98,5)` &&
              `,new ua(130,6),new ua(194,7),new ua(322,8),new ua(578,9),new ua(1090,10),new ua(2114,12),new ua(6210,14),new ua(22594,24)];h_.kCopyLengthPrefixCode=[new ua(2,0),new ua(3,0),new ua(4,0),new ua(5,0),new` &&
-             ` ua(6,0),new ua(7,0),new ua(8,0),new ua(9,0),new ua(10,1),new ua(12,1),new ua(14,2),new ua(18,2),new ua(22,3),new ua(30,3),new ua(38,4),new ua(54,4),new ua(70,5),new ua(102,5),new ua(134,6),new ua(198`.
-    result = result &&
+             ` ua(6,0),new ua(7,0),new ua(8,0),new ua(9,0),new ua(10,1),new ua(12,1),new ua(14,2),new ua(18,2),new ua(22,3),new ua(30,3),new ua(38,4),new ua(54,4),new ua(70,5),new ua(102,5),new ua(134,6),new ua(198` &&
              `,7),new ua(326,8),new ua(582,9),new ua(1094,10),new ua(2118,24)];h_.kInsertRangeLut=[0,0,8,8,0,16,8,16,16];h_.kCopyRangeLut=[0,8,0,8,16,0,16,8,16]});var s0t=Qa(qJ=>{var HTr=Axe(),Pa=0,a0t=1,VTr=2,YTr=` &&
              `3,$Tr=4,qTr=5,KTr=6,XTr=7,ZTr=8,o0t=9,Rf=10,h1=11,vxe=12,JTr=13,eOr=14,tOr=15,rOr=16,nOr=17,aOr=18,iOr=20;function An(e,t,r){this.prefix=new Uint8Array(e.length),this.transform=t,this.suffix=new Uint8` &&
              `Array(r.length);for(var a=0;a<e.length;a++)this.prefix[a]=e.charCodeAt(a);for(var a=0;a<r.length;a++)this.suffix[a]=r.charCodeAt(a)}var Oz=[new An("",Pa,""),new An("",Pa," "),new An(" ",Pa," "),new An` &&
@@ -2357,7 +3863,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `r space");gOr(p,e,l,a)}if(i=A0t(t,r,wxe,l,e),i===0)throw new Error("[ReadHuffmanCode] BuildHuffmanTable failed: ");return i}function KJ(e,t,r){var a,i;return a=g_(e,t,r),i=hC.kBlockLengthPrefixCode[a]` &&
              `.nbits,hC.kBlockLengthPrefixCode[a].offset+r.readBits(i)}function vOr(e,t,r){var a;return e<xxe?(r+=hOr[e],r&=3,a=t[r]+AOr[e]):a=e-xxe+1,a}function bOr(e,t){for(var r=e[t],a=t;a;--a)e[a]=e[a-1];e[0]=r` &&
              `}function wOr(e,t){var r=new Uint8Array(256),a;for(a=0;a<256;++a)r[a]=a;for(a=0;a<t;++a){var i=e[a];e[a]=r[i],i&&bOr(r,i)}}function l7(e,t){this.alphabet_size=e,this.num_htrees=t,this.codes=new Array(` &&
-             `t+t*pOr[e+31>>>5]),this.htrees=new Uint32Array(t)}l7.prototype.decode=function(e){var t,r,a=0;for(t=0;t<this.num_htrees;++t)this.htrees[t]=a,r=XJ(this.alphabet_size,this.codes,a,e),a+=r};function f0t(` &&
+             `t+t*pOr[e+31>>>5]),this.htrees=new Uint32Array(t)}l7.prototype.decode=function(e){var t,r,a=0;for(t=0;t<this.num_htrees;++t)this.htrees[t]=a,r=XJ(this.alphabet_size,this.codes,a,e),a+=r};function f0t(`.
+    result = result &&
              `e,t){var r={num_htrees:null,context_map:null},a,i=0,o,l;t.readMoreInput();var u=r.num_htrees=m0t(t)+1,d=r.context_map=new Uint8Array(e);if(u<=1)return r;for(a=t.readBits(1),a&&(i=t.readBits(4)+1),o=[]` &&
              `,l=0;l<AC;l++)o[l]=new A1(0,0);for(XJ(u+i,o,0,t),l=0;l<e;){var f;if(t.readMoreInput(),f=g_(o,0,t),f===0)d[l]=0,++l;else if(f<=i)for(var h=1+(1<<f)+t.readBits(f);--h;){if(l>=e)throw new Error("[DecodeC` &&
              `ontextMap] i >= context_map_size");d[l]=0,++l}else d[l]=f-i,++l}return t.readBits(1)&&wOr(d,e),r}function bxe(e,t,r,a,i,o,l){var u=r*2,d=r,f=g_(t,r*AC,l),h;f===0?h=i[u+(o[d]&1)]:f===1?h=i[u+(o[d]-1&1)` &&
@@ -2398,8 +3905,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `57,69,56,14,17,22,29,51,87,80,62,18,22,37,56,68,109,103,77,24,35,55,64,81,104,113,92,49,64,78,87,103,121,120,101,72,92,95,98,112,100,103,99],Ee=0;Ee<64;Ee++){var Ie=a((ye[Ee]*pe+50)/100);Ie<1?Ie=1:Ie>` &&
              `255&&(Ie=255),i[R[Ee]]=Ie}for(var qe=[17,18,24,47,99,99,99,99,18,21,26,66,99,99,99,99,24,26,56,99,99,99,99,99,47,66,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,` &&
              `99,99,99,99,99,99,99,99,99,99],_e=0;_e<64;_e++){var Te=a((qe[_e]*pe+50)/100);Te<1?Te=1:Te>255&&(Te=255),o[R[_e]]=Te}for(var Ge=[1,1.387039845,1.306562965,1.175875602,1,.785694958,.5411961,.275899379],` &&
-             `Xe=0,We=0;We<8;We++)for(var Oe=0;Oe<8;Oe++)l[Xe]=1/(i[R[Xe]]*Ge[We]*Ge[Oe]*8),u[Xe]=1/(o[R[Xe]]*Ge[We]*Ge[Oe]*8),Xe++}function $(pe,ye){for(var Ee=0,Ie=0,qe=new Array,_e=1;_e<=16;_e++){for(var Te=1;Te`.
-    result = result &&
+             `Xe=0,We=0;We<8;We++)for(var Oe=0;Oe<8;Oe++)l[Xe]=1/(i[R[Xe]]*Ge[We]*Ge[Oe]*8),u[Xe]=1/(o[R[Xe]]*Ge[We]*Ge[Oe]*8),Xe++}function $(pe,ye){for(var Ee=0,Ie=0,qe=new Array,_e=1;_e<=16;_e++){for(var Te=1;Te` &&
              `<=pe[_e];Te++)qe[ye[Ie]]=[],qe[ye[Ie]][0]=Ee,qe[ye[Ie]][1]=_e,Ie++,Ee++;Ee*=2}return qe}function Z(){d=$(N,L),f=$(G,W),h=$(O,T),A=$(z,Q)}function J(){for(var pe=1,ye=2,Ee=1;Ee<=15;Ee++){for(var Ie=pe;` &&
              `Ie<ye;Ie++)m[32767+Ie]=Ee,p[32767+Ie]=[],p[32767+Ie][1]=Ee,p[32767+Ie][0]=Ie;for(var qe=-(ye-1);qe<=-pe;qe++)m[32767+qe]=Ee,p[32767+qe]=[],p[32767+qe][1]=Ee,p[32767+qe][0]=ye-1+qe;pe<<=1,ye<<=1}}funct` &&
              `ion ne(){for(var pe=0;pe<256;pe++)_[pe]=19595*pe,_[pe+256>>0]=38470*pe,_[pe+512>>0]=7471*pe+32768,_[pe+768>>0]=-11059*pe,_[pe+1024>>0]=-21709*pe,_[pe+1280>>0]=32768*pe+8421375,_[pe+1536>>0]=-27439*pe,` &&
@@ -2437,7 +3943,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `re(Ye)<<N;Ze[0]=Oe.pred+=Ke}function oe(Oe,Ze){Ze[0]|=ne()<<N}var V=0;function q(Oe,Ze){if(V>0){V--;return}for(var Ye=_,Ke=k;Ye<=Ke;){var Ae=ue(Oe.huffmanTableAC),Le=Ae&15,ke=Ae>>4;if(Le===0){if(ke<15` &&
              `){V=ae(ke)+(1<<ke)-1;break}Ye+=16;continue}Ye+=ke;var ve=t[Ye];Ze[ve]=re(Le)*(1<<N),Ye++}}var X=0,ee;function de(Oe,Ze){for(var Ye=_,Ke=k,Ae=0;Ye<=Ke;){var Le=t[Ye],ke=Ze[Le]<0?-1:1;switch(X){case 0:v` &&
              `ar ve=ue(Oe.huffmanTableAC),Be=ve&15,Ae=ve>>4;if(Be===0)Ae<15?(V=ae(Ae)+(1<<Ae),X=4):(Ae=16,X=1);else{if(Be!==1)throw new Error("invalid ACn encoding");ee=re(Be),X=Ae?2:3}continue;case 1:case 2:Ze[Le]` &&
-             `?Ze[Le]+=(ne()<<N)*ke:(Ae--,Ae===0&&(X=X==2?3:0));break;case 3:Ze[Le]?Ze[Le]+=(ne()<<N)*ke:(Ze[Le]=ee<<N,X=0);break;case 4:Ze[Le]&&(Ze[Le]+=(ne()<<N)*ke);break}Ye++}X===4&&(V--,V===0&&(X=0))}function ` &&
+             `?Ze[Le]+=(ne()<<N)*ke:(Ae--,Ae===0&&(X=X==2?3:0));break;case 3:Ze[Le]?Ze[Le]+=(ne()<<N)*ke:(Ze[Le]=ee<<N,X=0);break;case 4:Ze[Le]&&(Ze[Le]+=(ne()<<N)*ke);break}Ye++}X===4&&(V--,V===0&&(X=0))}function `.
+    result = result &&
              `se(Oe,Ze,Ye,Ke,Ae){var Le=Ye/W|0,ke=Ye%W,ve=Le*Oe.v+Ke,Be=ke*Oe.h+Ae;Oe.blocks[ve]===void 0&&L.tolerantDecoding||Ze(Oe,Oe.blocks[ve][Be])}function ce(Oe,Ze,Ye){var Ke=Ye/Oe.blocksPerLine|0,Ae=Ye%Oe.bl` &&
              `ocksPerLine;Oe.blocks[Ke]===void 0&&L.tolerantDecoding||Ze(Oe,Oe.blocks[Ke][Ae])}var ge=S.length,be,pe,ye,Ee,Ie,qe;z?_===0?qe=R===0?he:oe:qe=R===0?q:de:qe=U;var _e=0,Te,Ge;ge==1?Ge=S[0].blocksPerLine*` &&
              `S[0].blocksPerColumn:Ge=W*F.mcusPerColumn,D||(D=Ge);for(var Xe,We;_e<Ge;){for(pe=0;pe<ge;pe++)S[pe].pred=0;if(V=0,ge==1)for(be=S[0],Ie=0;Ie<D;Ie++)ce(be,qe,_e),_e++;else for(Ie=0;Ie<D;Ie++){for(pe=0;p` &&
@@ -2478,8 +3985,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `entsOrder[J]];this.components.push({lines:m(T,Oe),scaleX:Oe.h/T.maxH,scaleY:Oe.v/T.maxV})}},getData:function(E,F){var S=this.width/E,D=this.height/F,_,k,R,N,L,O,T,G,W,z,Q=0,H,$,Z,J,ne,ue,ae,re,U,he,oe` &&
              `,V=E*F*this.components.length;C(V);var q=new Uint8Array(V);switch(this.components.length){case 1:for(_=this.components[0],z=0;z<F;z++)for(L=_.lines[0|z*_.scaleY*D],W=0;W<E;W++)H=L[0|W*_.scaleX*S],q[Q+` &&
              `+]=H;break;case 2:for(_=this.components[0],k=this.components[1],z=0;z<F;z++)for(L=_.lines[0|z*_.scaleY*D],O=k.lines[0|z*k.scaleY*D],W=0;W<E;W++)H=L[0|W*_.scaleX*S],q[Q++]=H,H=O[0|W*k.scaleX*S],q[Q++]=` &&
-             `H;break;case 3:for(oe=!0,this.adobe&&this.adobe.transformCode?oe=!0:typeof this.opts.colorTransform<"u"&&(oe=!!this.opts.colorTransform),_=this.components[0],k=this.components[1],R=this.components[2],`.
-    result = result &&
+             `H;break;case 3:for(oe=!0,this.adobe&&this.adobe.transformCode?oe=!0:typeof this.opts.colorTransform<"u"&&(oe=!!this.opts.colorTransform),_=this.components[0],k=this.components[1],R=this.components[2],` &&
              `z=0;z<F;z++)for(L=_.lines[0|z*_.scaleY*D],O=k.lines[0|z*k.scaleY*D],T=R.lines[0|z*R.scaleY*D],W=0;W<E;W++)oe?(H=L[0|W*_.scaleX*S],$=O[0|W*k.scaleX*S],Z=T[0|W*R.scaleX*S],re=v(H+1.402*(Z-128)),U=v(H-.3` &&
              `441363*($-128)-.71413636*(Z-128)),he=v(H+1.772*($-128))):(re=L[0|W*_.scaleX*S],U=O[0|W*k.scaleX*S],he=T[0|W*R.scaleX*S]),q[Q++]=re,q[Q++]=U,q[Q++]=he;break;case 4:if(!this.adobe)throw new Error("Unsup` &&
              `ported color mode (4 components)");for(oe=!1,this.adobe&&this.adobe.transformCode?oe=!0:typeof this.opts.colorTransform<"u"&&(oe=!!this.opts.colorTransform),_=this.components[0],k=this.components[1],R` &&
@@ -2517,7 +4023,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ts[0]!==void 0?arguments[0]:{},de=document.createElement(oe);return V&&de.classList.add(...V.split(" ")),X&&(de.id=X),q&&(de.innerHTML=q),ee&&l(de,ee),de}function l(oe,V){for(let[q,X]of Object.entries` &&
              `(V))X!==void 0&&oe.setAttribute(q,X);return oe}function u(oe){return new Date(oe.getFullYear(),oe.getMonth()+1,0).getDate()}function d(oe){let V=oe.getHours(),{hours:q,dayPeriod:X}=f(V);return{year:oe` &&
              `.getFullYear(),month:oe.getMonth(),fullMonth:oe.getMonth()+1<10?"0"+(oe.getMonth()+1):oe.getMonth()+1,date:oe.getDate(),fullDate:oe.getDate()<10?"0"+oe.getDate():oe.getDate(),day:oe.getDay(),hours:V,f` &&
-             `ullHours:h(V),hours12:q,dayPeriod:X,fullHours12:h(q),minutes:oe.getMinutes(),fullMinutes:oe.getMinutes()<10?"0"+oe.getMinutes():oe.getMinutes()}}function f(oe){return{dayPeriod:oe>11?"pm":"am",hours:o` &&
+             `ullHours:h(V),hours12:q,dayPeriod:X,fullHours12:h(q),minutes:oe.getMinutes(),fullMinutes:oe.getMinutes()<10?"0"+oe.getMinutes():oe.getMinutes()}}function f(oe){return{dayPeriod:oe>11?"pm":"am",hours:o`.
+    result = result &&
              `e%12==0?12:oe%12}}function h(oe){return oe<10?"0"+oe:oe}function A(oe){let V=10*Math.floor(oe.getFullYear()/10);return[V,V+9]}function p(){let oe=[];for(var V=arguments.length,q=new Array(V),X=0;X<V;X` &&
              `++)q[X]=arguments[X];return q.forEach(ee=>{if(typeof ee=="object")for(let de in ee)ee[de]&&oe.push(de);else ee&&oe.push(ee)}),oe.join(" ")}function m(oe,V){let q=arguments.length>2&&arguments[2]!==voi` &&
              `d 0?arguments[2]:r.days;if(!oe||!V)return!1;let X=d(oe),ee=d(V);return{[r.days]:X.date===ee.date&&X.month===ee.month&&X.year===ee.year,[r.months]:X.month===ee.month&&X.year===ee.year,[r.years]:X.year=` &&
@@ -2558,8 +4065,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `r-datepicker-body--day-names"></div><div class="air-datepicker-body--cells -${r.days}-"></div>``,[r.months]:``<div class="air-datepicker-body--cells -${r.months}-"></div>``,[r.years]:``<div class="air` &&
              `-datepicker-body--cells -${r.years}-"></div>``},L=".air-datepicker-cell";class O{constructor(V){let{dp:q,type:X,opts:ee}=V;R(this,"handleClick",de=>{let se=de.target.closest(L).adpCell;if(se.isDisable` &&
              `d)return;if(!this.dp.isMinViewReached)return void this.dp.down();let ce=this.dp._checkIfDateIsSelected(se.date,se.type);ce?this.dp._handleAlreadySelectedDates(ce,se.date):this.dp.selectDate(se.date)})` &&
-             `,R(this,"handleDayNameClick",de=>{let se=de.target.getAttribute("data-day-index");this.opts.onClickDayName({dayIndex:Number(se),datepicker:this.dp})}),R(this,"onChangeCurrentView",de=>{de!==this.type?`.
-    result = result &&
+             `,R(this,"handleDayNameClick",de=>{let se=de.target.getAttribute("data-day-index");this.opts.onClickDayName({dayIndex:Number(se),datepicker:this.dp})}),R(this,"onChangeCurrentView",de=>{de!==this.type?` &&
              `this.hide():(this.show(),this.render())}),R(this,"onMouseOverCell",de=>{let se=I(de.target,L);this.dp.setFocusDate(!!se&&se.adpCell.date)}),R(this,"onMouseOutCell",()=>{this.dp.setFocusDate(!1)}),R(th` &&
              `is,"onClickBody",de=>{let{onClickDayName:se}=this.opts,ce=de.target;ce.closest(L)&&this.handleClick(de),se&&ce.closest(".air-datepicker-body--day-name")&&this.handleDayNameClick(de)}),R(this,"onMouseD` &&
              `own",de=>{this.pressed=!0;let se=I(de.target,L),ce=se&&se.adpCell;m(ce.date,this.dp.rangeDateFrom)&&(this.rangeFromFocused=!0),m(ce.date,this.dp.rangeDateTo)&&(this.rangeToFocused=!0)}),R(this,"onMous` &&
@@ -2597,7 +4103,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `.off(r.eventChangeTime,this.render))}_createElement(){this.$el=o({tagName:"nav",className:"air-datepicker-nav"})}_getTitle(){let{dp:V,opts:q}=this,X=q.navTitles[V.currentView];return typeof X=="functi` &&
              `on"?X(V):V.formatDate(V.viewDate,X)}handleNavStatus(){let{disableNavWhenOutOfRange:V}=this.opts,{minDate:q,maxDate:X}=this.dp;if(!q&&!X||!V)return;let{year:ee,month:de}=this.dp.parsedViewDate,se=!!q&&` &&
              `d(q),ce=!!X&&d(X);switch(this.dp.currentView){case r.days:q&&se.month>=de&&se.year>=ee&&this._disableNav("prev"),X&&ce.month<=de&&ce.year<=ee&&this._disableNav("next");break;case r.months:q&&se.year>=` &&
-             `ee&&this._disableNav("prev"),X&&ce.year<=ee&&this._disableNav("next");break;case r.years:{let ge=A(this.dp.viewDate);q&&se.year>=ge[0]&&this._disableNav("prev"),X&&ce.year<=ge[1]&&this._disableNav("ne` &&
+             `ee&&this._disableNav("prev"),X&&ce.year<=ee&&this._disableNav("next");break;case r.years:{let ge=A(this.dp.viewDate);q&&se.year>=ge[0]&&this._disableNav("prev"),X&&ce.year<=ge[1]&&this._disableNav("ne`.
+    result = result &&
              `xt");break}}}_disableNav(V){i('[data-action="'+V+'"]',this.$el).classList.add("-disabled-")}_resetNavStatus(){(function(V){for(var q=arguments.length,X=new Array(q>1?q-1:0),ee=1;ee<q;ee++)X[ee-1]=argu` &&
              `ments[ee];V.length?V.forEach(de=>{de.classList.remove(...X)}):V.classList.remove(...X)})(this.$el.querySelectorAll(".air-datepicker-nav--action"),"-disabled-")}_buildBaseHtml(){let{prevHtml:V,nextHtml` &&
              `:q}=this.opts;this.$el.innerHTML=``<div class="air-datepicker-nav--action" data-action="prev">${V}</div><div class="air-datepicker-nav--title"></div><div class="air-datepicker-nav--action" data-action` &&
@@ -2638,8 +4145,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `"],["Control","ArrowDown"]],ee=>ee.month--],[[["Shift","ArrowRight"],["Shift","ArrowUp"]],ee=>ee.year++],[[["Shift","ArrowLeft"],["Shift","ArrowDown"]],ee=>ee.year--],[[["Alt","ArrowRight"],["Alt","Ar` &&
              `rowUp"]],ee=>ee.year+=10],[[["Alt","ArrowLeft"],["Alt","ArrowDown"]],ee=>ee.year-=10],[["Control","Shift","ArrowUp"],(ee,de)=>de.up()]])),$(this,"handleHotKey",ee=>{let de=this.hotKeys.get(ee),se=d(th` &&
              `is.getInitialFocusDate());de(se,this.dp);let{year:ce,month:ge,date:be}=se,pe=u(new Date(ce,ge));pe<be&&(be=pe);let ye=this.dp.getClampedDate(new Date(ce,ge,be));this.dp.setFocusDate(ye,{viewDateTransi` &&
-             `tion:!0})}),$(this,"isHotKeyPressed",()=>{let ee=!1,de=this.pressedKeys.size,se=ce=>this.pressedKeys.has(ce);for(let[ce]of this.hotKeys){if(ee)break;if(Array.isArray(ce[0]))ce.forEach(ge=>{ee||de!==ge`.
-    result = result &&
+             `tion:!0})}),$(this,"isHotKeyPressed",()=>{let ee=!1,de=this.pressedKeys.size,se=ce=>this.pressedKeys.has(ce);for(let[ce]of this.hotKeys){if(ee)break;if(Array.isArray(ce[0]))ce.forEach(ge=>{ee||de!==ge` &&
              `.length||(ee=ge.every(se)&&ce)});else{if(de!==ce.length)continue;ee=ce.every(se)&&ce}}return ee}),$(this,"isArrow",ee=>ee>=37&&ee<=40),$(this,"onKeyDown",ee=>{if(!this.dp.visible&&!this.dp.treatAsInli` &&
              `ne)return;let{key:de,which:se}=ee,{dp:ce,dp:{focusDate:ge},opts:be}=this;this.registerKey(de);let pe=this.isHotKeyPressed();if(pe)return ee.preventDefault(),void this.handleHotKey(pe);if(this.isArrow(` &&
              `se))return ee.preventDefault(),void this.focusNextCell(de);if(de==="Enter"){if(ce.currentView!==be.minView)return void ce.down();if(ge){let ye=ce._checkIfDateIsSelected(ge);return void(ye?ce._handleAl` &&
@@ -2677,7 +4183,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `er(r.eventChangeCurrentView,se),!X.views[se]){let ge=X.views[se]=new O({dp:X,opts:X.opts,type:se});X.shouldUpdateDOM&&X.$content.appendChild(ge.$el)}X.opts.onChangeView&&!ce.silent&&X.opts.onChangeVie` &&
              `w(se)}}),ne(this,"_updateLastSelectedDate",se=>{this.lastSelectedDate=se,this.trigger(r.eventChangeLastSelectedDate,se)}),ne(this,"destroy",()=>{if(this.isDestroyed)return;let{showEvent:se,isMobile:ce` &&
              `}=this.opts,ge=this.$datepicker.parentNode;ge&&ge.removeChild(this.$datepicker),this.$el.removeEventListener(se,this._onFocus),this.$el.removeEventListener("blur",this._onBlur),window.removeEventListe` &&
-             `ner("resize",this._onResize),ce&&this._removeMobileAttributes(),this.keyboardNav&&this.keyboardNav.destroy(),this.views=null,this.nav=null,this.$datepicker=null,this.opts={},this.$customContainer=null` &&
+             `ner("resize",this._onResize),ce&&this._removeMobileAttributes(),this.keyboardNav&&this.keyboardNav.destroy(),this.views=null,this.nav=null,this.$datepicker=null,this.opts={},this.$customContainer=null`.
+    result = result &&
              `,this.viewDate=null,this.focusDate=null,this.selectedDates=[],this.rangeDateFrom=null,this.rangeDateTo=null,this.isDestroyed=!0}),ne(this,"update",function(){let se=arguments.length>0&&arguments[0]!==` &&
              `void 0?arguments[0]:{},ce=arguments.length>1&&arguments[1]!==void 0?arguments[1]:{},ge=F({},X.opts),{silent:be}=ce;F(X.opts,se);let{timepicker:pe,buttons:ye,range:Ee,selectedDates:Ie,isMobile:qe}=X.op` &&
              `ts,_e=X.visible||X.treatAsInline;X._createMinMaxDates(),X._limitViewDateByMaxMinDates(),X._handleLocale(),Ie&&(X.selectedDates=[],X.selectDate(Ie,{silent:be})),se.view&&X.setCurrentView(se.view,{silen` &&
@@ -2718,8 +4225,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `r-datepicker--content"></div>',this.$content=i(".air-datepicker--content",this.$datepicker),this.$pointer=i(".air-datepicker--pointer",this.$datepicker),this.$nav=i(".air-datepicker--navigation",this.` &&
              `$datepicker)}_handleLocale(){let{locale:V,dateFormat:q,firstDay:X,timepicker:ee,onlyTimepicker:de,timeFormat:se,dateTimeSeparator:ce}=this.opts;var ge;this.locale=(ge=V,JSON.parse(JSON.stringify(ge)))` &&
              `,q&&(this.locale.dateFormat=q),se!==void 0&&se!==""&&(this.locale.timeFormat=se);let{timeFormat:be}=this.locale;if(X!==""&&(this.locale.firstDay=X),ee&&typeof q!="function"){let pe=be?ce:"";this.local` &&
-             `e.dateFormat=[this.locale.dateFormat,be||""].join(pe)}de&&typeof q!="function"&&(this.locale.dateFormat=this.locale.timeFormat)}_setPositionClasses(V){if(typeof V=="function")return void this.$datepic`.
-    result = result &&
+             `e.dateFormat=[this.locale.dateFormat,be||""].join(pe)}de&&typeof q!="function"&&(this.locale.dateFormat=this.locale.timeFormat)}_setPositionClasses(V){if(typeof V=="function")return void this.$datepic` &&
              `ker.classList.add("-custom-position-");let q=(V=V.split(" "))[0],X=``air-datepicker -${q}-${V[1]}- -from-${q}-``;this.$datepicker.classList.add(...X.split(" "))}_bindEvents(){this.$el.addEventListener` &&
              `(this.opts.showEvent,this._onFocus),this.$el.addEventListener("blur",this._onBlur),this.$datepicker.addEventListener("mousedown",this._onMouseDown),this.$datepicker.addEventListener("mouseup",this._on` &&
              `MouseUp),window.addEventListener("resize",this._onResize)}_limitViewDateByMaxMinDates(){let{viewDate:V,minDate:q,maxDate:X}=this;X&&v(V,X)&&this.setViewDate(X),q&&y(V,q)&&this.setViewDate(q)}formatDat` &&
@@ -2757,7 +4263,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ion yln(e,t=250){let r=0,a=null,i,o,l,u=()=>{r=Date.now(),a=null,i=e.apply(o,l),a||(o=null,l=[])};return function(...f){let h=Date.now(),A=t-(h-r);return o=this,l=f,A<=0||A>t?(a&&(clearTimeout(a),a=nu` &&
              `ll),r=h,i=e.apply(o,l),a||(o=null,l=[])):a||(a=window.setTimeout(u,A)),i}}var ore,bln,wln,xln,obt=yp(()=>{ore=class{x;y;pressure;time;constructor(e,t,r,a){if(isNaN(e)||isNaN(t))throw new Error(``Point` &&
              ` is invalid: (${e}, ${t})``);this.x=+e,this.y=+t,this.pressure=r||0,this.time=a||Date.now()}distanceTo(e){return Math.sqrt(Math.pow(this.x-e.x,2)+Math.pow(this.y-e.y,2))}equals(e){return this.x===e.x&` &&
-             `&this.y===e.y&&this.pressure===e.pressure&&this.time===e.time}velocityFrom(e){return this.time!==e.time?this.distanceTo(e)/(this.time-e.time):0}},bln=class abt{static fromPoints(t,r){let a=this.calcul` &&
+             `&this.y===e.y&&this.pressure===e.pressure&&this.time===e.time}velocityFrom(e){return this.time!==e.time?this.distanceTo(e)/(this.time-e.time):0}},bln=class abt{static fromPoints(t,r){let a=this.calcul`.
+    result = result &&
              `ateControlPoints(t[0],t[1],t[2]).c2,i=this.calculateControlPoints(t[1],t[2],t[3]).c1;return new abt(t[1],a,i,t[2],r.start,r.end)}static calculateControlPoints(t,r,a){let i=t.x-r.x,o=t.y-r.y,l=r.x-a.x,` &&
              `u=r.y-a.y,d={x:(t.x+r.x)/2,y:(t.y+r.y)/2},f={x:(r.x+a.x)/2,y:(r.y+a.y)/2},h=Math.sqrt(i*i+o*o),A=Math.sqrt(l*l+u*u),p=d.x-f.x,m=d.y-f.y,v=h+A==0?0:A/(h+A),y={x:f.x+p*v,y:f.y+m*v},x=r.x-y.x,C=r.y-y.y;r` &&
              `eturn{c1:new ore(d.x+x,d.y+C),c2:new ore(f.x+x,f.y+C)}}startPoint;control2;control1;endPoint;startWidth;endWidth;constructor(t,r,a,i,o,l){this.startPoint=t,this.control2=r,this.control1=a,this.endPoin` &&
@@ -2798,8 +4305,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `interId(t)===this._strokePointerId}_handlePointerDown(t){this._drawingStroke||!this._isLeftButtonPressed(t)||!this._allowPointerId(t,!0)||(this._strokePointerId=this._getPointerId(t),t.preventDefault(` &&
              `),this._strokeBegin(this._pointerEventToSignatureEvent(t)),this._drawingStroke||(this._strokePointerId=void 0))}_handlePointerMove(t){if(this._allowPointerId(t)){if(!this._isLeftButtonPressed(t,!0)||!` &&
              `this._drawingStroke){this._strokeEnd(this._pointerEventToSignatureEvent(t),!1);return}t.preventDefault(),this._strokeMoveUpdate(this._pointerEventToSignatureEvent(t))}}_handlePointerUp(t){this._isLeft` &&
-             `ButtonPressed(t)||!this._allowPointerId(t)||(t.preventDefault(),this._strokeEnd(this._pointerEventToSignatureEvent(t)))}_getPointGroupOptions(t){return{penColor:t&&"penColor"in t?t.penColor:this.penCo`.
-    result = result &&
+             `ButtonPressed(t)||!this._allowPointerId(t)||(t.preventDefault(),this._strokeEnd(this._pointerEventToSignatureEvent(t)))}_getPointGroupOptions(t){return{penColor:t&&"penColor"in t?t.penColor:this.penCo` &&
              `lor,dotSize:t&&"dotSize"in t?t.dotSize:this.dotSize,minWidth:t&&"minWidth"in t?t.minWidth:this.minWidth,maxWidth:t&&"maxWidth"in t?t.maxWidth:this.maxWidth,velocityFilterWeight:t&&"velocityFilterWeigh` &&
              `t"in t?t.velocityFilterWeight:this.velocityFilterWeight,compositeOperation:t&&"compositeOperation"in t?t.compositeOperation:this.compositeOperation}}_strokeBegin(t){if(!this.dispatchEvent(new CustomEv` &&
              `ent("beginStroke",{detail:t,cancelable:!0})))return;let{addEventListener:a}=this._getListenerFunctions();switch(t.event.type){case"mousedown":a("mousemove",this._handleMouseMove,{passive:!1}),a("mouse` &&
@@ -2837,7 +4343,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `);var Vdn={};xp(Vdn,{Designer:()=>p1t,barcodes:()=>Jbt,bwip:()=>lEe,image:()=>Ere,line:()=>$Ee,multiVariableText:()=>jbt,rectangle:()=>MQ,table:()=>iwt,text:()=>Xy});var ive=pf(EM(),1);var sr={};xp(sr` &&
              `,{$brand:()=>xne,$input:()=>$ie,$output:()=>Yie,INVALID:()=>gA,NEVER:()=>yne,TimePrecision:()=>ooe,ZodAny:()=>Yse,ZodArray:()=>Xse,ZodBase64:()=>bU,ZodBase64URL:()=>wU,ZodBigInt:()=>qF,ZodBigIntFormat` &&
              `:()=>CU,ZodBoolean:()=>$F,ZodCIDRv4:()=>gU,ZodCIDRv6:()=>vU,ZodCUID:()=>uU,ZodCUID2:()=>dU,ZodCatch:()=>vle,ZodCodec:()=>bR,ZodCompileAsyncError:()=>dv,ZodCompileUnsupportedError:()=>As,ZodCreditCard:` &&
-             `()=>jse,ZodCustom:()=>wR,ZodCustomStringFormat:()=>jE,ZodDate:()=>hR,ZodDefault:()=>fle,ZodDiscriminatedUnion:()=>Jse,ZodE164:()=>yU,ZodEmail:()=>oU,ZodEmoji:()=>lU,ZodEnum:()=>HF,ZodError:()=>iCt,Zod` &&
+             `()=>jse,ZodCustom:()=>wR,ZodCustomStringFormat:()=>jE,ZodDate:()=>hR,ZodDefault:()=>fle,ZodDiscriminatedUnion:()=>Jse,ZodE164:()=>yU,ZodEmail:()=>oU,ZodEmoji:()=>lU,ZodEnum:()=>HF,ZodError:()=>iCt,Zod`.
+    result = result &&
              `ExactOptional:()=>FU,ZodFile:()=>lle,ZodFirstPartyTypeKind:()=>kle,ZodFunction:()=>Ile,ZodGUID:()=>sU,ZodIBAN:()=>zse,ZodIPv4:()=>pU,ZodIPv6:()=>mU,ZodISODate:()=>ax,ZodISODateTime:()=>nx,ZodISODurati` &&
              `on:()=>ox,ZodISOTime:()=>ix,ZodInstanceOf:()=>_le,ZodIntersection:()=>ele,ZodIssueCode:()=>lCt,ZodJWT:()=>xU,ZodKSUID:()=>AU,ZodLazy:()=>Sle,ZodLiteral:()=>sle,ZodMAC:()=>Nse,ZodMap:()=>ile,ZodNaN:()=` &&
              `>wle,ZodNanoID:()=>cU,ZodNever:()=>qse,ZodNonOptional:()=>IU,ZodNull:()=>Hse,ZodNullable:()=>dle,ZodNumber:()=>YF,ZodNumberFormat:()=>zE,ZodObject:()=>pR,ZodOptional:()=>gR,ZodPipe:()=>vR,ZodPrefault:` &&
@@ -2878,8 +4385,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `gative:()=>VW,_never:()=>Soe,_nonnegative:()=>$W,_nonoptional:()=>H5t,_nonpositive:()=>YW,_normalize:()=>OF,_null:()=>xoe,_nullable:()=>W5t,_number:()=>soe,_optional:()=>G5t,_overwrite:()=>fv,_parse:(` &&
              `)=>bF,_parseAsync:()=>wF,_pipe:()=>$5t,_positive:()=>HW,_promise:()=>Z5t,_properties:()=>RF,_property:()=>qW,_readonly:()=>q5t,_record:()=>T5t,_refine:()=>Moe,_regex:()=>IF,_safeDecode:()=>OG,_safeDec` &&
              `odeAsync:()=>NG,_safeEncode:()=>TG,_safeEncodeAsync:()=>LG,_safeParse:()=>yF,_safeParseAsync:()=>xF,_set:()=>L5t,_size:()=>kE,_slugify:()=>zF,_startsWith:()=>kF,_string:()=>toe,_stringFormat:()=>TE,_s` &&
-             `tringbool:()=>Loe,_success:()=>V5t,_superRefine:()=>Roe,_symbol:()=>woe,_templateLiteral:()=>K5t,_toLowerCase:()=>NF,_toUpperCase:()=>jF,_transform:()=>Q5t,_trim:()=>LF,_tuple:()=>R5t,_uint32:()=>hoe,`.
-    result = result &&
+             `tringbool:()=>Loe,_success:()=>V5t,_superRefine:()=>Roe,_symbol:()=>woe,_templateLiteral:()=>K5t,_toLowerCase:()=>NF,_toUpperCase:()=>jF,_transform:()=>Q5t,_trim:()=>LF,_tuple:()=>R5t,_uint32:()=>hoe,` &&
              `_uint64:()=>boe,_ulid:()=>RW,_undefined:()=>yoe,_union:()=>P5t,_unknown:()=>Eoe,_uppercase:()=>PF,_url:()=>nR,_uuid:()=>BW,_uuidv4:()=>FW,_uuidv6:()=>IW,_uuidv7:()=>DW,_void:()=>Boe,_xid:()=>TW,_xor:(` &&
              `)=>_5t,base64Charset:()=>eW,base64urlCharset:()=>YM,canParseURL:()=>Oae,clone:()=>nc,compile:()=>Zie,compileFn:()=>xW,config:()=>Hd,createStandardJSONSchemaMethod:()=>QF,createToJSONSchemaMethod:()=>j` &&
              `oe,decode:()=>_yt,decodeAsync:()=>Myt,describe:()=>Toe,encode:()=>Pyt,encodeAsync:()=>kyt,extractDefs:()=>tx,finalize:()=>rx,flattenError:()=>TM,formatError:()=>OM,getDiscriminatedOption:()=>yie,globa` &&
@@ -2917,7 +4423,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `":typeof Set<"u"&&e instanceof Set?"set":typeof Date<"u"&&e instanceof Date?"date":typeof File<"u"&&e instanceof File?"file":"object";default:throw new Error(``Unknown data type: ${t}``)}},IM=new Set(` &&
              `["string","number","symbol"]),pne=new Set(["string","number","bigint","boolean","symbol","undefined"]);function kg(e){return e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}function nc(e,t,r){let a=new e._zod` &&
              `.constr(t??e._zod.def);return(!t||r?.parent)&&(a._zod.parent=e),a}function Nn(e){let t=e;if(!t)return{};if(typeof t=="string")return{error:()=>t};if(t?.message!==void 0){if(t?.error!==void 0)throw new` &&
-             ` Error("Cannot specify both ``message`` and ``error`` params");t.error=t.message}return delete t.message,typeof t.error=="string"?{...t,error:()=>t.error}:t}function eyt(e){let t;return new Proxy({},{` &&
+             ` Error("Cannot specify both ``message`` and ``error`` params");t.error=t.message}return delete t.message,typeof t.error=="string"?{...t,error:()=>t.error}:t}function eyt(e){let t;return new Proxy({},{`.
+    result = result &&
              `get(r,a,i){return t??(t=e()),Reflect.get(t,a,i)},set(r,a,i,o){return t??(t=e()),Reflect.set(t,a,i,o)},has(r,a){return t??(t=e()),Reflect.has(t,a)},deleteProperty(r,a){return t??(t=e()),Reflect.deleteP` &&
              `roperty(t,a)},ownKeys(r){return t??(t=e()),Reflect.ownKeys(t)},getOwnPropertyDescriptor(r,a){return t??(t=e()),Reflect.getOwnPropertyDescriptor(t,a)},defineProperty(r,a,i){return t??(t=e()),Reflect.de` &&
              `fineProperty(t,a,i)}})}function cn(e){return typeof e=="bigint"?e.toString()+"n":typeof e=="string"?``"${e}"``:``${e}``}function mne(e){return Object.keys(e).filter(t=>e[t]._zod.optin!==void 0&&e[t]._` &&
@@ -2958,8 +4465,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ue:void 0};return Object.defineProperty(this,t,o),o.value=r(this),Object.defineProperty(this,t,o),o.value},set(o){Object.defineProperty(this,t,{configurable:!0,writable:!0,enumerable:a,value:o})}})}va` &&
              `r FG="~constantCatch";function bne(e){let t=()=>e;return t[FG]=!0,t}var t8e,yne=Object.freeze({status:"aborted"}),wne={value:void 0,enumerable:!1},r8e="captureStackTrace"in Error?Error:null;function b` &&
              `yt(e){let t=r8e;if(t){let r=t.stackTraceLimit;if(typeof r=="number"){try{t.stackTraceLimit=0}catch{return r8e=null,new e}try{return new e}finally{t.stackTraceLimit=r}}}return new e}function Er(e,t,r,a` &&
-             `){let i={};function o(p){this.def=p,this.constr=A,this.traits=new Set}o.prototype=i;let l=r,u=l&&new WeakSet;function d(p,m){if(p._zod){if(p._zod.traits.has(e))return}else{wne.value=new o(m);try{Objec`.
-    result = result &&
+             `){let i={};function o(p){this.def=p,this.constr=A,this.traits=new Set}o.prototype=i;let l=r,u=l&&new WeakSet;function d(p,m){if(p._zod){if(p._zod.traits.has(e))return}else{wne.value=new o(m);try{Objec` &&
              `t.defineProperty(p,"_zod",wne)}finally{wne.value=void 0}}if(p._zod.traits.add(e),t(p,m),u){let y=Object.getPrototypeOf(p),x=p._zod.constr.prototype,C=y;for(;C&&C!==x;)C=Object.getPrototypeOf(C);let I=` &&
              `C??y;u.has(I)||(u.add(I),vne(I,l))}let v=A.prototype;for(let y in v)Object.prototype.hasOwnProperty.call(v,y)&&(y in p||(p[y]=v[y].bind(p)))}let f=a?.Parent??Object;class h extends f{}Object.definePro` &&
              `perty(h,"name",{value:e});function A(p){let m=a?.Parent?byt(h):this;d(m,p);let v=m._zod.deferred;if(v){for(let x of v)x();m._zod.deferred=void 0}let y=globalThis.__zod_globalConfig?.postProcessor;retu` &&
@@ -2997,7 +4503,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `(Fp),LG=e=>async(t,r,a)=>{let i=a?{...a,direction:"backward"}:{direction:"backward"};return xF(e)(t,r,i)},Oyt=LG(Fp),NG=e=>async(t,r,a)=>xF(e)(t,r,a),Lyt=NG(Fp);var Mg={};xp(Mg,{anyString:()=>eae,base` &&
              `64:()=>Hne,base64url:()=>Vne,bigint:()=>rae,boolean:()=>nae,browserEmail:()=>Hyt,cidrv4:()=>Wne,cidrv6:()=>Une,creditCard:()=>jG,cuid:()=>Dne,cuid2:()=>Pne,currencyCode:()=>Kne,date:()=>Xne,datetime:(` &&
              `)=>Jne,domain:()=>$ne,duration:()=>One,e164:()=>qne,email:()=>Nne,emoji:()=>jne,extendedDuration:()=>Nyt,guid:()=>Lne,hex:()=>lae,hostname:()=>Yne,html5Email:()=>Gyt,httpProtocol:()=>jM,iban:()=>zG,id` &&
-             `nEmail:()=>Uyt,integer:()=>zM,ipv4:()=>zne,ipv6:()=>Qne,ksuid:()=>Mne,lowercase:()=>oae,mac:()=>Gne,md5_base64:()=>qyt,md5_base64url:()=>Kyt,md5_hex:()=>$yt,nanoid:()=>Rne,nanoidOfLength:()=>Tne,null:` &&
+             `nEmail:()=>Uyt,integer:()=>zM,ipv4:()=>zne,ipv6:()=>Qne,ksuid:()=>Mne,lowercase:()=>oae,mac:()=>Gne,md5_base64:()=>qyt,md5_base64url:()=>Kyt,md5_hex:()=>$yt,nanoid:()=>Rne,nanoidOfLength:()=>Tne,null:`.
+    result = result &&
              `()=>aae,number:()=>F3,rfc5322Email:()=>Wyt,sha1_base64:()=>Zyt,sha1_base64url:()=>Jyt,sha1_hex:()=>Xyt,sha256_base64:()=>t4t,sha256_base64url:()=>r4t,sha256_hex:()=>e4t,sha384_base64:()=>a4t,sha384_ba` &&
              `se64url:()=>i4t,sha384_hex:()=>n4t,sha512_base64:()=>s4t,sha512_base64url:()=>l4t,sha512_hex:()=>o4t,string:()=>tae,time:()=>Zne,ulid:()=>_ne,undefined:()=>iae,unicodeEmail:()=>s8e,uppercase:()=>sae,u` &&
              `uid:()=>BE,uuid4:()=>jyt,uuid6:()=>zyt,uuid7:()=>Qyt,xid:()=>kne});var Dne=/^[cC][0-9a-z]{6,}$/,Pne=/^[0-9a-z]+$/,_ne=/^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/,kne=/^[0-9a-vA-V]{20}$/,Mne=/^[A-Za-z` &&
@@ -3038,8 +4545,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `de:"not_multiple_of",divisor:t.value,input:r.value,inst:e,continue:!t.abort})}}),fae=Er("$ZodCheckNumberFormat",(e,t)=>{Lc.init(e,t),t.format=t.format||"float64";let r=t.format?.includes("int"),a=r?"i` &&
              `nt":"number",[i,o]=DM[t.format];e._zod.check=l=>{let u=l.value;if(r){if(!Number.isInteger(u)){l.issues.push({expected:a,format:t.format,code:"invalid_type",continue:!1,input:u,inst:e});return}if(!Numb` &&
              `er.isSafeInteger(u)){u>0?l.issues.push({input:u,code:"too_big",maximum:Number.MAX_SAFE_INTEGER,note:"Integers must be within the safe integer range.",inst:e,origin:a,inclusive:!0,continue:!t.abort}):l` &&
-             `.issues.push({input:u,code:"too_small",minimum:Number.MIN_SAFE_INTEGER,note:"Integers must be within the safe integer range.",inst:e,origin:a,inclusive:!0,continue:!t.abort});return}}u<i&&l.issues.pus`.
-    result = result &&
+             `.issues.push({input:u,code:"too_small",minimum:Number.MIN_SAFE_INTEGER,note:"Integers must be within the safe integer range.",inst:e,origin:a,inclusive:!0,continue:!t.abort});return}}u<i&&l.issues.pus` &&
              `h({origin:"number",input:u,code:"too_small",minimum:i,inclusive:!0,inst:e,continue:!t.abort}),u>o&&l.issues.push({origin:"number",input:u,code:"too_big",maximum:o,inclusive:!0,inst:e,continue:!t.abort` &&
              `})}}),hae=Er("$ZodCheckBigIntFormat",(e,t)=>{Lc.init(e,t);let[r,a]=PM[t.format];e._zod.check=i=>{let o=i.value;o<r&&i.issues.push({origin:"bigint",input:o,code:"too_small",minimum:r,inclusive:!0,inst:` &&
              `e,continue:!t.abort}),o>a&&i.issues.push({origin:"bigint",input:o,code:"too_big",maximum:a,inclusive:!0,inst:e,continue:!t.abort})}}),Aae=Er("$ZodCheckMaxSize",(e,t)=>{var r;Lc.init(e,t),(r=e._zod.def` &&
@@ -3077,7 +4583,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `)};e._zod.run=(u,d)=>{if(d.skipChecks)return e._zod.parse(u,d);if(d.direction==="backward"){let h=e._zod.parse({value:u.value,issues:[]},{...d,skipChecks:!0});return h instanceof Promise?h.then(A=>l(A` &&
              `,u,d)):l(h,u,d)}let f=e._zod.parse(u,d);if(f instanceof Promise){if(d.async===!1)throw new Bp;return f.then(h=>o(h,i,d))}return o(f,i,d)}}},{get"~standard"(){return RM(this,"~standard",qG(this))},set"` &&
              `~standard"(e){q4(this,"~standard",e)}}),S8e=(e,t)=>e.issues.length?{issues:e.issues.map(r=>Sp(r,t,Hd()))}:{value:e.value};async function c4t(e,t){let r={async:!0};return S8e(await e._zod.run({value:t,` &&
-             `issues:[]},r),r)}function qG(e){return{validate:t=>{let r={async:!1};try{let a=e._zod.run({value:t,issues:[]},r);if(!(a instanceof Promise))return S8e(a,r)}catch{}return c4t(e,t)},vendor:"zod",version` &&
+             `issues:[]},r),r)}function qG(e){return{validate:t=>{let r={async:!1};try{let a=e._zod.run({value:t,issues:[]},r);if(!(a instanceof Promise))return S8e(a,r)}catch{}return c4t(e,t)},vendor:"zod",version`.
+    result = result &&
              `:1}}var IE=Er("$ZodString",(e,t)=>{eo.init(e,t),e._zod.pattern=t.pattern??eae,e._zod.parse=(r,a)=>{if(t.coerce)try{r.value=String(r.value)}catch{}return typeof r.value=="string"||r.issues.push({expect` &&
              `ed:"string",code:"invalid_type",input:r.value,inst:e}),r}}),ac=Er("$ZodStringFormat",(e,t)=>{CF.init(e,t),IE.init(e,t)}),kae=Er("$ZodGUID",(e,t)=>{t.pattern??(t.pattern=Lne),ac.init(e,t)}),Mae=Er("$Zo` &&
              `dUUID",(e,t)=>{if(t.version){let a={v1:1,v2:2,v3:3,v4:4,v5:5,v6:6,v7:7,v8:8}[t.version];if(a===void 0)throw new Error(``Invalid UUID version: "${t.version}"``);t.pattern??(t.pattern=BE(a))}else t.patt` &&
@@ -3118,8 +4625,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ed",(e,t)=>{eo.init(e,t),e._zod.pattern=iae,e._zod.values=new Set([void 0]),e._zod.parse=(r,a)=>{let i=r.value;return typeof i>"u"||r.issues.push({expected:"undefined",code:"invalid_type",input:i,inst` &&
              `:e}),r}}),die=Er("$ZodNull",(e,t)=>{eo.init(e,t),e._zod.pattern=aae,e._zod.values=new Set([null]),e._zod.parse=(r,a)=>{let i=r.value;return i===null||r.issues.push({expected:"null",code:"invalid_type"` &&
              `,input:i,inst:e}),r}}),fie=Er("$ZodAny",(e,t)=>{eo.init(e,t),e._zod.parse=r=>r}),hie=Er("$ZodUnknown",(e,t)=>{eo.init(e,t),e._zod.parse=r=>r}),Aie=Er("$ZodNever",(e,t)=>{eo.init(e,t),e._zod.parse=(r,a` &&
-             `)=>(r.issues.push({expected:"never",code:"invalid_type",input:r.value,inst:e}),r)}),pie=Er("$ZodVoid",(e,t)=>{eo.init(e,t),e._zod.parse=(r,a)=>{let i=r.value;return typeof i>"u"||r.issues.push({expect`.
-    result = result &&
+             `)=>(r.issues.push({expected:"never",code:"invalid_type",input:r.value,inst:e}),r)}),pie=Er("$ZodVoid",(e,t)=>{eo.init(e,t),e._zod.parse=(r,a)=>{let i=r.value;return typeof i>"u"||r.issues.push({expect` &&
              `ed:"void",code:"invalid_type",input:i,inst:e}),r}}),mie=Er("$ZodDate",(e,t)=>{eo.init(e,t),e._zod.parse=(r,a)=>{if(t.coerce)try{r.value=new Date(r.value)}catch{}let i=r.value,o=i instanceof Date;retur` &&
              `n o&&!Number.isNaN(i.getTime())||r.issues.push({expected:"date",code:"invalid_type",input:i,...o?{received:"Invalid Date"}:{},inst:e}),r}});function gie(e,t){let r=gF(e._zod.def.checks);if(!r.length)r` &&
              `eturn;let a=Math.min(...r.map(o=>o[0])),i=e._zod.parse;e._zod.parse=(o,l)=>{let u=t(o.value);if(u>a&&!l?.skipChecks&&l?.direction!=="backward"){for(let[d,f]of gF(e._zod.def.checks))if(u>d&&f._zod.def.` &&
@@ -3157,7 +4663,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `_union",input:t.value,inst:r,errors:e.map(o=>o.issues.map(l=>Sp(l,a,Hd())))}),t)}var qM=Er("$ZodUnion",(e,t)=>{eo.init(e,t),Ro(e,"optin",a=>a.def.options.some(i=>i._zod.optin==="defaulted")?"defaulted` &&
              `":a.def.options.some(i=>i._zod.optin!==void 0)?"optional":void 0),Ro(e,"optout",a=>a.def.options.some(i=>i._zod.optout==="optional")?"optional":void 0),Ro(e,"values",a=>{if(a.def.options.every(i=>i._z` &&
              `od.values))return new Set(a.def.options.flatMap(i=>Array.from(i._zod.values)))}),Ro(e,"pattern",a=>{if(a.def.options.every(i=>i._zod.pattern)){let i=a.def.options.map(o=>o._zod.pattern);return new Reg` &&
-             `Exp(``^(${i.map(o=>B3(o.source)).join("|")})$``)}});let r=t.options.length===1?t.options[0]._zod.run:null;e._zod.parse=(a,i)=>{if(r)return r(a,i);let o=!1,l=[];for(let u of t.options){let d=u._zod.run` &&
+             `Exp(``^(${i.map(o=>B3(o.source)).join("|")})$``)}});let r=t.options.length===1?t.options[0]._zod.run:null;e._zod.parse=(a,i)=>{if(r)return r(a,i);let o=!1,l=[];for(let u of t.options){let d=u._zod.run`.
+    result = result &&
              `({value:a.value,issues:[]},i);if(d instanceof Promise)l.push(d),o=!0;else{if(d.issues.length===0)return d;l.push(d)}}return o?Promise.all(l).then(u=>d8e(u,a,e,i)):d8e(l,a,e,i)}});function f8e(e,t,r,a)` &&
              `{let i=[];for(let o=0;o<e.length;o++)e[o].issues.length===0&&i.push(o);return i.length===1?(t.value=e[i[0]].value,t):(i.length===0?t.issues.push({code:"invalid_union",input:t.value,inst:r,errors:e.map` &&
              `(o=>o.issues.map(l=>Sp(l,a,Hd())))}):t.issues.push({code:"invalid_union",input:t.value,inst:r,errors:[],inclusive:!1,matches:i}),t)}var wie=Er("$ZodXor",(e,t)=>{qM.init(e,t),t.inclusive=!1;let r=t.opt` &&
@@ -3198,8 +4705,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `nput:o,inst:e,keys:f,continue:!0})}else{a.value=r?r.alloc(e,a,{},i):{};let d;for(let f of Reflect.ownKeys(o)){if(f==="__proto__"||!Object.prototype.propertyIsEnumerable.call(o,f))continue;let h=t.keyT` &&
              `ype._zod.run({value:f,issues:[]},i);if(h instanceof Promise)throw new Error("Async schemas not supported in object keys currently");if(typeof f=="string"&&F3.test(f)&&h.issues.length){let v=t.keyType.` &&
              `_zod.run({value:Number(f),issues:[]},i);if(v instanceof Promise)throw new Error("Async schemas not supported in object keys currently");v.issues.length===0&&(h=v)}if(h.issues.length){t.mode==="loose"?` &&
-             `a.value[f]=o[f]:u?(d=d??[],d.push(f)):a.issues.push({code:"invalid_key",origin:"record",issues:h.issues.map(v=>Sp(v,i,Hd())),input:f,path:[f],inst:e});continue}let p=h.value;if(p==="__proto__")continu`.
-    result = result &&
+             `a.value[f]=o[f]:u?(d=d??[],d.push(f)):a.issues.push({code:"invalid_key",origin:"record",issues:h.issues.map(v=>Sp(v,i,Hd())),input:f,path:[f],inst:e});continue}let p=h.value;if(p==="__proto__")continu` &&
              `e;let m=t.valueType._zod.run({value:o[f],issues:[]},i);m instanceof Promise?l.push(m.then(v=>{v.issues.length&&a.issues.push(...Ep(f,v.issues)),a.value[p]=v.value})):(m.issues.length&&a.issues.push(..` &&
              `.Ep(f,m.issues)),a.value[p]=m.value)}d&&d.length>0&&a.issues.push({code:"unrecognized_keys",input:o,inst:e,keys:d,continue:!0})}return l.length?Promise.all(l).then(()=>a):a}}),Sie=Er("$ZodMap",(e,t)=>` &&
              `{eo.init(e,t);let r=v0.memoizer;r?.attach(e),e._zod.parse=(a,i)=>{let o=a.value;if(!(o instanceof Map))return a.issues.push({expected:"map",code:"invalid_type",input:o,inst:e}),a;let l=[];a.value=r?r.` &&
@@ -3237,7 +4743,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `in._zod.optin),Ro(e,"optout",r=>r.def.out._zod.optout),Ro(e,"propValues",r=>r.def.in._zod.propValues),e._zod.parse=(r,a)=>{if(a.direction==="backward"){let o=t.out._zod.run(r,a);return o instanceof Pr` &&
              `omise?o.then(l=>HG(l,t.in,a)):HG(o,t.in,a)}let i=t.in._zod.run(r,a);return i instanceof Promise?i.then(o=>HG(o,t.out,a)):HG(i,t.out,a)}});function HG(e,t,r){return e.issues.some(a=>a.code!=="unrecogni` &&
              `zed_keys")?(e.aborted=!0,e):t._zod.run({value:e.value,issues:e.issues},r)}var KM=Er("$ZodCodec",(e,t)=>{eo.init(e,t),Ro(e,"values",r=>r.def.in._zod.values),Ro(e,"optin",r=>r.def.in._zod.optin),Ro(e,"o` &&
-             `ptout",r=>r.def.out._zod.optout),Ro(e,"propValues",r=>r.def.in._zod.propValues),e._zod.parse=(r,a)=>{if((a.direction||"forward")==="forward"){let o=t.in._zod.run(r,a);return o instanceof Promise?o.the` &&
+             `ptout",r=>r.def.out._zod.optout),Ro(e,"propValues",r=>r.def.in._zod.propValues),e._zod.parse=(r,a)=>{if((a.direction||"forward")==="forward"){let o=t.in._zod.run(r,a);return o instanceof Promise?o.the`.
+    result = result &&
              `n(l=>VG(l,t,a)):VG(o,t,a)}else{let o=t.out._zod.run(r,a);return o instanceof Promise?o.then(l=>VG(l,t,a)):VG(o,t,a)}}});function VG(e,t,r){if(e.issues.length)return e.aborted=!0,e;if((r.direction||"fo` &&
              `rward")==="forward"){let i=t.transform(e.value,e);return i instanceof Promise?i.then(o=>YG(e,o,t.out,r)):YG(e,i,t.out,r)}else{let i=t.reverseTransform(e.value,e);return i instanceof Promise?i.then(o=>` &&
              `YG(e,o,t.in,r)):YG(e,i,t.in,r)}}function YG(e,t,r,a){return e.issues.length?(e.aborted=!0,e):r._zod.run({value:t,issues:e.issues},a)}var jie=Er("$ZodPreprocess",(e,t)=>{cW.init(e,t)}),zie=Er("$ZodRead` &&
@@ -3278,8 +4785,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `,l(d,f);C===ZM||a?r=!0:a=!0}let h=d.value;if(!M8e(h))return l(d,f);let A=f[Vie];A||(A={buckets:new WeakMap,backEdges:void 0},f[Vie]=A);let p;i===f?p=o:(p=y4t(A,e),i=f,o=p);let m=p.get(h);if(m)return d` &&
              `.value=m.value,m.issues?m.issues.length&&d.issues.push(...Hie(m.issues)):(d.memo=!0,A.backEdges??(A.backEdges=new WeakSet),A.backEdges.add(m.value)),d;uW=p;let v=dW.length,y=l(d,f);uW=void 0;let x=dW.` &&
              `length>v?dW.pop():void 0;return y instanceof Promise?y.then(C=>(x&&(x.issues=C.issues.length?Hie(C.issues):k8e),C)):(x&&(x.issues=y.issues.length?Hie(y.issues):k8e),y)};e._zod.parse=u,e._zod.run===l&&` &&
-             `(e._zod.run=u)})}};function eR(){return x4t}function pW(e,t){let r=e[Vie]?.backEdges;return r!==void 0&&M8e(t)&&r.has(t)}var rR={};xp(rR,{ar:()=>T8e,az:()=>O8e,be:()=>N8e,bg:()=>j8e,bn:()=>z8e,ca:()=>`.
-    result = result &&
+             `(e._zod.run=u)})}};function eR(){return x4t}function pW(e,t){let r=e[Vie]?.backEdges;return r!==void 0&&M8e(t)&&r.has(t)}var rR={};xp(rR,{ar:()=>T8e,az:()=>O8e,be:()=>N8e,bg:()=>j8e,bn:()=>z8e,ca:()=>` &&
              `Q8e,ckb:()=>G8e,cs:()=>W8e,da:()=>U8e,de:()=>H8e,el:()=>V8e,en:()=>mW,eo:()=>Y8e,es:()=>$8e,fa:()=>q8e,fi:()=>K8e,fr:()=>X8e,frCA:()=>Z8e,gu:()=>J8e,he:()=>eSe,hi:()=>tSe,hr:()=>rSe,hu:()=>nSe,hy:()=>` &&
              `iSe,id:()=>oSe,is:()=>sSe,it:()=>lSe,ja:()=>cSe,ka:()=>uSe,kh:()=>dSe,km:()=>gW,kn:()=>fSe,ko:()=>hSe,lt:()=>pSe,mk:()=>mSe,ms:()=>gSe,ne:()=>vSe,nl:()=>bSe,nn:()=>wSe,no:()=>ySe,ota:()=>xSe,pl:()=>ES` &&
              `e,ps:()=>CSe,pt:()=>SSe,ptBR:()=>BSe,ro:()=>FSe,ru:()=>DSe,sk:()=>PSe,sl:()=>_Se,sv:()=>kSe,ta:()=>MSe,tg:()=>RSe,th:()=>TSe,tk:()=>OSe,tr:()=>LSe,ua:()=>NSe,uk:()=>vW,ur:()=>jSe,uz:()=>zSe,vi:()=>QSe` &&
@@ -3317,7 +4823,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `erb:"olmal\u0131d\u0131r"},set:{unit:"element",verb:"olmal\u0131d\u0131r"},map:{unit:"element",verb:"olmal\u0131d\u0131r"}};function t(i){return e[i]??null}let r={regex:"input",email:"email address",u` &&
              `rl:"URL",emoji:"emoji",uuid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cuid",cuid2:"cuid2",ulid:"ULID",xid:"XID",ksuid:"KSUID",datetime:"ISO datetime",date:"ISO date",tim` &&
              `e:"ISO time",duration:"ISO duration",ipv4:"IPv4 address",ipv6:"IPv6 address",mac:"MAC address",cidrv4:"IPv4 range",cidrv6:"IPv6 range",base64:"base64-encoded string",base64url:"base64url-encoded strin` &&
-             `g",json_string:"JSON string",e164:"E.164 number",credit_card:"kredit kart\u0131 n\xf6mr\u0259si",currency_code:"valyuta kodu",iban:"IBAN",jwt:"JWT",template_literal:"input"},a={nan:"NaN"};return i=>{s` &&
+             `g",json_string:"JSON string",e164:"E.164 number",credit_card:"kredit kart\u0131 n\xf6mr\u0259si",currency_code:"valyuta kodu",iban:"IBAN",jwt:"JWT",template_literal:"input"},a={nan:"NaN"};return i=>{s`.
+    result = result &&
              `witch(i.code){case"invalid_type":{let o=a[i.expected]??i.expected,l=fn(i.input),u=a[l]??l;return/^[A-Z]/.test(i.expected)?``Yanl\u0131\u015f d\u0259y\u0259r: g\xf6zl\u0259nil\u0259n instanceof ${i.exp` &&
              `ected}, daxil olan ${u}``:``Yanl\u0131\u015f d\u0259y\u0259r: g\xf6zl\u0259nil\u0259n ${o}, daxil olan ${u}``}case"invalid_value":return i.values.length===1?``Yanl\u0131\u015f d\u0259y\u0259r: g\xf6zl` &&
              `\u0259nil\u0259n ${cn(i.values[0])}``:``Yanl\u0131\u015f se\xe7im: a\u015fa\u011f\u0131dak\u0131lardan biri olmal\u0131d\u0131r: ${Ir(i.values,"|")}``;case"too_big":{let o=i.inclusive?"<=":"<",l=t(i.o` &&
@@ -3358,8 +4865,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `0432\u0456\u043b\u044c\u043d\u044b \u0440\u0430\u0434\u043e\u043a: \u043f\u0430\u0432\u0456\u043d\u0435\u043d \u0437\u0430\u043a\u0430\u043d\u0447\u0432\u0430\u0446\u0446\u0430 \u043d\u0430 "${o.suffi` &&
              `x}"``:o.format==="includes"?``\u041d\u044f\u043f\u0440\u0430\u0432\u0456\u043b\u044c\u043d\u044b \u0440\u0430\u0434\u043e\u043a: \u043f\u0430\u0432\u0456\u043d\u0435\u043d \u0437\u043c\u044f\u0448\u04` &&
              `47\u0430\u0446\u044c "${o.includes}"``:o.format==="regex"?``\u041d\u044f\u043f\u0440\u0430\u0432\u0456\u043b\u044c\u043d\u044b \u0440\u0430\u0434\u043e\u043a: \u043f\u0430\u0432\u0456\u043d\u0435\u043` &&
-             `d \u0430\u0434\u043f\u0430\u0432\u044f\u0434\u0430\u0446\u044c \u0448\u0430\u0431\u043b\u043e\u043d\u0443 ${o.pattern}``:``\u041d\u044f\u043f\u0440\u0430\u0432\u0456\u043b\u044c\u043d\u044b ${r[o.form`.
-    result = result &&
+             `d \u0430\u0434\u043f\u0430\u0432\u044f\u0434\u0430\u0446\u044c \u0448\u0430\u0431\u043b\u043e\u043d\u0443 ${o.pattern}``:``\u041d\u044f\u043f\u0440\u0430\u0432\u0456\u043b\u044c\u043d\u044b ${r[o.form` &&
              `at]??i.format}``}case"not_multiple_of":return``\u041d\u044f\u043f\u0440\u0430\u0432\u0456\u043b\u044c\u043d\u044b \u043b\u0456\u043a: \u043f\u0430\u0432\u0456\u043d\u0435\u043d \u0431\u044b\u0446\u044` &&
              `c \u043a\u0440\u0430\u0442\u043d\u044b\u043c ${i.divisor}``;case"unrecognized_keys":return``\u041d\u0435\u0440\u0430\u0441\u043f\u0430\u0437\u043d\u0430\u043d\u044b ${i.keys.length>1?"\u043a\u043b\u04` &&
              `4e\u0447\u044b":"\u043a\u043b\u044e\u0447"}: ${Ir(i.keys,", ")}``;case"invalid_key":return``\u041d\u044f\u043f\u0440\u0430\u0432\u0456\u043b\u044c\u043d\u044b \u043a\u043b\u044e\u0447 \u0443 ${i.origi` &&
@@ -3397,7 +4903,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `31\u044a\u0434\u0435 \u043a\u0440\u0430\u0442\u043d\u043e \u043d\u0430 ${i.divisor}``;case"unrecognized_keys":return``\u041d\u0435\u0440\u0430\u0437\u043f\u043e\u0437\u043d\u0430\u0442${i.keys.length>` &&
              `1?"\u0438":""} \u043a\u043b\u044e\u0447${i.keys.length>1?"\u043e\u0432\u0435":""}: ${Ir(i.keys,", ")}``;case"invalid_key":return``\u041d\u0435\u0432\u0430\u043b\u0438\u0434\u0435\u043d \u043a\u043b\u0` &&
              `44e\u0447 \u0432 ${i.origin}``;case"invalid_union":return"\u041d\u0435\u0432\u0430\u043b\u0438\u0434\u0435\u043d \u0432\u0445\u043e\u0434";case"invalid_element":return``\u041d\u0435\u0432\u0430\u043b\` &&
-             `u0438\u0434\u043d\u0430 \u0441\u0442\u043e\u0439\u043d\u043e\u0441\u0442 \u0432 ${i.origin}``;default:return"\u041d\u0435\u0432\u0430\u043b\u0438\u0434\u0435\u043d \u0432\u0445\u043e\u0434"}}};functio` &&
+             `u0438\u0434\u043d\u0430 \u0441\u0442\u043e\u0439\u043d\u043e\u0441\u0442 \u0432 ${i.origin}``;default:return"\u041d\u0435\u0432\u0430\u043b\u0438\u0434\u0435\u043d \u0432\u0445\u043e\u0434"}}};functio`.
+    result = result &&
              `n j8e(){return{localeError:B4t()}}var F4t=()=>{let e={string:{unit:"\u0985\u0995\u09cd\u09b7\u09b0",verb:"\u09a5\u09be\u0995\u09a4\u09c7 \u09b9\u09ac\u09c7"},file:{unit:"\u09ac\u09be\u0987\u099f",verb` &&
              `:"\u09a5\u09be\u0995\u09a4\u09c7 \u09b9\u09ac\u09c7"},array:{unit:"\u0986\u0987\u099f\u09c7\u09ae",verb:"\u09a5\u09be\u0995\u09a4\u09c7 \u09b9\u09ac\u09c7"},set:{unit:"\u0986\u0987\u099f\u09c7\u09ae",` &&
              `verb:"\u09a5\u09be\u0995\u09a4\u09c7 \u09b9\u09ac\u09c7"},map:{unit:"\u098f\u09a8\u09cd\u099f\u09cd\u09b0\u09bf",verb:"\u09a5\u09be\u0995\u09a4\u09c7 \u09b9\u09ac\u09c7"}};function t(i){return e[i]??n` &&
@@ -3438,8 +4945,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `d'acabar amb "${o.suffix}"``:o.format==="includes"?``Format inv\xe0lid: ha d'incloure "${o.includes}"``:o.format==="regex"?``Format inv\xe0lid: ha de coincidir amb el patr\xf3 ${o.pattern}``:``Format ` &&
              `inv\xe0lid per a ${r[o.format]??i.format}``}case"not_multiple_of":return``N\xfamero inv\xe0lid: ha de ser m\xfaltiple de ${i.divisor}``;case"unrecognized_keys":return``Clau${i.keys.length>1?"s":""} no` &&
              ` reconeguda${i.keys.length>1?"s":""}: ${Ir(i.keys,", ")}``;case"invalid_key":return``Clau inv\xe0lida a ${i.origin}``;case"invalid_union":return"Entrada inv\xe0lida";case"invalid_element":return``Elem` &&
-             `ent inv\xe0lid a ${i.origin}``;default:return"Entrada inv\xe0lida"}}};function Q8e(){return{localeError:I4t()}}var D4t=()=>{let e={string:{unit:"\u067e\u06cc\u062a",verb:"\u0628\u06ce\u062a"},file:{un`.
-    result = result &&
+             `ent inv\xe0lid a ${i.origin}``;default:return"Entrada inv\xe0lida"}}};function Q8e(){return{localeError:I4t()}}var D4t=()=>{let e={string:{unit:"\u067e\u06cc\u062a",verb:"\u0628\u06ce\u062a"},file:{un` &&
              `it:"\u0628\u0627\u06cc\u062a",verb:"\u0628\u06ce\u062a"},array:{unit:"\u062f\u0627\u0646\u06d5",verb:"\u0628\u06ce\u062a"},set:{unit:"\u062f\u0627\u0646\u06d5",verb:"\u0628\u06ce\u062a"},map:{unit:"\u` &&
              `062f\u0627\u0646\u06d5",verb:"\u0628\u06ce\u062a"}};function t(i){return e[i]??null}let r={regex:"regex",email:"\u0626\u06cc\u0645\u06d5\u06cc\u06b5",url:"\u0628\u06d5\u0633\u062a\u06d5\u0631 (URL)",e` &&
              `moji:"\u0626\u06cc\u0645\u06c6\u062c\u06cc",uuid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cuid",cuid2:"cuid2",ulid:"ULID",xid:"XID",ksuid:"KSUID",datetime:"\u0695\u06ce` &&
@@ -3477,7 +4983,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `d ve form\xe1tu base64",base64url:"\u0159et\u011bzec zak\xf3dovan\xfd ve form\xe1tu base64url",json_string:"\u0159et\u011bzec ve form\xe1tu JSON",e164:"\u010d\xedslo E.164",credit_card:"\u010d\xedslo ` &&
              `kreditn\xed karty",currency_code:"k\xf3d m\u011bny",iban:"IBAN",jwt:"JWT",template_literal:"vstup"},a={nan:"NaN",number:"\u010d\xedslo",string:"\u0159et\u011bzec",function:"funkce",array:"pole"};retur` &&
              `n i=>{switch(i.code){case"invalid_type":{let o=a[i.expected]??i.expected,l=fn(i.input),u=a[l]??l;return/^[A-Z]/.test(i.expected)?``Neplatn\xfd vstup: o\u010dek\xe1v\xe1no instanceof ${i.expected}, obd` &&
-             `r\u017eeno ${u}``:``Neplatn\xfd vstup: o\u010dek\xe1v\xe1no ${o}, obdr\u017eeno ${u}``}case"invalid_value":return i.values.length===1?``Neplatn\xfd vstup: o\u010dek\xe1v\xe1no ${cn(i.values[0])}``:``N` &&
+             `r\u017eeno ${u}``:``Neplatn\xfd vstup: o\u010dek\xe1v\xe1no ${o}, obdr\u017eeno ${u}``}case"invalid_value":return i.values.length===1?``Neplatn\xfd vstup: o\u010dek\xe1v\xe1no ${cn(i.values[0])}``:``N`.
+    result = result &&
              `eplatn\xe1 mo\u017enost: o\u010dek\xe1v\xe1na jedna z hodnot ${Ir(i.values,"|")}``;case"too_big":{let o=i.inclusive?"<=":"<",l=t(i.origin);return l?``Hodnota je p\u0159\xedli\u0161 velk\xe1: ${i.origi` &&
              `n??"hodnota"} mus\xed m\xedt ${o}${i.maximum.toString()} ${l.unit??"prvk\u016f"}``:``Hodnota je p\u0159\xedli\u0161 velk\xe1: ${i.origin??"hodnota"} mus\xed b\xfdt ${o}${i.maximum.toString()}``}case"t` &&
              `oo_small":{let o=i.inclusive?">=":">",l=t(i.origin);return l?``Hodnota je p\u0159\xedli\u0161 mal\xe1: ${i.origin??"hodnota"} mus\xed m\xedt ${o}${i.minimum.toString()} ${l.unit??"prvk\u016f"}``:``Hod` &&
@@ -3518,8 +5025,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `\u03bf\u03b9\u03c7\u03b5\u03af\u03b1",verb:"\u03bd\u03b1 \u03ad\u03c7\u03b5\u03b9"},map:{unit:"\u03ba\u03b1\u03c4\u03b1\u03c7\u03c9\u03c1\u03ae\u03c3\u03b5\u03b9\u03c2",verb:"\u03bd\u03b1 \u03ad\u03c7` &&
              `\u03b5\u03b9"}};function t(i){return e[i]??null}let r={regex:"\u03b5\u03af\u03c3\u03bf\u03b4\u03bf\u03c2",email:"\u03b4\u03b9\u03b5\u03cd\u03b8\u03c5\u03bd\u03c3\u03b7 email",url:"URL",emoji:"emoji",u` &&
              `uid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cuid",cuid2:"cuid2",ulid:"ULID",xid:"XID",ksuid:"KSUID",datetime:"ISO \u03b7\u03bc\u03b5\u03c1\u03bf\u03bc\u03b7\u03bd\u03a` &&
-             `f\u03b1 \u03ba\u03b1\u03b9 \u03ce\u03c1\u03b1",date:"ISO \u03b7\u03bc\u03b5\u03c1\u03bf\u03bc\u03b7\u03bd\u03af\u03b1",time:"ISO \u03ce\u03c1\u03b1",duration:"ISO \u03b4\u03b9\u03ac\u03c1\u03ba\u03b5\`.
-    result = result &&
+             `f\u03b1 \u03ba\u03b1\u03b9 \u03ce\u03c1\u03b1",date:"ISO \u03b7\u03bc\u03b5\u03c1\u03bf\u03bc\u03b7\u03bd\u03af\u03b1",time:"ISO \u03ce\u03c1\u03b1",duration:"ISO \u03b4\u03b9\u03ac\u03c1\u03ba\u03b5\` &&
              `u03b9\u03b1",ipv4:"\u03b4\u03b9\u03b5\u03cd\u03b8\u03c5\u03bd\u03c3\u03b7 IPv4",ipv6:"\u03b4\u03b9\u03b5\u03cd\u03b8\u03c5\u03bd\u03c3\u03b7 IPv6",mac:"\u03b4\u03b9\u03b5\u03cd\u03b8\u03c5\u03bd\u03c3` &&
              `\u03b7 MAC",cidrv4:"\u03b5\u03cd\u03c1\u03bf\u03c2 IPv4",cidrv6:"\u03b5\u03cd\u03c1\u03bf\u03c2 IPv6",base64:"\u03c3\u03c5\u03bc\u03b2\u03bf\u03bb\u03bf\u03c3\u03b5\u03b9\u03c1\u03ac \u03ba\u03c9\u03b` &&
              `4\u03b9\u03ba\u03bf\u03c0\u03bf\u03b9\u03b7\u03bc\u03ad\u03bd\u03b7 \u03c3\u03b5 base64",base64url:"\u03c3\u03c5\u03bc\u03b2\u03bf\u03bb\u03bf\u03c3\u03b5\u03b9\u03c1\u03ac \u03ba\u03c9\u03b4\u03b9\u0` &&
@@ -3557,7 +5063,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ues.length===1?``Invalid input: expected ${cn(o.values[0])}``:``Invalid option: expected one of ${Ir(o.values,"|")}``;case"too_big":{let l=o.exact?"exactly ":o.inclusive?"<=":"<",u=t(o.origin);return ` &&
              `u?``Too big: expected ${o.origin??"value"} to have ${l}${o.maximum.toString()} ${u.unit??"elements"}``:``Too big: expected ${o.origin??"value"} to be ${l}${o.maximum.toString()}``}case"too_small":{let` &&
              ` l=o.exact?"exactly ":o.inclusive?">=":">",u=t(o.origin);return u?``Too small: expected ${o.origin} to have ${l}${o.minimum.toString()} ${u.unit}``:``Too small: expected ${o.origin} to be ${l}${o.mini` &&
-             `mum.toString()}``}case"invalid_format":{let l=o;return l.format==="starts_with"?``Invalid string: must start with "${l.prefix}"``:l.format==="ends_with"?``Invalid string: must end with "${l.suffix}"``` &&
+             `mum.toString()}``}case"invalid_format":{let l=o;return l.format==="starts_with"?``Invalid string: must start with "${l.prefix}"``:l.format==="ends_with"?``Invalid string: must end with "${l.suffix}"```.
+    result = result &&
              `:l.format==="includes"?``Invalid string: must include "${l.includes}"``:l.format==="regex"?``Invalid string: must match pattern ${l.pattern}``:``Invalid ${r[l.format]??o.format}``}case"not_multiple_of` &&
              `":return``Invalid number: must be a multiple of ${o.divisor}``;case"unrecognized_keys":return``Unrecognized key${o.keys.length>1?"s":""}: ${Ir(o.keys,", ")}``;case"invalid_key":return``Invalid key in ` &&
              `${o.origin}``;case"invalid_union":return o.options&&Array.isArray(o.options)&&o.options.length>0?``Invalid discriminator value. Expected ${o.options.map(u=>``'${u}'``).join(" | ")}``:o.inclusive===!1?` &&
@@ -3598,8 +5105,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `\u06cc\u0644",url:"URL",emoji:"\u0627\u06cc\u0645\u0648\u062c\u06cc",uuid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cuid",cuid2:"cuid2",ulid:"ULID",xid:"XID",ksuid:"KSUI` &&
              `D",datetime:"\u062a\u0627\u0631\u06cc\u062e \u0648 \u0632\u0645\u0627\u0646 \u0627\u06cc\u0632\u0648",date:"\u062a\u0627\u0631\u06cc\u062e \u0627\u06cc\u0632\u0648",time:"\u0632\u0645\u0627\u0646 \u06` &&
              `27\u06cc\u0632\u0648",duration:"\u0645\u062f\u062a \u0632\u0645\u0627\u0646 \u0627\u06cc\u0632\u0648",ipv4:"IPv4 \u0622\u062f\u0631\u0633",ipv6:"IPv6 \u0622\u062f\u0631\u0633",mac:"MAC \u0622\u062f\u0` &&
-             `631\u0633",cidrv4:"IPv4 \u062f\u0627\u0645\u0646\u0647",cidrv6:"IPv6 \u062f\u0627\u0645\u0646\u0647",base64:"base64-encoded \u0631\u0634\u062a\u0647",base64url:"base64url-encoded \u0631\u0634\u062a\u0`.
-    result = result &&
+             `631\u0633",cidrv4:"IPv4 \u062f\u0627\u0645\u0646\u0647",cidrv6:"IPv6 \u062f\u0627\u0645\u0646\u0647",base64:"base64-encoded \u0631\u0634\u062a\u0647",base64url:"base64url-encoded \u0631\u0634\u062a\u0` &&
              `647",json_string:"JSON \u0631\u0634\u062a\u0647",e164:"E.164 \u0639\u062f\u062f",credit_card:"\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a \u0627\u0639\u062a\u0628\u0627\u0631\u06cc",curren` &&
              `cy_code:"\u06a9\u062f \u0627\u0631\u0632",iban:"IBAN",jwt:"JWT",template_literal:"\u0648\u0631\u0648\u062f\u06cc"},a={nan:"NaN",number:"\u0639\u062f\u062f",array:"\u0622\u0631\u0627\u06cc\u0647"};retu` &&
              `rn i=>{switch(i.code){case"invalid_type":{let o=a[i.expected]??i.expected,l=fn(i.input),u=a[l]??l;return/^[A-Z]/.test(i.expected)?``\u0648\u0631\u0648\u062f\u06cc \u0646\u0627\u0645\u0639\u062a\u0628\` &&
@@ -3637,7 +5143,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `valid_union":return"Virheellinen unioni";case"invalid_element":return"Virheellinen arvo joukossa";default:return"Virheellinen sy\xf6te"}}};function K8e(){return{localeError:N4t()}}var j4t=()=>{let e={` &&
              `string:{unit:"caract\xe8res",verb:"avoir"},file:{unit:"octets",verb:"avoir"},array:{unit:"\xe9l\xe9ments",verb:"avoir"},set:{unit:"\xe9l\xe9ments",verb:"avoir"}};function t(i){return e[i]??null}let r=` &&
              `{regex:"expression r\xe9guli\xe8re",email:"adresse e-mail",url:"URL",emoji:"emoji",uuid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cuid",cuid2:"cuid2",ulid:"ULID",xid:"XI` &&
-             `D",ksuid:"KSUID",datetime:"date et heure ISO",date:"date ISO",time:"heure ISO",duration:"dur\xe9e ISO",ipv4:"adresse IPv4",ipv6:"adresse IPv6",mac:"adresse MAC",cidrv4:"plage IPv4",cidrv6:"plage IPv6"` &&
+             `D",ksuid:"KSUID",datetime:"date et heure ISO",date:"date ISO",time:"heure ISO",duration:"dur\xe9e ISO",ipv4:"adresse IPv4",ipv6:"adresse IPv6",mac:"adresse MAC",cidrv4:"plage IPv4",cidrv6:"plage IPv6"`.
+    result = result &&
              `,base64:"cha\xeene de caract\xe8res encod\xe9e en base64",base64url:"cha\xeene de caract\xe8res encod\xe9e en base64url",json_string:"cha\xeene de caract\xe8res JSON",e164:"num\xe9ro au format E.164",` &&
              `credit_card:"num\xe9ro de carte de cr\xe9dit",currency_code:"code de devise",iban:"IBAN",jwt:"JWT",template_literal:"entr\xe9e"},a={string:"cha\xeene de caract\xe8res",number:"nombre",int:"entier",boo` &&
              `lean:"bool\xe9en",bigint:"grand entier",symbol:"symbole",undefined:"ind\xe9fini",null:"null",never:"jamais",void:"vide",date:"date",array:"tableau",object:"objet",tuple:"tuple",record:"record",map:"ma` &&
@@ -3678,8 +5185,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `${o}, \u0aaa\u0acd\u0ab0\u0abe\u0aaa\u0acd\u0aa4 ${u}``}case"invalid_value":return i.values.length===1?``\u0a85\u0aae\u0abe\u0aa8\u0acd\u0aaf \u0a87\u0aa8\u0aaa\u0ac1\u0a9f: \u0a85\u0aaa\u0ac7\u0a95\u` &&
              `0acd\u0ab7\u0abf\u0aa4 ${cn(i.values[0])}``:``\u0a85\u0aae\u0abe\u0aa8\u0acd\u0aaf \u0ab5\u0abf\u0a95\u0ab2\u0acd\u0aaa: ${Ir(i.values," | ")} \u0aae\u0abe\u0aa7\u0acd\u0aaf\u0aae\u0aa5\u0ac0 \u0a8f\u` &&
              `0a95 \u0a85\u0aaa\u0ac7\u0a95\u0acd\u0ab7\u0abf\u0aa4``;case"too_big":{let o=i.inclusive?"<=":"<",l=t(i.origin);return l?``\u0a96\u0ac2\u0aac \u0aae\u0acb\u0a9f\u0ac1\u0a82: ${i.origin??"\u0aae\u0ac2\` &&
-             `u0ab2\u0acd\u0aaf"} ${o}${i.maximum.toString()} ${l.unit??"\u0a8f\u0ab2\u0abf\u0aae\u0ac7\u0aa8\u0acd\u0a9f"} \u0ab9\u0acb\u0ab5\u0abe \u0a9c\u0acb\u0a88\u0a8f``:``\u0a96\u0ac2\u0aac \u0aae\u0acb\u0a9`.
-    result = result &&
+             `u0ab2\u0acd\u0aaf"} ${o}${i.maximum.toString()} ${l.unit??"\u0a8f\u0ab2\u0abf\u0aae\u0ac7\u0aa8\u0acd\u0a9f"} \u0ab9\u0acb\u0ab5\u0abe \u0a9c\u0acb\u0a88\u0a8f``:``\u0a96\u0ac2\u0aac \u0aae\u0acb\u0a9` &&
              `f\u0ac1\u0a82: ${i.origin??"\u0aae\u0ac2\u0ab2\u0acd\u0aaf"} ${o}${i.maximum.toString()} \u0ab9\u0acb\u0ab5\u0ac1\u0a82 \u0a9c\u0acb\u0a88\u0a8f``}case"too_small":{let o=i.inclusive?">=":">",l=t(i.ori` &&
              `gin);return l?``\u0a96\u0ac2\u0aac \u0aa8\u0abe\u0aa8\u0ac1\u0a82: ${i.origin} ${o}${i.minimum.toString()} ${l.unit} \u0ab9\u0acb\u0ab5\u0abe \u0a9c\u0acb\u0a88\u0a8f``:``\u0a96\u0ac2\u0aac \u0aa8\u0a` &&
              `be\u0aa8\u0ac1\u0a82: ${i.origin} ${o}${i.minimum.toString()} \u0ab9\u0acb\u0ab5\u0ac1\u0a82 \u0a9c\u0acb\u0a88\u0a8f``}case"invalid_format":{let o=i;return o.format==="starts_with"?``\u0a85\u0aae\u0a` &&
@@ -3717,7 +5223,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `\u05d8",gender:"m"}},d={nan:"NaN"};return f=>{switch(f.code){case"invalid_type":{let h=f.expected,A=d[h??""]??a(h),p=fn(f.input),m=d[p]??e[p]?.label??p;return/^[A-Z]/.test(f.expected)?``\u05e7\u05dc\u` &&
              `05d8 \u05dc\u05d0 \u05ea\u05e7\u05d9\u05df: \u05e6\u05e8\u05d9\u05da \u05dc\u05d4\u05d9\u05d5\u05ea instanceof ${f.expected}, \u05d4\u05ea\u05e7\u05d1\u05dc ${m}``:``\u05e7\u05dc\u05d8 \u05dc\u05d0 \u` &&
              `05ea\u05e7\u05d9\u05df: \u05e6\u05e8\u05d9\u05da \u05dc\u05d4\u05d9\u05d5\u05ea ${A}, \u05d4\u05ea\u05e7\u05d1\u05dc ${m}``}case"invalid_value":{if(f.values.length===1)return``\u05e2\u05e8\u05da \u05d` &&
-             `c\u05d0 \u05ea\u05e7\u05d9\u05df: \u05d4\u05e2\u05e8\u05da \u05d7\u05d9\u05d9\u05d1 \u05dc\u05d4\u05d9\u05d5\u05ea ${cn(f.values[0])}``;let h=f.values.map(m=>cn(m));if(f.values.length===2)return``\u05` &&
+             `c\u05d0 \u05ea\u05e7\u05d9\u05df: \u05d4\u05e2\u05e8\u05da \u05d7\u05d9\u05d9\u05d1 \u05dc\u05d4\u05d9\u05d5\u05ea ${cn(f.values[0])}``;let h=f.values.map(m=>cn(m));if(f.values.length===2)return``\u05`.
+    result = result &&
              `e2\u05e8\u05da \u05dc\u05d0 \u05ea\u05e7\u05d9\u05df: \u05d4\u05d0\u05e4\u05e9\u05e8\u05d5\u05d9\u05d5\u05ea \u05d4\u05de\u05ea\u05d0\u05d9\u05de\u05d5\u05ea \u05d4\u05df ${h[0]} \u05d0\u05d5 ${h[1]}` &&
              ```;let A=h[h.length-1];return``\u05e2\u05e8\u05da \u05dc\u05d0 \u05ea\u05e7\u05d9\u05df: \u05d4\u05d0\u05e4\u05e9\u05e8\u05d5\u05d9\u05d5\u05ea \u05d4\u05de\u05ea\u05d0\u05d9\u05de\u05d5\u05ea \u05d4\` &&
              `u05df ${h.slice(0,-1).join(", ")} \u05d0\u05d5 ${A}``}case"too_big":{let h=l(f.origin),A=i(f.origin??"value");if(f.origin==="string")return``${h?.longLabel??"\u05d0\u05e8\u05d5\u05da"} \u05de\u05d3\u0` &&
@@ -3758,8 +5265,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `92e\u093e\u0928\u094d\u092f \u0935\u093f\u0915\u0932\u094d\u092a: \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u092e\u093e\u0928\u094b\u0902 \u092e\u0947\u0902 \u0938\u0947 \u090f\u0915 ${Ir(i.va` &&
              `lues,"|")}``;case"too_big":{let o=i.inclusive?"<=":"<",l=t(i.origin);return l?``\u092c\u0939\u0941\u0924 \u092c\u0921\u093c\u093e: \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u0925\u093e \u0915\` &&
              `u093f ${i.origin??"\u092e\u093e\u0928"} \u092e\u0947\u0902 ${o}${i.maximum} ${l.unit} \u0939\u094b\u0902``:``\u092c\u0939\u0941\u0924 \u092c\u0921\u093c\u093e: \u0905\u092a\u0947\u0915\u094d\u0937\u09` &&
-             `3f\u0924 \u0925\u093e \u0915\u093f ${i.origin??"\u092e\u093e\u0928"} ${o}${i.maximum} \u0939\u094b``}case"too_small":{let o=i.inclusive?">=":">",l=t(i.origin);return l?``\u092c\u0939\u0941\u0924 \u091`.
-    result = result &&
+             `3f\u0924 \u0925\u093e \u0915\u093f ${i.origin??"\u092e\u093e\u0928"} ${o}${i.maximum} \u0939\u094b``}case"too_small":{let o=i.inclusive?">=":">",l=t(i.origin);return l?``\u092c\u0939\u0941\u0924 \u091` &&
              `b\u094b\u091f\u093e: \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u0925\u093e \u0915\u093f ${i.origin} \u092e\u0947\u0902 ${o}${i.minimum} ${l.unit} \u0939\u094b\u0902``:``\u092c\u0939\u0941\u092` &&
              `4 \u091b\u094b\u091f\u093e: \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u0925\u093e \u0915\u093f ${i.origin} ${o}${i.minimum} \u0939\u094b``}case"invalid_format":{let o=i;return o.format==="star` &&
              `ts_with"?``\u0905\u092e\u093e\u0928\u094d\u092f \u0938\u094d\u091f\u094d\u0930\u093f\u0902\u0917: "${o.prefix}" \u0938\u0947 \u0936\u0941\u0930\u0942 \u0939\u094b\u0928\u093e \u091a\u093e\u0939\u093f\` &&
@@ -3797,7 +5303,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `t\xe9k ${cn(i.values[0])}``:``\xc9rv\xe9nytelen opci\xf3: valamelyik \xe9rt\xe9k v\xe1rt ${Ir(i.values,"|")}``;case"too_big":{let o=i.inclusive?"<=":"<",l=t(i.origin);return l?``T\xfal nagy: ${i.origi` &&
              `n??"\xe9rt\xe9k"} m\xe9rete t\xfal nagy ${o}${i.maximum.toString()} ${l.unit??"elem"}``:``T\xfal nagy: a bemeneti \xe9rt\xe9k ${i.origin??"\xe9rt\xe9k"} t\xfal nagy: ${o}${i.maximum.toString()}``}case` &&
              `"too_small":{let o=i.inclusive?">=":">",l=t(i.origin);return l?``T\xfal kicsi: a bemeneti \xe9rt\xe9k ${i.origin} m\xe9rete t\xfal kicsi ${o}${i.minimum.toString()} ${l.unit}``:``T\xfal kicsi: a bemen` &&
-             `eti \xe9rt\xe9k ${i.origin} t\xfal kicsi ${o}${i.minimum.toString()}``}case"invalid_format":{let o=i;return o.format==="starts_with"?``\xc9rv\xe9nytelen string: "${o.prefix}" \xe9rt\xe9kkel kell kezd\` &&
+             `eti \xe9rt\xe9k ${i.origin} t\xfal kicsi ${o}${i.minimum.toString()}``}case"invalid_format":{let o=i;return o.format==="starts_with"?``\xc9rv\xe9nytelen string: "${o.prefix}" \xe9rt\xe9kkel kell kezd\`.
+    result = result &&
              `u0151dnie``:o.format==="ends_with"?``\xc9rv\xe9nytelen string: "${o.suffix}" \xe9rt\xe9kkel kell v\xe9gz\u0151dnie``:o.format==="includes"?``\xc9rv\xe9nytelen string: "${o.includes}" \xe9rt\xe9ket kel` &&
              `l tartalmaznia``:o.format==="regex"?``\xc9rv\xe9nytelen string: ${o.pattern} mint\xe1nak kell megfelelnie``:``\xc9rv\xe9nytelen ${r[o.format]??i.format}``}case"not_multiple_of":return``\xc9rv\xe9nytel` &&
              `en sz\xe1m: ${i.divisor} t\xf6bbsz\xf6r\xf6s\xe9nek kell lennie``;case"unrecognized_keys":return``Ismeretlen kulcs${i.keys.length>1?"s":""}: ${Ir(i.keys,", ")}``;case"invalid_key":return``\xc9rv\xe9ny` &&
@@ -3838,8 +5345,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `f\u0584\u0561\u0563\u0580\u0578\u0582\u0574"}}};function iSe(){return{localeError:V4t()}}var Y4t=()=>{let e={string:{unit:"karakter",verb:"memiliki"},file:{unit:"byte",verb:"memiliki"},array:{unit:"it` &&
              `em",verb:"memiliki"},set:{unit:"item",verb:"memiliki"},map:{unit:"item",verb:"memiliki"}};function t(i){return e[i]??null}let r={regex:"input",email:"alamat email",url:"URL",emoji:"emoji",uuid:"UUID",` &&
              `uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cuid",cuid2:"cuid2",ulid:"ULID",xid:"XID",ksuid:"KSUID",datetime:"tanggal dan waktu format ISO",date:"tanggal format ISO",time:"jam fo` &&
-             `rmat ISO",duration:"durasi format ISO",ipv4:"alamat IPv4",ipv6:"alamat IPv6",mac:"alamat MAC",cidrv4:"rentang alamat IPv4",cidrv6:"rentang alamat IPv6",base64:"string dengan enkode base64",base64url:"`.
-    result = result &&
+             `rmat ISO",duration:"durasi format ISO",ipv4:"alamat IPv4",ipv6:"alamat IPv6",mac:"alamat MAC",cidrv4:"rentang alamat IPv4",cidrv6:"rentang alamat IPv6",base64:"string dengan enkode base64",base64url:"` &&
              `string dengan enkode base64url",json_string:"string JSON",e164:"angka E.164",credit_card:"nomor kartu kredit",currency_code:"kode mata uang",iban:"IBAN",jwt:"JWT",template_literal:"input"},a={nan:"NaN` &&
              `"};return i=>{switch(i.code){case"invalid_type":{let o=a[i.expected]??i.expected,l=fn(i.input),u=a[l]??l;return/^[A-Z]/.test(i.expected)?``Input tidak valid: diharapkan instanceof ${i.expected}, diter` &&
              `ima ${u}``:``Input tidak valid: diharapkan ${o}, diterima ${u}``}case"invalid_value":return i.values.length===1?``Input tidak valid: diharapkan ${cn(i.values[0])}``:``Pilihan tidak valid: diharapkan s` &&
@@ -3877,7 +5383,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `:o.format==="includes"?``Stringa non valida: deve includere "${o.includes}"``:o.format==="regex"?``Stringa non valida: deve corrispondere al pattern ${o.pattern}``:``Input non valido: ${r[o.format]??i` &&
              `.format}``}case"not_multiple_of":return``Numero non valido: deve essere un multiplo di ${i.divisor}``;case"unrecognized_keys":return``Chiav${i.keys.length>1?"i":"e"} non riconosciut${i.keys.length>1?"` &&
              `e":"a"}: ${Ir(i.keys,", ")}``;case"invalid_key":return``Chiave non valida in ${i.origin}``;case"invalid_union":return"Input non valido";case"invalid_element":return``Valore non valido in ${i.origin}``` &&
-             `;default:return"Input non valido"}}};function lSe(){return{localeError:q4t()}}var K4t=()=>{let e={string:{unit:"\u6587\u5b57",verb:"\u3067\u3042\u308b"},file:{unit:"\u30d0\u30a4\u30c8",verb:"\u3067\u3` &&
+             `;default:return"Input non valido"}}};function lSe(){return{localeError:q4t()}}var K4t=()=>{let e={string:{unit:"\u6587\u5b57",verb:"\u3067\u3042\u308b"},file:{unit:"\u30d0\u30a4\u30c8",verb:"\u3067\u3`.
+    result = result &&
              `042\u308b"},array:{unit:"\u8981\u7d20",verb:"\u3067\u3042\u308b"},set:{unit:"\u8981\u7d20",verb:"\u3067\u3042\u308b"},map:{unit:"\u8981\u7d20",verb:"\u3067\u3042\u308b"}};function t(i){return e[i]??nu` &&
              `ll}let r={regex:"\u5165\u529b\u5024",email:"\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9",url:"URL",emoji:"\u7d75\u6587\u5b57",uuid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cui` &&
              `d:"cuid",cuid2:"cuid2",ulid:"ULID",xid:"XID",ksuid:"KSUID",datetime:"ISO\u65e5\u6642",date:"ISO\u65e5\u4ed8",time:"ISO\u6642\u523b",duration:"ISO\u671f\u9593",ipv4:"IPv4\u30a2\u30c9\u30ec\u30b9",ipv6:` &&
@@ -3918,8 +5425,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `0d8 ${cn(i.values[0])}``:``\u10d0\u10e0\u10d0\u10e1\u10ec\u10dd\u10e0\u10d8 \u10d5\u10d0\u10e0\u10d8\u10d0\u10dc\u10e2\u10d8: \u10db\u10dd\u10e1\u10d0\u10da\u10dd\u10d3\u10dc\u10d4\u10da\u10d8\u10d0 \` &&
              `u10d4\u10e0\u10d7-\u10d4\u10e0\u10d7\u10d8 ${Ir(i.values,"|")}-\u10d3\u10d0\u10dc``;case"too_big":{let o=i.inclusive?"<=":"<",l=t(i.origin);return l?``\u10d6\u10d4\u10d3\u10db\u10d4\u10e2\u10d0\u10d3 ` &&
              `\u10d3\u10d8\u10d3\u10d8: \u10db\u10dd\u10e1\u10d0\u10da\u10dd\u10d3\u10dc\u10d4\u10da\u10d8 ${i.origin??"\u10db\u10dc\u10d8\u10e8\u10d5\u10dc\u10d4\u10da\u10dd\u10d1\u10d0"} ${l.verb} ${o}${i.maximum` &&
-             `.toString()} ${l.unit}``:``\u10d6\u10d4\u10d3\u10db\u10d4\u10e2\u10d0\u10d3 \u10d3\u10d8\u10d3\u10d8: \u10db\u10dd\u10e1\u10d0\u10da\u10dd\u10d3\u10dc\u10d4\u10da\u10d8 ${i.origin??"\u10db\u10dc\u10d8`.
-    result = result &&
+             `.toString()} ${l.unit}``:``\u10d6\u10d4\u10d3\u10db\u10d4\u10e2\u10d0\u10d3 \u10d3\u10d8\u10d3\u10d8: \u10db\u10dd\u10e1\u10d0\u10da\u10dd\u10d3\u10dc\u10d4\u10da\u10d8 ${i.origin??"\u10db\u10dc\u10d8` &&
              `\u10e8\u10d5\u10dc\u10d4\u10da\u10dd\u10d1\u10d0"} \u10d8\u10e7\u10dd\u10e1 ${o}${i.maximum.toString()}``}case"too_small":{let o=i.inclusive?">=":">",l=t(i.origin);return l?``\u10d6\u10d4\u10d3\u10db\` &&
              `u10d4\u10e2\u10d0\u10d3 \u10de\u10d0\u10e2\u10d0\u10e0\u10d0: \u10db\u10dd\u10e1\u10d0\u10da\u10dd\u10d3\u10dc\u10d4\u10da\u10d8 ${i.origin} ${l.verb} ${o}${i.minimum.toString()} ${l.unit}``:``\u10d6\` &&
              `u10d4\u10d3\u10db\u10d4\u10e2\u10d0\u10d3 \u10de\u10d0\u10e2\u10d0\u10e0\u10d0: \u10db\u10dd\u10e1\u10d0\u10da\u10dd\u10d3\u10dc\u10d4\u10da\u10d8 ${i.origin} \u10d8\u10e7\u10dd\u10e1 ${o}${i.minimum.` &&
@@ -3957,7 +5463,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `ll":{let o=i.inclusive?">=":">",l=t(i.origin);return l?``\u178f\u17bc\u1785\u1796\u17c1\u1780\u17d6 \u178f\u17d2\u179a\u17bc\u179c\u1780\u17b6\u179a ${i.origin} ${o} ${i.minimum.toString()} ${l.unit}` &&
              ```:``\u178f\u17bc\u1785\u1796\u17c1\u1780\u17d6 \u178f\u17d2\u179a\u17bc\u179c\u1780\u17b6\u179a ${i.origin} ${o} ${i.minimum.toString()}``}case"invalid_format":{let o=i;return o.format==="starts_with` &&
              `"?``\u1781\u17d2\u179f\u17c2\u17a2\u1780\u17d2\u179f\u179a\u1798\u17b7\u1793\u178f\u17d2\u179a\u17b9\u1798\u178f\u17d2\u179a\u17bc\u179c\u17d6 \u178f\u17d2\u179a\u17bc\u179c\u1785\u17b6\u1794\u17cb\u1` &&
-             `795\u17d2\u178f\u17be\u1798\u178a\u17c4\u1799 "${o.prefix}"``:o.format==="ends_with"?``\u1781\u17d2\u179f\u17c2\u17a2\u1780\u17d2\u179f\u179a\u1798\u17b7\u1793\u178f\u17d2\u179a\u17b9\u1798\u178f\u17d` &&
+             `795\u17d2\u178f\u17be\u1798\u178a\u17c4\u1799 "${o.prefix}"``:o.format==="ends_with"?``\u1781\u17d2\u179f\u17c2\u17a2\u1780\u17d2\u179f\u179a\u1798\u17b7\u1793\u178f\u17d2\u179a\u17b9\u1798\u178f\u17d`.
+    result = result &&
              `2\u179a\u17bc\u179c\u17d6 \u178f\u17d2\u179a\u17bc\u179c\u1794\u1789\u17d2\u1785\u1794\u17cb\u178a\u17c4\u1799 "${o.suffix}"``:o.format==="includes"?``\u1781\u17d2\u179f\u17c2\u17a2\u1780\u17d2\u179f\` &&
              `u179a\u1798\u17b7\u1793\u178f\u17d2\u179a\u17b9\u1798\u178f\u17d2\u179a\u17bc\u179c\u17d6 \u178f\u17d2\u179a\u17bc\u179c\u1798\u17b6\u1793 "${o.includes}"``:o.format==="regex"?``\u1781\u17d2\u179f\u17` &&
              `c2\u17a2\u1780\u17d2\u179f\u179a\u1798\u17b7\u1793\u178f\u17d2\u179a\u17b9\u1798\u178f\u17d2\u179a\u17bc\u179c\u17d6 \u178f\u17d2\u179a\u17bc\u179c\u178f\u17c2\u1795\u17d2\u1782\u17bc\u1795\u17d2\u178` &&
@@ -3998,8 +5505,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `cc1\u0cb0\u0cc1\u0ca4\u0cbf\u0cb8\u0cb2\u0cbe\u0c97\u0ca6 \u0c95\u0cc0 ${i.keys.length>1?"s":""}: ${Ir(i.keys,", ")}``;case"invalid_key":return``\u0c85\u0cae\u0cbe\u0ca8\u0ccd\u0caf\u0cb5\u0cbe\u0ca6 ` &&
              `\u0c95\u0cc0 \u0c87\u0ca8\u0ccd ${i.origin}``;case"invalid_union":return i.options&&Array.isArray(i.options)&&i.options.length>0?``\u0c85\u0cae\u0cbe\u0ca8\u0ccd\u0caf \u0ca4\u0cbe\u0cb0\u0ca4\u0cae\u` &&
              `0ccd\u0caf \u0cae\u0ccc\u0cb2\u0ccd\u0caf. \u0ca8\u0cbf\u0cb0\u0cc0\u0c95\u0ccd\u0cb7\u0cbf\u0cb8\u0cb2\u0cbe\u0c97\u0cbf\u0ca6\u0cc6 ${i.options.map(l=>``'${l}'``).join(" | ")}``:"\u0c85\u0cae\u0cbe\` &&
-             `u0ca8\u0ccd\u0caf \u0c87\u0ca8\u0ccd\u200c\u0caa\u0cc1\u0c9f\u0ccd";case"invalid_element":return``\u0cb0\u0cb2\u0ccd\u0cb2\u0cbf \u0c85\u0cae\u0cbe\u0ca8\u0ccd\u0caf \u0cae\u0ccc\u0cb2\u0ccd\u0caf ${i`.
-    result = result &&
+             `u0ca8\u0ccd\u0caf \u0c87\u0ca8\u0ccd\u200c\u0caa\u0cc1\u0c9f\u0ccd";case"invalid_element":return``\u0cb0\u0cb2\u0ccd\u0cb2\u0cbf \u0c85\u0cae\u0cbe\u0ca8\u0ccd\u0caf \u0cae\u0ccc\u0cb2\u0ccd\u0caf ${i` &&
              `.origin}``;default:return"\u0c85\u0cae\u0cbe\u0ca8\u0ccd\u0caf \u0c87\u0ca8\u0ccd\u200c\u0caa\u0cc1\u0c9f\u0ccd"}}};function fSe(){return{localeError:J4t()}}var ext=()=>{let e={string:{unit:"\ubb38\uc` &&
              `790",verb:"to have"},file:{unit:"\ubc14\uc774\ud2b8",verb:"to have"},array:{unit:"\uac1c",verb:"to have"},set:{unit:"\uac1c",verb:"to have"},map:{unit:"\uac1c",verb:"to have"}};function t(i){return e[` &&
              `i]??null}let r={regex:"\uc785\ub825",email:"\uc774\uba54\uc77c \uc8fc\uc18c",url:"URL",emoji:"\uc774\ubaa8\uc9c0",uuid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cuid",cu` &&
@@ -4037,7 +5543,8 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `t(i.origin,ASe(Number(i.maximum)),i.inclusive??!1,"smaller");if(l?.verb)return``${tR(o??i.origin??"reik\u0161m\u0117")} ${l.verb} ${i.maximum.toString()} ${l.unit??"element\u0173"}``;let u=i.inclusive` &&
              `?"ne didesnis kaip":"ma\u017eesnis kaip";return``${tR(o??i.origin??"reik\u0161m\u0117")} turi b\u016bti ${u} ${i.maximum.toString()} ${l?.unit}``}case"too_small":{let o=a[i.origin]??i.origin,l=t(i.ori` &&
              `gin,ASe(Number(i.minimum)),i.inclusive??!1,"bigger");if(l?.verb)return``${tR(o??i.origin??"reik\u0161m\u0117")} ${l.verb} ${i.minimum.toString()} ${l.unit??"element\u0173"}``;let u=i.inclusive?"ne ma\` &&
-             `u017eesnis kaip":"didesnis kaip";return``${tR(o??i.origin??"reik\u0161m\u0117")} turi b\u016bti ${u} ${i.minimum.toString()} ${l?.unit}``}case"invalid_format":{let o=i;return o.format==="starts_with"?` &&
+             `u017eesnis kaip":"didesnis kaip";return``${tR(o??i.origin??"reik\u0161m\u0117")} turi b\u016bti ${u} ${i.minimum.toString()} ${l?.unit}``}case"invalid_format":{let o=i;return o.format==="starts_with"?`.
+    result = result &&
              ```Eilut\u0117 privalo prasid\u0117ti "${o.prefix}"``:o.format==="ends_with"?``Eilut\u0117 privalo pasibaigti "${o.suffix}"``:o.format==="includes"?``Eilut\u0117 privalo \u012ftraukti "${o.includes}"``` &&
              `:o.format==="regex"?``Eilut\u0117 privalo atitikti ${o.pattern}``:``Neteisingas ${r[o.format]??i.format}``}case"not_multiple_of":return``Skai\u010dius privalo b\u016bti ${i.divisor} kartotinis.``;case` &&
              `"unrecognized_keys":return``Neatpa\u017eint${i.keys.length>1?"i":"as"} rakt${i.keys.length>1?"ai":"as"}: ${Ir(i.keys,", ")}``;case"invalid_key":return"Rastas klaidingas raktas";case"invalid_union":ret` &&
@@ -4061,49 +5568,7 @@ CLASS z2ui5_cl_cci_lib_pdfme IMPLEMENTATION.
              `} ${l.unit??"\u0435\u043b\u0435\u043c\u0435\u043d\u0442\u0438"}``:``\u041f\u0440\u0435\u043c\u043d\u043e\u0433\u0443 \u0433\u043e\u043b\u0435\u043c: \u0441\u0435 \u043e\u0447\u0435\u043a\u0443\u0432\u` &&
              `0430 ${i.origin??"\u0432\u0440\u0435\u0434\u043d\u043e\u0441\u0442\u0430"} \u0434\u0430 \u0431\u0438\u0434\u0435 ${o}${i.maximum.toString()}``}case"too_small":{let o=i.inclusive?">=":">",l=t(i.origin)` &&
              `;return l?``\u041f\u0440\u0435\u043c\u043d\u043e\u0433\u0443 \u043c\u0430\u043b: \u0441\u0435 \u043e\u0447\u0435\u043a\u0443\u0432\u0430 ${i.origin} \u0434\u0430 \u0438\u043c\u0430 ${o}${i.minimum.toS` &&
-             `tring()} ${l.unit}``:``\u041f\u0440\u0435\u043c\u043d\u043e\u0433\u0443 \u043c\u0430\u043b: \u0441\u0435 \u043e\u0447\u0435\u043a\u0443\u0432\u0430 ${i.origin} \u0434\u0430 \u0431\u0438\u0434\u0435 ${` &&
-             `o}${i.minimum.toString()}``}case"invalid_format":{let o=i;return o.format==="starts_with"?``\u041d\u0435\u0432\u0430\u0436\u0435\u0447\u043a\u0430 \u043d\u0438\u0437\u0430: \u043c\u043e\u0440\u0430 \u` &&
-             `0434\u0430 \u0437\u0430\u043f\u043e\u0447\u043d\u0443\u0432\u0430 \u0441\u043e "${o.prefix}"``:o.format==="ends_with"?``\u041d\u0435\u0432\u0430\u0436\u0435\u0447\u043a\u0430 \u043d\u0438\u0437\u0430:` &&
-             ` \u043c\u043e\u0440\u0430 \u0434\u0430 \u0437\u0430\u0432\u0440\u0448\u0443\u0432\u0430 \u0441\u043e "${o.suffix}"``:o.format==="includes"?``\u041d\u0435\u0432\u0430\u0436\u0435\u0447\u043a\u0430 \u04` &&
-             `3d\u0438\u0437\u0430: \u043c\u043e\u0440\u0430 \u0434\u0430 \u0432\u043a\u043b\u0443\u0447\u0443\u0432\u0430 "${o.includes}"``:o.format==="regex"?``\u041d\u0435\u0432\u0430\u0436\u0435\u0447\u043a\u04` &&
-             `30 \u043d\u0438\u0437\u0430: \u043c\u043e\u0440\u0430 \u0434\u0430 \u043e\u0434\u0433\u043e\u0430\u0440\u0430 \u043d\u0430 \u043f\u0430\u0442\u0435\u0440\u043d\u043e\u0442 ${o.pattern}``:``Invalid ${r` &&
-             `[o.format]??i.format}``}case"not_multiple_of":return``\u0413\u0440\u0435\u0448\u0435\u043d \u0431\u0440\u043e\u0458: \u043c\u043e\u0440\u0430 \u0434\u0430 \u0431\u0438\u0434\u0435 \u0434\u0435\u043b\u` &&
-             `0438\u0432 \u0441\u043e ${i.divisor}``;case"unrecognized_keys":return``${i.keys.length>1?"\u041d\u0435\u043f\u0440\u0435\u043f\u043e\u0437\u043d\u0430\u0435\u043d\u0438 \u043a\u043b\u0443\u0447\u0435\` &&
-             `u0432\u0438":"\u041d\u0435\u043f\u0440\u0435\u043f\u043e\u0437\u043d\u0430\u0435\u043d \u043a\u043b\u0443\u0447"}: ${Ir(i.keys,", ")}``;case"invalid_key":return``\u0413\u0440\u0435\u0448\u0435\u043d \` &&
-             `u043a\u043b\u0443\u0447 \u0432\u043e ${i.origin}``;case"invalid_union":return"\u0413\u0440\u0435\u0448\u0435\u043d \u0432\u043d\u0435\u0441";case"invalid_element":return``\u0413\u0440\u0435\u0448\u043` &&
-             `d\u0430 \u0432\u0440\u0435\u0434\u043d\u043e\u0441\u0442 \u0432\u043e ${i.origin}``;default:return"\u0413\u0440\u0435\u0448\u0435\u043d \u0432\u043d\u0435\u0441"}}};function mSe(){return{localeError:r` &&
-             `xt()}}var nxt=()=>{let e={string:{unit:"aksara",verb:"mempunyai"},file:{unit:"bait",verb:"mempunyai"},array:{unit:"elemen",verb:"mempunyai"},set:{unit:"elemen",verb:"mempunyai"},map:{unit:"elemen",ver` &&
-             `b:"mempunyai"}};function t(i){return e[i]??null}let r={regex:"input",email:"alamat e-mel",url:"URL",emoji:"emoji",uuid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cuid",cu` &&
-             `id2:"cuid2",ulid:"ULID",xid:"XID",ksuid:"KSUID",datetime:"tarikh masa ISO",date:"tarikh ISO",time:"masa ISO",duration:"tempoh ISO",ipv4:"alamat IPv4",ipv6:"alamat IPv6",mac:"alamat MAC",cidrv4:"julat ` &&
-             `IPv4",cidrv6:"julat IPv6",base64:"string dikodkan base64",base64url:"string dikodkan base64url",json_string:"string JSON",e164:"nombor E.164",credit_card:"nombor kad kredit",currency_code:"kod mata wa` &&
-             `ng",iban:"IBAN",jwt:"JWT",template_literal:"input"},a={nan:"NaN",number:"nombor"};return i=>{switch(i.code){case"invalid_type":{let o=a[i.expected]??i.expected,l=fn(i.input),u=a[l]??l;return/^[A-Z]/.t` &&
-             `est(i.expected)?``Input tidak sah: dijangka instanceof ${i.expected}, diterima ${u}``:``Input tidak sah: dijangka ${o}, diterima ${u}``}case"invalid_value":return i.values.length===1?``Input tidak sah` &&
-             `: dijangka ${cn(i.values[0])}``:``Pilihan tidak sah: dijangka salah satu daripada ${Ir(i.values,"|")}``;case"too_big":{let o=i.inclusive?"<=":"<",l=t(i.origin);return l?``Terlalu besar: dijangka ${i.o`.
-    result = result &&
-             `rigin??"nilai"} ${l.verb} ${o}${i.maximum.toString()} ${l.unit??"elemen"}``:``Terlalu besar: dijangka ${i.origin??"nilai"} adalah ${o}${i.maximum.toString()}``}case"too_small":{let o=i.inclusive?">=":` &&
-             `">",l=t(i.origin);return l?``Terlalu kecil: dijangka ${i.origin} ${l.verb} ${o}${i.minimum.toString()} ${l.unit}``:``Terlalu kecil: dijangka ${i.origin} adalah ${o}${i.minimum.toString()}``}case"inval` &&
-             `id_format":{let o=i;return o.format==="starts_with"?``String tidak sah: mesti bermula dengan "${o.prefix}"``:o.format==="ends_with"?``String tidak sah: mesti berakhir dengan "${o.suffix}"``:o.format==` &&
-             `="includes"?``String tidak sah: mesti mengandungi "${o.includes}"``:o.format==="regex"?``String tidak sah: mesti sepadan dengan corak ${o.pattern}``:``${r[o.format]??i.format} tidak sah``}case"not_mul` &&
-             `tiple_of":return``Nombor tidak sah: perlu gandaan ${i.divisor}``;case"unrecognized_keys":return``Kunci tidak dikenali: ${Ir(i.keys,", ")}``;case"invalid_key":return``Kunci tidak sah dalam ${i.origin}` &&
-             ```;case"invalid_union":return"Input tidak sah";case"invalid_element":return``Nilai tidak sah dalam ${i.origin}``;default:return"Input tidak sah"}}};function gSe(){return{localeError:nxt()}}var axt=()=` &&
-             `>{let e={string:{unit:"\u0905\u0915\u094d\u0937\u0930",verb:"\u0939\u0941\u0928\u0941\u092a\u0930\u094d\u091b"},file:{unit:"\u092c\u093e\u0907\u091f",verb:"\u0939\u0941\u0928\u0941\u092a\u0930\u094d\u` &&
-             `091b"},array:{unit:"\u0924\u0924\u094d\u0935",verb:"\u0939\u0941\u0928\u0941\u092a\u0930\u094d\u091b"},set:{unit:"\u0924\u0924\u094d\u0935",verb:"\u0939\u0941\u0928\u0941\u092a\u0930\u094d\u091b"},map` &&
-             `:{unit:"\u092a\u094d\u0930\u0935\u093f\u0937\u094d\u091f\u093f",verb:"\u0939\u0941\u0928\u0941\u092a\u0930\u094d\u091b"}};function t(i){return e[i]??null}let r={regex:"\u0907\u0928\u092a\u0941\u091f",` &&
-             `email:"\u0907\u092e\u0947\u0932 \u0920\u0947\u0917\u093e\u0928\u093e",url:"URL",emoji:"\u0907\u092e\u094b\u091c\u0940",uuid:"UUID",uuidv4:"UUIDv4",uuidv6:"UUIDv6",nanoid:"nanoid",guid:"GUID",cuid:"cui` &&
-             `d",cuid2:"cuid2",ulid:"ULID",xid:"XID",ksuid:"KSUID",datetime:"ISO \u092e\u093f\u0924\u093f \u0930 \u0938\u092e\u092f",date:"ISO \u092e\u093f\u0924\u093f",time:"ISO \u0938\u092e\u092f",duration:"ISO \` &&
-             `u0905\u0935\u0927\u093f",ipv4:"IPv4 \u0920\u0947\u0917\u093e\u0928\u093e",ipv6:"IPv6 \u0920\u0947\u0917\u093e\u0928\u093e",mac:"MAC \u0920\u0947\u0917\u093e\u0928\u093e",cidrv4:"IPv4 \u0926\u093e\u092` &&
-             `f\u0930\u093e",cidrv6:"IPv6 \u0926\u093e\u092f\u0930\u093e",base64:"base64-\u0907\u0928\u094d\u0915\u094b\u0921 \u0917\u0930\u093f\u090f\u0915\u094b \u0938\u094d\u091f\u094d\u0930\u093f\u0919",base64u` &&
-             `rl:"base64url-\u0907\u0928\u094d\u0915\u094b\u0921 \u0917\u0930\u093f\u090f\u0915\u094b \u0938\u094d\u091f\u094d\u0930\u093f\u0919",json_string:"JSON \u0938\u094d\u091f\u094d\u0930\u093f\u0919",e164:"` &&
-             `E.164 \u0928\u092e\u094d\u092c\u0930",credit_card:"\u0915\u094d\u0930\u0947\u0921\u093f\u091f \u0915\u093e\u0930\u094d\u0921 \u0928\u092e\u094d\u092c\u0930",currency_code:"\u092e\u0941\u0926\u094d\u09` &&
-             `30\u093e \u0915\u094b\u0921",iban:"IBAN",jwt:"JWT",template_literal:"\u0907\u0928\u092a\u0941\u091f"},a={nan:"NaN"};return i=>{switch(i.code){case"invalid_type":{let o=a[i.expected]??i.expected,l=fn(i` &&
-             `.input),u=a[l]??l;return``\u0905\u092e\u093e\u0928\u094d\u092f \u0907\u0928\u092a\u0941\u091f: \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 ${o}, \u092a\u094d\u0930\u093e\u092a\u094d\u0924 ${u}``}` &&
-             `case"invalid_value":return i.values.length===1?``\u0905\u092e\u093e\u0928\u094d\u092f \u0907\u0928\u092a\u0941\u091f: \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 ${cn(i.values[0])}``:``\u0905\u09` &&
-             `2e\u093e\u0928\u094d\u092f \u0935\u093f\u0915\u0932\u094d\u092a: \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u092e\u093e\u0928\u0939\u0930\u0942 \u092e\u0927\u094d\u092f\u0947 \u090f\u0915 ${Ir(` &&
-             `i.values,"|")}``;case"too_big":{let o=i.inclusive?"<=":"<",l=t(i.origin);return l?``\u0927\u0947\u0930\u0948 \u0920\u0942\u0932\u094b: ${i.origin??"\u092e\u093e\u0928"} \u092e\u093e ${o}${i.maximum.to` &&
-             `String()} ${l.unit} ${l.verb}``:``\u0927\u0947\u0930\u0948 \u0920\u0942\u0932\u094b: ${i.origin??"\u092e\u093e\u0928"} ${o}${i.maximum.toString()} \u0939\u0941\u0928\u0941\u092a\u0930\u094d\u091b``}ca` &&
-             `se"too_small":{let o=i.inclusive?">=":">",l=t(i.origin);return l?``\u0927\u0947\u0930\u0948 \u0938\u093e\u0928\u094b: ${i.origin} \u092e\u093e ${o}${i.minimum.toString()} ${l.unit} ${l.verb}``:``\u092` &&
-             `7\u0947\u0930\u0948 \u0938\u093e\u0928\u094b: ${i.origin} ${o}${i.minimum.toString()} \u0939\u0941\u0928\u0941\u092a\u0930\u094d\u091b``}case"invalid_format":{let o=i;return o.format==="starts_with"?` &&
-             ```\u0905\u092e\u093e\u0928\u094d\u092f \u0938\u094d\u091f\u094d\u0930\u093f\u0919: "${o.prefix}" \u092c\u093e\u091f \u0938\u0941\u0930\u0941 \u0939\u0941\u0928\u0941\u092a\u0930\u094d\u091b``:o.format`.
+             `tring()} ${l.unit}``:``\u041f\u0440\u0435\u043c\u043d\u043e\u0433\u0443 \u043c\u0430\u043b: \u0441\u0435 \u043e\u0447\u0435\u043a\u0443\u0432\u0430 ${i.origin} \u0434\u0430 \u0431\u0438\u0434\u0435 ${`.
 
   ENDMETHOD.
 
