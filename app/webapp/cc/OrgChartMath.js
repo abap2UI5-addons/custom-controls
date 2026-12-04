@@ -1,10 +1,11 @@
 // z2ui5_cci.cc.OrgChartMath - the bound table of an OrgChart as a tree, the
 // part of it that is shown while subtrees are collapsed, and the elements
-// Cytoscape.js draws.
+// Cytoscape.js draws, and where the keyboard focus goes from node to node.
 //
 // Pure: rows in, plain objects out. tools/org-chart.test.mjs checks it
 // without a browser - roots, cycles and unknown parents, the count of direct
-// reports, what a collapse hides, which picture a node may show.
+// reports, what a collapse hides, which picture a node may show, which node
+// an arrow key reaches and what a screen reader hears.
 sap.ui.define([], () => {
   "use strict";
 
@@ -235,14 +236,84 @@ sap.ui.define([], () => {
   /** A text that says the same graph - to skip a layout nothing changed. */
   const signature = (value) => JSON.stringify(value);
 
+  /**
+   * The key the keyboard focus may stay on: `key` while it is shown, else
+   * the nearest manager above it that is (its team was folded away), else
+   * the first top - "" for an empty chart.
+   */
+  function focusable(t, collapsed, key) {
+    const shown = new Set(visible(t, collapsed));
+    let at = text(key);
+    const seen = new Set();
+    while (at && !seen.has(at)) {
+      if (shown.has(at)) return at;
+      seen.add(at);
+      at = t.parent.get(at);
+    }
+    return t.roots[0] || "";
+  }
+
+  /**
+   * Where an arrow key takes the focus from `key` in the shown part of the
+   * tree: "up" to the manager, "down" to the first (leftmost) direct
+   * report (none while the team is folded), "left" and "right" to the
+   * previous and next colleague with the same manager (the tops are
+   * colleagues), "home" to the first top, "end" to the last node shown. ""
+   * when there is nowhere to go.
+   *
+   * `x` - the key's horizontal place on the screen, when the control knows
+   * it - orders the reports and the colleagues the way the layout drew
+   * them; without it they keep the order of the rows.
+   */
+  function navigate(t, collapsed, key, direction, x) {
+    const shown = visible(t, collapsed);
+    const from = focusable(t, collapsed, key);
+    if (!from) return "";
+    if (direction === "home") return shown[0];
+    if (direction === "end") return shown[shown.length - 1];
+    // keys in the order of the screen when it is known, else of the rows
+    const order = (keys) => {
+      if (typeof x !== "function") return keys;
+      const place = new Map(keys.map((entry, i) => [entry, [Number(x(entry)) || 0, i]]));
+      return keys.slice().sort((a, b) => place.get(a)[0] - place.get(b)[0] || place.get(a)[1] - place.get(b)[1]);
+    };
+    if (direction === "up") return t.parent.get(from) || "";
+    if (direction === "down") {
+      if (new Set(collapsed).has(from)) return "";
+      return order(t.children.get(from) || [])[0] || "";
+    }
+    if (direction !== "left" && direction !== "right") return "";
+    const up = t.parent.get(from);
+    const mates = order(up ? t.children.get(up) : t.roots);
+    const at = mates.indexOf(from);
+    return mates[at + (direction === "left" ? -1 : 1)] || "";
+  }
+
+  /**
+   * What a screen reader says about a node: its name (or Vacant), title and
+   * unit, how many report to it directly and whether that team is folded.
+   */
+  function describe(t, collapsed, key) {
+    const row = t.nodes.get(text(key));
+    if (!row) return "";
+    const n = reports(t, text(key));
+    const parts = label(row).split("\n");
+    parts.push(n === 1 ? "1 direct report" : n ? `${n} direct reports` : "no direct reports");
+    if (n) parts.push(new Set(collapsed).has(text(key)) ? "folded" : "open");
+    return parts.join(", ");
+  }
+
   return {
+    describe,
     elements,
     flag,
+    focusable,
     headcount,
     initials,
     initialsImage,
     label,
     list,
+    navigate,
     photo,
     reports,
     reveal,

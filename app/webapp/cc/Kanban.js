@@ -18,6 +18,15 @@
 // a narrow strip with the button in its header, which writes COLLAPSED back
 // into the column table.
 //
+// The DOM stays UI5's: SortableJS moves the card's node while it is dragged,
+// and on the drop the node goes back where the last rendering put it before
+// the rows change - the move is then drawn from the rows like any other
+// change, and the renderer (apiVersion 2, which patches the DOM it finds)
+// never meets a DOM it did not write. The SortableJS of every list is made
+// anew after each rendering; the focus and how far the board and the columns
+// are scrolled survive one. Rows that arrive during a drag are drawn after the
+// drop, and a rendering the drag cannot wait for gives it up.
+//
 // With the keyboard: Tab reaches the cards, the arrow keys go from card to
 // card, Enter or Space presses one, and Ctrl with an arrow key moves it - up
 // or down in its column, into the column on the left or right. A move is
@@ -138,9 +147,13 @@ background:var(--sapInformationBackground,#f5faff);border:1px solid var(--sapInf
       },
 
       // a table changed: draw again - unless it says what is already drawn,
-      // e.g. the rows of a move coming back from the server
+      // e.g. the rows of a move coming back from the server. Not in the
+      // middle of a drag: the rendering would take the card from under the
+      // finger, so it waits for the drop.
       _refresh() {
-        if (this._drawn !== undefined && this._drawn !== this._signature()) this.invalidate();
+        if (this._drawn === undefined || this._drawn === this._signature()) return;
+        if (this._drag) this._stale = true;
+        else this.invalidate();
       },
 
       setColumns(value) {
@@ -165,23 +178,65 @@ background:var(--sapInformationBackground,#f5faff);border:1px solid var(--sapInf
           const col = KanbanMath.columns(this.getColumns()).find((entry) => entry.key === moved.to);
           this._announce = `${key}: ${col ? col.title : moved.to}, ${moved.index + 1}`;
         }
-        // the DOM that SortableJS changed is drawn again from the rows -
-        // after its own handler is done with it
+        // drawn again from the rows - also when they did not change, so that
+        // nothing SortableJS did to the DOM is left over
         this.invalidate();
         if (moved) this.fireCardMove({ key, from: moved.from, to: moved.to, index: moved.index });
       },
 
+      // the cards of a list, without what SortableJS may have put in
+      _cardsOf(list) {
+        return Array.prototype.filter.call(list.children, (node) => node.classList.contains("z2ui5CciKanbanCard"));
+      },
+
+      // a drag begins: where the card was drawn, to put it back there
+      _onStart(event) {
+        const item = event.item;
+        this._drag = {
+          item,
+          from: event.from,
+          at: this._cardsOf(event.from).indexOf(item),
+          focus: document.activeElement === item,
+        };
+      },
+
+      // The card SortableJS moved goes back to where the last rendering drew
+      // it, so that the DOM is again what UI5 wrote: the renderer of
+      // apiVersion 2 patches the DOM it finds node by node, and it must find
+      // its own. The move itself then arrives as rows and is drawn from them.
+      _putBack(drag) {
+        const { item, from, at } = drag;
+        if (!item || !from) return;
+        // a node that is taken out loses the focus: only when it must
+        if (item.parentNode === from && this._cardsOf(from).indexOf(item) === at) return;
+        if (item.parentNode) item.parentNode.removeChild(item);
+        from.insertBefore(item, this._cardsOf(from)[at] || null);
+      },
+
       _onEnd(event) {
+        const drag = this._drag;
+        this._drag = null;
+        // a rendering during the drag already put the card back
+        if (!drag) return;
         this._draggedAt = Date.now();
         const item = event.item;
         const list = event.to;
-        if (!item || !list) return;
-        const key = item.getAttribute("data-key");
-        const to = list.getAttribute("data-column");
-        const index = Array.prototype.filter
-          .call(list.children, (node) => node.classList.contains("z2ui5CciKanbanCard"))
-          .indexOf(item);
-        if (event.from === event.to && event.oldIndex === event.newIndex) return;
+        const key = item ? item.getAttribute("data-key") : "";
+        const to = list ? list.getAttribute("data-column") : "";
+        const index = list ? this._cardsOf(list).indexOf(item) : -1;
+        this._putBack(drag);
+        const stale = this._stale;
+        this._stale = false;
+        if (drag.focus) this._focusKey = key;
+        if (!key || !to || index < 0 || (event.from === event.to && drag.at === index)) {
+          // nothing moved; rows that arrived during the drag are drawn now
+          if (stale) this.invalidate();
+          else {
+            this._focusKey = undefined;
+            if (drag.focus && item && document.activeElement !== item) item.focus({ preventScroll: true });
+          }
+          return;
+        }
         this._commit(key, to, index);
       },
 
@@ -218,6 +273,7 @@ background:var(--sapInformationBackground,#f5faff);border:1px solid var(--sapInf
               emptyInsertThreshold: 24,
               ghostClass: "z2ui5CciKanbanGhost",
               chosenClass: "z2ui5CciKanbanChosen",
+              onStart: (event) => this._onStart(event),
               onEnd: (event) => this._onEnd(event),
             }),
           );
@@ -281,26 +337,87 @@ background:var(--sapInformationBackground,#f5faff);border:1px solid var(--sapInf
         if (next) this._focus(next.key);
       },
 
-      _focus(key) {
+      _focus(key, preventScroll) {
         const root = this.getDomRef();
         if (!root) return;
         const node = Array.prototype.find.call(
           root.querySelectorAll(".z2ui5CciKanbanCard"),
           (entry) => entry.getAttribute("data-key") === key,
         );
-        if (node) node.focus();
+        if (node && document.activeElement !== node) node.focus({ preventScroll: Boolean(preventScroll) });
+      },
+
+      // What a rendering must not lose: how far the board and each column
+      // are scrolled, and which card or header button has the focus - by its
+      // key, because the patcher reuses a node for whatever card is drawn at
+      // its place, and a string rendering replaces the nodes altogether.
+      _saveView() {
+        const root = this.getDomRef();
+        if (!root) return;
+        const board = root.querySelector(".z2ui5CciKanbanBoard");
+        const tops = {};
+        root.querySelectorAll(".z2ui5CciKanbanList").forEach((list) => {
+          tops[list.getAttribute("data-column")] = list.scrollTop;
+        });
+        const active = document.activeElement;
+        const inside = active && active !== root && root.contains(active);
+        this._view = {
+          left: board ? board.scrollLeft : 0,
+          tops,
+          card: inside && active.classList.contains("z2ui5CciKanbanCard") ? active.getAttribute("data-key") : undefined,
+          toggle: inside && active.hasAttribute("data-toggle") ? active.getAttribute("data-toggle") : undefined,
+        };
+      },
+
+      _restoreView() {
+        const view = this._view;
+        this._view = undefined;
+        const root = this.getDomRef();
+        if (!root) return;
+        if (view) {
+          const board = root.querySelector(".z2ui5CciKanbanBoard");
+          if (board && board.scrollLeft !== view.left) board.scrollLeft = view.left;
+          root.querySelectorAll(".z2ui5CciKanbanList").forEach((list) => {
+            const top = view.tops[list.getAttribute("data-column")];
+            if (top !== undefined && list.scrollTop !== top) list.scrollTop = top;
+          });
+        }
+        // a card moved with the keyboard or the mouse is scrolled into view
+        if (this._focusKey !== undefined) {
+          this._focus(this._focusKey, false);
+          this._focusKey = undefined;
+        } else if (view && view.card !== undefined) this._focus(view.card, true);
+        else if (view && view.toggle !== undefined) {
+          const button = Array.prototype.find.call(
+            root.querySelectorAll("button[data-toggle]"),
+            (entry) => entry.getAttribute("data-toggle") === view.toggle,
+          );
+          if (button && document.activeElement !== button) button.focus({ preventScroll: true });
+        }
       },
 
       onBeforeRendering() {
+        // a rendering in the middle of a drag - the app changed something
+        // else: the drag is given up and the card put back first
+        if (this._drag) {
+          const Sortable = window.Sortable;
+          const source = Sortable && Sortable.get(this._drag.from);
+          // destroyed in the middle of a native drag, SortableJS leaves its
+          // dragend listener on the card, which then fails on the drop
+          if (source) this._drag.item.removeEventListener("dragend", source, false);
+          const ghost = Sortable && Sortable.ghost;
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          this._putBack(this._drag);
+          this._drag = null;
+          this._stale = false;
+        }
+        this._saveView();
         this._destroySortables();
       },
 
       onAfterRendering() {
         this._drawn = this._signature();
-        if (this._focusKey !== undefined) {
-          this._focus(this._focusKey);
-          this._focusKey = undefined;
-        }
+        this._restoreView();
         const live = document.getElementById(`${this.getId()}-live`);
         if (live && this._announce) {
           live.textContent = this._announce;

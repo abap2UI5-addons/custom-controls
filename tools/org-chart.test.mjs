@@ -1,6 +1,7 @@
 // Tests for the OrgChart control: app/webapp/cc/OrgChartMath.js - the tree
 // of the rows (roots, unknown parents, cycles), the count of direct reports,
-// what a collapsed subtree hides, which picture a node may show.
+// what a collapsed subtree hides, which picture a node may show, where an
+// arrow key takes the focus and what a screen reader hears.
 //
 // What this cannot cover: the layout, the canvas and the clicks - those need
 // a browser.
@@ -132,4 +133,65 @@ test("OrgChart: the initials and the ring are SVG pictures with nothing injected
   assert.match(svg, /fill="#888"/);
   assert.match(M.ringImage("#ffffff"), /^data:image\/svg\+xml;charset=utf-8,/);
   assert.deepEqual(M.elements(M.tree(undefined), []), []);
+});
+
+test("OrgChart: the arrow keys walk the shown tree", () => {
+  const t = M.tree(ROWS);
+  assert.equal(M.navigate(t, [], "FIN", "up"), "CEO");
+  assert.equal(M.navigate(t, [], "CEO", "up"), "", "the top has no manager");
+  assert.equal(M.navigate(t, [], "CEO", "down"), "FIN", "the first direct report");
+  assert.equal(M.navigate(t, [], "AP", "down"), "", "nobody reports to AP");
+  assert.equal(M.navigate(t, [], "FIN", "right"), "SAL");
+  assert.equal(M.navigate(t, [], "SAL", "right"), "ASS");
+  assert.equal(M.navigate(t, [], "ASS", "right"), "", "the last colleague");
+  assert.equal(M.navigate(t, [], "FIN", "left"), "");
+  assert.equal(M.navigate(t, [], "AR", "left"), "AP");
+  assert.equal(M.navigate(t, [], "AP", "right"), "AR", "colleagues are the reports of one manager");
+  assert.equal(M.navigate(t, [], "AR", "right"), "", "not the cousin EMEA");
+  assert.equal(M.navigate(t, [], "EMEA", "home"), "CEO");
+  assert.equal(M.navigate(t, [], "CEO", "end"), "ASS", "the last node shown");
+  assert.equal(M.navigate(t, [], "CEO", "sideways"), "");
+});
+
+test("OrgChart: a folded team is skipped by the keyboard", () => {
+  const t = M.tree(ROWS);
+  assert.equal(M.navigate(t, ["FIN"], "FIN", "down"), "", "a folded team is not entered");
+  assert.equal(M.navigate(t, ["SAL"], "CEO", "end"), "ASS");
+  assert.equal(M.navigate(t, ["CEO"], "CEO", "end"), "CEO");
+  // a focus that was folded away goes on from the manager that hides it
+  assert.equal(M.focusable(t, ["FIN"], "AR"), "FIN");
+  assert.equal(M.focusable(t, ["CEO", "FIN"], "AR"), "CEO");
+  assert.equal(M.focusable(t, [], "AR"), "AR");
+  assert.equal(M.focusable(t, [], "nobody"), "CEO");
+  assert.equal(M.focusable(M.tree([]), [], "x"), "");
+  assert.equal(M.navigate(t, ["FIN"], "AR", "up"), "CEO", "from the manager that hides it");
+  assert.equal(M.navigate(t, ["FIN"], "AR", "right"), "SAL");
+});
+
+test("OrgChart: left and right follow the layout when it is known", () => {
+  const t = M.tree(ROWS);
+  // the layout drew the assistant on the left
+  const x = { FIN: 100, SAL: 300, ASS: -50 };
+  assert.equal(M.navigate(t, [], "FIN", "left", (key) => x[key]), "ASS");
+  assert.equal(M.navigate(t, [], "ASS", "right", (key) => x[key]), "FIN");
+  assert.equal(M.navigate(t, [], "SAL", "right", (key) => x[key]), "");
+  assert.equal(M.navigate(t, [], "CEO", "down", (key) => x[key]), "ASS", "the leftmost report");
+  // several tops are colleagues
+  const tops = M.tree([{ KEY: "A" }, { KEY: "B" }, { KEY: "A1", PARENT: "A" }]);
+  assert.equal(M.navigate(tops, [], "A", "right"), "B");
+  assert.equal(M.navigate(tops, [], "B", "left"), "A");
+  assert.equal(M.navigate(tops, [], "A1", "right"), "");
+});
+
+test("OrgChart: what a screen reader hears about a node", () => {
+  const t = M.tree([
+    { KEY: "CEO", NAME: "Anna Berg", TITLE: "CEO", UNIT: "Board" },
+    { KEY: "FIN", PARENT: "CEO", NAME: "Carl Dahl", TITLE: "CFO" },
+    { KEY: "AP", PARENT: "FIN", VACANT: "X", TITLE: "Payables" },
+    { KEY: "AR", PARENT: "FIN", NAME: "Lena Koch" },
+  ]);
+  assert.equal(M.describe(t, [], "CEO"), "Anna Berg, CEO, Board, 1 direct report, open");
+  assert.equal(M.describe(t, ["FIN"], "FIN"), "Carl Dahl, CFO, 2 direct reports, folded");
+  assert.equal(M.describe(t, [], "AP"), "Vacant, Payables, no direct reports");
+  assert.equal(M.describe(t, [], "nobody"), "");
 });

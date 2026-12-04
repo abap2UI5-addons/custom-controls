@@ -563,6 +563,11 @@ async function kanban() {
   }
   await later(200);
   document.dispatchEvent(at(x1, y1, "pointerup"));
+  // on the drop the node goes back to where the rendering drew it - the
+  // move arrives as rows and is drawn from them on the next task
+  assert(column("A").contains(card("2")) && column("A").children.length === 2 && column("B").children.length === 2 &&
+    control.values.cards.find((row) => row.KEY === "2").COLUMN === "B",
+    "Kanban: the dropped card is put back until the rows are drawn again");
   await until(() => control.events.length === 2);
   const drop = control.events[1] || [];
   assert(drop[0] === "CardMove" && drop[1].key === "2" && drop[1].from === "A" && drop[1].to === "B",
@@ -656,6 +661,67 @@ async function orgChart() {
   control._cy.getElementById("AR").emit("tap");
   assert(control.values.selectedKey === "AR" && JSON.stringify(control.events[1]) === JSON.stringify(["NodePress", { key: "AR" }]),
     "OrgChart: a click on a box raises nodePress and writes selectedKey");
+
+  // the keyboard: UI5 hands focusin, keydown and focusout to the control,
+  // which are called here directly with the chart's own element as target
+  const root = document.getElementById("oc");
+  const live = () => document.getElementById("oc-live").textContent.trim();
+  const ring = () => control._cy.nodes(".z2-focus").map((n) => n.id()).join(",");
+  const key = (name) => def.onkeydown.call(control, { target: root, key: name, preventDefault() {} });
+  assert(root.getAttribute("tabindex") === "0" && root.getAttribute("role") === "application" &&
+    document.getElementById("oc-live").getAttribute("aria-live") === "polite",
+    "OrgChart: the chart is one stop of the Tab order with a live region");
+  root.focus();
+  def.onfocusin.call(control, { target: root });
+  assert(ring() === "AR" && live() === "Vacant, Receivables, no direct reports",
+    "OrgChart: the focus starts on the box clicked last and is announced (" + ring() + ": " + live() + ")");
+  key("ArrowUp");
+  assert(ring() === "FIN" && live() === "Carl Dahl, 2 direct reports, open", "OrgChart: ArrowUp goes to the manager (" + live() + ")");
+  const outline = (id) => control._cy.getElementById(id).pstyle("outline-width").pfValue;
+  assert(outline("FIN") > 0 && outline("AR") === 0 && control._cy.getElementById("AR").hasClass("z2-selected"),
+    "OrgChart: the focus ring is drawn apart from the selection");
+  key(" ");
+  assert(control.values.collapsed === "FIN" && JSON.stringify(control.events[2]) === JSON.stringify(["Toggle", { key: "FIN", collapsed: true }]) &&
+    live() === "Carl Dahl, 2 direct reports, folded",
+    "OrgChart: Space folds the team like the badge (" + control.values.collapsed + ": " + live() + ")");
+  key("ArrowDown");
+  assert(ring() === "FIN", "OrgChart: ArrowDown does not enter a folded team");
+  key("+");
+  assert(control.values.collapsed === "" && JSON.stringify(control.events[3]) === JSON.stringify(["Toggle", { key: "FIN", collapsed: false }]),
+    "OrgChart: + opens it again");
+  key("-");
+  key("-");
+  assert(control.values.collapsed === "FIN" && control.events.length === 5, "OrgChart: - folds it, and only once");
+  key("+");
+  // the two reports in the order the layout drew them
+  const [left, right] = ["AP", "AR"].sort((a, b) => control._cy.getElementById(a).position("x") - control._cy.getElementById(b).position("x"));
+  key("ArrowDown");
+  assert(ring() === left, "OrgChart: ArrowDown goes to the leftmost report (" + ring() + ")");
+  key("ArrowRight");
+  assert(ring() === right, "OrgChart: ArrowRight to the colleague on the right (" + ring() + ")");
+  key("ArrowRight");
+  assert(ring() === right, "OrgChart: and no further than the last colleague");
+  key("Home");
+  assert(ring() === "CEO", "OrgChart: Home goes to the top");
+  // zoomed in on the top, End goes to the last box and moves it into view
+  control._cy.zoom(2.5);
+  control._cy.center(control._cy.getElementById("CEO"));
+  key("End");
+  const box = control._cy.getElementById("X").renderedBoundingBox({ includeLabels: false, includeOverlays: false });
+  assert(ring() === "X" && box.x1 >= 0 && box.y1 >= 0 && box.x2 <= control._cy.width() && box.y2 <= control._cy.height(),
+    "OrgChart: End goes to the last box and pans it into view (" + ring() + " " + Math.round(box.x1) + "," + Math.round(box.y1) + ")");
+  key("Enter");
+  assert(control.values.selectedKey === "X" && JSON.stringify(control.events[control.events.length - 1]) === JSON.stringify(["NodePress", { key: "X" }]) &&
+    control._cy.getElementById("X").hasClass("z2-selected") && control._cy.getElementById("X").hasClass("z2-focus"),
+    "OrgChart: Enter selects the box and raises nodePress, like a click");
+  // a team folded with the mouse around the focus hands it to its manager
+  key("Home");
+  key("ArrowDown");
+  key("ArrowDown");
+  control._cy.getElementById("FIN\u0001badge").emit("tap");
+  assert(ring() === "FIN", "OrgChart: a focus folded away with the badge moves to the manager (" + ring() + ")");
+  def.onfocusout.call(control, { target: root });
+  assert(ring() === "", "OrgChart: no ring without the focus");
   def.exit.call(control);
   host.innerHTML = "";
 }

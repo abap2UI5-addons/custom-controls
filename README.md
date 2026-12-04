@@ -1450,7 +1450,14 @@ back and event, announced to a screen reader. The arrow in a header folds a
 column to a narrow strip and writes `collapsed` back into the column table.
 
 Plain HTML that follows the theme; the texts are written as text, never as
-markup. SortableJS only does the dragging.
+markup. SortableJS only does the dragging: on the drop the card's node goes
+back to where UI5 drew it, and the move is drawn from the rows like any
+other change, so UI5's renderer (which patches the DOM it finds) never meets
+a DOM it did not write. Rows the server sends during a drag are drawn after
+the drop. The focus and how far the board and its columns are scrolled
+survive a new drawing - also when the page around the board is drawn
+again. `npm run check:ui5` drives the board in a real OpenUI5 (1.71 and
+1.154 were checked): native drags with the mouse, a finger, the keyboard.
 
 ### OrgChart
 
@@ -1486,6 +1493,17 @@ folded (``collapsed = `HR,OPS` ``) and keeps what the user folded - and
 into `selectedkey`. A key the app writes into `selectedkey` is unfolded,
 selected and moved into the middle - a search is a `selectedkey`. Zoom and
 fit buttons in the corner, as in DocFlow.
+
+With the keyboard the chart is one stop of the Tab order. The arrow keys
+move a focus ring - drawn apart from the selection - from box to box: Up to
+the manager, Down to the first direct report on the left, Left and Right to
+the colleagues of the same manager as they are drawn; a folded team is not
+entered. Home goes to the top, End to the last box shown, and the box is
+moved into view. Enter selects it like a click (`nodepress`, `selectedkey`),
+Space folds or opens its team like the badge (`+` opens, `-` folds;
+`collapsed`, `toggle`). The canvas has no element per box, so a live region
+says "Anna Berg, CEO, Board, 3 direct reports, open" each time the focus
+moves. A box folded away with the mouse hands the focus to its manager.
 
 A `photo` is a `data:image/...` URL or an address of the same origin as the
 page; any other address is left out and the initials are shown - the
