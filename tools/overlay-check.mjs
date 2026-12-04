@@ -9,7 +9,21 @@
 // bitmap), the RichTextEditor's code view against SunEditor from
 // node_modules (an edit there reaches the model) and the PdfDesigner against
 // pdfme as it is read back from the classes under src/01 (the canvas draws
-// the rows, and a move reaches them).
+// the rows, and a move reaches them), the Kanban against SortableJS from
+// node_modules (a card dragged or moved with the keyboard reaches the rows),
+// the OrgChart against Cytoscape.js and the dagre bundle of src/01 (a
+// click on a badge folds the team away), and the ModelViewer against three.js
+// read back the same way (models with pictures load in a frame whose
+// Content-Security-Policy allows no request, three's GLTFLoader alone does
+// not; the control draws the demo's pump and picks a part where Chromium has
+// WebGL 2, and says so where it has none), the DataGrid against Tabulator (an
+// edit, a paste of what Excel copies and a deletion reach the bound rows as
+// one change each, a paste appends rows, Ctrl+Z and Ctrl+Y undo and redo a
+// whole action) and the DocPreview against docx-preview, JSZip and
+// Viewer.js (a .docx is drawn, an SVG is never inline), and the Scheduler and
+// the ProjectGantt against EventCalendar and dhtmlxGantt as read back from
+// src/01 (the rows are drawn, a drag with the mouse reaches them, two charts
+// on one page).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -25,11 +39,13 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
+import { crc32, deflateSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { abapMethodResult } from "./abap-text.mjs";
 import { LIB_CLASS_PREFIX, controlModules, controlScript } from "./app2abap.mjs";
 import { loadConfig } from "./vendor.mjs";
+import { pumpGltf } from "./pump-gltf.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PAGE = join(ROOT, "tools", "overlay-check.html");
@@ -73,17 +89,110 @@ writeFileSync(join(ROOT, "build", "check", "cci.js"), controlScript("Util", cont
 
 // ...and lib/pdfme.js as a system serves it: the committed classes of the
 // library, each read back the way ABAP would evaluate its get( ), in the order
-// z2ui5_cl_cci_bundle joins them
-const pdfme = loadConfig().entries.find((entry) => entry.key === "pdfme");
+// z2ui5_cl_cci_bundle joins them. The same for lib/cytoscape_dagre.js, the
+// layout of OrgChart, a bundle esbuild made that exists nowhere else.
 const part = (file) => Number(/_(\d+)\.clas\.abap$/.exec(file)?.[1] ?? 1);
-const classes = readdirSync(join(ROOT, "src", "01"))
-  .filter((file) => new RegExp(`^${LIB_CLASS_PREFIX}${pdfme.id}(_\\d+)?\\.clas\\.abap$`).test(file))
-  .sort((a, b) => part(a) - part(b));
+function servedLibrary(key, name) {
+  const entry = loadConfig().entries.find((candidate) => candidate.key === key);
+  const classes = readdirSync(join(ROOT, "src", "01"))
+    .filter((file) => new RegExp(`^${LIB_CLASS_PREFIX}${entry.id}(_\\d+)?\\.clas\\.abap$`).test(file))
+    .sort((a, b) => part(a) - part(b));
+  writeFileSync(
+    join(ROOT, "build", "check", name),
+    classes.map((file) => abapMethodResult(readFileSync(join(ROOT, "src", "01", file), "utf8"), "get")).join(""),
+    "utf8",
+  );
+}
+servedLibrary("pdfme", "pdfme.js");
+servedLibrary("cytoscapeDagre", "cytoscape_dagre.js");
+// ...and EventCalendar and dhtmlxGantt the same way, for the Scheduler and
+// the ProjectGantt
+servedLibrary("eventCalendar", "event_calendar.js");
+servedLibrary("eventCalendarCss", "event_calendar.css");
+servedLibrary("dhtmlxGantt", "dhtmlx_gantt.js");
+servedLibrary("dhtmlxGanttCss", "dhtmlx_gantt.css");
+
+// ...and lib/three.js the same way, for ModelViewer, with the models it is
+// checked with: the pump of its demo, and a GLB and a .gltf whose triangle
+// carries a picture - the case a Content-Security-Policy of 'self' trips over
+const libClasses = (id) =>
+  readdirSync(join(ROOT, "src", "01"))
+    .filter((file) => new RegExp(`^${LIB_CLASS_PREFIX}${id}(_\\d+)?\\.clas\\.abap$`).test(file))
+    .sort((a, b) => part(a) - part(b));
+const three = loadConfig().entries.find((entry) => entry.key === "three");
 writeFileSync(
-  join(ROOT, "build", "check", "pdfme.js"),
-  classes.map((file) => abapMethodResult(readFileSync(join(ROOT, "src", "01", file), "utf8"), "get")).join(""),
+  join(ROOT, "build", "check", "three.js"),
+  libClasses(three.id)
+    .map((file) => abapMethodResult(readFileSync(join(ROOT, "src", "01", file), "utf8"), "get"))
+    .join(""),
   "utf8",
 );
+writeFileSync(join(ROOT, "build", "check", "models.js"), modelFixtures(), "utf8");
+
+// a PNG of 2 x 2 pixels, red, green, blue and white
+function png() {
+  const chunk = (type, data) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type), data])));
+    return Buffer.concat([length, Buffer.from(type), data, crc]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(2, 0);
+  header.writeUInt32BE(2, 4);
+  // 8 bits, RGB
+  header.set([8, 2, 0, 0, 0], 8);
+  const rows = Buffer.from([0, 255, 0, 0, 0, 255, 0, 0, 0, 0, 255, 255, 255, 255]);
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(rows)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+// window.z2ui5CciModels: { pump, glb, gltf } - the pump as text, the GLB as
+// base64, the .gltf with its buffer and its picture as data URIs
+function modelFixtures() {
+  const geometry = Buffer.from(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1]).buffer);
+  const picture = png();
+  const json = (images, buffer) => ({
+    asset: { version: "2.0" },
+    scenes: [{ nodes: [0] }],
+    nodes: [{ name: "Label", mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0, TEXCOORD_0: 1 }, material: 0 }] }],
+    materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0 } }],
+    textures: [{ source: 0 }],
+    images,
+    accessors: [
+      { bufferView: 0, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [1, 1, 0] },
+      { bufferView: 0, byteOffset: 36, componentType: 5126, count: 3, type: "VEC2" },
+    ],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: 60 }, ...(buffer.uri ? [] : [{ buffer: 0, byteOffset: 60, byteLength: picture.length }])],
+    buffers: [buffer],
+  });
+  const padded = (data, fill) => Buffer.concat([data, Buffer.alloc((4 - (data.length % 4)) % 4, fill)]);
+  const bin = padded(Buffer.concat([geometry, picture]), 0);
+  const text = padded(Buffer.from(JSON.stringify(json([{ bufferView: 1, mimeType: "image/png" }], { byteLength: geometry.length + picture.length }))), 0x20);
+  const header = Buffer.alloc(12);
+  header.write("glTF", 0);
+  header.writeUInt32LE(2, 4);
+  header.writeUInt32LE(12 + 8 + text.length + 8 + bin.length, 8);
+  const chunkHead = (length, type) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32LE(length, 0);
+    head.writeUInt32LE(type, 4);
+    return head;
+  };
+  const glb = Buffer.concat([header, chunkHead(text.length, 0x4e4f534a), text, chunkHead(bin.length, 0x004e4942), bin]);
+  const gltf = json([{ uri: `data:image/png;base64,${picture.toString("base64")}` }], {
+    byteLength: geometry.length,
+    uri: `data:application/octet-stream;base64,${geometry.toString("base64")}`,
+  });
+  const models = { pump: pumpGltf(), glb: glb.toString("base64"), gltf: JSON.stringify(gltf) };
+  return `window.z2ui5CciModels = ${JSON.stringify(models)};\n`;
+}
 
 // The page is driven over the DevTools protocol on a pipe (fd 3 and 4, no
 // port, no npm package) in real time, until it has written #out. It used to be

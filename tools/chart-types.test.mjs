@@ -179,6 +179,52 @@ test("ChartTypes: bubbleMap - points with numbers, the countries as outline", ()
   assert.deepEqual(config.data.labels, ["Hamburg"]);
 });
 
+test("ChartTypes: boxplot and violin - the raw values of each box as numbers", () => {
+  for (const type of ["boxplot", "violin"]) {
+    const config = {
+      type,
+      data: { labels: ["A", "B"], datasets: [{ data: [["10", "9.5", "100"], ["2", "x", 3]] }] },
+    };
+    ChartTypes.prepare(config);
+    // as text, 100 would sort before 9.5
+    assert.deepEqual(config.data.datasets[0].data, [[10, 9.5, 100], [2, 3]]);
+  }
+});
+
+test("ChartTypes: funnel - the values as numbers", () => {
+  const config = { type: "funnel", data: { labels: ["Lead", "Order"], datasets: [{ data: ["120", "17.5"] }] } };
+  ChartTypes.prepare(config);
+  assert.deepEqual(config.data.datasets[0].data, [120, 17.5]);
+});
+
+test("ChartTypes: a floating bar is labelled with its length, signed", () => {
+  const config = {
+    type: "bar",
+    data: {
+      labels: ["Plan", "Price", "Cost"],
+      datasets: [{
+        parsing: { xAxisKey: "y", yAxisKey: "x" },
+        data: [{ x: ["0", "1000"], y: "Plan" }, { x: ["1000", "1040.5"], y: "Price" }, { x: ["1040.5", "980"], y: "Cost" }],
+      }],
+    },
+  };
+  ChartTypes.prepare(config);
+  const { formatter } = config.data.datasets[0].datalabels;
+  const data = config.data.datasets[0].data;
+  assert.equal(formatter(data[0]), "+1000");
+  assert.equal(formatter(data[1]), "+40.5");
+  assert.equal(formatter(data[2]), "-60.5");
+  // a pair as the entry itself, as Chart.js takes it too
+  assert.equal(formatter(["5", "2"]), "-3");
+
+  // a formatter of the app stays, a bar chart without floating bars is left alone
+  const own = () => "own";
+  const kept = { type: "bar", data: { datasets: [{ datalabels: { formatter: own }, data: [[1, 2]] }, { data: ["1"] }] } };
+  ChartTypes.prepare(kept);
+  assert.equal(kept.data.datasets[0].datalabels.formatter, own);
+  assert.equal(kept.data.datasets[1].datalabels, undefined);
+});
+
 test("ChartTypes: keyOf - the key of a point, else the label", () => {
   assert.equal(ChartTypes.keyOf({ d: "2026-01-05" }, "x"), "2026-01-05");
   assert.equal(ChartTypes.keyOf({ _data: { name: "A-01" } }, "x"), "A-01");

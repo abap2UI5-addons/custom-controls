@@ -14,8 +14,9 @@
 — signature pad, charts, barcodes and a multi-barcode scanner, Excel export,
 form validation, product tours, Font Awesome, Markdown, a rich text editor, a
 gauge, a floor plan, a world map, a document flow, a Gantt chart, photo markup,
-a warehouse hall in 3D and more. Each one is a builder class with one
-`render( )` method.
+a warehouse hall in 3D, a Kanban board, an org chart, a scheduler, a project
+plan, a data grid, a document preview, a 3D model viewer and more. Each one is
+a builder class with one `render( )` method.
 
 > Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org).
 
@@ -447,6 +448,96 @@ A warehouse hall in 3D - racks with a fill level, doors, forklifts and routes; a
 
 <img width="760" height="410" alt="The Hall3D sample" src="img/hall-3d.png" />
 
+### Chart.js finance and quality
+
+Waterfall, control chart, Pareto, burn-down, box plot and funnel, built from typed tables.
+
+- **Class:** [`z2ui5_cl_cci_chartjs_cfg`](src/z2ui5_cl_cci_chartjs_cfg.clas.abap)
+- **JS library:** Chart.js, chartjs-chart-boxplot, chartjs-chart-funnel (MIT)
+- **Demo app:** Chart.js finance and quality - [`z2ui5_cl_cci_sample_36`](src/00/z2ui5_cl_cci_sample_36.clas.abap)
+
+<img width="1280" height="1062" alt="Waterfall, control chart, Pareto, burn-down, box plot and funnel" src="img/chartjs-finance.png" />
+
+### PaymentQr
+
+The EPC QR code (GiroCode) and the Swiss QR-bill code built and checked in ABAP - IBAN, references, character set, length - and drawn by the Barcode control.
+
+- **Class:** [`z2ui5_cl_cci_payment_qr`](src/z2ui5_cl_cci_payment_qr.clas.abap)
+- **JS library:** bwip-js (MIT)
+- **Demo app:** PaymentQr - [`z2ui5_cl_cci_sample_37`](src/00/z2ui5_cl_cci_sample_37.clas.abap)
+
+<img width="1280" height="905" alt="A Swiss QR-bill code with its form and payload" src="img/payment-qr.png" />
+
+### Kanban
+
+A board of columns with cards dragged from one to the next, with WIP limits; the new order goes back into the table.
+
+- **Class:** [`z2ui5_cl_cci_kanban`](src/z2ui5_cl_cci_kanban.clas.abap)
+- **JS library:** SortableJS (MIT)
+- **Demo app:** Kanban - [`z2ui5_cl_cci_sample_38`](src/00/z2ui5_cl_cci_sample_38.clas.abap)
+
+<img width="1248" height="608" alt="The Kanban sample" src="img/kanban.png" />
+
+### OrgChart
+
+An organisation chart laid out top down - photos or initials, vacancies, teams folded with a click or a key; a click reports the person.
+
+- **Class:** [`z2ui5_cl_cci_org_chart`](src/z2ui5_cl_cci_org_chart.clas.abap)
+- **JS library:** Cytoscape.js, cytoscape-dagre (MIT)
+- **Demo app:** OrgChart - [`z2ui5_cl_cci_sample_39`](src/00/z2ui5_cl_cci_sample_39.clas.abap)
+
+<img width="1248" height="628" alt="The OrgChart sample" src="img/org-chart.png" />
+
+### Scheduler
+
+Entries on a timeline per resource - technicians, rooms, machines - dragged and stretched, a free range selected to create one.
+
+- **Class:** [`z2ui5_cl_cci_scheduler`](src/z2ui5_cl_cci_scheduler.clas.abap)
+- **JS library:** EventCalendar (MIT)
+- **Demo app:** Scheduler - [`z2ui5_cl_cci_sample_40`](src/00/z2ui5_cl_cci_sample_40.clas.abap)
+
+<img width="1248" height="461" alt="The Scheduler sample" src="img/scheduler.png" />
+
+### ProjectGantt
+
+A project plan with phases, tasks, milestones and their dependencies; dragged dates, progress and new links go back into the tables.
+
+- **Class:** [`z2ui5_cl_cci_proj_gantt`](src/z2ui5_cl_cci_proj_gantt.clas.abap)
+- **JS library:** dhtmlxGantt Community Edition (MIT)
+- **Demo app:** ProjectGantt - [`z2ui5_cl_cci_sample_41`](src/00/z2ui5_cl_cci_sample_41.clas.abap)
+
+<img width="1248" height="669" alt="The ProjectGantt sample" src="img/project-gantt.png" />
+
+### DataGrid
+
+Cells to type into and paste into from Excel, grouped with sums, undo and redo; every change goes back into the table.
+
+- **Class:** [`z2ui5_cl_cci_data_grid`](src/z2ui5_cl_cci_data_grid.clas.abap)
+- **JS library:** Tabulator (MIT)
+- **Demo app:** DataGrid - [`z2ui5_cl_cci_sample_42`](src/00/z2ui5_cl_cci_sample_42.clas.abap)
+
+<img width="1248" height="689" alt="The DataGrid sample" src="img/data-grid.png" />
+
+### DocPreview
+
+An attachment shown without download - Word, pictures, text, CSV, JSON, PDF.
+
+- **Class:** [`z2ui5_cl_cci_doc_preview`](src/z2ui5_cl_cci_doc_preview.clas.abap)
+- **JS library:** docx-preview (Apache-2.0), JSZip (MIT), Viewer.js (MIT)
+- **Demo app:** DocPreview - [`z2ui5_cl_cci_sample_43`](src/00/z2ui5_cl_cci_sample_43.clas.abap)
+
+<img width="1248" height="625" alt="The DocPreview sample" src="img/doc-preview.png" />
+
+### ModelViewer
+
+A 3D model of a product or a spare part - glTF, STL or OBJ - turned, parts coloured by a state or hidden; a click reports the part.
+
+- **Class:** [`z2ui5_cl_cci_model_viewer`](src/z2ui5_cl_cci_model_viewer.clas.abap)
+- **JS library:** three.js (MIT)
+- **Demo app:** ModelViewer - [`z2ui5_cl_cci_sample_44`](src/00/z2ui5_cl_cci_sample_44.clas.abap)
+
+<img width="1248" height="616" alt="The ModelViewer sample" src="img/model-viewer.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
@@ -471,6 +562,14 @@ under `src/01` (`z2ui5_cl_cci_lib_*`) and served by the abap2UI5 endpoint as
 browser never leaves the SAP system, and a control loads its library once, on
 first use. `liburl` / `cssurl` load a library from another URL instead. The
 licences are in [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt).
+
+Most controls need nothing beyond a Content-Security-Policy of `'self'`. The
+exceptions: BarcodeScanner compiles WebAssembly (`script-src
+'wasm-unsafe-eval'`); DocPreview draws a Word file with inline styles
+(`style-src 'unsafe-inline'`), pictures as `data:` URLs (`img-src data:`) and
+a PDF in a frame of a `blob:` URL (`frame-src blob:`); ProjectGantt's
+stylesheet carries its icon font as a `data:` URL (`font-src data:`), as
+Font Awesome does.
 
 UI5 itself is not part of this: a system without internet access points
 abap2UI5's `cs_config-src` at a local UI5 (see `z2ui5_cl_ui5_user_exit`).

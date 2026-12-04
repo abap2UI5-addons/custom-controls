@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _35.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _44.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -434,7 +434,52 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/Hall3D`
         description = `A warehouse hall in 3D - racks with a fill level, doors, forklifts and routes; a click reports the bay`
         library     = `three.js`
-        app         = |{ demo }35| ) ).
+        app         = |{ demo }35| )
+      ( name        = `Chart.js finance and quality`
+        module      = `z2ui5_cci/cc/ChartJs`
+        description = `Waterfall, control chart, Pareto, burn-down, box plot and funnel, built from typed tables`
+        library     = `Chart.js and its plugins`
+        app         = |{ demo }36| )
+      ( name        = `PaymentQr`
+        module      = `z2ui5_cci/cc/Barcode`
+        description = `The EPC QR code (GiroCode) and the Swiss QR-bill code built and checked in ABAP, drawn as a QR code`
+        library     = `bwip-js`
+        app         = |{ demo }37| )
+      ( name        = `Kanban`
+        module      = `z2ui5_cci/cc/Kanban`
+        description = `A board of columns with cards dragged from one to the next - the new order goes back into the table`
+        library     = `SortableJS`
+        app         = |{ demo }38| )
+      ( name        = `OrgChart`
+        module      = `z2ui5_cci/cc/OrgChart`
+        description = `An organisation chart laid out top down, teams folded with a click; a click reports the person`
+        library     = `Cytoscape.js, cytoscape-dagre`
+        app         = |{ demo }39| )
+      ( name        = `Scheduler`
+        module      = `z2ui5_cci/cc/Scheduler`
+        description = `Service orders on technicians over a week; dragged, stretched and new orders go back into the table`
+        library     = `EventCalendar`
+        app         = |{ demo }40| )
+      ( name        = `ProjectGantt`
+        module      = `z2ui5_cci/cc/ProjectGantt`
+        description = `A project plan - phases, tasks, milestones and their links; dragged dates and new links go back into the tables`
+        library     = `dhtmlxGantt`
+        app         = |{ demo }41| )
+      ( name        = `DataGrid`
+        module      = `z2ui5_cci/cc/DataGrid`
+        description = `Cells to type and paste into like a spreadsheet - planning values, price lists; every edit goes back into the table`
+        library     = `Tabulator`
+        app         = |{ demo }42| )
+      ( name        = `DocPreview`
+        module      = `z2ui5_cci/cc/DocPreview`
+        description = `An attachment shown without a download - a Word document, pictures with zoom, a PDF, a text`
+        library     = `docx-preview, JSZip, Viewer.js`
+        app         = |{ demo }43| )
+      ( name        = `ModelViewer`
+        module      = `z2ui5_cci/cc/ModelViewer`
+        description = `A 3D model of a product or a spare part - glTF, STL or OBJ - turned, coloured by state; a click reports the part`
+        library     = `three.js`
+        app         = |{ demo }44| ) ).
 
   ENDMETHOD.
 

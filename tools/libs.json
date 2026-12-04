@@ -34,7 +34,12 @@
     "repository that imports what a control needs, esbuild makes one script of",
     "it and everything it imports, and that script sets the variable 'global'.",
     "'define' replaces expressions while bundling, as esbuild's option does.",
-    "'package' is the package the bundle is named after and versioned by."
+    "'package' is the package the bundle is named after and versioned by.",
+    "",
+    "'dropFontFaces' (a css entry) lists font families whose @font-face rules",
+    "are removed - a web font the stylesheet would load from another host.",
+    "'notice' is printed into LICENSES-THIRD-PARTY.txt with the package: what",
+    "its licence file does not say, or its licence when it ships no file."
   ],
   "resourceRoot": "z2ui5_cci",
   "entries": [
@@ -144,6 +149,32 @@
       "file": "dist/chartjs-chart-matrix.min.js",
       "target": "chartjs_chart_matrix.js",
       "kind": "js"
+    },
+    {
+      "key": "chartJsBoxplot",
+      "id": "chartbx",
+      "_comment": [
+        "The chart types boxplot and violin. Its UMD build registers them on load",
+        "(and the tooltip positioner average) and parks the rest as ChartBoxPlot."
+      ],
+      "package": "@sgratzl/chartjs-chart-boxplot",
+      "file": "build/index.umd.min.js",
+      "target": "chartjs_chart_boxplot.js",
+      "kind": "js",
+      "notice": "The published build of @sgratzl/chartjs-chart-boxplot has the code of @sgratzl/boxplots (Copyright (c) 2021 Samuel Gratzl) built in, licensed under the MIT License (https://opensource.org/license/mit)."
+    },
+    {
+      "key": "chartJsFunnel",
+      "id": "chartfn",
+      "_comment": [
+        "The chart type funnel. Its UMD build registers it on load and parks the",
+        "rest as ChartFunnel."
+      ],
+      "package": "chartjs-chart-funnel",
+      "file": "build/index.umd.min.js",
+      "target": "chartjs_chart_funnel.js",
+      "kind": "js",
+      "notice": "The published build of chartjs-chart-funnel has the code of chroma.js built in. chroma.js - JavaScript library for color conversions. Copyright (c) 2011-2025, Gregor Aisch. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. 3. The name Gregor Aisch may not be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL GREGOR AISCH OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. chroma.js includes colors from colorbrewer2.org, Copyright (c) 2002 Cynthia Brewer, Mark Harrower, and The Pennsylvania State University, licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Named colors are taken from X11 Color Names."
     },
     {
       "key": "bwipJs",
@@ -573,16 +604,138 @@
       "kind": "js"
     },
     {
+      "key": "eventCalendar",
+      "id": "evcal",
+      "_comment": [
+        "EventCalendar by vkurko, the standalone build of @event-calendar/core with every plugin - the resource timeline and time grid views among them - for the control Scheduler. The script sets 'EventCalendar' with create( ) and destroy( ). The package ships no licence file: the notice carries the MIT licence of its repository."
+      ],
+      "package": "@event-calendar/build",
+      "file": "dist/event-calendar.min.js",
+      "target": "event_calendar.js",
+      "kind": "js",
+      "notice": "@event-calendar/build is published without a licence file; its package.json says MIT, and the repository it is built from (https://github.com/vkurko/calendar) carries this licence:\n\nMIT License\n\nCopyright (c) 2021 vkurko\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    },
+    {
+      "key": "eventCalendarCss",
+      "id": "evcalcss",
+      "package": "@event-calendar/build",
+      "file": "dist/event-calendar.min.css",
+      "target": "event_calendar.css",
+      "kind": "css"
+    },
+    {
+      "key": "dhtmlxGantt",
+      "id": "dhxgnt",
+      "_comment": [
+        "dhtmlxGantt, Community Edition (MIT from 10.0.0 on), for the control ProjectGantt. The script sets 'gantt' (one instance) and 'Gantt', whose getGanttInstance( ) makes one chart per control."
+      ],
+      "package": "dhtmlx-gantt",
+      "file": "codebase/dhtmlxgantt.js",
+      "target": "dhtmlx_gantt.js",
+      "kind": "js"
+    },
+    {
+      "key": "dhtmlxGanttCss",
+      "id": "dhxgcss",
+      "_comment": [
+        "The stylesheet declares the font Inter, loaded from fonts.gstatic.com: those @font-face rules are dropped (dropFontFaces) - the control sets the font of the UI5 theme. The icon font and two images it carries as data URIs stay."
+      ],
+      "package": "dhtmlx-gantt",
+      "file": "codebase/dhtmlxgantt.css",
+      "target": "dhtmlx_gantt.css",
+      "kind": "css",
+      "dropFontFaces": ["Inter"]
+    },
+    {
       "key": "three",
       "id": "three",
       "_comment": [
-        "three.js for Hall3D: only the classes tools/three-entry.mjs names, and OrbitControls from three's examples, bundled by esbuild. No loader, no worker, no WebGPU."
+        "three.js for Hall3D and ModelViewer: only the classes tools/three-entry.mjs names, OrbitControls, RoomEnvironment and the loaders of glTF, STL and OBJ from three's examples, bundled by esbuild. No worker, no WebAssembly, no WebGPU - and so no Draco, meshopt or KTX2 decoder.",
+        "One bundle for both controls on purpose. Measured with esbuild 0.28 (minified, before the print): the hall's three.js alone 580 KB (145 KB gzip), with the loaders 668 KB (169 KB gzip); a second bundle for ModelViewer would be 660 KB (167 KB gzip) on its own, three's core twice - 1.24 MB on a page with both controls instead of 0.67 MB, and twice as many classes under src/01. Hall3D pays 88 KB for loaders it does not use, once, cached."
       ],
       "package": "three",
       "entry": "tools/three-entry.mjs",
       "global": "z2ui5CciThree",
       "target": "three.js",
       "kind": "bundle"
+    },
+    {
+      "key": "sortable",
+      "id": "sortable",
+      "_comment": [
+        "SortableJS, the drag and drop of the control Kanban. The script is a UMD build that sets 'Sortable'."
+      ],
+      "package": "sortablejs",
+      "file": "Sortable.min.js",
+      "target": "sortable.js",
+      "kind": "js"
+    },
+    {
+      "key": "tabulator",
+      "id": "tabulatr",
+      "_comment": [
+        "Tabulator, the grid of DataGrid: the full UMD build with every module, which sets 'Tabulator'. Its ajax module would fetch an ajaxURL; DataGrid sets none."
+      ],
+      "package": "tabulator-tables",
+      "file": "dist/js/tabulator.min.js",
+      "target": "tabulator.js",
+      "kind": "js"
+    },
+    {
+      "key": "tabulatorCss",
+      "id": "tabulcss",
+      "_comment": [
+        "The plain theme of Tabulator; DataGrid lays the colours of the UI5 theme over it."
+      ],
+      "package": "tabulator-tables",
+      "file": "dist/css/tabulator_simple.min.css",
+      "target": "tabulator.css",
+      "kind": "css"
+    },
+    {
+      "key": "jszip",
+      "id": "jszip",
+      "_comment": [
+        "JSZip, which docx-preview reads a .docx with: it has to be on the page as the global JSZip before docx-preview is loaded."
+      ],
+      "package": "jszip",
+      "file": "dist/jszip.min.js",
+      "target": "jszip.js",
+      "kind": "js",
+      "notice": "JSZip is dual-licensed under the MIT license or the GPL version 3 (package.json: (MIT OR GPL-3.0-or-later)). abap2UI5 custom-controls uses and distributes it under the terms of the MIT license, the first of the two texts above. JSZip carries pako (https://github.com/nodeca/pako), Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn, licensed under the MIT License."
+    },
+    {
+      "key": "docxPreview",
+      "id": "docxprev",
+      "_comment": [
+        "docx-preview, the .docx of DocPreview as HTML. The UMD build takes the global JSZip when it loads and sets 'docx'."
+      ],
+      "package": "docx-preview",
+      "file": "dist/docx-preview.min.js",
+      "target": "docx_preview.js",
+      "kind": "js"
+    },
+    {
+      "key": "viewerJs",
+      "id": "viewerjs",
+      "_comment": [
+        "Viewer.js, the pictures of DocPreview: zoom, turn, full screen and a gallery. Sets 'Viewer'."
+      ],
+      "package": "viewerjs",
+      "file": "dist/viewer.min.js",
+      "target": "viewer.js",
+      "kind": "js"
+    },
+    {
+      "key": "viewerJsCss",
+      "id": "viewrcss",
+      "_comment": [
+        "Its icons are SVG data URIs inside the stylesheet: nothing is requested."
+      ],
+      "package": "viewerjs",
+      "file": "dist/viewer.min.css",
+      "target": "viewer.css",
+      "kind": "css"
     }
   ],
   "fontAwesome": {

@@ -82,7 +82,11 @@ then `npm run app2abap`) and commit what it writes.
   file (kind `json`, the world atlas of chartjs-chart-geo) as a script that
   registers it under `window.z2ui5_cci_data` (`tools/embed-json.mjs`), Font
   Awesome's woff2 inline as data URIs. A stylesheet that would request
-  anything (a relative `url( )`, an `@import`) is refused.
+  anything (a relative `url( )`, an `@import`) is refused; the `@font-face`
+  rules of a web font it would load from another host are dropped by name
+  (`dropFontFaces` of the entry - dhtmlx-gantt's Inter). A package without a
+  licence file (`@event-calendar/build`) carries its licence as the `notice`
+  of its entry.
   A library that is published as ES modules and not as one file (pdfme) is an
   entry of kind `bundle`: esbuild makes one minified script of an entry file
   under `tools/` and everything it imports, which sets one global, and that
@@ -136,6 +140,12 @@ file must be what `npm run build` writes. CI runs `npm run build` itself and
 compares with git. See [CONTRIBUTING.md](CONTRIBUTING.md) for what each gate
 proves and how the abap2UI5-linter baseline works.
 
+`npm run check:ui5` is not part of `check` and not run by CI: it drives the
+Kanban and the OrgChart in a real OpenUI5 with Playwright, and needs both
+installed without recording them in `package.json` (see
+`tools/ui5-check.mjs`) - it is skipped without them. Run it after a change
+to how a control renders or handles input.
+
 ## CI
 
 The ABAP checks come from the shared CI template of abap2UI5-addons (reusable
@@ -170,7 +180,8 @@ JavaScript checks are this repository's own jobs in the same workflow:
 
 No sibling addon, so no `.github/deps.json`. The classes that compute
 instead of emitting an element have ABAP Unit tests -
-`z2ui5_cl_cci_floor_route`, `_floor_layout`, `_band`, `_chartjs_cfg` and `_gantt`
+`z2ui5_cl_cci_floor_route`, `_floor_layout`, `_band`, `_chartjs_cfg`, `_gantt`
+and `_payment_qr`
 (a new one is added to the file list of `test:unit` in `package.json`):
 `npm run test:unit` runs them in the transpiled backend
 (`abap2ui5-unit` of `@abap2ui5/mcp-server`, no SAP system), as a step of the
