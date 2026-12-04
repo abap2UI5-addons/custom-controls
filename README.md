@@ -129,1201 +129,331 @@ and events arrive in `on_event` like for any built-in control.
 
 ## Features
 
-| Control | What it does | Builder | Sample |
-|---|---|---|---|
-| SignaturePad | sign with mouse, finger or stylus → base64 PNG | `z2ui5_cl_cci_signature` | `..._sample_01` |
-| ExportSpreadsheet | export a table's rows as `.xlsx`, in the browser | `z2ui5_cl_cci_spreadsheet` | `..._sample_02` |
-| Validator | check a form against ABAP rules without a roundtrip | `z2ui5_cl_cci_validator` | `..._sample_03` |
-| ChartJs | [Chart.js](https://www.chartjs.org) charts from a bound structure | `z2ui5_cl_cci_chartjs` | `..._sample_04` |
-| Barcode | barcodes and QR codes with [bwip-js](https://bwip-js.metafloor.com) | `z2ui5_cl_cci_barcode` | `..._sample_05` |
-| DriverJs | product tours and spotlights with [driver.js](https://driverjs.com) | `z2ui5_cl_cci_driverjs` | `..._sample_06` |
-| FontAwesome | [Font Awesome](https://fontawesome.com) as UI5 icons and CSS classes | `z2ui5_cl_cci_font_awesome` | `..._sample_07` |
-| AnimateCss | [animate.css](https://animate.style) class names on any control | `z2ui5_cl_cci_animate_css` | `..._sample_08` |
-| ImageMapster | clickable, highlighting regions on an image | `z2ui5_cl_cci_imagemapster` | `..._sample_09` |
-| Markdown | Markdown from ABAP as HTML, with [marked](https://marked.js.org) | `z2ui5_cl_cci_markdown` | `..._sample_10` |
-| CodeEditor | UI5's own `sap.ui.codeeditor`, reachable from a view | `z2ui5_cl_cci_code_editor` | inside `..._sample_10` |
-| BarcodeScanner | every barcode in the camera picture at once → an ABAP table, or identical labels counted, with [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) | `z2ui5_cl_cci_barcode_scan` | `..._sample_11` |
-| RichTextEditor | a WYSIWYG editor for HTML with [SunEditor](https://github.com/JiHong88/SunEditor) — on OpenUI5 too | `z2ui5_cl_cci_rich_text` | `..._sample_12` |
-| NetworkStatus | online, offline or server not reachable — icon, signal bars, latency, measured in the browser | `z2ui5_cl_cci_net_status` | `..._sample_13` |
-| Clock | date and time ticking in the browser, fits an overflow menu | `z2ui5_cl_cci_clock` | `..._sample_14` |
-| ScanInput | a scan field that keeps the focus, selects on focus, beeps and vibrates on Error, soft keyboard on and off | `z2ui5_cl_cci_scan_input` | `..._sample_15` |
-| Gauge | a round gauge with a scale, coloured zones and a needle on the bound value, with [canvas-gauges](https://canvas-gauges.com) | `z2ui5_cl_cci_gauge` | `..._sample_16` |
-| GridStack | boxes on a grid, shown or dragged and resized by the user, positions written back into the ABAP table, with [gridstack.js](https://gridstackjs.com) | `z2ui5_cl_cci_gridstack` | `..._sample_17` |
-| FloorPlan | a zoomable plan of boxes with a state and a fill level — a storage hall, a shop floor — that shows more of each box the closer the view | `z2ui5_cl_cci_floor_plan` | `..._sample_18` |
-| PdfDesigner | a page to draw a form on — texts, lines, boxes, tables, images and barcodes, moved and resized with the mouse, written back into the ABAP table — with [pdfme](https://pdfme.com) | `z2ui5_cl_cci_pdf_designer` | `..._sample_19` |
-| WakeLock | keeps the screen of the device on while the view is shown - a wall screen, a forklift terminal | `z2ui5_cl_cci_wake_lock` | `..._sample_20` |
-| Speech | the browser reads a bound text aloud, and writes back what it understood | `z2ui5_cl_cci_speech` | `..._sample_21` |
-| Heatmap | a table of cells, each the darker the larger its value; a click reports row and column | `z2ui5_cl_cci_heatmap` | `..._sample_22` |
-| FloorPlan routes | lines and markers on a FloorPlan, and the shortest way around its boxes worked out in ABAP | `z2ui5_cl_cci_floor_route` | `..._sample_23` |
-| KeyPress | a key pressed while the focus is in one control — Delete in a list, Enter in a form — and not while the user types in a field | `z2ui5_cl_cci_key_press` | `..._sample_24` |
-| FloorPlan layout | places for the boxes nobody measured, below the others, and an outline around every group | `z2ui5_cl_cci_floor_layout` | `..._sample_25` |
-| Bands and levels | a number as a colour of the theme by thresholds or bands, values ranked into terciles | `z2ui5_cl_cci_band` | `..._sample_26` |
-| Chart.js configs | stacked bars, bars and lines with a threshold, a timeline - a `ty_chart` from typed tables | `z2ui5_cl_cci_chartjs_cfg` | `..._sample_27` |
-| WorldMap | markers, lines between them and countries coloured by a value with a legend on a zoomable map of the world, with [jsvectormap](https://github.com/themustafaomar/jsvectormap); a click on a marker or a country reports its key | `z2ui5_cl_cci_world_map` | `..._sample_28` |
-| Chart.js plugins | sankey, treemap, calendar heatmap, choropleth and bubbles on a world map - Chart.js with [chartjs-chart-sankey](https://github.com/kurkle/chartjs-chart-sankey), [-treemap](https://github.com/kurkle/chartjs-chart-treemap), [-matrix](https://github.com/kurkle/chartjs-chart-matrix) and [-geo](https://github.com/sgratzl/chartjs-chart-geo) | `z2ui5_cl_cci_chartjs_cfg` | `..._sample_29` |
-| MicroChart | a line, columns or a bullet chart small enough for a table cell, coloured by a state | `z2ui5_cl_cci_micro_chart` | `..._sample_30` |
-| FillLevel | a silo, a tank or a rack filled up to a percentage, coloured by the bands of `z2ui5_cl_cci_band` | `z2ui5_cl_cci_fill_level` | `..._sample_31` |
-| DocFlow | a document flow - order, delivery, warehouse tasks, handling unit, goods issue, invoice - laid out left to right with [Cytoscape.js](https://js.cytoscape.org) and dagre; a click reports the document | `z2ui5_cl_cci_doc_flow` | `..._sample_32` |
-| Gantt | bars on a time axis, several per row - production orders per work centre, trucks per dock door; dragged dates and progress go back into the table, with [Frappe Gantt](https://frappe.io/gantt) | `z2ui5_cl_cci_gantt` | `..._sample_33` |
-| ImageMarkup | arrows, ellipses, rectangles, freehand and text drawn on a photo, sent back as a PNG, with [Konva](https://konvajs.org) | `z2ui5_cl_cci_image_markup` | `..._sample_34` |
-| Hall3D | a warehouse hall in 3D - racks with a fill level, doors, forklifts, routes - with [three.js](https://threejs.org); a click reports the bay | `z2ui5_cl_cci_hall_3d` | `..._sample_35` |
-
-Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
-`?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
-row per demo along with the third-party library each control needs. CodeEditor
-has no row there because it has no demo of its own: it is the editor on the
-left of the Markdown demo.
+Each control has a builder class `z2ui5_cl_cci_<name>` with one `render( )` method;
+its demo app shows how to call it. Start a demo with `?app_start=<class>`, or
+browse all of them from `z2ui5_cl_cci_sample_00`.
 
 ### SignaturePad
 
-`value` (base64 PNG, bind two-way), `width`, `height`, `linewidth`, `linecolor`,
-`editable` · event `change`.
+Canvas for mouse, finger or stylus; hands the stroke over as a base64 PNG.
 
-The value is published on pointer-up, not per mouse move. To clear the pad, set
-the bound variable to empty.
+- **JS library:** none
+- **Demo app:** Signature Capture - [`z2ui5_cl_cci_sample_01`](src/00/z2ui5_cl_cci_sample_01.clas.abap)
 
 <img width="769" height="597" alt="The SignaturePad sample" src="https://github.com/user-attachments/assets/8aa59505-c73e-4f56-8df9-71b127fea574" />
 
 ### ExportSpreadsheet
 
-`tableid`, `columns` (a `ty_t_column` table), `filename`, `sheetname`, `text`,
-`icon`, `type`, `tooltip`, `enabled`, `status` · event `exported`.
+Exports the rows a table is bound to as .xlsx, in the browser.
 
-Reads the bound table in the browser, so the data makes no second trip to the
-backend. Bind `columns` with `omit_initial = abap_true`; the control turns the
-field names into camelCase itself. `display_unit`, `auto_scale`,
-`display_timezone` and `utc` are `ty_flag` (`cs_flag-false` switches them
-off), `scale` is text so that `0` decimals is sent. Needs SAPUI5 — under OpenUI5 `sap.ui.export` is missing and the button
-renders disabled.
+- **JS library:** sap.ui.export, from UI5
+- **Demo app:** Spreadsheet Export - [`z2ui5_cl_cci_sample_02`](src/00/z2ui5_cl_cci_sample_02.clas.abap)
 
 <img width="1252" height="459" alt="The ExportSpreadsheet sample" src="https://github.com/user-attachments/assets/d56be5d4-f43c-4812-94f8-083e38d0fcc2" />
 
 ### Validator
 
-`rules` (a `ty_t_rule` table), `trigger`, `valid`, `errors` · event `validated`.
+Checks a form against rules declared in ABAP, without a roundtrip.
 
-Rule fields: `field`, `type` (`number`/`integer`), `format` (`email`/`date`),
-`pattern`, `required`, `minlength`, `maxlength`, `minimum`, `maximum`,
-`message`. No external library — works without internet access. `minimum` and
-`maximum` are text: empty means no limit, so a limit of `0` is checked too
-(bind the rules with `omit_initial = abap_true`).
-
-`required` fails an empty text, an unticked CheckBox or RadioButton, a Switch
-that is off, and a MultiComboBox or MultiInput with nothing selected — for
-those two the selected keys / tokens are the value, not the typed text.
-
-`trigger` runs the check when it changes to a value above 0. A view rebuilt by
-`view_display` (after a navigation back, say) does not run the last check
-again: the value a new control is built with counts only when the previous
-control at the same binding did not already have it. The same holds for
-DriverJs.
+- **JS library:** none
+- **Demo app:** Validator - [`z2ui5_cl_cci_sample_03`](src/00/z2ui5_cl_cci_sample_03.clas.abap)
 
 <img width="1246" height="636" alt="The Validator sample" src="https://github.com/user-attachments/assets/c47560cc-503e-439e-a907-f2ff76790b70" />
 
 ### ChartJs
 
-`config` (a `ty_chart` structure), `width`, `height`, `plugins`, `liburl` ·
-event `elementpress`.
+Chart.js canvas driven by a bound ABAP structure.
 
-`config` is the Chart.js configuration verbatim, so anything the Chart.js docs
-describe works from ABAP. Change the structure and the chart updates in
-place — the framework pushes the changed model on its own. `plugins` takes the
-names from
-`z2ui5_cl_cci_chartjs=>cs_plugin` (`datalabels`, `autocolors`, `deferred`,
-`annotation`, `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `geo`). A
-plugin is handed to the one chart that names it, so labels or colours asked
-for by one chart do not appear on the others. The exceptions touch Chart.js'
-page-wide registry because Chart.js offers no other way: `annotation` (its
-element types; it draws nothing on a chart without annotations) and the chart
-types `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `choropleth` and
-`bubbleMap`.
-
-The chart types of the four last plugins need functions where ABAP has data -
-the colour of a rectangle, the size of a cell - so the control fills those in
-(`ChartTypes.js`): a sankey's flows come as `data_flow` with `nodes` for their
-names and colours, a treemap's table as `tree` (`group`, `name`, `value`,
-`color`), a calendar's cells as `data_matrix`, the countries and places of a
-map as `data_geo`. `geo` brings the world (Natural Earth 1:110m, as TopoJSON
-from [world-atlas](https://github.com/topojson/world-atlas)) along as a
-library file; a country is named by its ISO code (`DE`), its numeric code or
-its name. A click reports the key of what was hit - the country code, the
-day, the bin - as `label`.
-
-Bind `config` with `omit_initial = abap_true` and nothing else: the control
-turns the ABAP field names into the camelCase names Chart.js reads
-(`border_width` → `borderWidth`). An option whose Chart.js default is true —
-`responsive`, `legend-display`, `tooltip-enabled`, `ticks-display`, … — is a
-`ty_flag`: set it to `cs_flag-false` to switch it off (`omit_initial` would
-drop an `abap_false`, and Chart.js would fall back to true), `cs_flag-true` or
-`abap_true` to switch it on, leave it empty for the default. Fractions
-(`line-tension`, `datalabels-opacity`) are `ty_fraction`, dash patterns
-(`border_dash`, `tick_border_dash`, `dash`) a `ty_dash` table of segment
-lengths, and the numbers where `0` or a fraction counts (`ticks-step_size`,
-`suggested_min`, `suggested_max`, the tension animation's `from` and `to`) a
-`ty_number` text. `maintain_aspect_ratio = cs_flag-false` lets the chart fill
-the height of the control; a dataset's `data_span` holds floating bars
-(`x` from and to, `y` the row) and is sent as its `data`.
-
-**`z2ui5_cl_cci_chartjs_cfg`** fills a `ty_chart` from typed tables for three
-charts that come up again and again: `stacked_bar( labels series )`,
-`bar_line( labels bars lines thresholds )` - the thresholds horizontal lines of
-the `annotation` plugin, which the chart is then rendered with - and
-`timeline( rows series axis_min axis_max )`, bars from an hour to an hour. The
-result is a `ty_chart` like any other (sample 27). Five more for the plugins
-(sample 29) - render the chart with the plugin named in brackets:
-
-| Method | From | Plugin |
-|---|---|---|
-| `sankey( flows nodes )` | `from`, `to`, `value` - and a name and a colour per node | `sankey` |
-| `treemap( items )` | `group`, `name`, `value`, `color` - a box per group | `treemap` |
-| `calendar_heatmap( days color )` | `date`, `value` - weeks from Monday, a cell per day | `matrix` |
-| `geo_choropleth( values label scheme )` | `code` (ISO 3166 alpha-2), `value`, `text` | `geo` |
-| `geo_bubbles( points label color )` | `key`, `name`, `latitude`, `longitude`, `value` | `geo` |
-
-```abap
-s_sales = z2ui5_cl_cci_chartjs_cfg=>geo_choropleth( values = VALUE #( ( code = `DE` value = 1250 )
-                                                                     ( code = `FR` value = 860 ) ) ).
-z2ui5_cl_cci_chartjs=>render( view    = page
-                              config  = client->_bind( val = s_sales omit_initial = abap_true )
-                              plugins = z2ui5_cl_cci_chartjs=>cs_plugin-geo ).
-```
+- **JS library:** Chart.js
+- **Demo app:** Chart.js - [`z2ui5_cl_cci_sample_04`](src/00/z2ui5_cl_cci_sample_04.clas.abap)
 
 <img width="1248" height="630" alt="The ChartJs sample" src="https://github.com/user-attachments/assets/7b20eb12-1823-4b25-a3ad-0dfcab95077a" />
 
-<img width="1020" height="340" alt="Stacked bars and bars with a threshold from z2ui5_cl_cci_chartjs_cfg" src="img/chartjs-cfg.png" />
-
-<img width="1280" height="960" alt="Sankey, treemap, calendar heatmap, choropleth and bubble map" src="img/chartjs-plugins.png" />
-
 ### Barcode
 
-`bcid`, `text`, `alttext`, `scale`, `height`, `includetext`, `textalign`,
-`rotate`, `backgroundcolor`, `options`, `renderas` (`canvas`/`svg`), `liburl`,
-`barwidth` (width of a linear symbol in millimetres) · event `error`.
+Barcodes and QR codes with bwip-js, rendered in the browser.
 
-`z2ui5_cl_cci_barcode=>get_types( )` returns a handful of symbologies with
-values that encode cleanly. Leave `height` empty for 2D codes — a fixed height
-squashes a QR code.
+- **JS library:** bwip-js
+- **Demo app:** Barcode - [`z2ui5_cl_cci_sample_05`](src/00/z2ui5_cl_cci_sample_05.clas.abap)
 
 <img width="1250" height="626" alt="The Barcode sample" src="https://github.com/user-attachments/assets/5dbed958-a00d-4b4d-9bc1-e36007e51e7c" />
 
-### BarcodeScanner
-
-`codes` (a `ty_t_code` table, bind two-way), `mode`, `formats`, `expected`,
-`text`, `icon`, `type`, `enabled`, `title`, `facingmode`, `deviceid`, `liburl`,
-`wasmurl` · events `scanned` (with `count`), `error` (with `message`).
-
-A button that opens the camera. Every frame is read with
-[zxing-wasm](https://github.com/Sec-ant/zxing-wasm) — ZXing-C++ compiled to
-WebAssembly, the engine SAPUI5's own `sap.ndc` scanner runs too — so **all**
-codes in the picture are found at once, outlined live and collected. A label
-carrying material, batch and quantity as three codes is taken in one scan
-instead of three. `sap.ndc.BarcodeScannerButton` returns one code per scan
-(and needs SAPUI5); even its `multiScan` mode returns just the code the user
-taps.
-
-```abap
-z2ui5_cl_cci_barcode_scan=>render(
-    view     = page
-    codes    = client->_bind( t_code )    " TYPE z2ui5_cl_cci_barcode_scan=>ty_t_code
-    formats  = `EAN13,Code128,DataMatrix` " optional - empty reads every format
-    expected = `3`                        " optional - complete at 3 codes, without OK
-    text     = `Scan`
-    scanned  = client->_event( `SCANNED` ) ).
-```
-
-When `scanned` arrives, `t_code` holds one row per distinct code — `text`,
-`format` (`EAN13`, `Code128`, `QRCode`, `DataMatrix`, …) and `count`, which is
-1 unless you count labels (below). A code only counts once it was read in two
-frames, which keeps a one-off misread of a worn 1D code out of the result.
-Without `expected` the user collects until pressing OK; Cancel leaves the table
-untouched. `formats` takes zxing-wasm's names or groups (`AllLinear`,
-`AllMatrix`, `AllRetail`, …); naming only what is on the label is faster and
-rules out misreads, and a misspelt name is reported through `error`.
-
-**Counting identical labels.** Twelve cartons of one article carry twelve
-labels with the same EAN, and a scan of distinct codes returns that EAN once.
-With `mode = z2ui5_cl_cci_barcode_scan=>cs_mode-count` a code is taken as
-often as it is in the picture at once — the scan tells two cartons apart by
-where their labels sit — and comes back as one row per code, with the number
-of labels in `count`:
-
-```abap
-z2ui5_cl_cci_barcode_scan=>render(
-    view     = page
-    codes    = client->_bind( t_code )
-    mode     = z2ui5_cl_cci_barcode_scan=>cs_mode-count
-    formats  = `EAN13`
-    expected = `12`                       " optional - complete at 12 labels, all codes together
-    text     = `Count`
-    scanned  = client->_event( `SCANNED` ) ).
-```
-
-A pallet with two articles comes back as two rows, and the event parameter
-`count` is all labels together. What makes it reliable, and what it cannot do:
-
-- **All labels have to be in one picture.** The count of a code is the most
-  copies one frame showed — confirmed, like a code, by a second frame — and
-  never a sum over frames: the camera moves, and a label seen in two frames is
-  still one label. A frame that misses a label takes nothing back. For the
-  sides of a pallet, scan each side and add the counts up in ABAP.
-- **Equal 1D codes one above the other need some room.** The reader takes two
-  equal linear codes that are closer than about half their width, vertically,
-  for one symbol. Cartons on a pallet are much further apart than that; labels
-  printed densely on one sheet are not. QR codes and DataMatrix have no such
-  limit, and neither do codes side by side.
-
-Two things the page has to allow:
-
-- **The camera needs a secure connection.** Browsers offer it on `https://`
-  (and `localhost`) only.
-- **WebAssembly needs `'wasm-unsafe-eval'`** in the `script-src` of the
-  Content-Security-Policy. It allows compiling WebAssembly and nothing else —
-  JavaScript `eval` stays blocked. abap2UI5's default policy carries it from
-  [abap2UI5/abap2UI5#2810](https://github.com/abap2UI5/abap2UI5/pull/2810) on;
-  an older installation, or an exit that writes its own policy, adds it.
-  Without it the dialog says so. The reader and its WebAssembly module ship
-  with this repository and come from the abap2UI5 endpoint - no other host has
-  to be allowed:
-
-```abap
-METHOD z2ui5_if_ui5_exit~set_config_http_get.
-
-    " an abap2UI5 whose default does not carry it yet
-    IF cs_config-content_security_policy NS `'wasm-unsafe-eval'`.
-      REPLACE `script-src ` IN cs_config-content_security_policy
-         WITH `script-src 'wasm-unsafe-eval' `.
-    ENDIF.
-
-ENDMETHOD.
-```
-
-`z2ui5_cl_cci_sample_11` shows a test label with four codes and a test pallet
-of six cartons of two articles, drawn by the Barcode control: open it on a
-second screen and point a phone at it, in either mode.
-
-<img width="1250" height="900" alt="The BarcodeScanner sample" src="img/barcode-scanner.png" />
-
 ### DriverJs
 
-`config` (a `ty_s_config` structure), `highlight`, `mode`, `trigger`,
-`customcss`, `allowhtml`, `liburl`, `cssurl`, `purifyurl` · events
-`highlighted`, `done`.
+Product tours and spotlight highlights over your own controls.
 
-Bind `config` and `highlight` with `omit_initial = abap_true` and nothing
-else: the control turns the field names into camelCase itself. `animate`,
-`allow_close` and `allow_keyboard_control` default to true in driver.js and
-are `ty_flag` (`cs_flag-false` switches them off); `stage_padding`,
-`stage_radius` and `popover_offset` are text, so that `0` is sent.
-
-A step's `element` is the **control id from your view**, not a CSS selector; it
-is resolved in the frontend, so a step may point into a nested view or a dialog.
-
-The popover texts (title, description, progress and button texts) are **plain
-text** — escaped, because driver.js writes them into the page as HTML. Pass
-``allowhtml = `true` `` for simple markup; it is then sanitized with DOMPurify
-(loaded from `purifyurl`) and never inserted as it stands.
-
-Raising `trigger` starts the tour. A view rebuilt by `view_display` does not
-start the last tour again — the value a new control is built with counts only
-when the previous control at the same binding did not already have it. To
-start a tour in the roundtrip that first shows the view, raise `trigger` to a
-value it has not had yet in that browser tab.
+- **JS library:** driver.js
+- **Demo app:** driver.js - [`z2ui5_cl_cci_sample_06`](src/00/z2ui5_cl_cci_sample_06.clas.abap)
 
 <img width="1244" height="565" alt="The DriverJs sample" src="https://github.com/user-attachments/assets/a32d6e9d-ac58-4152-8af0-8d191fc51598" />
 
 ### FontAwesome
 
-`fonturi`, `collections`, `cssurl`.
+Font Awesome as UI5 icons and as CSS classes.
 
-One element in the view and Font Awesome is available two ways: as UI5 icons
-(`sap-icon://fa-solid/heart` in any icon property) and as its own CSS classes
-(`class="fa-brands fa-github"`). Both work out of the box for the collections
-of Font Awesome Free - `fa-solid`, `fa-regular`, `fa-brands`: the fonts and
-the table of the icons ship with this repository (see
-[Third-party libraries](#third-party-libraries)), an icon answers to its name
-and to its aliases (`house`, `home`). Fonts of your own - Font Awesome Pro,
-another version - come from `fonturi`: a directory holding `<family>.woff2`
-and the metadata JSON `<family>.json`; then nothing built in is registered.
-`cssurl = z2ui5_cl_cci_font_awesome=>c_no_css` skips the class names (the
-fonts of the built-in icons are still loaded - they are in the stylesheet).
+- **JS library:** Font Awesome
+- **Demo app:** Font Awesome - [`z2ui5_cl_cci_sample_07`](src/00/z2ui5_cl_cci_sample_07.clas.abap)
 
 <img width="1248" height="507" alt="The FontAwesome sample" src="https://github.com/user-attachments/assets/1545f3d3-0c26-4797-aba9-d1a1de108d4c" />
 
 ### AnimateCss
 
-`duration`, `delay`, `repeat`, `cssurl`.
+Makes the animate.css class names work on any control.
 
-Put `animate__animated animate__bounce` into a control's `class` attribute and it
-animates. The class names are constants on `z2ui5_cl_cci_animate_css`
-(`cs_base`, `cs_attention-*`, `cs_entrance-*`, `cs_exit-*`, `cs_modifier-*`).
-`duration`/`delay`/`repeat` retune every animation on the page at once. With
-several AnimateCss controls on the page the one rendered last wins; when it
-goes, the settings of the one before it come back, and when the last one goes,
-the page's own values (or animate.css' defaults) do.
+- **JS library:** animate.css
+- **Demo app:** animate.css - [`z2ui5_cl_cci_sample_08`](src/00/z2ui5_cl_cci_sample_08.clas.abap)
 
 <img width="1253" height="623" alt="The AnimateCss sample" src="https://github.com/user-attachments/assets/b6969b85-73e6-4a27-a7e2-91d78d170b5f" />
 
 ### ImageMapster
 
-`src`, `areas` (a `ty_t_area` table), `config`, `selectedkeys` (bind two-way),
-`width`, `height` · event `areapress`.
+Image map that highlights, selects and reports the region clicked.
 
-Turns a floor plan or a machine drawing into an input control: regions highlight,
-the selection is written back into the model and a click raises a backend event
-carrying the region key. Colours are hex **without** a leading `#`.
-
-Bind `areas` and `config` with `omit_initial = abap_true`; the control turns
-the field names of `config` into camelCase itself. The options that default to
-true — `fill`, `fade`, `highlight`, `is_selectable`, `is_deselectable`, the
-`fill`/`stroke`/`fade` of a render state and an area's `isselectable` — are
-`ty_flag`: `cs_flag-false` switches them off.
-
-The regions are an **SVG overlay** whose `viewBox` is the image's natural pixel
-space — the same space the HTML image map `coords` are written in — so the
-browser scales them with the image. No library, nothing to resize, and every
-region is a real focusable element, so the map is keyboard reachable.
-
-It used to be the jquery.imagemapster plugin drawing on a canvas, which was the
-only reason anything in this repository needed jQuery. Three parameters survive
-that change as **no-ops**, kept so callers that pass them still compile:
-`liburl` and `autoresize` on `render( )`, and `scale_map` in `ty_s_config`.
+- **JS library:** none
+- **Demo app:** ImageMapster - [`z2ui5_cl_cci_sample_09`](src/00/z2ui5_cl_cci_sample_09.clas.abap)
 
 <img width="1245" height="508" alt="The ImageMapster sample" src="https://github.com/user-attachments/assets/b42ba83a-ed4a-43eb-9d06-25f46a493804" />
 
 ### Markdown
 
-`value` (the Markdown source), `sanitize`, `breaks`, `gfm`, `width`, `height`,
-`liburl`, `purifyurl` · event `linkpress`.
+Renders a bound Markdown string as HTML, sanitized by default.
 
-UI5 has no Markdown control. `sap.m.FormattedText` takes HTML and whitelists
-only a few tags, so anything with a heading, a table and a code block has to be
-assembled as HTML in ABAP — bind a Markdown string instead. Useful for long
-texts, release notes, help pages and LLM answers, which come out of every model
-as Markdown already.
-
-Bind the same attribute to a `TextArea` and to this control and the preview
-follows every keystroke without a roundtrip.
-
-The rendered HTML goes through [DOMPurify](https://github.com/cure53/DOMPurify)
-unless `sanitize` is set to `false`. Leave it on for anything a user typed or a
-model produced: Markdown carries raw HTML through, and unsanitized that HTML
-runs with the user's session. Besides scripts, the sanitizer drops forms,
-buttons, `select`/`textarea` and `<style>` - a fake logon form or a stylesheet
-that restyles the whole page has no business in a rendered text. A link whose
-href starts with `#` does not navigate — it raises `linkpress` with the href,
-which is how a help text links into the app it documents. Every other link opens in a new tab.
+- **JS library:** marked, DOMPurify
+- **Demo app:** Markdown - [`z2ui5_cl_cci_sample_10`](src/00/z2ui5_cl_cci_sample_10.clas.abap)
 
 <img width="900" height="508" alt="The Markdown sample" src="https://github.com/user-attachments/assets/3dd6fed0-2014-4eed-af9f-45d91bfc8e37" />
 
+### CodeEditor
+
+UI5's own sap.ui.codeeditor, reachable from a view - the editor on the left of the Markdown demo.
+
+- **JS library:** sap.ui.codeeditor, from UI5
+- **Demo app:** Markdown - [`z2ui5_cl_cci_sample_10`](src/00/z2ui5_cl_cci_sample_10.clas.abap)
+
+### BarcodeScanner
+
+Scans every barcode in the camera picture at once, into an ABAP table.
+
+- **JS library:** zxing-wasm
+- **Demo app:** BarcodeScanner - [`z2ui5_cl_cci_sample_11`](src/00/z2ui5_cl_cci_sample_11.clas.abap)
+
+<img width="1250" height="900" alt="The BarcodeScanner sample" src="img/barcode-scanner.png" />
+
 ### RichTextEditor
 
-`value` (the HTML, bind two-way), `editable`, `width`, `height`, `placeholder`,
-`toolbar`, `language`, `sanitize`, `liburl`, `cssurl`, `purifyurl`, `langurl` ·
-event `change`.
+WYSIWYG editor for HTML, bound two-way - on OpenUI5 as on SAPUI5.
 
-UI5's own `sap.ui.richtexteditor.RichTextEditor` ships with SAPUI5 only, and
-abap2UI5 bootstraps OpenUI5 unless told otherwise — where that control does not
-exist and the view fails to load. This one runs on both, with
-[SunEditor](https://github.com/JiHong88/SunEditor) 3 (MIT):
-
-```abap
-z2ui5_cl_cci_rich_text=>render(
-    view   = page
-    value  = client->_bind( mv_html )
-    height = `20rem`
-    change = client->_event( `TEXT_CHANGED` ) ).
-```
-
-The model follows the typing without a roundtrip, and is brought fully up to
-date when the editor loses focus — which happens before a button elsewhere can
-start one. `change` fires on that blur, and only when the text changed. A value
-ABAP sets is shown and not rewritten: SunEditor normalizes what it is given
-(plain text gains a `<p>`), and the app gets back what it sent until somebody
-actually edits it.
-
-- **Sanitizing.** The HTML goes through
-  [DOMPurify](https://github.com/cure53/DOMPurify) on its way into the editor
-  and on its way back, unless `sanitize` is `false`. Leave it on: the text ends
-  up in some other page one day, and what comes in may have been typed by
-  somebody else. Forms, buttons, `select`/`textarea` and `<style>` are dropped
-  as well, as in Markdown.
-- **Toolbar.** Button groups separated by `|`, buttons by `,`, named as
-  SunEditor names them: `undo,redo|bold,italic|link`. Empty is the full toolbar
-  — formats, fonts, colours, alignment, lists, table, link, image, full screen
-  and the HTML source view; `z2ui5_cl_cci_rich_text=>cs_toolbar` has two
-  smaller ones. Nothing that talks to a server is offered: no video, embeds,
-  math, galleries or uploads.
-- **Images** go into the HTML as data URIs, so they travel with the text on
-  every roundtrip. Give texts that should stay small a toolbar without `image`.
-- **Language** follows the UI5 language; SunEditor ships 24 besides English.
-- **Theme.** The editor, its toolbar and its pop-ups take their colours and
-  font from the UI5 theme — Horizon, its dark variant and the high-contrast
-  themes.
-- **CSP.** SunEditor and its stylesheet come from the abap2UI5 endpoint, so
-  the policy needs no further host, and nothing needs `'unsafe-eval'`.
+- **JS library:** SunEditor, DOMPurify
+- **Demo app:** Rich Text Editor - [`z2ui5_cl_cci_sample_12`](src/00/z2ui5_cl_cci_sample_12.clas.abap)
 
 <img width="1250" height="730" alt="The RichTextEditor sample" src="img/rich-text-editor.png" />
 
 ### NetworkStatus
 
-`status`, `latency`, `quality` (written by the control — bind them to read the
-state in ABAP), `ping`, `pingurl`, `pinginterval`, `pingtimeout`, `iconsize`,
-`showtext`, `showquality`, `showdetails`, `textonline`, `textunreachable`,
-`textoffline`, `class` · event `change`.
+Online, offline or server not reachable - icon, signal bars and latency, measured in the browser.
 
-A green, orange or red icon for online, server not reachable and offline,
-optionally with the text, four signal bars and the details (latency, HTTP
-status of the ping, network type). It is all decided in the browser:
-
-- **offline** — the browser has no network (`navigator.onLine`)
-- **unreachable** — a network, but the ping got no answer within
-  `pingtimeout` (default 3000 ms)
-- **online** — the ping answered; an HTTP error still counts, the server is
-  there, and the details name the status
-
-The ping goes to `/sap/public/ping` every 5 seconds by default — an ICF
-service without logon, session or ABAP roundtrip; activate it in `SICF`. Any
-other URL of the same origin works too, and `ping = 'false'` leaves it at the
-browser's own online flag. Hidden tabs do not ping, and every instance with
-the same settings shares one ping, however many a page shows.
-
-```abap
-z2ui5_cl_cci_net_status=>render(
-    view     = toolbar
-    iconsize = `1.25rem`
-    class    = `sapUiSmallMarginBegin` ).
-```
-
-`change` fires when the status changes. A roundtrip event bound there fires
-when the browser goes offline too, and that roundtrip cannot reach the server —
-binding `status` and reading it on the next roundtrip is usually what an app
-wants.
+- **JS library:** none
+- **Demo app:** Network Status - [`z2ui5_cl_cci_sample_13`](src/00/z2ui5_cl_cci_sample_13.clas.abap)
 
 <img width="1250" height="300" alt="The NetworkStatus sample" src="img/network-status.png" />
 
 ### Clock
 
-`format` (`datetime`, `date`, `time`, `shorttime`), `locale` (default: the UI5
-language), `icon`, `type`, `enabled`, `width`, `tooltip`, `class`, `priority`.
+Date and time ticking in the browser; a button underneath, so it fits an overflow menu.
 
-The browser's date and time, updated every second without a roundtrip. The
-control is an `sap.m.Button` underneath (transparent by default), so it can
-sit in an `OverflowToolbar` and move into its overflow menu like any other
-button — `priority` adds the `OverflowToolbarLayoutData`:
-
-```abap
-z2ui5_cl_cci_clock=>render(
-    view     = toolbar
-    icon     = `sap-icon://history`
-    priority = `AlwaysOverflow` ).
-```
-
-The time is written into the button's text in the DOM, not set as a property:
-a property change makes the toolbar lay itself out again, and that would close
-an open overflow menu every second.
+- **JS library:** none
+- **Demo app:** Clock - [`z2ui5_cl_cci_sample_14`](src/00/z2ui5_cl_cci_sample_14.clas.abap)
 
 <img width="1250" height="280" alt="The Clock sample" src="img/clock.png" />
 
 ### ScanInput
 
-`keepfocus`, `selectonfocus`, `beeponerror`, `beeponsuccess`,
-`vibrateonerror`, `keyboard`
-(bind two-way), `inputmode`, `showkeyboardtoggle`, `keyboardtoggletooltip`,
-`uppercase`,
-and of `sap.m.Input`: `id`, `value`, `valuestate`, `valuestatetext`,
-`showvaluestatemessage`, `placeholder`, `enabled`, `editable`, `visible`,
-`width`, `maxlength`, `type`, `class` · events `submit` (Enter - the suffix
-a barcode scanner sends), `change`, `keyboardchange`.
+Scan field that keeps the focus, selects on focus, beeps on Error, soft keyboard on and off.
 
-An `sap.m.Input` for scanning, everything in the browser:
-
-- **`keepfocus`** - after every response that touches the field (its
-  rendering, any property the model writes), after a popup closed (dialog,
-  popover, the busy indicator) and when the focus fell to the page, the focus
-  goes back into the field - no `SET_FOCUS` per roundtrip. It never takes the
-  focus from another text field, an iframe or an open popup, never while text
-  is selected on the page, and never goes into a hidden, disabled or read-only
-  field.
-- **A focus sequence over several fields** - bind `keepfocus` of every field
-  to a flag of its own and switch the flags in ABAP: the field whose flag
-  turns on while it is on screen takes the focus, also from the field the
-  scan was just made in. That is the one case in which the focus is taken
-  from another text field - the backend moved on to the next step. An open
-  popup, a hidden or a disabled field still make it wait. A field that is
-  created with `keepfocus` on claims nothing and gets the focus the polite
-  way.
-- **`selectonfocus`** - the content is selected when the field gets the
-  focus, so the next scan replaces it.
-- **`uppercase`** - what is typed, scanned or pasted becomes capital letters
-  in the field itself, so `value`, `submit` and `change` carry them. One
-  character for one: a letter whose capital form is two characters (the
-  German sharp s) is kept, as ABAP's `TRANSLATE ... TO UPPER CASE` keeps it.
-  A value the model writes is shown as it is, and a password field is left
-  alone.
-- **`beeponerror`**, **`vibrateonerror`** - when `valuestate` turns to
-  `Error`: a short beep (WebAudio, no audio file) and `navigator.vibrate`. A
-  second wrong scan leaves the state at `Error`, so the first model update
-  after a `submit` or `change` counts too. Browsers allow sound and vibration
-  only after the user tapped or typed on the page; before that, and where
-  the API is missing (vibration on iOS), the control stays silent.
-- **`beeponsuccess`** - the other tone: short, high and clean when
-  `valuestate` turns to `Success`, so a scan that was taken is heard without
-  a look at the screen. The same rules apply - a field that stays at
-  `Success` gets the tone from the first model update after a `submit` or
-  `change`, and a roundtrip nobody scanned for makes no sound.
-- **`keyboard`** - the soft keyboard: on, the field takes `inputmode`
-  (`numeric`, `text`, ... - empty for the browser's default); off, the HTML
-  inputmode `none` keeps it down while the scanner still types. Switched
-  without re-rendering. `showkeyboardtoggle = 'true'` draws a keyboard icon at
-  the end of the field that switches it; bound two-way, ABAP reads the switch
-  with the next roundtrip.
-
-```abap
-z2ui5_cl_cci_scan_input=>render(
-    view               = form
-    id                 = `ZINPUT`
-    value              = client->_bind( scan )
-    valuestate         = |\{= $\{{ client->_bind_path( has_error ) }\} ? 'Error' : 'Success' \}|
-    inputmode          = `numeric`
-    keyboard           = client->_bind( keyboard )
-    showkeyboardtoggle = `true`
-    keepfocus          = `true`
-    selectonfocus      = `true`
-    beeponerror        = `true`
-    vibrateonerror     = `true`
-    submit             = client->_event( `SCAN` ) ).
-```
-
-The control decides nothing: whether a scan is wrong is the app's
-`valuestate`. It extends `sap.m.Input` directly, not the frontend's
-`z2ui5.cc.InputExt`, so it does not depend on the abap2UI5 frontend release
-installed next to it; the HTML inputmode is implemented the same way.
+- **JS library:** none
+- **Demo app:** Scan Input - [`z2ui5_cl_cci_sample_15`](src/00/z2ui5_cl_cci_sample_15.clas.abap)
 
 <img width="1250" height="320" alt="The ScanInput sample" src="img/scan-input.png" />
 
 ### Gauge
 
-`value` (bind), `minvalue`, `maxvalue`, `title`, `units`, `width`, `height`
-(px), `startangle`, `ticksangle`, `tickinterval`, `minorticks`, `highlights`
-(bind of a `ty_t_highlight` table), `valuebox`, `decimals`, `animation`,
-`options`, `liburl`.
+Round gauge with a scale, coloured zones and a needle on the bound value.
 
-A dial with a needle. Bind `value` and the needle travels to every new value —
-one set in ABAP, or one another control on the page writes into the same
-variable, without a roundtrip and without the gauge being drawn again:
-
-```abap
-t_zone = VALUE #( ( low = 0  high = 60  color = `#2b7d2b` )
-                  ( low = 60 high = 80  color = `#e9730c` )
-                  ( low = 80 high = 100 color = `#bb0000` ) ).
-
-z2ui5_cl_cci_gauge=>render(
-    view         = page
-    value        = client->_bind( value )
-    title        = `Utilization`
-    units        = `%`
-    tickinterval = `10`
-    highlights   = client->_bind( t_zone ) ).
-```
-
-The scale is `minvalue` to `maxvalue` with a labelled tick every
-`tickinterval`. The library spreads the labels evenly, so an interval that
-does not divide the range is rounded to the nearest number of steps. A zone is
-cut to the scale. `startangle` and `ticksangle` shape the dial: `90` and `180`
-give a half dial.
-
-Whatever else canvas-gauges can draw — needle shape, plate colours, borders —
-goes into `options`, a structure bound with `omit_initial = abap_true` — the
-control turns its field names into camelCase — whose fields win over the
-parameters above. An option that defaults to true is switched off by a string
-field set to `false`. canvas-gauges is small, has no dependencies and
-is no longer developed: the version is pinned like every other library here,
-and it ships with the repository.
+- **JS library:** canvas-gauges
+- **Demo app:** Gauge - [`z2ui5_cl_cci_sample_16`](src/00/z2ui5_cl_cci_sample_16.clas.abap)
 
 <img width="1250" height="450" alt="The Gauge sample" src="img/gauge.png" />
 
 ### GridStack
 
-`items` (bind of a `ty_t_item` table), `columns`, `rows`, `cellheight`,
-`margin`, `editable`, `float`, `width`, `liburl`, `cssurl` · events `change`
-(`$parameters>/ids`), `itempress` (`$parameters>/id`).
+Boxes on a grid, shown or dragged and resized; positions go back into the table.
 
-Boxes on a grid. Every row of the table is one box: `id`, `x`, `y`, `w`, `h`
-in grid cells, `text`, `info`, `state` (a value of `cs_state`: the semantic
-colours of the theme), `color`, `selected`, `locked`.
-
-```abap
-z2ui5_cl_cci_gridstack=>render(
-    view      = page
-    items     = client->_bind( t_item )
-    columns   = `12`
-    rows      = `4`
-    editable  = client->_bind( editable )
-    change    = client->_event( val = `MOVED`   arg = `${$parameters>/ids}` )
-    itempress = client->_event( val = `PRESSED` arg = `${$parameters>/id}` ) ).
-```
-
-- **`editable` off** (the default) - a picture. A click on a box raises
-  `itempress` with its id; what a click means is the app's decision, e.g.
-  setting `selected` on that row.
-- **`editable` on** - the user drags and resizes the boxes. They snap to the
-  grid, do not overlap and, with `rows` set, stay inside it; a `locked` box
-  stays where it is. After every move the control writes the new `x`, `y`, `w`
-  and `h` into the bound table and raises `change` with the ids of the boxes
-  that moved - the handler reads its own table. A box the library only pushed
-  aside and put back is not reported.
-
-A change of the table in ABAP updates the boxes in place. A row without an id,
-or with an id another row has, is not shown and named in the browser console.
-The texts are written as text, never as markup.
-
-The width of a cell follows the width of the control, its height is
-`cellheight`. With `float` switched off the boxes move up to close a gap, the
-way a dashboard arranges itself; for a layout in which the position is the
-message, leave it on.
+- **JS library:** gridstack.js
+- **Demo app:** GridStack - [`z2ui5_cl_cci_sample_17`](src/00/z2ui5_cl_cci_sample_17.clas.abap)
 
 <img width="1250" height="680" alt="The GridStack sample" src="img/grid-stack.png" />
 
 ### FloorPlan
 
-`items` (bind of a `ty_t_item` table), `areas` (bind of a `ty_t_area` table),
-`selectedkeys` (bind), `highlightkeys`, `fitkeys`, `selectionmode`,
-`showcontrols`, `zoomable`, `width`, `height`, `lines` (bind of a `ty_t_line`
-table), `markers` (bind of a `ty_t_marker` table) · events `itempress`
-(`$parameters>/key`, `/selected`, `/keys`) and `markerpress`
-(`$parameters>/key`).
+Zoomable plan of boxes with a fill level; the closer the view, the more each one shows.
 
-A plan seen from above that the user zooms and pans. Every row of the table is
-one box at a fixed place: `key`, `x`, `y`, `width`, `height` in plan units,
-`fill` (the filled share, 0 to 1), `dir`, `state` (a value of `cs_state`: the
-semantic colours of the theme), `color`, `blocked`, `disabled`, and three lines
-of text -
-`title`, `text`, `info`. An area is an outline behind the boxes with its
-`title` in the corner: a hall, a zone.
-
-```abap
-z2ui5_cl_cci_floor_plan=>render(
-    view          = page
-    items         = client->_bind( t_item )
-    areas         = client->_bind( t_area )
-    selectedkeys  = client->_bind( selected )
-    highlightkeys = client->_bind( highlight )
-    fitkeys       = client->_bind( fit )
-    height        = `70vh`
-    itempress     = client->_event( val = `LANE` arg = `${$parameters>/key}` ) ).
-```
-
-The plan units are yours - metres, millimetres, grid cells; `x` grows to the
-right and `y` downwards. The plan has no height of its own, so give it one.
-
-- **Zoom and pan** - the wheel zooms at the pointer, a drag pans, two fingers
-  pinch; the buttons in the corner and `+`, `-`, `0` and the arrow keys do the
-  same. The view cannot leave the plan.
-- **A fixed picture** - `zoomable = 'false'` switches all of that off: the
-  whole plan, no wheel, no drag, no pinch, no keys and no buttons, and the
-  page scrolls as usual. A click still selects, and a finger that slipped a
-  little still counts as a tap. For a plan small enough to be read as it is -
-  one drawer, one shelf. `fitkeys` still moves the view from ABAP.
-- **Level of detail** - how much text a box shows depends on how many pixels it
-  has: zoomed out none, closer the `title`, closer still `text` and `info`. A
-  tall, narrow box turns its text. Send all three lines once; hovering a box
-  shows them at any zoom.
-- **Fill level** - a bar in the colour of the state. It fills along the longer
-  side, from the bottom or from the left, unless `dir` (a value of `cs_dir`)
-  names the direction - a lane that is filled from the back wall, for instance.
-- **Selection** - a click selects a box, writes `selectedkeys` and raises
-  `itempress`. `selectionmode` is `Single` (the default), `Multi` or `None`,
-  which only reports the click.
-- **Not every box** - an item with `disabled` takes no click: no `itempress`
-  and no selection, and no pointer cursor. It is drawn like the others, so say
-  it with `blocked` or a colour.
-- **From ABAP** - `highlightkeys` dims every box it does not name. `fitkeys`
-  flies the viewport to the boxes it names whenever its value changes, and
-  back to the whole plan when it is cleared.
-
-A change of the table draws the plan again and leaves zoom and position where
-the user put them - a refresh every minute does not throw anybody back to the
-overview. Items are reached with the pointer; the keyboard moves the view, so
-put a list next to the plan when the selection has to work without a mouse.
-A few hundred boxes are what it is made for: each one is an SVG element, so
-draw lanes or bins, not every pallet in them.
+- **JS library:** none
+- **Demo app:** FloorPlan - [`z2ui5_cl_cci_sample_18`](src/00/z2ui5_cl_cci_sample_18.clas.abap)
 
 <img width="1250" height="600" alt="The FloorPlan sample" src="img/floor-plan.png" />
 
-#### Lines and markers
-
-Two more tables are drawn above the boxes, both optional:
-
-- **`lines`** - a way through the hall, a move from one lane to another. A line
-  runs along its `points` (a table of `x`, `y`) when there are at least two,
-  else straight from `from` to `to` (item keys, taken at their centre), else
-  from (`x1`, `y1`) to (`x2`, `y2`). `state` or `color` paint it, `width` is in
-  pixels, `dashed` and `arrow` say how it looks, `title` is a word at its
-  middle. A line takes no click.
-- **`markers`** - what is AT a place and moves: a forklift, "you are here". A
-  dot of a fixed size at the centre of the item `at` names, else at (`x`, `y`),
-  with `text` inside (one or two characters) and `title` beside it. A click
-  raises `markerpress`; `disabled` switches that off.
-
-Both keep their size in pixels at every zoom and follow the plan when it is
-zoomed and panned. A change of either table redraws only that layer - boxes,
-viewport and selection stay - so a marker can move every few seconds.
-
-**`z2ui5_cl_cci_floor_route=>shortest( )`** works a way out in ABAP: from an
-item or a point to an item or a point, around every box of the plan, as the
-`points` of a line and as a `distance` in plan units - so the backend can
-compare ways (which forklift is nearest) and not only draw them.
-
-```abap
-DATA(route) = z2ui5_cl_cci_floor_route=>shortest(
-    items      = t_item
-    areas      = t_area
-    from_point = VALUE #( x = forklift-x y = forklift-y )
-    to         = `205`          " an item key
-    cell       = 1 ).           " about the width of what drives, in plan units
-
-IF route-found = abap_true.
-  t_line = VALUE #( ( key = `ROUTE` points = route-points arrow = abap_true
-                      title = |{ route-distance DECIMALS = 0 } m| ) ).
-ENDIF.
-```
-
-The plan is laid out as a grid of `cell`-sized squares and searched breadth
-first; the corners of the way are then pulled straight wherever nothing stands
-in between. Every item is an obstacle, grown by half a cell: a gap narrower
-than one cell is closed, an aisle needs about two cells. A wall is an item
-(`blocked`, `disabled`). Where the plan has areas, no way leaves the rectangle
-around them. A point at (0, 0) counts as not given. The class has ABAP Unit
-tests (`npm run test:unit`); it has not run on an ABAP system.
-
-<img width="1250" height="795" alt="Lines and markers on a FloorPlan" src="img/floor-plan-routes.png" />
-
-**`z2ui5_cl_cci_floor_layout`** places what has no place yet. `flow( )` keeps
-the boxes that are `placed` and puts the others below them - in the order
-given, a block of rows per `group`, at most `per_row` a row, `gap`, `row_gap`
-and `group_gap` between them. `areas( )` gives one outline per group: the
-rectangle around its boxes plus `margin`, and `title_space` more on top.
-
-```abap
-DATA(boxes) = z2ui5_cl_cci_floor_layout=>flow( boxes = boxes per_row = 30 ).
-t_area = z2ui5_cl_cci_floor_layout=>areas( boxes = boxes margin = 2 ).
-```
-
-<img width="420" height="606" alt="Boxes placed by z2ui5_cl_cci_floor_layout" src="img/floor-layout.png" />
-
-**`z2ui5_cl_cci_band`** turns a number into a value of `cs_state`:
-`state( val warning error low_is_bad )` by two thresholds,
-`state_by_bands( val bands above )` by bands ascending (a fill level that is a
-warning nearly empty and an error above full), and `levels( values levels )`
-ranks values into equal parts - terciles by default, values of 0 left out.
-Both classes have ABAP Unit tests (`npm run test:unit`).
-
-<img width="1248" height="380" alt="States and terciles from z2ui5_cl_cci_band" src="img/band.png" />
-
 ### PdfDesigner
 
-`page` (bind of a `ty_s_page` structure), `elements` (bind of a `ty_t_element`
-table), `values` (bind of a `ty_t_value` table), `width`, `height`, `liburl` ·
-event `change`.
+A page to draw a form on: texts, tables, images and barcodes, moved and resized with the mouse.
 
-A page to lay a printed form out on. Every row of the table is one element at
-a place of its own — a text, a line, a box, a table, an image or a barcode —
-and the user moves it,
-drags its corners, changes its text, draws a new one or removes it. The canvas
-is the Designer of pdfme.
-
-```abap
-s_page = VALUE #( format = `A4` orientation = `P` margin_left = 20 margin_top = 20 ).
-
-t_element = VALUE #(
-  ( type = z2ui5_cl_cci_pdf_designer=>cs_type-text
-    name = `Headline`
-    x    = 20  y = 95  w = 170  h = 9
-    text = `Delivery note {VBELN}`
-    size = 16 ) ).
-
-z2ui5_cl_cci_pdf_designer=>render(
-    view     = splitter
-    page     = client->_bind( s_page )
-    elements = client->_bind( t_element )
-    values   = client->_bind( t_value )
-    change   = client->_event( `CHANGE` ) ).
-```
-
-Places and sizes are millimetres from the upper left corner of the page;
-`size` is points — the font size of a text or a table, the width of a line or
-of the border of a box. `color` and `fill` are `RRGGBB`. The page is `A3`,
-`A4`, `A5`, `LETTER` or `LEGAL`, portrait (`P`) or landscape (`L`).
-
-- **Back into the table** - when the user changed the drawing, the control
-  writes the rows back into the bound table and raises `change`, once for a
-  gesture: the handler reads its own table. A row keeps every field the user
-  did not touch - a width it left to the default stays empty - and its `id`,
-  which is yours: whatever tells the app which of its own objects a row is. A
-  row drawn on the canvas has none and comes last.
-- **Placeholders** - a name in braces in a text, `{VBELN}`, shows the `value`
-  of the row of `values` whose `path` it is, and itself when there is none.
-  The text that goes back is the one with the braces.
-- **A table** has its columns in one field, a line each:
-  `name|title|width|align`. The name is yours; the title and the width (mm, `0`
-  shares what is left) are the canvas's to change, `align` is `L`, `C` or `R`.
-  It is drawn with three rows of placeholders.
-- **Images and barcodes** - an image shows the bytes of its `image`, a data
-  URI (`data:image/png;base64,...`), or a grey square when there are none; a
-  picture the user puts on it on the canvas comes back in `image`. A barcode
-  is drawn as Code 128 of its `text` with the values in its placeholders -
-  GS1 data, `(00){SSCC}`, as its digits - and with the text below the bars
-  when `size` is set.
-- **What it does not draw goes back as it came**: a row of a type that is not
-  in `cs_type`, a line that is not horizontal, and `font` and `source`, which
-  the canvas does not read. A row with `every_page` is shown and cannot be
-  changed there.
-- **What was clicked** - `select = client->_event( val = `SELECT` arg = `${$parameters>/index}` )`
-  is raised by a click on an element that is a row of the table, with the
-  position of that row, counted from 0 - for an app that shows the
-  properties of the element next to the canvas. An element the user has just
-  drawn is a row after `change`, and raises nothing before.
-- **What the app selects** - `selected = client->_bind( mv_row )` is the
-  position of the row whose element the canvas shows as selected, counted
-  from 0 (-1 for none): the other direction of `select`, for a list of the
-  elements next to the canvas. The control reads it and never writes it.
-- **From ABAP** - change the table or the page and the canvas draws it again;
-  rows that say what it already shows leave selection and zoom alone.
-
-The control knows a page and a list of elements, nothing of a PDF: what turns
-the rows into a file is the app's. The canvas draws every text in one font, so
-it shows where things are, not what the printout looks like to the pixel. And
-it is large - pdfme with what it brings along (React, Ant Design, a PDF
-library) is 7.3 MB of script, ten ABAP classes, loaded when the first canvas
-is drawn and kept by the browser from then on. The canvas takes the size of
-what it sits in: give that a height.
+- **JS library:** pdfme
+- **Demo app:** PdfDesigner - [`z2ui5_cl_cci_sample_19`](src/00/z2ui5_cl_cci_sample_19.clas.abap)
 
 <img width="1250" height="700" alt="The PdfDesigner sample" src="img/pdf-designer.png" />
 
-## Two things to know
-
 ### WakeLock
 
-`active` (default true), `status` (bind; the control writes a value of
-`cs_status`) · event `change` (`$parameters>/status`).
+Keeps the screen of the device on while the view is shown - wall screens, forklift terminals.
 
-Keeps the screen of the device on while the view is shown: a wall screen
-nobody touches, a terminal on a forklift, a hand-held scanner between two
-scans. The control shows nothing and asks the browser for a screen wake lock.
-
-```abap
-z2ui5_cl_cci_wake_lock=>render( view   = page
-                                status = client->_bind( wake_status ) ).
-```
-
-The browser takes the lock away whenever the page is hidden, and the control
-asks again when it comes back. It needs https, and the browser may refuse -
-in battery saving mode, or where it has no Screen Wake Lock API. `status` then
-reads `denied` or `unsupported` and nothing else happens; `active`, `released`
-are the two states of a working lock. What decides is tested
-(`tools/wake-lock.test.mjs`); whether a given device grants the lock is only
-seen on that device.
+- **JS library:** none
+- **Demo app:** WakeLock - [`z2ui5_cl_cci_sample_20`](src/00/z2ui5_cl_cci_sample_20.clas.abap)
 
 <img width="640" height="88" alt="The WakeLock sample" src="img/wake-lock.png" />
 
 ### Speech
 
-`text` (bind), `trigger` (bind of an integer), `lang`, `rate`, `pitch`,
-`volume`, `enabled`, `listen` (bind two-way), `heard` (bind), `status` (bind),
-`canlisten` (bind) · events `onresult` (`$parameters>/text`, `/confidence`)
-and `onerror` (`$parameters>/reason`).
+The browser reads a bound text aloud, and writes what it understood back.
 
-The browser reads a text aloud, and listens. The control shows nothing.
-
-```abap
-instruction = `Bin 12-04-03, six pieces.`.
-speak       = speak + 1.          " raise the trigger: the text is said
-
-z2ui5_cl_cci_speech=>render( view    = page
-                             text    = client->_bind( instruction )
-                             trigger = client->_bind( speak )
-                             lang    = `en-US` ).
-```
-
-- **Speaking** uses the voices of the device and needs no network. A new text
-  replaces the one being said. A view that is rebuilt does not repeat the last
-  text. Browsers stay silent until the user touched the page once.
-- **Listening** - set `listen`; the control writes what it understood into
-  `heard`, fires `onresult` and sets `listen` back. Chrome and Safari can,
-  Firefox cannot - `canlisten` says which, so an app shows its microphone
-  button only then. Chrome sends the audio to a service of its vendor: it
-  needs a network and the sound leaves the building. Good for a few words, not
-  a replacement for an industrial voice system.
+- **JS library:** none
+- **Demo app:** Speech - [`z2ui5_cl_cci_sample_21`](src/00/z2ui5_cl_cci_sample_21.clas.abap)
 
 <img width="900" height="216" alt="The Speech sample" src="img/speech.png" />
 
 ### Heatmap
 
-`rows`, `columns` (binds of `ty_t_axis` tables), `cells` (bind of a
-`ty_t_cell` table), `min`, `max`, `color`, `showvalues`, `width`,
-`cellheight` · event `cellpress` (`$parameters>/row`, `/column`, `/value`).
+A table of cells, each the darker the larger its value; a click reports row and column.
 
-A table of cells, each the darker the larger its value: the load by weekday
-and hour, the picks per aisle and shift. `rows` and `columns` are the axes in
-the order they are drawn, `cells` holds one row per crossing that has a value
-(`row`, `column`, `value`, optionally `text` and `color`). A crossing without
-a cell stays empty and takes no click.
-
-```abap
-z2ui5_cl_cci_heatmap=>render(
-    view      = page
-    rows      = client->_bind( t_weekday )
-    columns   = client->_bind( t_hour )
-    cells     = client->_bind( t_load )
-    cellpress = client->_event( val   = `CELL`
-                                t_arg = VALUE #( ( `${$parameters>/row}` )
-                                                 ( `${$parameters>/column}` ) ) ) ).
-```
-
-The scale runs from the smallest to the largest value, or from `min` to `max`
-- set both to give two heatmaps the same scale. No library: a cell has one
-colour (the theme's, `color`, or its own) and the value sets its opacity, so
-the heatmap follows the theme. Bind the tables without `omit_initial` - a
-value of 0 is a value.
+- **JS library:** none
+- **Demo app:** Heatmap - [`z2ui5_cl_cci_sample_22`](src/00/z2ui5_cl_cci_sample_22.clas.abap)
 
 <img width="1250" height="477" alt="The Heatmap sample" src="img/heatmap.png" />
 
+### FloorPlan routes
+
+Lines and markers on a FloorPlan, and the shortest way around its boxes worked out in ABAP.
+
+- **JS library:** none
+- **Demo app:** FloorPlan routes - [`z2ui5_cl_cci_sample_23`](src/00/z2ui5_cl_cci_sample_23.clas.abap)
+
+<img width="1250" height="795" alt="Lines and markers on a FloorPlan" src="img/floor-plan-routes.png" />
+
+### KeyPress
+
+A key pressed while the focus is in one control - Delete in a list - and not while the user types in a field.
+
+- **JS library:** none
+- **Demo app:** KeyPress - [`z2ui5_cl_cci_sample_24`](src/00/z2ui5_cl_cci_sample_24.clas.abap)
+
+### FloorPlan layout
+
+Places for the boxes nobody measured, below the others, and an outline around every group.
+
+- **JS library:** none
+- **Demo app:** FloorPlan layout - [`z2ui5_cl_cci_sample_25`](src/00/z2ui5_cl_cci_sample_25.clas.abap)
+
+<img width="420" height="606" alt="Boxes placed by z2ui5_cl_cci_floor_layout" src="img/floor-layout.png" />
+
+### Bands and levels
+
+A number as a colour of the theme by thresholds, and values ranked into terciles.
+
+- **JS library:** none
+- **Demo app:** bands and levels - [`z2ui5_cl_cci_sample_26`](src/00/z2ui5_cl_cci_sample_26.clas.abap)
+
+<img width="1248" height="380" alt="States and terciles from z2ui5_cl_cci_band" src="img/band.png" />
+
+### Chart.js configs
+
+Stacked bars, bars with a line and a threshold, and a timeline built from typed tables.
+
+- **JS library:** Chart.js
+- **Demo app:** Chart.js configs - [`z2ui5_cl_cci_sample_27`](src/00/z2ui5_cl_cci_sample_27.clas.abap)
+
+<img width="1020" height="340" alt="Stacked bars and bars with a threshold from z2ui5_cl_cci_chartjs_cfg" src="img/chartjs-cfg.png" />
+
 ### WorldMap
 
-`markers` (bind of `ty_t_marker`), `lines` (`ty_t_line`), `regions`
-(`ty_t_region`), `map`, `focus`, `legendtitle`, `steps`, `min`, `max`,
-`colorlow`, `colorhigh`, `regioncolor`, `curvature`, `zoombuttons`,
-`zoomonscroll`, `width`, `height` · events `markerpress`
-(`$parameters>/key`, `/name`) and `regionpress` (`/code`, `/name`, `/value`).
+A map of the world with markers, routes between them and countries coloured by a value.
 
-A map of the world with [jsvectormap](https://github.com/themustafaomar/jsvectormap):
-markers at a latitude and longitude (`key`, `name`, `state` or `color`, `size`,
-`tooltip`), lines from marker to marker (`state` or `color`, `width`, `dash`,
-`animate`), and countries by their ISO code - coloured by `value` in `steps`
-shades from `colorlow` to `colorhigh` with a legend, or by a `state` of their
-own. Zoom with the buttons or the mouse wheel, pan by dragging; `focus` zooms
-onto a list of countries (`cs_focus-europe`), `map` picks the projection
-(`cs_map-world`, Miller, or `cs_map-world_merc`). jsvectormap has no map of
-Europe of its own - `focus` stands in. A new `markers` or `regions` table
-recolours the map and keeps the zoom.
-
-```abap
-z2ui5_cl_cci_world_map=>render(
-    view        = page
-    markers     = client->_bind( t_marker )
-    lines       = client->_bind( t_line )
-    regions     = client->_bind( t_region )
-    legendtitle = `Sales (kEUR)`
-    markerpress = client->_event( val = `MARKER`
-                                  arg = `${$parameters>/key}` ) ).
-```
+- **JS library:** jsvectormap
+- **Demo app:** WorldMap - [`z2ui5_cl_cci_sample_28`](src/00/z2ui5_cl_cci_sample_28.clas.abap)
 
 <img width="1248" height="530" alt="The WorldMap sample" src="img/world-map.png" />
 
+### Chart.js plugins
+
+Sankey, treemap, calendar heatmap, choropleth and bubbles on the world map, from typed tables.
+
+- **JS library:** Chart.js and its plugins
+- **Demo app:** Chart.js plugins - [`z2ui5_cl_cci_sample_29`](src/00/z2ui5_cl_cci_sample_29.clas.abap)
+
+<img width="1280" height="960" alt="Sankey, treemap, calendar heatmap, choropleth and bubble map" src="img/chartjs-plugins.png" />
+
 ### MicroChart
 
-`type` (`cs_type-line`, `bar`, `bullet`), `values` (bind of `ty_t_value`,
-or `3,5,2`), `actual`, `target`, `bands`, `min`, `max`, `state`, `color`,
-`showvalue`, `unit`, `width` (100%), `height` (2rem) · event `press`.
+A line, columns or a bullet chart small enough for a table cell, coloured by a state.
 
-A chart for a table cell, in plain SVG: a line with its last value as a dot
-and a number, columns (a row of `ty_t_value` may carry a `state` of its own -
-a bad shift red), or a bullet chart - the bar of `actual`, the mark of
-`target` and the bands of a `z2ui5_cl_cci_band=>ty_t_band` table behind them,
-the bar coloured by the band it ends in. Bind it in a table template with a
-relative path (`` values = `{TREND}` ``).
-
-```abap
-z2ui5_cl_cci_micro_chart=>render( view   = cells
-                                  type   = z2ui5_cl_cci_micro_chart=>cs_type-bullet
-                                  actual = `{ACTUAL}`
-                                  target = `{TARGET}`
-                                  bands  = `{BANDS}` ).
-```
+- **JS library:** none
+- **Demo app:** MicroChart - [`z2ui5_cl_cci_sample_30`](src/00/z2ui5_cl_cci_sample_30.clas.abap)
 
 <img width="1248" height="290" alt="The MicroChart sample" src="img/micro-chart.png" />
 
 ### FillLevel
 
-`value`, `max` (100), `shape` (`cs_shape-silo`, `tank`, `rack`), `levels`
-(the shelves of a rack), `label`, `bands`, `above`, `warning`, `error`,
-`lowisbad`, `state`, `color`, `showvalue`, `animate`, `width`, `height` ·
-event `press`.
+A silo, a tank or a rack that fills up to a share, coloured by bands.
 
-A silo, a tank or a rack filled up to `value` of `max`, in plain SVG. The
-colour follows the rules of `z2ui5_cl_cci_band`: `state` if set, else the
-band of `bands` the percentage is in, else the thresholds `warning` and
-`error` - the same state an ObjectStatus next to it gets from
-`z2ui5_cl_cci_band=>state_by_bands( )` in ABAP. A new value fills or empties
-the shape smoothly.
-
-```abap
-z2ui5_cl_cci_fill_level=>render( view  = box
-                                 value = `{VALUE}`
-                                 shape = z2ui5_cl_cci_fill_level=>cs_shape-silo
-                                 label = `{NAME}`
-                                 bands = client->_bind( t_band ) ).
-```
+- **JS library:** none
+- **Demo app:** FillLevel - [`z2ui5_cl_cci_sample_31`](src/00/z2ui5_cl_cci_sample_31.clas.abap)
 
 <img width="980" height="200" alt="The FillLevel sample" src="img/fill-level.png" />
 
-### KeyPress
-
-`keys`, `within`, `inputs`, event `press`.
-
-A key pressed while the focus is in one part of the page: Delete in a list,
-Enter in a form, F2 on a table. abap2UI5 binds a key for the whole page
-(`cs_event-keyboard_shortcut`) — right for Ctrl+S, wrong for a key that means
-something only where the focus is, because a key bound for the page is taken
-from every input field. This control listens inside one control:
-
-```abap
-z2ui5_cl_cci_key_press=>render(
-    view   = page
-    keys   = `Delete`
-    within = `parts`
-    press  = client->_event( `DELETE` ) ).
-```
-
-- **`keys`** — comma separated, each as the browser names it
-  (`KeyboardEvent.key`) with its modifiers before it: `Delete`, `Ctrl+Enter`,
-  `F2`, `Shift+ArrowDown`. The modifiers have to be the same ones: `Delete` is
-  not Shift+Delete. The parameter `key` of `press` is the entry that matched.
-- **`within`** — the id of the control the focus has to be in, as it is
-  written in the view. Without one the key counts on the whole page.
-- **`inputs`** — by default a key is left alone while the user types in an
-  input field, a text area or a select; `true` takes it there too.
-
-The control draws nothing and loads no library; put it anywhere in the view.
-A key it raises `press` for does not reach the browser's own handling.
-
 ### DocFlow
 
-`nodes` (bind of a `ty_t_node` table), `edges` (bind of a `ty_t_edge` table),
-`selectedkey`, `direction` (`cs_direction`), `showcontrols`, `width`,
-`height` · event `nodepress` (`$parameters>/key`).
+Document flow from order to invoice as a graph laid out left to right; a click reports the document.
 
-A document flow: one box per document, one arrow per link, laid out by
-[dagre](https://github.com/dagrejs/dagre) from left to right (or top down).
-A node shows a short `icon` text and its `type`, a `title`, a `subtitle` and
-the colour of its `state` (or its own `color`) as a stripe; `disabled` draws
-it pale and without a click. An edge has a `label`, a state and `dashed` for
-what has not happened yet. An edge whose ends are not both nodes is left out.
-The user zooms, pans and fits the graph with the buttons in the corner.
-
-```abap
-z2ui5_cl_cci_doc_flow=>render(
-    view      = page
-    nodes     = client->_bind( t_node )
-    edges     = client->_bind( t_edge )
-    nodepress = client->_event( val = `NODE`
-                                arg = `${$parameters>/key}` ) ).
-```
-
-Drawn on a canvas with Cytoscape.js and cytoscape-dagre; the colours are
-read from the theme when the graph is drawn.
+- **JS library:** Cytoscape.js, cytoscape-dagre
+- **Demo app:** DocFlow - [`z2ui5_cl_cci_sample_32`](src/00/z2ui5_cl_cci_sample_32.clas.abap)
 
 <img width="1248" height="176" alt="The DocFlow sample" src="img/doc-flow.png" />
 
 ### Gantt
 
-`tasks` (bind of a `ty_t_task` table), `rows` (bind of a `ty_t_row` table),
-`viewmode` (`cs_view_mode`: Hour, Quarter Day, Half Day, Day, Week, Month),
-`editable`, `progresseditable`, `popup`, `scrollto`, `snapat`, `barheight`,
-`columnwidth`, `rowheaderwidth`, `language`, `width` · events `taskpress`
-(`/key`), `datechange` (`/key`, `/start`, `/end`), `progresschange`
-(`/key`, `/progress`).
+Bars on a time axis per row - work centres, dock doors; dragged dates go back into the table.
 
-Bars on a time axis. A task has a `start` and an `end` as text -
-`date( )` writes `2026-12-04`, `datetime( )` `2026-12-04 06:30` - a
-`progress`, a `state` or `color`, a `css_class` and the comma separated keys
-it `depends` on (an arrow from each). With a `rows` table every task names
-its `row` and the bars of a row share one line, with the row's `text` and
-`info` in a column on the left: the operations of the production orders per
-work centre, the trucks per dock door in slots of an hour. Without it every
-task is a line of its own.
-
-```abap
-z2ui5_cl_cci_gantt=>render(
-    view       = page
-    tasks      = client->_bind( t_task )
-    rows       = client->_bind( t_row )
-    viewmode   = z2ui5_cl_cci_gantt=>cs_view_mode-hour
-    datechange = client->_event( val = `MOVED`
-                                 arg = `${$parameters>/key}` ) ).
-```
-
-A bar that is dragged or stretched is written back into the bound table in
-the shape its dates came in - `to_date( )` and `to_time( )` read them - and
-`datechange` is raised once, when the mouse is released. An end without a
-time is the whole of that day, an end with a time the moment the task ends.
-Drawn as SVG with Frappe Gantt 1.2; a task's name and the popup are text,
-never HTML.
+- **JS library:** Frappe Gantt
+- **Demo app:** Gantt - [`z2ui5_cl_cci_sample_33`](src/00/z2ui5_cl_cci_sample_33.clas.abap)
 
 <img width="1248" height="380" alt="The Gantt sample" src="img/gantt.png" />
 
 ### ImageMarkup
 
-`src` (a picture as a data URL or a URL of the same origin), `value` (bind
-two-way: the picture with the marks as a PNG data URL), `tool` (`cs_tool`:
-arrow, ellipse, rect, pen, text), `color`, `colors`, `strokewidth`,
-`fontsize`, `showtoolbar`, `editable`, `maxexportwidth`, `width`, `height` ·
-event `change` (`$parameters>/value`).
+Arrows, circles, boxes and text drawn on a photo; the result goes back as a PNG.
 
-Marks on a photo: an arrow at the crushed carton, a circle around the torn
-label, a word. The toolbar has the tools, the colours, undo and clear. Every
-mark writes the picture with all marks into `value` and raises `change`, like
-the SignaturePad - in the size of the picture, at most `maxexportwidth`
-pixels wide. Without marks the value is empty; an empty value from ABAP takes
-the marks off, a new `src` starts over.
-
-```abap
-z2ui5_cl_cci_image_markup=>render(
-    view   = page
-    src    = client->_bind( photo )
-    value  = client->_bind( marked )
-    change = client->_event( `MARKED` ) ).
-```
-
-Drawn with Konva on a canvas. A picture from another host taints the
-canvas and cannot be exported - pass it as a data URL.
+- **JS library:** Konva
+- **Demo app:** ImageMarkup - [`z2ui5_cl_cci_sample_34`](src/00/z2ui5_cl_cci_sample_34.clas.abap)
 
 <img width="1248" height="482" alt="The ImageMarkup sample" src="img/image-markup.png" />
 
 ### Hall3D
 
-`boxes` (bind of a `ty_t_box` table), `doors`, `markers`, `routes` (binds of
-`ty_t_door`, `ty_t_marker`, `ty_t_route`), `floorwidth`, `floordepth`,
-`markersize`, `selectedkey`, `showcontrols`, `width`, `height` · events
-`boxpress` and `markerpress` (`$parameters>/key`).
+A warehouse hall in 3D - racks with a fill level, doors, forklifts and routes; a click reports the bay.
 
-A warehouse hall in 3D, on the plan of the FloorPlan (x to the right, y
-downwards, in metres or any unit) with a height: a box is a lane or a rack
-with `x`, `y`, `width`, `depth`, `height` and the share that is full, `fill`,
-drawn from the floor up in the colour of its `state`. Doors are panels with
-their name, markers small forklifts with a label, a route a band along its
-`points` on the floor - e.g. from `z2ui5_cl_cci_floor_route=>shortest( )`.
-The user turns, zooms and pans with the mouse or two fingers, hovers a box for
-its `title`, `text` and fill, and clicks it.
-
-```abap
-z2ui5_cl_cci_hall_3d=>render(
-    view     = page
-    boxes    = client->_bind( t_box )
-    doors    = client->_bind( t_door )
-    markers  = client->_bind( t_marker )
-    boxpress = client->_event( val = `BOX`
-                               arg = `${$parameters>/key}` ) ).
-```
-
-Drawn with three.js and WebGL 2; all boxes are two instanced meshes, so a
-hall of a few hundred boxes stays smooth, and the scene is drawn only when
-something changes. Where WebGL is not available - an old device, a browser
-with hardware acceleration off - the control says so instead of drawing.
+- **JS library:** three.js
+- **Demo app:** Hall3D - [`z2ui5_cl_cci_sample_35`](src/00/z2ui5_cl_cci_sample_35.clas.abap)
 
 <img width="760" height="410" alt="The Hall3D sample" src="img/hall-3d.png" />
 
-### Binding a configuration structure
+## Binding a configuration structure
 
 Five controls take a whole configuration as one property (Chart.js config,
 driver.js steps, ImageMapster options, workbook columns, validation rules). Bind
@@ -1360,7 +490,7 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 `z2ui5_cl_cci_json_filter`, which the samples used before, is gone, and so is
 `custom_filter` on `_bind( )`: bind with `omit_initial = abap_true` instead.
 
-### Third-party libraries
+## Third-party libraries
 
 Sixteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
 its plugins, among them chartjs-chart-geo 4 and the world atlas of
