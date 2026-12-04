@@ -27,9 +27,10 @@
 "! reference, check digit modulo 10 recursive), creditor_reference( ) and
 "! creditor_reference_valid( ) (ISO 11649, RF and modulo 97).
 "!
-"! The checks are those of the two standards that a program can make; the
-"! character set of the QR-bill (Latin, chapter 4.1.1) is not checked
-"! character by character, only line breaks inside a field are refused.
+"! The checks are those of the two standards that a program can make: the
+"! 331 bytes of the EPC QR code counted in UTF-8, the 997 characters of the
+"! QR-bill, and the character set of the QR-bill (Latin, chapter 4.1.1)
+"! character by character in every text field.
 CLASS z2ui5_cl_cci_payment_qr DEFINITION
   PUBLIC
   FINAL
@@ -227,8 +228,9 @@ CLASS z2ui5_cl_cci_payment_qr DEFINITION
         VALUE(result) TYPE string.
 
     "! The number of bytes of a text in UTF-8 - the EPC QR code holds 331.
-    "! Counted, not converted: a character beyond 7-bit ASCII as two bytes,
-    "! so the few of three (the euro sign) are counted one byte short.
+    "! Counted, not converted, from the UTF-16 code units: below U+0080 one
+    "! byte, below U+0800 two, a surrogate pair (an emoji) four, any other
+    "! three (the euro sign).
     CLASS-METHODS utf8_length
       IMPORTING
         val           TYPE string
@@ -240,11 +242,13 @@ CLASS z2ui5_cl_cci_payment_qr DEFINITION
 
     CONSTANTS c_digits TYPE string VALUE `0123456789`.
     CONSTANTS c_letters TYPE string VALUE `ABCDEFGHIJKLMNOPQRSTUVWXYZ`.
-    "! the printable characters of 7-bit ASCII
-    CONSTANTS c_ascii TYPE string
-      VALUE ` !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_``abcdefghijklmnopqrstuvwxyz{|}~`.
     CONSTANTS c_epc_max_bytes TYPE i VALUE 331.
     CONSTANTS c_swiss_max_length TYPE i VALUE 997.
+    "! a UTF-16 code unit as two bytes
+    TYPES ty_code_unit TYPE x LENGTH 2.
+    "! room for the code unit of one character: two where a character is
+    "! one byte
+    TYPES ty_characters TYPE c LENGTH 2.
 
     "! no spaces, upper case
     CLASS-METHODS compact
@@ -296,15 +300,34 @@ CLASS z2ui5_cl_cci_payment_qr DEFINITION
       CHANGING
         messages TYPE ty_t_message.
 
-    "! a text field: mandatory or not, at most max characters, one line
+    "! a text field: mandatory or not, at most max characters, one line;
+    "! latin: only the character set of the QR-bill
     CLASS-METHODS check_text
       IMPORTING
         field     TYPE string
         val       TYPE string
         max       TYPE i
         mandatory TYPE abap_bool DEFAULT abap_false
+        latin     TYPE abap_bool DEFAULT abap_false
       CHANGING
         messages  TYPE ty_t_message.
+
+    "! the first character outside the character set of the QR-bill
+    "! (IG QR-bill 2.4, chapter 4.1.1), as U+20AC - initial when there is
+    "! none. Line breaks and tabs are left to check_text
+    CLASS-METHODS not_latin
+      IMPORTING
+        val           TYPE string
+      RETURNING
+        VALUE(result) TYPE string.
+
+    "! the UTF-16 code unit of the first character, 0 to 65535 - in a
+    "! system that is not Unicode the byte of the code page
+    CLASS-METHODS code_unit
+      IMPORTING
+        val           TYPE string
+      RETURNING
+        VALUE(result) TYPE i.
 
     CLASS-METHODS check_amount
       IMPORTING
@@ -702,10 +725,12 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     check_text( EXPORTING field    = `message`
                           val      = val-message
                           max      = 140
+                          latin    = abap_true
                 CHANGING  messages = messages ).
     check_text( EXPORTING field    = `bill_information`
                           val      = val-bill_information
                           max      = 140
+                          latin    = abap_true
                 CHANGING  messages = messages ).
     IF strlen( trimmed( val-message ) ) + strlen( trimmed( val-bill_information ) ) > 140.
       add( EXPORTING field    = `message`
@@ -721,6 +746,7 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
       check_text( EXPORTING field    = `alternatives`
                             val      = lv_alternative
                             max      = 100
+                            latin    = abap_true
                   CHANGING  messages = messages ).
     ENDLOOP.
 
@@ -732,25 +758,30 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
                           val       = val-name
                           max       = 70
                           mandatory = abap_true
+                          latin     = abap_true
                 CHANGING  messages  = messages ).
     check_text( EXPORTING field    = |{ field }-street|
                           val      = val-street
                           max      = 70
+                          latin    = abap_true
                 CHANGING  messages = messages ).
     check_text( EXPORTING field    = |{ field }-building|
                           val      = val-building
                           max      = 16
+                          latin    = abap_true
                 CHANGING  messages = messages ).
     " postal code and town: mandatory in a structured address
     check_text( EXPORTING field     = |{ field }-postal_code|
                           val       = val-postal_code
                           max       = 16
                           mandatory = abap_true
+                          latin     = abap_true
                 CHANGING  messages  = messages ).
     check_text( EXPORTING field     = |{ field }-town|
                           val       = val-town
                           max       = 35
                           mandatory = abap_true
+                          latin     = abap_true
                 CHANGING  messages  = messages ).
     DATA(lv_country) = compact( val-country ).
     IF strlen( lv_country ) <> 2 OR lv_country CN c_letters.
@@ -778,6 +809,15 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     IF lv_text CA |\r\n\t|.
       add( EXPORTING field    = field
                      text     = `One line, no line breaks or tabs`
+           CHANGING  messages = messages ).
+    ENDIF.
+    IF latin = abap_false.
+      RETURN.
+    ENDIF.
+    DATA(lv_character) = not_latin( lv_text ).
+    IF lv_character IS NOT INITIAL.
+      add( EXPORTING field    = field
+                     text     = |Only Latin characters - not { lv_character }|
            CHANGING  messages = messages ).
     ENDIF.
 
@@ -977,21 +1017,100 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD utf8_length.
 
-    " counted here rather than converted: the converter is another class on
-    " each release (cl_abap_conv_codepage, cl_abap_conv_out_ce) and calling
-    " it by name is not allowed in this repository. A character of 7-bit
-    " ASCII is one byte, any other two - the Latin letters an invoice has;
-    " the euro sign and the few characters of three bytes are counted short
-    DO strlen( val ) TIMES.
-      DATA(lv_char) = substring( val = val
-                                 off = sy-index - 1
-                                 len = 1 ).
-      IF lv_char CO c_ascii OR lv_char CA |\r\n\t|.
+    " counted rather than converted: the converter is another class on each
+    " release (cl_abap_conv_codepage, cl_abap_conv_out_ce) and calling it by
+    " name is not allowed in this repository
+    DATA(lv_length) = strlen( val ).
+    DATA(lv_off) = 0.
+    WHILE lv_off < lv_length.
+      DATA(lv_unit) = code_unit( substring( val = val
+                                            off = lv_off
+                                            len = 1 ) ).
+      lv_off = lv_off + 1.
+      " below U+0080 one byte, below U+0800 two
+      IF lv_unit < 128.
         result = result + 1.
-      ELSE.
+      ELSEIF lv_unit < 2048.
         result = result + 2.
+      ELSEIF lv_unit BETWEEN 55296 AND 56319 AND lv_off < lv_length.
+        " a high surrogate (U+D800 to U+DBFF) - with the low one after it
+        " (U+DC00 to U+DFFF) a character beyond U+FFFF, four bytes
+        lv_unit = code_unit( substring( val = val
+                                        off = lv_off
+                                        len = 1 ) ).
+        IF lv_unit BETWEEN 56320 AND 57343.
+          lv_off = lv_off + 1.
+          result = result + 4.
+        ELSE.
+          result = result + 3.
+        ENDIF.
+      ELSE.
+        " a surrogate alone is no character - the converter writes three
+        " bytes for it too, its replacement character
+        result = result + 3.
       ENDIF.
-    ENDDO.
+    ENDWHILE.
+
+  ENDMETHOD.
+
+  METHOD not_latin.
+
+    DATA(lv_length) = strlen( val ).
+    DATA(lv_off) = 0.
+    WHILE lv_off < lv_length.
+      DATA(lv_character) = substring( val = val
+                                      off = lv_off
+                                      len = 1 ).
+      lv_off = lv_off + 1.
+      DATA(lv_unit) = code_unit( lv_character ).
+      " Basic Latin U+0020 to U+007E, Latin-1 Supplement U+00A0 to U+00FF,
+      " Latin Extended-A U+0100 to U+017F, S and T with comma below
+      " U+0218 to U+021B, the euro sign U+20AC
+      IF lv_unit BETWEEN 32 AND 126 OR lv_unit BETWEEN 160 AND 383
+          OR lv_unit BETWEEN 536 AND 539 OR lv_unit = 8364
+          OR lv_character CA |\r\n\t|.
+        CONTINUE.
+      ENDIF.
+      DATA(lv_hex) = CONV ty_code_unit( lv_unit ).
+      result = |U+{ lv_hex }|.
+      IF lv_unit BETWEEN 55296 AND 56319 AND lv_off < lv_length.
+        " a character beyond U+FFFF, written as its surrogate pair
+        lv_hex = code_unit( substring( val = val
+                                       off = lv_off
+                                       len = 1 ) ).
+        result = |{ result } U+{ lv_hex }|.
+      ENDIF.
+      RETURN.
+    ENDWHILE.
+
+  ENDMETHOD.
+
+  METHOD code_unit.
+
+    " the character seen as the bytes it is stored in: UTF-16 in the byte
+    " order of the system (cl_abap_char_utilities=>endian). A static cast,
+    " no conversion class - the same statement on 7.02, 7.50 and ABAP Cloud
+    FIELD-SYMBOLS <lv_bytes> TYPE ty_code_unit.
+
+    DATA(lv_characters) = CONV ty_characters( val ).
+    ASSIGN lv_characters TO <lv_bytes> CASTING.
+    IF <lv_bytes> IS NOT ASSIGNED.
+      RETURN.
+    ENDIF.
+    " through the hex text: on a system the same two bytes; the transpiled
+    " runtime of the unit tests gives a cast as lower case hex, which a move
+    " to x reads as no digits at all
+    DATA(lv_bytes) = CONV ty_code_unit( to_upper( |{ <lv_bytes> }| ) ).
+    IF cl_abap_char_utilities=>charsize = 1.
+      result = lv_bytes(1).
+    ELSEIF cl_abap_char_utilities=>endian = 'L'.
+      DATA(lv_swapped) = lv_bytes.
+      lv_swapped(1) = lv_bytes+1(1).
+      lv_swapped+1(1) = lv_bytes(1).
+      result = lv_swapped.
+    ELSE.
+      result = lv_bytes.
+    ENDIF.
 
   ENDMETHOD.
 

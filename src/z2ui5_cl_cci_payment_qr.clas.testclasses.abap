@@ -3,7 +3,8 @@
 " EUR12.30 - both are valid), and the Swiss Implementation Guidelines
 " QR-bill version 2.4, appendix (tables 17 to 22). Their letters outside
 " 7-bit ASCII are written out (Soehne), because the sources of this
-" repository are 7-bit.
+" repository are 7-bit. The tests of characters beyond it build them from
+" their UTF-16 code units with char( ), the cast the class counts with.
 CLASS ltcl_payment_qr DEFINITION FINAL FOR TESTING
   DURATION SHORT
   RISK LEVEL HARMLESS.
@@ -22,6 +23,17 @@ CLASS ltcl_payment_qr DEFINITION FINAL FOR TESTING
       RETURNING
         VALUE(result) TYPE z2ui5_cl_cci_payment_qr=>ty_s_address.
 
+    TYPES ty_code_unit TYPE x LENGTH 2.
+    TYPES ty_character TYPE c LENGTH 1.
+
+    "! the character of a UTF-16 code unit, 20AC the euro sign - a static
+    "! cast of its bytes in the byte order of the system
+    METHODS char
+      IMPORTING
+        val           TYPE ty_code_unit
+      RETURNING
+        VALUE(result) TYPE string.
+
     "! whether a message names the field
     METHODS has_message
       IMPORTING
@@ -36,6 +48,8 @@ CLASS ltcl_payment_qr DEFINITION FINAL FOR TESTING
     METHODS creditor_reference FOR TESTING.
     METHODS amount_as_text FOR TESTING.
     METHODS utf8_bytes FOR TESTING.
+    METHODS utf8_bytes_beyond_ascii FOR TESTING.
+    METHODS epc_331_bytes FOR TESTING.
     METHODS epc_version_1 FOR TESTING.
     METHODS epc_version_2 FOR TESTING.
     METHODS epc_refused FOR TESTING.
@@ -46,6 +60,7 @@ CLASS ltcl_payment_qr DEFINITION FINAL FOR TESTING
     METHODS swiss_guideline_bad_rf FOR TESTING.
     METHODS swiss_account_and_reference FOR TESTING.
     METHODS swiss_address_and_texts FOR TESTING.
+    METHODS swiss_character_set FOR TESTING.
 
 ENDCLASS.
 
@@ -71,6 +86,21 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
                       postal_code = `8000`
                       town        = `Seldwyla`
                       country     = `CH` ).
+
+  ENDMETHOD.
+
+  METHOD char.
+
+    FIELD-SYMBOLS <lv_character> TYPE ty_character.
+
+    DATA(lv_bytes) = val.
+    IF cl_abap_char_utilities=>endian = 'L'.
+      lv_bytes(1) = val+1(1).
+      lv_bytes+1(1) = val(1).
+    ENDIF.
+    ASSIGN lv_bytes TO <lv_character> CASTING.
+    cl_abap_unit_assert=>assert_true( xsdbool( <lv_character> IS ASSIGNED ) ).
+    result = <lv_character>.
 
   ENDMETHOD.
 
@@ -154,6 +184,71 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals( exp = 15
                                         act = z2ui5_cl_cci_payment_qr=>utf8_length( |BCD\n002\nEUR1.00| ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 0
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( `` ) ).
+
+  ENDMETHOD.
+
+  METHOD utf8_bytes_beyond_ascii.
+
+    " the umlauts: two bytes each - M, u umlaut, nchen
+    cl_abap_unit_assert=>assert_equals(
+        exp = 8
+        act = z2ui5_cl_cci_payment_qr=>utf8_length( |M{ char( '00FC' ) }nchen| ) ).
+    cl_abap_unit_assert=>assert_equals(
+        exp = 6
+        act = z2ui5_cl_cci_payment_qr=>utf8_length( |{ char( '00E4' ) }{ char( '00F6' ) }{ char( '00DF' ) }| ) ).
+    " the euro sign: three
+    cl_abap_unit_assert=>assert_equals(
+        exp = 7
+        act = z2ui5_cl_cci_payment_qr=>utf8_length( |EUR { char( '20AC' ) }| ) ).
+    " an emoji (U+1F600) is a surrogate pair - two characters, four bytes
+    DATA(lv_emoji) = |{ char( 'D83D' ) }{ char( 'DE00' ) }|.
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = strlen( lv_emoji ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 6
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( |a{ lv_emoji }b| ) ).
+    " the edges of the ranges
+    cl_abap_unit_assert=>assert_equals( exp = 1
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( char( '007F' ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( char( '0080' ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( char( '07FF' ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 3
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( char( '0800' ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 3
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( char( 'FFFD' ) ) ).
+    " a surrogate alone: three, as the replacement character
+    cl_abap_unit_assert=>assert_equals( exp = 4
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( |{ char( 'D83D' ) }a| ) ).
+
+  ENDMETHOD.
+
+  METHOD epc_331_bytes.
+
+    " BCD 002 1 SCT, no BIC, the name, the IBAN, no amount, purpose or
+    " reference: 51 bytes before the text. 93 euro signs (279 bytes) and
+    " one letter make 331 - counted two bytes each, the signs fit 140 more
+    DATA(lv_euros) = repeat( val = char( '20AC' )
+                             occ = 93 ).
+    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name = `Red Cross`
+                                                                     iban = `DE89370400440532013000`
+                                                                     text = |{ lv_euros }a| ) ).
+
+    cl_abap_unit_assert=>assert_initial( ls_result-messages ).
+    cl_abap_unit_assert=>assert_equals( exp = 331
+                                        act = z2ui5_cl_cci_payment_qr=>utf8_length( ls_result-payload ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 145
+                                        act = strlen( ls_result-payload ) ).
+
+    " one byte more
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name = `Red Cross`
+                                                               iban = `DE89370400440532013000`
+                                                               text = |{ lv_euros }ab| ) ).
+    cl_abap_unit_assert=>assert_initial( ls_result-payload ).
+    cl_abap_unit_assert=>assert_true( has_message( val   = ls_result
+                                                   field = `` ) ).
 
   ENDMETHOD.
 
@@ -458,6 +553,42 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
                                                    field  = `message` ) ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `alternatives` ) ).
+
+  ENDMETHOD.
+
+  METHOD swiss_character_set.
+
+    " umlauts, the euro sign and the S with comma below are Latin
+    DATA(ls_swiss) = VALUE z2ui5_cl_cci_payment_qr=>ty_s_swiss(
+        iban     = `CH5800791123000889012`
+        creditor = VALUE #( name        = |M{ char( '00FC' ) }ller { char( '0218' ) }tefan|
+                            postal_code = `8000`
+                            town        = |Z{ char( '00FC' ) }rich|
+                            country     = `CH` )
+        amount   = 50
+        currency = `EUR`
+        message  = |{ char( '20AC' ) } 50 for { char( '0141' ) }{ char( '00F3' ) }d{ char( '017A' ) }| ).
+    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload( ls_swiss ).
+    cl_abap_unit_assert=>assert_initial( ls_result-messages ).
+    cl_abap_unit_assert=>assert_not_initial( ls_result-payload ).
+
+    " Cyrillic, a Greek letter, an emoji: not
+    ls_swiss-creditor-name = |Ivan { char( '0416' ) }ukov|.
+    ls_swiss-creditor-town = |{ char( '03A9' ) }mega|.
+    ls_swiss-message = |Thanks { char( 'D83D' ) }{ char( 'DE00' ) }|.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( ls_swiss ).
+    cl_abap_unit_assert=>assert_initial( ls_result-payload ).
+    cl_abap_unit_assert=>assert_equals( exp = `Only Latin characters - not U+0416`
+                                        act = ls_result-messages[ field = `creditor-name` ]-text ).
+    cl_abap_unit_assert=>assert_equals( exp = `Only Latin characters - not U+03A9`
+                                        act = ls_result-messages[ field = `creditor-town` ]-text ).
+    cl_abap_unit_assert=>assert_equals( exp = `Only Latin characters - not U+D83D U+DE00`
+                                        act = ls_result-messages[ field = `message` ]-text ).
+
+    " the EPC QR code takes all of UTF-8
+    DATA(ls_epc) = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name = |Ivan { char( '0416' ) }ukov|
+                                                                  iban = `DE89370400440532013000` ) ).
+    cl_abap_unit_assert=>assert_initial( ls_epc-messages ).
 
   ENDMETHOD.
 

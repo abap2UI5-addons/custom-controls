@@ -1396,10 +1396,18 @@ z2ui5_cl_cci_barcode=>render( view    = page
 
 `swissqrcode` is the bwip-js symbology that draws the Swiss cross into the
 code; the EPC QR code is a plain `qrcode`, both with error correction level
-M. The character set of the QR-bill (Latin, chapter 4.1.1 of the
-guidelines) is not checked character by character - only a line break
-inside a field is refused - and the 331 bytes of the EPC QR code are
-counted with two bytes for every character beyond 7-bit ASCII.
+M. Every text field of the QR-bill is checked against its character set
+(chapter 4.1.1 of the guidelines: U+0020 to U+007E, U+00A0 to U+017F,
+U+0218 to U+021B and the euro sign) - a message names the first character
+outside it, `Only Latin characters - not U+0416`. The 997 characters are
+counted as characters, the separators included. The 331 bytes of the EPC
+QR code, which takes all of UTF-8, are counted exactly by `utf8_length( )`:
+one byte below U+0080, two below U+0800, four for a surrogate pair (an
+emoji), three for any other character (the euro sign). Both look at the
+UTF-16 code unit of each character through a static `ASSIGN ... CASTING`
+to two bytes, in the byte order `cl_abap_char_utilities=>endian` gives -
+no conversion class, so the same code runs on 7.02, Standard ABAP and ABAP
+Cloud.
 ### Kanban
 
 `columns` (bind of a `ty_t_column` table), `cards` (bind of a `ty_t_card`
