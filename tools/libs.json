@@ -576,7 +576,8 @@
       "key": "three",
       "id": "three",
       "_comment": [
-        "three.js for Hall3D: only the classes tools/three-entry.mjs names, and OrbitControls from three's examples, bundled by esbuild. No loader, no worker, no WebGPU."
+        "three.js for Hall3D and ModelViewer: only the classes tools/three-entry.mjs names, OrbitControls, RoomEnvironment and the loaders of glTF, STL and OBJ from three's examples, bundled by esbuild. No worker, no WebAssembly, no WebGPU - and so no Draco, meshopt or KTX2 decoder.",
+        "One bundle for both controls on purpose. Measured with esbuild 0.28 (minified, before the print): the hall's three.js alone 580 KB (145 KB gzip), with the loaders 668 KB (169 KB gzip); a second bundle for ModelViewer would be 660 KB (167 KB gzip) on its own, three's core twice - 1.24 MB on a page with both controls instead of 0.67 MB, and twice as many classes under src/01. Hall3D pays 88 KB for loaders it does not use, once, cached."
       ],
       "package": "three",
       "entry": "tools/three-entry.mjs",

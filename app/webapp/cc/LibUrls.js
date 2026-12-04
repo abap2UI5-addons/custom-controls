@@ -139,7 +139,7 @@ sap.ui.define([], () => {
       "lib/frappe_gantt.js": "a1483c21410c2def",
       "lib/frappe_gantt.css": "74ccfd2390849e72",
       "lib/konva.js": "025f4834427aa342",
-      "lib/three.js": "360f2371044bf67a",
+      "lib/three.js": "9eb620e8579648de",
       "lib/sortable.js": "1db44ad534e1f299",
     },
   };

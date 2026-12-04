@@ -10,7 +10,7 @@
 [![check-abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fcheck-abap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 [![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fabap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 
-**Thirty-two ready-to-use custom controls for
+**Thirty-three ready-to-use custom controls for
 [abap2UI5](https://github.com/abap2UI5/abap2UI5)** — signature pad, charts,
 barcodes, a scanner that reads several barcodes at once, Excel export, form
 validation, product tours, Font Awesome, animations, clickable image maps,
@@ -170,6 +170,7 @@ and events arrive in `on_event` like for any built-in control.
 | Hall3D | a warehouse hall in 3D - racks with a fill level, doors, forklifts, routes - with [three.js](https://threejs.org); a click reports the bay | `z2ui5_cl_cci_hall_3d` | `..._sample_35` |
 | Kanban | a board of columns with cards dragged from one to the next or up and down, with WIP limits; the new order goes back into the table, with [SortableJS](https://sortablejs.github.io/Sortable/) | `z2ui5_cl_cci_kanban` | `..._sample_38` |
 | OrgChart | an organisation chart laid out top down - photos or initials, vacancies, teams folded with a click - with [Cytoscape.js](https://js.cytoscape.org) and dagre; a click reports the person | `z2ui5_cl_cci_org_chart` | `..._sample_39` |
+| ModelViewer | a 3D model of a product or a spare part - glTF, STL or OBJ - turned and zoomed, parts coloured by a state, hidden or see-through, with [three.js](https://threejs.org); a click reports the part | `z2ui5_cl_cci_model_viewer` | `..._sample_44` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -1385,6 +1386,62 @@ Content-Security-Policy allows no other host, and a picture of another origin
 would taint the canvas. An SVG picture needs a `width` and a `height`. Drawn
 with Cytoscape.js and cytoscape-dagre, the libraries of DocFlow; the colours
 are read from the theme when the chart is drawn.
+### ModelViewer
+
+`value` (the model: a data URL, base64 or the text of the file, or a URL of
+the same origin), `format` (`cs_format`: glb, gltf, stl, obj; empty:
+detected), `parts` (bind of a `ty_t_part` table), `selectedpart` (bind
+two-way), `partnames` (bind of a `ty_t_part_name` table, written by the
+control), `upaxis` (`Y` or `Z`), `autorotate`, `showgrid`, `showshadow`,
+`showcontrols`, `resettrigger` (raise it to bring the camera back), `width`,
+`height` · events `partpress` (`$parameters>/name`, `$parameters>/label`) and
+`load` (`$parameters>/parts`, `$parameters>/error`).
+
+A product or a spare part in 3D - the variant a customer chose, the part a
+technician has to replace. The camera shows the whole model; the user turns,
+zooms and pans it with the mouse or two fingers, hovers a part for its label
+and clicks it. The parts are the named nodes of the model - in a glTF its
+nodes, in an OBJ its objects and groups, in an ASCII STL its solids. Once the
+model is loaded, the control writes their names into `partnames` and raises
+`load`; the parts table names them back: `color` or `state` colours a part,
+`hidden` takes it away, an `opacity` between 0 and 1 makes it see-through (a
+click goes through it to what is inside), and `label` is what the tooltip
+says and `partpress` hands over. A row of a node styles every mesh below it.
+
+```abap
+z2ui5_cl_cci_model_viewer=>render(
+    view         = page
+    value        = client->_bind( model )
+    format       = z2ui5_cl_cci_model_viewer=>cs_format-glb
+    parts        = client->_bind( t_part )
+    selectedpart = client->_bind( selected )
+    partnames    = client->_bind( t_part_name )
+    partpress    = client->_event( val = `PART`
+                                   arg = `${$parameters>/name}` ) ).
+```
+
+Drawn with three.js and WebGL 2 - the same `lib/three.js` as Hall3D, with
+three's loaders of glTF 2.0, STL and OBJ. A model compressed with Draco,
+meshopt or KTX2 (Basis) is reported as an error: their decoders run in a
+worker or in WebAssembly and are not shipped - export the model without the
+compression. An OBJ is read without its `.mtl` file; colour its parts with
+the parts table. The demo's pump is a glTF of 7 KB in the class as text,
+written by `tools/pump-gltf.mjs`.
+
+**Content-Security-Policy.** Nothing of a model given as data is requested:
+the control decodes a data URL and base64 itself, and hands three's
+GLTFLoader the bytes of the buffers and pictures of a GLB or a `.gltf` with
+data URIs - a picture becomes a texture by `createImageBitmap( )` of its
+bytes. So a policy of `'self'` is enough; without that, three would fetch a
+`blob:` URL for every picture of a GLB and every `data:` URI (`connect-src
+blob: data:`). The one exception is a browser whose image bitmaps three does
+not trust - Safari before 17, Firefox before 98: there a picture takes three's
+own way, an `<img>` of a `blob:` or `data:` URL, which needs `img-src blob:
+data:`; without it the model shows, the picture does not. `npm run check:browser` loads models with pictures in a frame
+whose policy allows no connection and no image at all. A `value` that is a
+URL is fetched from the page's origin, and so is what a `.gltf` there refers
+to (`connect-src 'self'`); a URL of another origin is refused. Where WebGL is
+not available the control says so instead of drawing.
 
 ### Binding a configuration structure
 
@@ -1425,13 +1482,14 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 ### Third-party libraries
 
-Eighteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
+Nineteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
 its plugins, among them chartjs-chart-geo 4 and the world atlas of
 world-atlas 2), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
 marked 18 and SunEditor 3 (each together with DOMPurify 3), zxing-wasm 3,
 canvas-gauges 2, gridstack.js 14, pdfme 6, jsvectormap 1 (WorldMap),
 Cytoscape.js 3 with cytoscape-dagre 4 (DocFlow, OrgChart), Frappe Gantt 1,
-Konva 10 (ImageMarkup), three.js (Hall3D) and SortableJS 1 (Kanban).
+Konva 10 (ImageMarkup), three.js (Hall3D and ModelViewer, one bundle) and
+SortableJS 1 (Kanban).
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
@@ -1443,7 +1501,7 @@ FloorPlan, MicroChart and FillLevel draw their own SVG, and Heatmap plain HTML.
 **Everything ships with the repository.** Each library is generated into an
 ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 14 MB of
 text in all - 7.3 MB of it pdfme, 1.25 MB the barcode reader's WebAssembly
-module, 1.1 MB bwip-js, 0.85 MB SunEditor, 0.58 MB three.js, 0.48 MB
+module, 1.1 MB bwip-js, 0.85 MB SunEditor, 0.66 MB three.js, 0.48 MB
 Cytoscape.js with dagre) and served by the abap2UI5
 endpoint:
 
