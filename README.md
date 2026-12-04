@@ -167,6 +167,7 @@ and events arrive in `on_event` like for any built-in control.
 | Gantt | bars on a time axis, several per row - production orders per work centre, trucks per dock door; dragged dates and progress go back into the table, with [Frappe Gantt](https://frappe.io/gantt) | `z2ui5_cl_cci_gantt` | `..._sample_33` |
 | ImageMarkup | arrows, ellipses, rectangles, freehand and text drawn on a photo, sent back as a PNG, with [Konva](https://konvajs.org) | `z2ui5_cl_cci_image_markup` | `..._sample_34` |
 | Hall3D | a warehouse hall in 3D - racks with a fill level, doors, forklifts, routes - with [three.js](https://threejs.org); a click reports the bay | `z2ui5_cl_cci_hall_3d` | `..._sample_35` |
+| ModelViewer | a 3D model of a product or a spare part - glTF, STL or OBJ - turned and zoomed, parts coloured by a state, hidden or see-through, with [three.js](https://threejs.org); a click reports the part | `z2ui5_cl_cci_model_viewer` | `..._sample_44` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -1297,6 +1298,63 @@ hall of a few hundred boxes stays smooth, and the scene is drawn only when
 something changes. Where WebGL is not available - an old device, a browser
 with hardware acceleration off - the control says so instead of drawing.
 
+### ModelViewer
+
+`value` (the model: a data URL, base64 or the text of the file, or a URL of
+the same origin), `format` (`cs_format`: glb, gltf, stl, obj; empty:
+detected), `parts` (bind of a `ty_t_part` table), `selectedpart` (bind
+two-way), `partnames` (bind of a `ty_t_part_name` table, written by the
+control), `upaxis` (`Y` or `Z`), `autorotate`, `showgrid`, `showshadow`,
+`showcontrols`, `resettrigger` (raise it to bring the camera back), `width`,
+`height` · events `partpress` (`$parameters>/name`, `$parameters>/label`) and
+`load` (`$parameters>/parts`, `$parameters>/error`).
+
+A product or a spare part in 3D - the variant a customer chose, the part a
+technician has to replace. The camera shows the whole model; the user turns,
+zooms and pans it with the mouse or two fingers, hovers a part for its label
+and clicks it. The parts are the named nodes of the model - in a glTF its
+nodes, in an OBJ its objects and groups, in an ASCII STL its solids. Once the
+model is loaded, the control writes their names into `partnames` and raises
+`load`; the parts table names them back: `color` or `state` colours a part,
+`hidden` takes it away, an `opacity` between 0 and 1 makes it see-through (a
+click goes through it to what is inside), and `label` is what the tooltip
+says and `partpress` hands over. A row of a node styles every mesh below it.
+
+```abap
+z2ui5_cl_cci_model_viewer=>render(
+    view         = page
+    value        = client->_bind( model )
+    format       = z2ui5_cl_cci_model_viewer=>cs_format-glb
+    parts        = client->_bind( t_part )
+    selectedpart = client->_bind( selected )
+    partnames    = client->_bind( t_part_name )
+    partpress    = client->_event( val = `PART`
+                                   arg = `${$parameters>/name}` ) ).
+```
+
+Drawn with three.js and WebGL 2 - the same `lib/three.js` as Hall3D, with
+three's loaders of glTF 2.0, STL and OBJ. A model compressed with Draco,
+meshopt or KTX2 (Basis) is reported as an error: their decoders run in a
+worker or in WebAssembly and are not shipped - export the model without the
+compression. An OBJ is read without its `.mtl` file; colour its parts with
+the parts table. The demo's pump is a glTF of 7 KB in the class as text,
+written by `tools/pump-gltf.mjs`.
+
+**Content-Security-Policy.** Nothing of a model given as data is requested:
+the control decodes a data URL and base64 itself, and hands three's
+GLTFLoader the bytes of the buffers and pictures of a GLB or a `.gltf` with
+data URIs - a picture becomes a texture by `createImageBitmap( )` of its
+bytes. So a policy of `'self'` is enough; without that, three would fetch a
+`blob:` URL for every picture of a GLB and every `data:` URI (`connect-src
+blob: data:`). The one exception is a browser whose image bitmaps three does
+not trust - Safari before 17, Firefox before 98: there a picture takes three's
+own way, an `<img>` of a `blob:` or `data:` URL, which needs `img-src blob:
+data:`; without it the model shows, the picture does not. `npm run check:browser` loads models with pictures in a frame
+whose policy allows no connection and no image at all. A `value` that is a
+URL is fetched from the page's origin, and so is what a `.gltf` there refers
+to (`connect-src 'self'`); a URL of another origin is refused. Where WebGL is
+not available the control says so instead of drawing.
+
 ### Binding a configuration structure
 
 Five controls take a whole configuration as one property (Chart.js config,
@@ -1336,13 +1394,13 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 ### Third-party libraries
 
-Sixteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
+Seventeen controls wrap a library that is not part of UI5 — Chart.js 4 (with
 its plugins, among them chartjs-chart-geo 4 and the world atlas of
 world-atlas 2), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
 marked 18 and SunEditor 3 (each together with DOMPurify 3), zxing-wasm 3,
 canvas-gauges 2, gridstack.js 14, pdfme 6, jsvectormap 1 (WorldMap),
 Cytoscape.js 3 with cytoscape-dagre 4 (DocFlow), Frappe Gantt 1,
-Konva 10 (ImageMarkup) and three.js (Hall3D).
+Konva 10 (ImageMarkup) and three.js (Hall3D and ModelViewer, one bundle).
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
@@ -1354,7 +1412,7 @@ FloorPlan, MicroChart and FillLevel draw their own SVG, and Heatmap plain HTML.
 **Everything ships with the repository.** Each library is generated into an
 ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 14 MB of
 text in all - 7.3 MB of it pdfme, 1.25 MB the barcode reader's WebAssembly
-module, 1.1 MB bwip-js, 0.85 MB SunEditor, 0.58 MB three.js, 0.48 MB
+module, 1.1 MB bwip-js, 0.85 MB SunEditor, 0.66 MB three.js, 0.48 MB
 Cytoscape.js with dagre) and served by the abap2UI5
 endpoint:
 

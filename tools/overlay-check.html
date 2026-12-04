@@ -4,7 +4,8 @@
   Browser checks for the parts of the controls only a browser can answer: the
   ImageMapster SVG overlay, the SignaturePad canvas, the code view of the
   RichTextEditor (against SunEditor in node_modules), the canvas of the
-  PdfDesigner (against pdfme as it is generated into src/01) - and the script the
+  PdfDesigner (against pdfme as it is generated into src/01), the ModelViewer
+  (against three.js as it is generated into src/01) - and the script the
   abap2UI5 core serves for a control list, loaded by a script tag the way the
   frontend loads it (servedScript below).
 
@@ -400,6 +401,151 @@ async function pdfDesigner() {
   def.exit.call(control);
 }
 
+// ModelViewer against lib/three.js as generated into src/01 (read back into
+// build/check/three.js), with the models of build/check/models.js.
+//
+// First the loading, in a frame of its own with a Content-Security-Policy
+// that allows no image and no connection at all - stricter than 'self'. The
+// pump of the demo, a GLB whose triangle carries a picture and a .gltf with
+// its buffer and its picture as data URIs must load there, picture and all,
+// and three's GLTFLoader without the control's plugin must not: that it trips
+// over the policy (a fetch of a blob: and of a data: URL) shows that the
+// policy is in force, and what a system would have to allow without the
+// plugin. Parsing needs no WebGL.
+//
+// Then the control on the page: where this Chromium offers WebGL 2, the
+// model is drawn, its part names written, a click picks a part; where it does
+// not (a headless Chromium without a GPU, often), the control says so.
+async function modelViewer() {
+  const text = async (path) => (await fetch(path)).text();
+  const three = await text("../build/check/three.js");
+  const models = await text("../build/check/models.js");
+  const math = await text("../app/webapp/cc/ModelViewerMath.js");
+  const viewer = await text("../app/webapp/cc/ModelViewer.js");
+  const inline = (code) => "<script>" + code.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>";
+  const frame = document.createElement("iframe");
+  const ready = new Promise((resolve) => { window.z2ui5CciCspReady = resolve; });
+  frame.srcdoc =
+    "<!doctype html><meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'\">" +
+    inline("window.violations = []; document.addEventListener('securitypolicyviolation', (e) => violations.push(e.violatedDirective + ' ' + String(e.blockedURI).split(':')[0]));" +
+      "const captured = {}; window.sap = { ui: { define(deps, factory) { captured.last = { deps, factory }; } } };") +
+    inline(three) + inline(models) + inline(math) + inline("captured.M = captured.last.factory();") + inline(viewer) +
+    inline("captured.def = captured.last.factory(...captured.last.deps.map((d) => ({ 'z2ui5_cci/cc/ModelViewerMath': captured.M, 'sap/ui/core/Control': { extend: (n, def) => def } })[d] || {}));" +
+      "parent.z2ui5CciCspReady({ captured, win: window });");
+  document.body.appendChild(frame);
+  const { captured, win } = await Promise.race([ready, later(20000).then(() => ({}))]);
+  assert(!!captured && !!captured.def && !!win.z2ui5CciThree && typeof win.z2ui5CciThree.GLTFLoader === "function",
+    "ModelViewer: lib/three.js as generated into src/01 carries the loaders and runs under the policy");
+  if (!captured || !captured.def) return;
+  const M = captured.M;
+  const T = win.z2ui5CciThree;
+  const ctx = Object.create(captured.def);
+  ctx._T = T;
+  const names = (model) => { const out = []; model.traverse((n) => { if (n.name) out.push(n.name); }); return out; };
+  const meshes = (model) => { const out = []; model.traverse((n) => { if (n.isMesh) out.push(n); }); return out; };
+  const parse = (value, format) => { const src = M.source(value, format); return ctx._parse(src.bytes, src.format, ""); };
+  const settle = () => later(300);
+
+  const pump = await parse(win.z2ui5CciModels.pump, "gltf").catch((e) => e);
+  const pumpNames = pump.traverse ? names(pump) : [];
+  assert(["Pump", "Motor_Unit", "Motor", "Coupling", "Impeller", "Impeller_Housing", "Discharge_Flange"].every((n) => pumpNames.includes(n)),
+    "ModelViewer: the pump of the demo loads with its named parts (" + (pump.message || pumpNames.join(", ")) + ")");
+
+  const glb = await parse(win.z2ui5CciModels.glb, "").catch((e) => e);
+  const glbMap = glb.traverse && meshes(glb)[0] && meshes(glb)[0].material.map;
+  assert(!!glbMap && glbMap.image instanceof win.ImageBitmap && glbMap.image.width === 2,
+    "ModelViewer: the picture inside a GLB becomes a texture without a request (" + (glb.message || (glbMap ? "ImageBitmap " + glbMap.image.width + "x" + glbMap.image.height : "no texture")) + ")");
+
+  const gltf = await parse(win.z2ui5CciModels.gltf, "").catch((e) => e);
+  const gltfMap = gltf.traverse && meshes(gltf)[0] && meshes(gltf)[0].material.map;
+  assert(!!gltfMap && gltfMap.image instanceof win.ImageBitmap,
+    "ModelViewer: a .gltf with its buffer and its picture as data URIs loads, picture and all (" + (gltf.message || (gltfMap ? "texture" : "no texture")) + ")");
+  await settle();
+  assert(win.violations.length === 0, "ModelViewer: and nothing of it violates default-src 'none' (" + win.violations.join(", ") + ")");
+
+  // three without the plugin, under the same policy
+  const stock = (data) => new Promise((resolve) => {
+    try {
+      new T.GLTFLoader().parse(data, "", (g) => resolve(g.scene), (e) => resolve(e));
+    } catch (e) {
+      resolve(e);
+    }
+  });
+  const glbBytes = M.source(win.z2ui5CciModels.glb, "").bytes;
+  const stockGlb = await stock(glbBytes.buffer.slice(glbBytes.byteOffset, glbBytes.byteOffset + glbBytes.byteLength));
+  const stockGltf = await stock(win.z2ui5CciModels.gltf);
+  await settle();
+  const stockMap = stockGlb.traverse && meshes(stockGlb)[0] && meshes(stockGlb)[0].material.map;
+  assert(!stockMap && win.violations.some((v) => /^connect-src blob/.test(v)) && win.violations.some((v) => /^connect-src data/.test(v)) && !stockGltf.traverse,
+    "ModelViewer: three's GLTFLoader alone would need connect-src blob: and data: (" + win.violations.join(", ") + ")");
+
+  // STL and OBJ: the solids and the objects are the parts
+  const stl = await parse("solid Housing\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid Housing\n" +
+    "solid Lid\nfacet normal 0 0 1\nouter loop\nvertex 0 0 1\nvertex 1 0 1\nvertex 0 1 1\nendloop\nendfacet\nendsolid Lid\n", "").catch((e) => e);
+  assert(stl.traverse && meshes(stl).map((m) => m.name).join() === "Housing,Lid",
+    "ModelViewer: the solids of an ASCII STL are parts (" + (stl.message || meshes(stl).map((m) => m.name).join()) + ")");
+  const obj = await parse("o Shaft\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\no Bearing\nv 0 0 1\nv 1 0 1\nv 0 1 1\nf 4 5 6\n", "obj").catch((e) => e);
+  assert(obj.traverse && meshes(obj).map((m) => m.name).join() === "Shaft,Bearing",
+    "ModelViewer: the objects of an OBJ are parts (" + (obj.message || meshes(obj).map((m) => m.name).join()) + ")");
+  const draco = await parse(JSON.stringify({ asset: { version: "2.0" }, extensionsUsed: ["KHR_draco_mesh_compression"] }), "gltf").catch((e) => e);
+  assert(draco instanceof win.Error && /Draco/.test(draco.message), "ModelViewer: a Draco model is an error that says so (" + draco.message + ")");
+  frame.remove();
+
+  // the control on this page
+  await script("../build/check/three.js");
+  await script("../build/check/models.js");
+  await load("../app/webapp/cc/ThemeColor.js", "ThemeColor", {});
+  await load("../app/webapp/cc/ModelViewerMath.js", "ModelViewerMath", {});
+  await load("../app/webapp/cc/ModelViewer.js", "ModelViewer", {
+    "sap/ui/core/Control": { extend: (n, def) => def },
+    "z2ui5_cci/cc/Util": Util,
+    "z2ui5_cci/cc/LibUrls": { three: "lib/three.js" },
+    "z2ui5_cci/cc/ModelViewerMath": modules.ModelViewerMath,
+    "z2ui5_cci/cc/ThemeColor": modules.ThemeColor,
+  });
+  const def = modules.ModelViewer;
+  host.innerHTML =
+    "<div id='mv' style='position:relative;width:400px;height:300px'>" +
+    "<div id='mv-stage' style='position:absolute;inset:0'></div><div id='mv-tip' style='position:absolute;display:none'></div></div>";
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, { value: window.z2ui5CciModels.pump, format: "gltf", showControls: false, libUrl: "lib/three.js" });
+  const loads = [];
+  const presses = [];
+  const control = Object.create(def);
+  Object.assign(control, {
+    getId: () => "mv",
+    getDomRef: () => document.getElementById("mv"),
+    setProperty: (name, value) => { props[name] = value; },
+    fireLoad: (p) => loads.push(p),
+    firePartPress: (p) => presses.push(p),
+  });
+  Object.keys(props).forEach((k) => { control["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  def.onAfterRendering.call(control);
+  for (let i = 0; i < 50 && !loads.length && !control._noWebGL; i += 1) await later(100);
+  if (control._noWebGL) {
+    const note = document.querySelector("#mv-stage [role=note]");
+    assert(!!note && /WebGL 2/.test(note.textContent), "ModelViewer: without WebGL 2 (this Chromium has none) the control says so");
+  } else {
+    assert(loads.length === 1 && loads[0].error === "" && loads[0].parts === props.partNames.length && props.partNames.some((r) => r.NAME === "Impeller" && r.PARENT === "Pump_Unit"),
+      "ModelViewer: with WebGL 2 the pump is drawn and its part names written (" + JSON.stringify(loads) + ")");
+    // the camera looks at the middle of the model: a click there hits a part
+    const canvas = document.querySelector("#mv-stage canvas");
+    const r = canvas.getBoundingClientRect();
+    const at = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, { clientX: r.left + x, clientY: r.top + y, bubbles: true }));
+    at("pointerdown", 200, 150);
+    at("pointerup", 200, 150);
+    assert(presses.length === 1 && props.selectedPart === presses[0].name,
+      "ModelViewer: a click in the middle picks a part and selects it (" + JSON.stringify(presses) + ")");
+    // hidden, that part takes no click any more
+    def.setParts.call(control, [{ NAME: presses[0] && presses[0].name, HIDDEN: "X" }]);
+    at("pointerdown", 200, 150);
+    at("pointerup", 200, 150);
+    assert(presses.length === 1 || presses[1].name !== presses[0].name, "ModelViewer: a hidden part takes no click (" + JSON.stringify(presses) + ")");
+  }
+  def.exit.call(control);
+  assert(!control._renderer && !control._model, "ModelViewer: exit( ) takes the scene and the model down");
+}
+
 // The script z2ui5_cl_cci_bundle=>get( `Util` ) answers with, loaded by a
 // script tag from an address with parameters of its own - what only a browser
 // can answer: document.currentScript, and the URL a library name becomes.
@@ -619,6 +765,7 @@ async function servedScript() {
   await signaturePad();
   await richTextEditor();
   await pdfDesigner();
+  await modelViewer();
   await servedScript();
 
   out.textContent = lines.join("\n");
