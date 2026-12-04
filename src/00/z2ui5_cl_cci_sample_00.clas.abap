@@ -455,6 +455,16 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         description = `An organisation chart laid out top down, teams folded with a click; a click reports the person`
         library     = `Cytoscape.js, cytoscape-dagre`
         app         = |{ demo }39| )
+      ( name        = `DataGrid`
+        module      = `z2ui5_cci/cc/DataGrid`
+        description = `Cells to type and paste into like a spreadsheet - planning values, price lists; every edit goes back into the table`
+        library     = `Tabulator`
+        app         = |{ demo }42| )
+      ( name        = `DocPreview`
+        module      = `z2ui5_cci/cc/DocPreview`
+        description = `An attachment shown without a download - a Word document, pictures with zoom, a PDF, a text`
+        library     = `docx-preview, JSZip, Viewer.js`
+        app         = |{ demo }43| )
       ( name        = `ModelViewer`
         module      = `z2ui5_cci/cc/ModelViewer`
         description = `A 3D model of a product or a spare part - glTF, STL or OBJ - turned, coloured by state; a click reports the part`

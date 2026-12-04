@@ -16,7 +16,10 @@
 // read back the same way (models with pictures load in a frame whose
 // Content-Security-Policy allows no request, three's GLTFLoader alone does
 // not; the control draws the demo's pump and picks a part where Chromium has
-// WebGL 2, and says so where it has none).
+// WebGL 2, and says so where it has none), the DataGrid against Tabulator (an
+// edit, a paste of what Excel copies and a deletion reach the bound rows as
+// one change each) and the DocPreview against docx-preview, JSZip and
+// Viewer.js (a .docx is drawn, an SVG is never inline).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to

@@ -8,6 +8,9 @@
   (against SortableJS in node_modules), the OrgChart (against Cytoscape.js and
   the dagre bundle as generated into src/01), the ModelViewer (against
   three.js as it is generated into src/01) - and the script the
+  PdfDesigner (against pdfme as it is generated into src/01), the DataGrid (an
+  edit, a paste from Excel and a deletion against Tabulator in node_modules),
+  the DocPreview (a .docx, an SVG, a gallery, a JSON, a PDF) - and the script the
   abap2UI5 core serves for a control list, loaded by a script tag the way the
   frontend loads it (servedScript below).
 
@@ -800,6 +803,245 @@ async function modelViewer() {
   assert(!control._renderer && !control._model, "ModelViewer: exit( ) takes the scene and the model down");
 }
 
+// DataGrid against Tabulator from node_modules: what only a grid on a page
+// can answer - an edit, a paste of what Excel copies and a deletion reach
+// the bound rows, each as one change with the cells it changed.
+async function dataGrid() {
+  await script("../node_modules/tabulator-tables/dist/js/tabulator.min.js");
+  await load("../app/webapp/cc/DataGridMath.js", "DataGridMath", {});
+  await load("../app/webapp/cc/ThemeColor.js", "ThemeColor", {});
+  await load("../app/webapp/cc/DataGrid.js", "DataGrid", {
+    "sap/ui/core/Control": { extend: (n, def) => def },
+    "z2ui5_cci/cc/Util": Util,
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/DataGridMath": modules.DataGridMath,
+    "z2ui5_cci/cc/ThemeColor": modules.ThemeColor,
+  });
+  const def = modules.DataGrid;
+  host.innerHTML = "<div id='dg' class='z2ui5CciDataGrid' style='width:760px'><div id='dg-stage'></div></div>";
+
+  const columns = [
+    { FIELD: "KOSTL", TITLE: "Cost centre", FROZEN: true },
+    { FIELD: "DEPT", TITLE: "Department" },
+    { FIELD: "M01", TITLE: "Jan", TYPE: "number", EDITABLE: true, DECIMALS: 2, CALC: "sum" },
+    { FIELD: "M02", TITLE: "Feb", TYPE: "number", EDITABLE: true, DECIMALS: 2, CALC: "sum" },
+    { FIELD: "TOTAL", TITLE: "<b>Total</b>", SUM_OF: "M01,M02", CALC: "sum" },
+    { FIELD: "OK", TITLE: "Released", TYPE: "boolean", EDITABLE: true },
+  ];
+  let rows = [
+    { KOSTL: "1000", DEPT: "<b>Sales</b>", M01: 100, M02: 200, TOTAL: 0, OK: "", SELECTED: false },
+    { KOSTL: "1100", DEPT: "<b>Sales</b>", M01: 10, M02: 20, TOTAL: 0, OK: "X", SELECTED: false },
+    { KOSTL: "2000", DEPT: "Production", M01: 1, M02: 2, TOTAL: 0, OK: "", SELECTED: false },
+  ];
+  let changes = [];
+  const events = [];
+  const selections = [];
+  const presses = [];
+  const grid = Object.create(def);
+  Object.assign(grid, {
+    getId: () => "dg",
+    getColumns: () => columns,
+    getRows: () => rows,
+    getGroupBy: () => "DEPT",
+    getSelectionMode: () => "Multi",
+    getSelectedField: () => "SELECTED",
+    getEditable: () => true,
+    getLanguage: () => "de-DE",
+    getHeight: () => "320px",
+    setProperty: (name, value) => {
+      if (name === "rows") rows = value;
+      if (name === "changes") changes = value;
+    },
+    fireChange: (p) => events.push(p),
+    fireSelectionChange: (p) => selections.push(p),
+    fireRowPress: (p) => presses.push(p),
+  });
+  grid._create(document.getElementById("dg-stage"));
+  const table = grid._table;
+  for (let i = 0; i < 100 && !(table && table.initialized); i += 1) await later(20);
+  assert(table && table.initialized, "DataGrid: Tabulator built the grid");
+  if (!table || !table.initialized) return;
+  await later(50);
+
+  const stage = document.getElementById("dg-stage");
+  const cellOf = (index, field) => table.getRow(index).getCell(field);
+  assert(cellOf(0, "M01").getElement().textContent === "100,00", "DataGrid: a number in the locale (" + cellOf(0, "M01").getElement().textContent + ")");
+  assert(cellOf(0, "TOTAL").getElement().textContent === "300,00", "DataGrid: a SUM_OF column adds up its row (" + cellOf(0, "TOTAL").getElement().textContent + ")");
+  const groups = [...stage.querySelectorAll(".tabulator-group")];
+  assert(groups.length === 2 && groups[0].textContent.includes("<b>Sales</b>") && !groups[0].querySelector("b"),
+    "DataGrid: a group per department, its name as text (" + groups.map((g) => g.textContent).join(" | ") + ")");
+  const title = [...stage.querySelectorAll(".tabulator-col-title")].map((t) => t.textContent);
+  assert(title.includes("<b>Total</b>"), "DataGrid: a title is text, not HTML");
+
+  // an edit: typed with a decimal comma, Enter
+  cellOf(0, "M01").edit(true);
+  let input = cellOf(0, "M01").getElement().querySelector("input");
+  assert(!!input && input.value === "100", "DataGrid: the editor shows the number without groups (" + (input && input.value) + ")");
+  if (input) {
+    input.value = "1.234,5";
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  }
+  await later(20);
+  assert(rows[0].M01 === 1234.5 && rows[0].TOTAL === 1434.5, "DataGrid: an edit is written into the row, the sum along (" + rows[0].M01 + ", " + rows[0].TOTAL + ")");
+  assert(events.length === 1 && events[0].count === 1 && events[0].fields === "M01", "DataGrid: one change for one edit (" + JSON.stringify(events) + ")");
+  assert(JSON.stringify(changes) === JSON.stringify([{ ROW: 1, FIELD: "M01", OLD: "100", NEW: "1234.5" }]),
+    "DataGrid: changes names row, field, old and new (" + JSON.stringify(changes) + ")");
+  assert(cellOf(0, "TOTAL").getElement().textContent === "1.434,50", "DataGrid: the grid shows the new sum (" + cellOf(0, "TOTAL").getElement().textContent + ")");
+
+  // a paste from Excel: two rows, three columns from Jan on - Total is not
+  // editable and keeps its value, the trailing line break makes no row
+  // a range takes its bounds a moment after it is added
+  table.addRange(cellOf(1, "M01"));
+  await later(20);
+  const data = new DataTransfer();
+  data.setData("text/plain", "5\t1.000,25\t999\r\n7\tx\t999\r\n");
+  cellOf(1, "M01").getElement().dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  await later(20);
+  assert(rows[1].M01 === 5 && rows[1].M02 === 1000.25 && rows[1].TOTAL === 1005.25,
+    "DataGrid: a paste writes numbers with a decimal comma (" + JSON.stringify(rows[1]) + ")");
+  assert(rows[2].M01 === 7 && rows[2].M02 === 2, "DataGrid: a cell that is no number keeps its value (" + JSON.stringify(rows[2]) + ")");
+  assert(events.length === 2 && events[1].count === 3, "DataGrid: one change for the whole paste (" + JSON.stringify(events[1]) + ")");
+  assert(rows[0].M01 === 1234.5, "DataGrid: the row above is not touched");
+
+  // Delete empties the editable cells of the range
+  table.addRange(cellOf(2, "KOSTL"), cellOf(2, "M02"));
+  await later(20);
+  stage.firstChild.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true }));
+  await later(20);
+  assert(rows[2].M01 === 0 && rows[2].M02 === 0 && rows[2].KOSTL === "2000",
+    "DataGrid: Delete empties the editable cells, not the others (" + JSON.stringify(rows[2]) + ")");
+  assert(events.length === 3, "DataGrid: and raises one change");
+
+  // typing on a cell starts editing it with that key
+  table.addRange(cellOf(2, "M01"));
+  await later(20);
+  stage.firstChild.dispatchEvent(new KeyboardEvent("keydown", { key: "7", bubbles: true, cancelable: true }));
+  await later(20);
+  input = cellOf(2, "M01").getElement().querySelector("input");
+  assert(!!input && input.value === "7", "DataGrid: a typed key starts the editor with it (" + (input && input.value) + ")");
+  if (input) input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await later(20);
+
+  // a flag keeps its shape
+  grid._flip(cellOf(0, "OK"));
+  assert(rows[0].OK === "X", "DataGrid: a click flips a flag, X stays X (" + JSON.stringify(rows[0].OK) + ")");
+
+  // the check box column and the row number
+  cellOf(1, "__sel").getElement().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  await later(20);
+  assert(rows[1].SELECTED === true && selections.length === 1 && selections[0].rows === "2",
+    "DataGrid: a check box selects its row (" + JSON.stringify(selections) + ")");
+  grid._rowPressed(cellOf(2, "M01"));
+  assert(presses.length === 1 && presses[0].row === 3, "DataGrid: rowPress names the row from 1");
+
+  // what the control wrote comes back from the model: nothing is redrawn;
+  // other rows replace the data
+  const written = rows;
+  grid.setRows.call(Object.assign(grid, { setProperty: () => {} }), JSON.parse(JSON.stringify(written)));
+  rows = written.map((row) => ({ ...row, M01: 1 }));
+  grid._signature = "";
+  grid.setRows(rows);
+  await later(50);
+  assert(cellOf(0, "M01").getElement().textContent === "1,00", "DataGrid: rows from ABAP replace what the grid shows");
+  def.exit.call(grid);
+}
+
+// DocPreview against docx-preview, JSZip and Viewer.js from node_modules: a
+// .docx becomes pages of HTML, a picture an <img> in the viewer - an SVG
+// never inline -, a text stays text, a PDF a frame of a blob: URL.
+async function docPreview() {
+  await script("../node_modules/jszip/dist/jszip.min.js");
+  await script("../node_modules/docx-preview/dist/docx-preview.min.js");
+  await script("../node_modules/viewerjs/dist/viewer.min.js");
+  await load("../app/webapp/cc/DocPreviewMath.js", "DocPreviewMath", {});
+  await load("../app/webapp/cc/ThemeColor.js", "ThemeColor", {});
+  await load("../app/webapp/cc/DocPreview.js", "DocPreview", {
+    "sap/ui/core/Control": { extend: (n, def) => def },
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve() },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/DocPreviewMath": modules.DocPreviewMath,
+    "z2ui5_cci/cc/ThemeColor": modules.ThemeColor,
+  });
+  const def = modules.DocPreview;
+  const show = async (props, until) => {
+    host.innerHTML = "<div id='dp' style='width:600px;height:400px;display:flex;flex-direction:column'><div id='dp-header'></div><div id='dp-body' style='flex:1;position:relative'></div></div>";
+    const events = [];
+    const preview = Object.create(def);
+    Object.assign(preview, {
+      getId: () => "dp",
+      getValue: () => props.value || "",
+      getMimeType: () => props.mime || "",
+      getFileName: () => props.name || "",
+      getItems: () => props.items || [],
+      getNoDataText: () => "No document",
+      getViewerCssUrl: () => "",
+      getViewerUrl: () => "viewer",
+      getJszipUrl: () => "jszip",
+      getDocxUrl: () => "docx",
+      fireLoaded: (p) => events.push(["loaded", p.kind]),
+      fireError: (p) => events.push(["error", p.message]),
+    });
+    def.onAfterRendering.call(preview);
+    for (let i = 0; i < 150 && !until(events); i += 1) await later(20);
+    return { preview, events, body: document.getElementById("dp-body"), header: document.getElementById("dp-header") };
+  };
+
+  const docx = "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,UEsDBBQAAAAIAAAAhF15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAACEXZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAAAAhF31tSQlBwIAAOgHAAARAAAAd29yZC9kb2N1bWVudC54bWzNVdtu2zAM/RVCz50l21nWBnWKbd0N2IBua7FnWWZio7IkSEpc5+snX5KsQNLuYVv2QonSEXl4CFCXVw+1hDVaV2mVkThiBFAJXVRqmZG72/cvzgk4z1XBpVaYkRYduZpfNrNCi1WNykMIoNysyUjpvZlR6kSJNXeRNqjC3ULbmvvg2iVttC2M1QKdC/FrSRPGprTmlSJdyFwXbbeaztje3PRLTjvrNtDM1lxmJE1IOKG7+57EzBkuAkNj0aFdI5lfo6xCaS0o7REmr+K4e+OHl701j9MdifNB68KBRYGV8aAXMIHr4NQ5WkhYMj2DIMZ9MNpCGh3M4XM5LiPjXP4I1QTVLhgLmoeT1oSkxQMndAS8CWqFxvSeNtvaO+Ukdi/cJiOTAZ1r73X9JKRSrirw4xMY+jgr/ZXuYMVgxzMxVpAeqoDugQfb+WzzPnmsD0hJ9zT+IZmvK6585dv/htCNrQQeZ0N3LfszjTvGgkuJHhrLzV9V5kj6ODlF1kmUMHh39+3k6n/mOUoHr6enUOElY6dIyyKW/pb4dDdzn435tkRxjwXkLfgSoeEWS71yGMFto0Fw67Vy0KBFEHblSizOwCH2YFNqrw+PfIfCj1Utv2+G+uP4gk07Acqwn56n58NsNssv3EI/5jtMOukgtlqWfu8OI37vS1xsbwcNt/no9iOl+096/hNQSwECFAMUAAAACAAAAIRdeW4z1+gAAACtAQAAEwAAAAAAAAAAAAAAgAEAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLAQIUAxQAAAAIAAAAhF2b/TfqrQAAACkBAAALAAAAAAAAAAAAAACAARkBAABfcmVscy8ucmVsc1BLAQIUAxQAAAAIAAAAhF31tSQlBwIAAOgHAAARAAAAAAAAAAAAAACAAe8BAAB3b3JkL2RvY3VtZW50LnhtbFBLBQYAAAAAAwADALkAAAAlBAAAAAA=";
+  let r = await show({ value: docx, name: "delivery-note.docx" }, (e) => e.length);
+  assert(r.events.length === 1 && r.events[0][0] === "loaded" && r.events[0][1] === "docx",
+    "DocPreview: a .docx is drawn (" + JSON.stringify(r.events) + ")");
+  assert(r.body.textContent.includes("Delivery note 4711") && r.body.querySelectorAll("table td").length === 9,
+    "DocPreview: with its paragraphs and its table (" + r.body.querySelectorAll("table td").length + " cells)");
+  assert(r.body.querySelectorAll("style").length > 0 && !document.head.querySelector("style[data-docx]"),
+    "DocPreview: docx-preview's styles stay inside the control");
+  assert(r.header.textContent.includes("delivery-note.docx") && r.header.textContent.includes("KB") && !!r.header.querySelector("button"),
+    "DocPreview: the bar names the file, its size and offers the download (" + r.header.textContent + ")");
+  def.exit.call(r.preview);
+
+  const svg = btoa("<svg xmlns='http://www.w3.org/2000/svg' width='80' height='40'><rect width='80' height='40' fill='#0a6ed1'/><scr" + "ipt>window.__svgRan = true</scr" + "ipt></svg>");
+  r = await show({ value: svg, mime: "image/svg+xml", name: "logo.svg" }, (e) => e.length);
+  const img = r.body.querySelector("img");
+  assert(r.events.length === 1 && r.events[0][1] === "image" && !!r.preview._viewer,
+    "DocPreview: a picture opens in Viewer.js (" + JSON.stringify(r.events) + ")");
+  assert(!!img && img.src.startsWith("data:image/svg+xml;base64,") && !r.body.querySelector("svg") && !window.__svgRan,
+    "DocPreview: an SVG is an <img>, never inline, and its script does not run");
+  def.exit.call(r.preview);
+
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  errors = [];
+  r = await show({ items: [{ NAME: "a.png", VALUE: png }, { NAME: "b.png", MIME: "image/png", VALUE: "data:image/png;base64," + png }, { NAME: "c.txt", VALUE: "aGk=" }] },
+    (e) => e.length);
+  assert(r.events.length === 1 && r.events[0][1] === "gallery" && r.preview._viewer.length === 2 && !!r.body.querySelector(".viewer-navbar"),
+    "DocPreview: items are a gallery of their pictures (" + r.preview._viewer.length + ")");
+  assert(errors.length === 1 && errors[0].includes("c.txt"), "DocPreview: a row that is no picture is named (" + errors.join(" | ") + ")");
+  errors = null;
+  def.exit.call(r.preview);
+
+  r = await show({ value: btoa('{"a":1,"b":"<b>x</b>"}'), mime: "application/json", name: "data.json" }, (e) => e.length);
+  const pre = r.body.querySelector("pre");
+  assert(!!pre && pre.textContent.includes('\n  "a": 1') && !pre.querySelector("b"),
+    "DocPreview: JSON is indented text, markup in it stays text");
+  def.exit.call(r.preview);
+
+  r = await show({ value: btoa("%PDF-1.4\n%%EOF\n"), name: "invoice.pdf" }, () => true);
+  await later(50);
+  const frame = r.body.querySelector("iframe");
+  assert(navigator.pdfViewerEnabled === false ? !!r.body.querySelector("button") : !!frame && frame.src.startsWith("blob:"),
+    "DocPreview: a PDF is a frame of a blob: URL (or the download where the browser has no viewer)");
+  def.exit.call(r.preview);
+
+  r = await show({ value: btoa("\u0001\u0002\u0003"), name: "dump.bin" }, (e) => e.length);
+  assert(r.events[0] && r.events[0][1] === "other" && r.body.textContent.includes("dump.bin") && !!r.body.querySelector("button"),
+    "DocPreview: an unknown file is its name, its size and a download");
+  def.exit.call(r.preview);
+
+  errors = [];
+  r = await show({ value: "data:text/plain;base64,###", name: "broken.txt" }, (e) => e.length);
+  assert(r.events[0] && r.events[0][0] === "error", "DocPreview: a value that is no base64 is an error (" + JSON.stringify(r.events) + ")");
+  errors = null;
+  def.exit.call(r.preview);
+}
+
 // The script z2ui5_cl_cci_bundle=>get( `Util` ) answers with, loaded by a
 // script tag from an address with parameters of its own - what only a browser
 // can answer: document.currentScript, and the URL a library name becomes.
@@ -1022,6 +1264,8 @@ async function servedScript() {
   await kanban();
   await orgChart();
   await modelViewer();
+  await dataGrid();
+  await docPreview();
   await servedScript();
 
   out.textContent = lines.join("\n");

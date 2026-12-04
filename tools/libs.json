@@ -621,6 +621,73 @@
       "file": "Sortable.min.js",
       "target": "sortable.js",
       "kind": "js"
+    },
+    {
+      "key": "tabulator",
+      "id": "tabulatr",
+      "_comment": [
+        "Tabulator, the grid of DataGrid: the full UMD build with every module, which sets 'Tabulator'. Its ajax module would fetch an ajaxURL; DataGrid sets none."
+      ],
+      "package": "tabulator-tables",
+      "file": "dist/js/tabulator.min.js",
+      "target": "tabulator.js",
+      "kind": "js"
+    },
+    {
+      "key": "tabulatorCss",
+      "id": "tabulcss",
+      "_comment": [
+        "The plain theme of Tabulator; DataGrid lays the colours of the UI5 theme over it."
+      ],
+      "package": "tabulator-tables",
+      "file": "dist/css/tabulator_simple.min.css",
+      "target": "tabulator.css",
+      "kind": "css"
+    },
+    {
+      "key": "jszip",
+      "id": "jszip",
+      "_comment": [
+        "JSZip, which docx-preview reads a .docx with: it has to be on the page as the global JSZip before docx-preview is loaded."
+      ],
+      "package": "jszip",
+      "file": "dist/jszip.min.js",
+      "target": "jszip.js",
+      "kind": "js",
+      "notice": "JSZip is dual-licensed under the MIT license or the GPL version 3 (package.json: (MIT OR GPL-3.0-or-later)). abap2UI5 custom-controls uses and distributes it under the terms of the MIT license, the first of the two texts above. JSZip carries pako (https://github.com/nodeca/pako), Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn, licensed under the MIT License."
+    },
+    {
+      "key": "docxPreview",
+      "id": "docxprev",
+      "_comment": [
+        "docx-preview, the .docx of DocPreview as HTML. The UMD build takes the global JSZip when it loads and sets 'docx'."
+      ],
+      "package": "docx-preview",
+      "file": "dist/docx-preview.min.js",
+      "target": "docx_preview.js",
+      "kind": "js"
+    },
+    {
+      "key": "viewerJs",
+      "id": "viewerjs",
+      "_comment": [
+        "Viewer.js, the pictures of DocPreview: zoom, turn, full screen and a gallery. Sets 'Viewer'."
+      ],
+      "package": "viewerjs",
+      "file": "dist/viewer.min.js",
+      "target": "viewer.js",
+      "kind": "js"
+    },
+    {
+      "key": "viewerJsCss",
+      "id": "viewrcss",
+      "_comment": [
+        "Its icons are SVG data URIs inside the stylesheet: nothing is requested."
+      ],
+      "package": "viewerjs",
+      "file": "dist/viewer.min.css",
+      "target": "viewer.css",
+      "kind": "css"
     }
   ],
   "fontAwesome": {

@@ -76,6 +76,12 @@ sap.ui.define([], () => {
     konva: "lib/konva.js",
     three: "lib/three.js",
     sortable: "lib/sortable.js",
+    tabulator: "lib/tabulator.js",
+    tabulatorCss: "lib/tabulator.css",
+    jszip: "lib/jszip.js",
+    docxPreview: "lib/docx_preview.js",
+    viewerJs: "lib/viewer.js",
+    viewerJsCss: "lib/viewer.css",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -145,6 +151,12 @@ sap.ui.define([], () => {
       "lib/konva.js": "025f4834427aa342",
       "lib/three.js": "9eb620e8579648de",
       "lib/sortable.js": "1db44ad534e1f299",
+      "lib/tabulator.js": "6c5b0e70f0ffbd16",
+      "lib/tabulator.css": "aa0b30cbf6231492",
+      "lib/jszip.js": "f9132bcf9241a348",
+      "lib/docx_preview.js": "089f30818928faa4",
+      "lib/viewer.js": "a73d126db0b75310",
+      "lib/viewer.css": "24a43eb0b188c824",
     },
   };
 });
