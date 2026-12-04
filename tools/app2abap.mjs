@@ -659,7 +659,9 @@ export function generate(bundle, taken = []) {
             ? "The published stylesheet, non-ASCII characters as CSS escapes."
             : lib.kind === "bundle"
               ? "An esbuild bundle of that file and what it imports, as a terser print."
-              : "A terser print of the published file, without comments and layout.",
+              : lib.kind === "json"
+                ? "The data file as a script that registers it, as a terser print."
+                : "A terser print of the published file, without comments and layout.",
           ...(classes.length > 1
             ? headerLines(`Part ${i + 1} of ${classes.length}: ${FACADE} joins ${classes.map((c) => c.name).join(", ")}.`)
             : []),

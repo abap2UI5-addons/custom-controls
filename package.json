@@ -47,6 +47,10 @@
     "bwip-js": "4.11.4",
     "canvas-gauges": "2.1.7",
     "chart.js": "4.6.1",
+    "chartjs-chart-geo": "4.3.6",
+    "chartjs-chart-matrix": "3.1.0",
+    "chartjs-chart-sankey": "0.25.0",
+    "chartjs-chart-treemap": "5.0.2",
     "chartjs-chart-venn": "4.3.7",
     "chartjs-chart-wordcloud": "4.4.5",
     "chartjs-plugin-annotation": "3.1.0",
@@ -57,9 +61,11 @@
     "driver.js": "1.10.2",
     "esbuild": "0.28.2",
     "gridstack": "14.1.1",
+    "jsvectormap": "1.7.0",
     "marked": "18.0.13",
     "suneditor": "3.4.1",
     "terser": "^5.51.4",
+    "world-atlas": "2.0.2",
     "zxing-wasm": "3.1.6"
   },
   "config": {

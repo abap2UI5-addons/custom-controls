@@ -216,8 +216,9 @@ test("a control list is answered with the closure of its dependencies, each modu
 });
 
 test("the closure of the real controls", () => {
-  assert.deepEqual(closure("ChartJs", bundle.modules), ["ChartJs", "Util", "LibUrls"]);
-  assert.deepEqual(closure("ChartJs,Gauge", bundle.modules), ["ChartJs", "Gauge", "Util", "LibUrls"]);
+  assert.deepEqual(closure("ChartJs", bundle.modules), ["ChartJs", "Util", "LibUrls", "ChartTypes", "GeoCountries"]);
+  assert.deepEqual(closure("ChartJs,Gauge", bundle.modules), ["ChartJs", "Gauge", "Util", "LibUrls", "ChartTypes", "GeoCountries"]);
+  assert.deepEqual(closure("FillLevel", bundle.modules), ["FillLevel", "Util", "FillLevelMath", "Bands", "StateColors", "LibUrls"]);
   assert.deepEqual(closure("BarcodeScanner", bundle.modules), ["BarcodeScanner", "Util", "LibUrls", "BarcodeCollector"]);
   assert.deepEqual(closure("FloorPlanMath", bundle.modules), ["FloorPlanMath"]);
   // every module file is a module, and every dependency is one of them
@@ -272,6 +273,8 @@ test("the script of a control list: function-valued entries, Origin, nothing fro
     "z2ui5_cci/cc/Gauge.js",
     "z2ui5_cci/cc/Util.js",
     "z2ui5_cci/cc/LibUrls.js",
+    "z2ui5_cci/cc/ChartTypes.js",
+    "z2ui5_cci/cc/GeoCountries.js",
   ]);
   for (const [id, entry] of Object.entries(entries)) assert.equal(typeof entry, "function", id);
 
@@ -285,6 +288,7 @@ test("the script of a control list: function-valued entries, Origin, nothing fro
     "sap/ui/core/Control",
     "z2ui5_cci/cc/Util",
     "z2ui5_cci/cc/LibUrls",
+    "z2ui5_cci/cc/ChartTypes",
   ]);
   const libUrls = defined(entries, "z2ui5_cci/cc/LibUrls.js").factory();
   assert.equal(libUrls.chartJs, "lib/chart.umd.js");

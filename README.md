@@ -158,6 +158,10 @@ and events arrive in `on_event` like for any built-in control.
 | FloorPlan layout | places for the boxes nobody measured, below the others, and an outline around every group | `z2ui5_cl_cci_floor_layout` | `..._sample_25` |
 | Bands and levels | a number as a colour of the theme by thresholds or bands, values ranked into terciles | `z2ui5_cl_cci_band` | `..._sample_26` |
 | Chart.js configs | stacked bars, bars and lines with a threshold, a timeline - a `ty_chart` from typed tables | `z2ui5_cl_cci_chartjs_cfg` | `..._sample_27` |
+| WorldMap | markers, lines between them and countries coloured by a value with a legend on a zoomable map of the world, with [jsvectormap](https://github.com/themustafaomar/jsvectormap); a click on a marker or a country reports its key | `z2ui5_cl_cci_world_map` | `..._sample_28` |
+| Chart.js plugins | sankey, treemap, calendar heatmap, choropleth and bubbles on a world map - Chart.js with [chartjs-chart-sankey](https://github.com/kurkle/chartjs-chart-sankey), [-treemap](https://github.com/kurkle/chartjs-chart-treemap), [-matrix](https://github.com/kurkle/chartjs-chart-matrix) and [-geo](https://github.com/sgratzl/chartjs-chart-geo) | `z2ui5_cl_cci_chartjs_cfg` | `..._sample_29` |
+| MicroChart | a line, columns or a bullet chart small enough for a table cell, coloured by a state | `z2ui5_cl_cci_micro_chart` | `..._sample_30` |
+| FillLevel | a silo, a tank or a rack filled up to a percentage, coloured by the bands of `z2ui5_cl_cci_band` | `z2ui5_cl_cci_fill_level` | `..._sample_31` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -221,11 +225,24 @@ describe works from ABAP. Change the structure and the chart updates in
 place — the framework pushes the changed model on its own. `plugins` takes the
 names from
 `z2ui5_cl_cci_chartjs=>cs_plugin` (`datalabels`, `autocolors`, `deferred`,
-`annotation`, `venn`, `wordcloud`). A plugin is handed to the one chart that
-names it, so labels or colours asked for by one chart do not appear on the
-others. Two exceptions touch Chart.js' page-wide registry because Chart.js
-offers no other way: `annotation` (its element types; it draws nothing on a
-chart without annotations) and the chart types `venn` and `wordcloud`.
+`annotation`, `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `geo`). A
+plugin is handed to the one chart that names it, so labels or colours asked
+for by one chart do not appear on the others. The exceptions touch Chart.js'
+page-wide registry because Chart.js offers no other way: `annotation` (its
+element types; it draws nothing on a chart without annotations) and the chart
+types `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `choropleth` and
+`bubbleMap`.
+
+The chart types of the four last plugins need functions where ABAP has data -
+the colour of a rectangle, the size of a cell - so the control fills those in
+(`ChartTypes.js`): a sankey's flows come as `data_flow` with `nodes` for their
+names and colours, a treemap's table as `tree` (`group`, `name`, `value`,
+`color`), a calendar's cells as `data_matrix`, the countries and places of a
+map as `data_geo`. `geo` brings the world (Natural Earth 1:110m, as TopoJSON
+from [world-atlas](https://github.com/topojson/world-atlas)) along as a
+library file; a country is named by its ISO code (`DE`), its numeric code or
+its name. A click reports the key of what was hit - the country code, the
+day, the bin - as `label`.
 
 Bind `config` with `omit_initial = abap_true` and nothing else: the control
 turns the ABAP field names into the camelCase names Chart.js reads
@@ -247,7 +264,24 @@ charts that come up again and again: `stacked_bar( labels series )`,
 `bar_line( labels bars lines thresholds )` - the thresholds horizontal lines of
 the `annotation` plugin, which the chart is then rendered with - and
 `timeline( rows series axis_min axis_max )`, bars from an hour to an hour. The
-result is a `ty_chart` like any other (sample 27).
+result is a `ty_chart` like any other (sample 27). Five more for the plugins
+(sample 29) - render the chart with the plugin named in brackets:
+
+| Method | From | Plugin |
+|---|---|---|
+| `sankey( flows nodes )` | `from`, `to`, `value` - and a name and a colour per node | `sankey` |
+| `treemap( items )` | `group`, `name`, `value`, `color` - a box per group | `treemap` |
+| `calendar_heatmap( days color )` | `date`, `value` - weeks from Monday, a cell per day | `matrix` |
+| `geo_choropleth( values label scheme )` | `code` (ISO 3166 alpha-2), `value`, `text` | `geo` |
+| `geo_bubbles( points label color )` | `key`, `name`, `latitude`, `longitude`, `value` | `geo` |
+
+```abap
+s_sales = z2ui5_cl_cci_chartjs_cfg=>geo_choropleth( values = VALUE #( ( code = `DE` value = 1250 )
+                                                                     ( code = `FR` value = 860 ) ) ).
+z2ui5_cl_cci_chartjs=>render( view    = page
+                              config  = client->_bind( val = s_sales omit_initial = abap_true )
+                              plugins = z2ui5_cl_cci_chartjs=>cs_plugin-geo ).
+```
 
 <img width="1248" height="630" alt="The ChartJs sample" src="https://github.com/user-attachments/assets/7b20eb12-1823-4b25-a3ad-0dfcab95077a" />
 
@@ -1037,6 +1071,79 @@ value of 0 is a value.
 
 <img width="1250" height="477" alt="The Heatmap sample" src="img/heatmap.png" />
 
+### WorldMap
+
+`markers` (bind of `ty_t_marker`), `lines` (`ty_t_line`), `regions`
+(`ty_t_region`), `map`, `focus`, `legendtitle`, `steps`, `min`, `max`,
+`colorlow`, `colorhigh`, `regioncolor`, `curvature`, `zoombuttons`,
+`zoomonscroll`, `width`, `height` · events `markerpress`
+(`$parameters>/key`, `/name`) and `regionpress` (`/code`, `/name`, `/value`).
+
+A map of the world with [jsvectormap](https://github.com/themustafaomar/jsvectormap):
+markers at a latitude and longitude (`key`, `name`, `state` or `color`, `size`,
+`tooltip`), lines from marker to marker (`state` or `color`, `width`, `dash`,
+`animate`), and countries by their ISO code - coloured by `value` in `steps`
+shades from `colorlow` to `colorhigh` with a legend, or by a `state` of their
+own. Zoom with the buttons or the mouse wheel, pan by dragging; `focus` zooms
+onto a list of countries (`cs_focus-europe`), `map` picks the projection
+(`cs_map-world`, Miller, or `cs_map-world_merc`). jsvectormap has no map of
+Europe of its own - `focus` stands in. A new `markers` or `regions` table
+recolours the map and keeps the zoom.
+
+```abap
+z2ui5_cl_cci_world_map=>render(
+    view        = page
+    markers     = client->_bind( t_marker )
+    lines       = client->_bind( t_line )
+    regions     = client->_bind( t_region )
+    legendtitle = `Sales (kEUR)`
+    markerpress = client->_event( val = `MARKER`
+                                  arg = `${$parameters>/key}` ) ).
+```
+
+### MicroChart
+
+`type` (`cs_type-line`, `bar`, `bullet`), `values` (bind of `ty_t_value`,
+or `3,5,2`), `actual`, `target`, `bands`, `min`, `max`, `state`, `color`,
+`showvalue`, `unit`, `width` (100%), `height` (2rem) · event `press`.
+
+A chart for a table cell, in plain SVG: a line with its last value as a dot
+and a number, columns (a row of `ty_t_value` may carry a `state` of its own -
+a bad shift red), or a bullet chart - the bar of `actual`, the mark of
+`target` and the bands of a `z2ui5_cl_cci_band=>ty_t_band` table behind them,
+the bar coloured by the band it ends in. Bind it in a table template with a
+relative path (`` values = `{TREND}` ``).
+
+```abap
+z2ui5_cl_cci_micro_chart=>render( view   = cells
+                                  type   = z2ui5_cl_cci_micro_chart=>cs_type-bullet
+                                  actual = `{ACTUAL}`
+                                  target = `{TARGET}`
+                                  bands  = `{BANDS}` ).
+```
+
+### FillLevel
+
+`value`, `max` (100), `shape` (`cs_shape-silo`, `tank`, `rack`), `levels`
+(the shelves of a rack), `label`, `bands`, `above`, `warning`, `error`,
+`lowisbad`, `state`, `color`, `showvalue`, `animate`, `width`, `height` ·
+event `press`.
+
+A silo, a tank or a rack filled up to `value` of `max`, in plain SVG. The
+colour follows the rules of `z2ui5_cl_cci_band`: `state` if set, else the
+band of `bands` the percentage is in, else the thresholds `warning` and
+`error` - the same state an ObjectStatus next to it gets from
+`z2ui5_cl_cci_band=>state_by_bands( )` in ABAP. A new value fills or empties
+the shape smoothly.
+
+```abap
+z2ui5_cl_cci_fill_level=>render( view  = box
+                                 value = `{VALUE}`
+                                 shape = z2ui5_cl_cci_fill_level=>cs_shape-silo
+                                 label = `{NAME}`
+                                 bands = client->_bind( t_band ) ).
+```
+
 ### KeyPress
 
 `keys`, `within`, `inputs`, event `press`.
@@ -1106,20 +1213,21 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 ### Third-party libraries
 
-Eleven controls wrap a library that is not part of UI5 — Chart.js 4, bwip-js 4,
-driver.js 1, Font Awesome 7, animate.css 4, marked 18 and SunEditor 3 (each
-together with DOMPurify 3), zxing-wasm 3, canvas-gauges 2, gridstack.js 14 and
-pdfme 6.
+Twelve controls wrap a library that is not part of UI5 — Chart.js 4 (with
+its plugins, among them chartjs-chart-geo 4 and the world atlas of
+world-atlas 2), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
+marked 18 and SunEditor 3 (each together with DOMPurify 3), zxing-wasm 3,
+canvas-gauges 2, gridstack.js 14, pdfme 6 and jsvectormap 1.
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
-The other thirteen need nothing: SignaturePad, Validator, NetworkStatus, Clock,
+The other fifteen need nothing: SignaturePad, Validator, NetworkStatus, Clock,
 ScanInput, WakeLock, Speech and KeyPress are self-contained, ExportSpreadsheet and
-CodeEditor use libraries the UI5 distribution already carries, ImageMapster
-and FloorPlan draw their own SVG, and Heatmap plain HTML.
+CodeEditor use libraries the UI5 distribution already carries, ImageMapster,
+FloorPlan, MicroChart and FillLevel draw their own SVG, and Heatmap plain HTML.
 
 **Everything ships with the repository.** Each library is generated into an
-ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 12 MB of
+ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 12.5 MB of
 text in all - 7.3 MB of it pdfme, 1.25 MB the barcode reader's WebAssembly
 module, 1.1 MB bwip-js, 0.85 MB SunEditor) and served by the abap2UI5
 endpoint:
@@ -1168,6 +1276,11 @@ What happens to a library on its way into a class:
   `tools/embed-wasm.mjs`, registers it for the control, which decodes it -
   nothing is fetched at run time. `npm test` decodes it back and compares it
   with the original byte for byte.
+- **The world atlas is data**, a JSON file (`kind: "json"` in
+  `tools/libs.json`): `tools/embed-json.mjs` makes it a script that registers
+  the parsed object under its name (`window.z2ui5_cci_data`), which ChartJs
+  loads next to chartjs-chart-geo - a script tag can load it, the endpoint
+  serves it like any other library, and nothing is fetched at run time.
 - **pdfme is bundled first.** It is published as ES modules with a tree of
   dependencies, not as one file a script tag can load, so esbuild makes one
   script of `tools/pdfme-entry.mjs` - the canvas and the four kinds of

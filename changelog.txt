@@ -10,6 +10,12 @@ Legend
 
 
 unreleased
++ WorldMap (z2ui5_cl_cci_world_map, sample 28): a map of the world with jsvectormap 1.7.0 - markers at a latitude and longitude coloured by a state, lines between them (dashed, animated), countries coloured by a value with a legend or by a state, zoom and pan, focus on a list of countries (cs_focus-europe). A click raises markerPress (key) or regionPress (country code). Offline: the library and both world maps ship as classes
++ ChartJs: the plugins sankey (chartjs-chart-sankey 0.25.0), treemap (chartjs-chart-treemap 5.0.2), matrix (chartjs-chart-matrix 3.1.0) and geo (chartjs-chart-geo 4.3.6, with the countries of world-atlas 2.0.2 as a library file) and the chart types sankey, treemap, matrix, choropleth and bubbleMap; ty_dataset-data_flow, -nodes, -tree, -data_matrix, -data_geo and the scales projection, color and size. A click reports the key of what was hit - a country code, a day, a bin
++ z2ui5_cl_cci_chartjs_cfg (sample 29): sankey( ), treemap( ), calendar_heatmap( ) (weeks from Monday, a cell per day), geo_choropleth( ) and geo_bubbles( ). ABAP Unit tests
++ MicroChart (z2ui5_cl_cci_micro_chart, sample 30): a line, columns or a bullet chart (actual, target, bands) small enough for a table cell, coloured by a state. Plain SVG, no library
++ FillLevel (z2ui5_cl_cci_fill_level, sample 31): a silo, a tank or a rack filled up to a percentage, coloured by bands or thresholds with the rules of z2ui5_cl_cci_band, the change animated. Plain SVG, no library
++ tools/libs.json: kind "json" - a data file served as a script that registers it (tools/embed-json.mjs)
 + z2ui5_cl_cci_floor_layout (sample 25): flow( ) puts the boxes of a FloorPlan that have no place below the placed ones, a block of rows per group, at most per_row a row; areas( ) gives one outline per group around its boxes plus a margin. ABAP Unit tests
 + z2ui5_cl_cci_band (sample 26): state( ) and state_by_bands( ) turn a number into a value of cs_state by thresholds or bands, levels( ) ranks values into equal parts (terciles). ABAP Unit tests
 + z2ui5_cl_cci_chartjs_cfg (sample 27): a ty_chart from typed tables - stacked_bar( ), bar_line( ) with thresholds as annotation lines, timeline( ) with bars from a value to a value. ABAP Unit tests

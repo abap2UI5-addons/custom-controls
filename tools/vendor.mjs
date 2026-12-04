@@ -28,6 +28,9 @@
 //          Awesome's stylesheet carries its webfonts inline (below).
 //   wasm   a WebAssembly module, shipped as a script that holds it as base64
 //          (tools/embed-wasm.mjs) - an ABAP class holds text.
+//   json   a data file a library reads, shipped as a script that registers
+//          it (tools/embed-json.mjs) - the core serves scripts and
+//          stylesheets.
 //   bundle a library that is published as ES modules with a tree of
 //          dependencies and not as one file a script tag can load: esbuild
 //          makes one script of an entry file of this repository ('entry'),
@@ -42,6 +45,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildSync } from "esbuild";
+import { embedJson } from "./embed-json.mjs";
 import { embedWasm } from "./embed-wasm.mjs";
 import { firstUnsupported } from "./abap-text.mjs";
 import { asciiCss, externalCssUrls, hashOf, printJs } from "./print.mjs";
@@ -281,7 +285,7 @@ function vendor(entry, config, log) {
   const meta = packageJson(entry.package);
   const file = entry.kind === "bundle" ? entry.entry : entry.file;
   const origin = `${entry.package}@${meta.version} ${file}`;
-  const kinds = { js: ".js", wasm: ".js", css: ".css", bundle: ".js" };
+  const kinds = { js: ".js", wasm: ".js", json: ".js", css: ".css", bundle: ".js" };
   if (!kinds[entry.kind]) throw new Error(`${entry.key}: unknown kind '${entry.kind}'`);
   if (!/^[A-Za-z0-9_.]+$/.test(entry.target) || !entry.target.endsWith(kinds[entry.kind])) {
     throw new Error(
@@ -295,6 +299,9 @@ function vendor(entry, config, log) {
   } else if (entry.kind === "wasm") {
     const bytes = readFileSync(join(NODE_MODULES, entry.package, entry.file));
     text = `${printJs(embedWasm(bytes, basename(entry.file), origin), origin)}\n`;
+  } else if (entry.kind === "json") {
+    const json = readFileSync(join(NODE_MODULES, entry.package, entry.file), "utf8");
+    text = `${printJs(embedJson(json, basename(entry.file), origin), origin)}\n`;
   } else {
     let content = readFileSync(join(NODE_MODULES, entry.package, entry.file), "utf8");
     if (entry.kind === "css") {

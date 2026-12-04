@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _24.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _31.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -394,7 +394,27 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/ChartJs`
         description = `Stacked bars, bars with a line and a threshold, and a timeline built from typed tables`
         library     = `Chart.js`
-        app         = |{ demo }27| ) ).
+        app         = |{ demo }27| )
+      ( name        = `WorldMap`
+        module      = `z2ui5_cci/cc/WorldMap`
+        description = `A map of the world with markers, routes between them and countries coloured by a value`
+        library     = `jsvectormap`
+        app         = |{ demo }28| )
+      ( name        = `Chart.js plugins`
+        module      = `z2ui5_cci/cc/ChartJs`
+        description = `Sankey, treemap, calendar heatmap, choropleth and bubbles on the world map, from typed tables`
+        library     = `Chart.js and its plugins`
+        app         = |{ demo }29| )
+      ( name        = `MicroChart`
+        module      = `z2ui5_cci/cc/MicroChart`
+        description = `A line, columns or a bullet chart small enough for a table cell, coloured by a state`
+        library     = `none`
+        app         = |{ demo }30| )
+      ( name        = `FillLevel`
+        module      = `z2ui5_cci/cc/FillLevel`
+        description = `A silo, a tank or a rack that fills up to a share, coloured by bands`
+        library     = `none`
+        app         = |{ demo }31| ) ).
 
   ENDMETHOD.
 

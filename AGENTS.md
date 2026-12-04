@@ -78,7 +78,9 @@ then `npm run app2abap`) and commit what it writes.
   into the text the system serves: JavaScript as a terser print (no compress,
   no mangle, no comments, 7-bit ASCII - proven the same program by a second
   parse), a stylesheet as published with non-ASCII as CSS escapes, the one
-  WebAssembly module as base64 in a script (`tools/embed-wasm.mjs`), Font
+  WebAssembly module as base64 in a script (`tools/embed-wasm.mjs`), a data
+  file (kind `json`, the world atlas of chartjs-chart-geo) as a script that
+  registers it under `window.z2ui5_cci_data` (`tools/embed-json.mjs`), Font
   Awesome's woff2 inline as data URIs. A stylesheet that would request
   anything (a relative `url( )`, an `@import`) is refused.
   A library that is published as ES modules and not as one file (pdfme) is an

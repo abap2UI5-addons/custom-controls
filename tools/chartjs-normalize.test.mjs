@@ -9,6 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { loadChartTypes } from "./chart-types-module.mjs";
 import { loadUtil } from "./util-module.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,6 +24,7 @@ function loadDefinition() {
           "sap/ui/core/Control": { extend: (name, def) => def },
           "z2ui5_cci/cc/Util": loadUtil(),
           "z2ui5_cci/cc/LibUrls": {},
+          "z2ui5_cci/cc/ChartTypes": loadChartTypes(),
         };
         definition = factory(...names.map((name) => deps[name]));
       },

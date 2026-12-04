@@ -13,6 +13,12 @@ CLASS ltcl_cfg DEFINITION FINAL FOR TESTING
     METHODS bars_lines_threshold FOR TESTING.
     METHODS timeline_spans FOR TESTING.
     METHODS timeline_axis_fitted FOR TESTING.
+    METHODS sankey_flows FOR TESTING.
+    METHODS treemap_items FOR TESTING.
+    METHODS calendar_weeks FOR TESTING.
+    METHODS calendar_empty FOR TESTING.
+    METHODS choropleth_countries FOR TESTING.
+    METHODS bubbles_places FOR TESTING.
 
 ENDCLASS.
 
@@ -122,6 +128,127 @@ CLASS ltcl_cfg IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_initial( ls_chart-options-scales-x-min ).
     cl_abap_unit_assert=>assert_initial( ls_chart-options-scales-x-max ).
+
+  ENDMETHOD.
+
+  METHOD sankey_flows.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>sankey(
+        flows = VALUE #( ( from = `Plant` to = `DC North` value = 120 )
+                         ( from = `Plant` to = `DC South` value = '80.5' ) )
+        nodes = VALUE #( ( key = `Plant` text = `Plant Hamburg` color = `#107e3e` ) ) ).
+
+    cl_abap_unit_assert=>assert_equals( exp = `sankey`
+                                        act = ls_chart-type ).
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = lines( ls_chart-data-datasets[ 1 ]-data_flow ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `80.5`
+                                        act = ls_chart-data-datasets[ 1 ]-data_flow[ 2 ]-flow ).
+    cl_abap_unit_assert=>assert_equals( exp = `Plant Hamburg`
+                                        act = ls_chart-data-datasets[ 1 ]-nodes[ 1 ]-text ).
+    cl_abap_unit_assert=>assert_equals( exp = z2ui5_cl_cci_chartjs=>cs_flag-false
+                                        act = ls_chart-options-plugins-legend-display ).
+
+  ENDMETHOD.
+
+  METHOD treemap_items.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>treemap(
+        items = VALUE #( ( group = `Hall 1` name = `A-01` value = 40 )
+                         ( group = `Hall 2` name = `B-01` value = 15 color = `#bb0000` ) )
+        title = `Stock` ).
+
+    cl_abap_unit_assert=>assert_equals( exp = `treemap`
+                                        act = ls_chart-type ).
+    cl_abap_unit_assert=>assert_equals( exp = `Hall 2`
+                                        act = ls_chart-data-datasets[ 1 ]-tree[ 2 ]-group ).
+    cl_abap_unit_assert=>assert_equals( exp = `40`
+                                        act = ls_chart-data-datasets[ 1 ]-tree[ 1 ]-value ).
+    cl_abap_unit_assert=>assert_equals( exp = `#bb0000`
+                                        act = ls_chart-data-datasets[ 1 ]-tree[ 2 ]-color ).
+
+  ENDMETHOD.
+
+  METHOD calendar_weeks.
+
+    " 2026-12-02 is a Wednesday, 2026-12-08 the Tuesday after
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>calendar_heatmap(
+        days  = VALUE #( ( date = '20261208' value = 3 )
+                         ( date = '20261202' value = 5 )
+                         ( date = '20261202' value = 2 ) )
+        color = `#0a6ed1` ).
+
+    DATA(lt_cell) = ls_chart-data-datasets[ 1 ]-data_matrix.
+    cl_abap_unit_assert=>assert_equals( exp = `matrix`
+                                        act = ls_chart-type ).
+    cl_abap_unit_assert=>assert_equals( exp = 7
+                                        act = lines( lt_cell ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `2026-11-30` ) ( `2026-12-07` ) )
+                                        act = ls_chart-options-scales-x-labels ).
+    " the two rows of one day are added up
+    cl_abap_unit_assert=>assert_equals( exp = VALUE z2ui5_cl_cci_chartjs=>ty_matrix_data( x = `2026-11-30`
+                                                                                          y = `Wed`
+                                                                                          v = `7`
+                                                                                          d = `2026-12-02` )
+                                        act = lt_cell[ 1 ] ).
+    " a day without a row is a cell of 0
+    cl_abap_unit_assert=>assert_equals( exp = `0`
+                                        act = lt_cell[ 2 ]-v ).
+    cl_abap_unit_assert=>assert_equals( exp = `Tue`
+                                        act = lt_cell[ 7 ]-y ).
+    cl_abap_unit_assert=>assert_equals( exp = `2026-12-07`
+                                        act = lt_cell[ 7 ]-x ).
+    cl_abap_unit_assert=>assert_equals( exp = `#0a6ed1`
+                                        act = ls_chart-data-datasets[ 1 ]-value_color ).
+
+  ENDMETHOD.
+
+  METHOD calendar_empty.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>calendar_heatmap( VALUE #( ) ).
+
+    cl_abap_unit_assert=>assert_initial( ls_chart-data-datasets[ 1 ]-data_matrix ).
+    cl_abap_unit_assert=>assert_equals( exp = 7
+                                        act = lines( ls_chart-options-scales-y-labels ) ).
+
+  ENDMETHOD.
+
+  METHOD choropleth_countries.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>geo_choropleth(
+        values = VALUE #( ( code = `DE` value = 1250 )
+                          ( code = `FR` value = '310.5' text = `France (estimate)` ) )
+        label  = `Sales`
+        scheme = `greens` ).
+
+    cl_abap_unit_assert=>assert_equals( exp = `choropleth`
+                                        act = ls_chart-type ).
+    cl_abap_unit_assert=>assert_equals( exp = `310.5`
+                                        act = ls_chart-data-datasets[ 1 ]-data_geo[ 2 ]-value ).
+    cl_abap_unit_assert=>assert_equals( exp = `France (estimate)`
+                                        act = ls_chart-data-datasets[ 1 ]-data_geo[ 2 ]-description ).
+    cl_abap_unit_assert=>assert_equals( exp = `greens`
+                                        act = ls_chart-options-scales-color-interpolate ).
+    cl_abap_unit_assert=>assert_equals( exp = `equalEarth`
+                                        act = ls_chart-options-scales-projection-projection ).
+
+  ENDMETHOD.
+
+  METHOD bubbles_places.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>geo_bubbles(
+        VALUE #( ( key = `HAM` name = `Hamburg` latitude = '53.55' longitude = '9.99' value = 120 ) ) ).
+
+    cl_abap_unit_assert=>assert_equals( exp = `bubbleMap`
+                                        act = ls_chart-type ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE z2ui5_cl_cci_chartjs=>ty_geo_data( key         = `HAM`
+                                                                                       value       = `120`
+                                                                                       latitude    = `53.55`
+                                                                                       longitude   = `9.99`
+                                                                                       description = `Hamburg` )
+                                        act = ls_chart-data-datasets[ 1 ]-data_geo[ 1 ] ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `4` ) ( `28` ) )
+                                        act = ls_chart-options-scales-size-range ).
 
   ENDMETHOD.
 

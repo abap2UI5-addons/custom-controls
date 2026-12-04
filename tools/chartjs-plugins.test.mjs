@@ -14,11 +14,13 @@
 // The same AMD shim as map-shapes.test.mjs: the control's definition object is
 // handed straight back, and _load( ) is called against a stub.
 import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { embedJson } from "./embed-json.mjs";
+import { loadChartTypes } from "./chart-types-module.mjs";
 import { loadUtil } from "./util-module.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,7 +35,14 @@ const LIB_URLS = Object.fromEntries(
 
 test("every named Chart.js plugin reaches the chart, not the page", async () => {
   const sandbox = vm.createContext({});
-  const run = (file) => vm.runInContext(readFileSync(file, "utf8"), sandbox, { filename: file });
+  sandbox.window = sandbox;
+  // a data file is served as the script tools/embed-json.mjs makes of it
+  const run = (file) =>
+    vm.runInContext(
+      file.endsWith(".json") ? embedJson(readFileSync(file, "utf8"), basename(file), file) : readFileSync(file, "utf8"),
+      sandbox,
+      { filename: file },
+    );
   const errors = [];
 
   const Util = loadUtil({
@@ -55,6 +64,7 @@ test("every named Chart.js plugin reaches the chart, not the page", async () => 
           "sap/ui/core/Control": { extend: (name, def) => def },
           "z2ui5_cci/cc/Util": Util,
           "z2ui5_cci/cc/LibUrls": LIB_URLS,
+          "z2ui5_cci/cc/ChartTypes": loadChartTypes(),
         };
         definition = factory(...names.map((name) => deps[name]));
       },
@@ -63,7 +73,7 @@ test("every named Chart.js plugin reaches the chart, not the page", async () => 
   // eslint-disable-next-line no-new-func
   new Function("sap", "window", source)(sap, sandbox);
 
-  const plugins = "datalabels,autocolors,deferred,annotation,venn,wordcloud";
+  const plugins = "datalabels,autocolors,deferred,annotation,venn,wordcloud,sankey,treemap,matrix,geo";
   run(LIB_URLS.chartJs);
   const registered = [];
   const register = sandbox.Chart.register.bind(sandbox.Chart);
@@ -92,4 +102,11 @@ test("every named Chart.js plugin reaches the chart, not the page", async () => 
   // the two chart types register their controllers on load
   assert.ok(sandbox.Chart.registry.getController("venn"));
   assert.ok(sandbox.Chart.registry.getController("wordCloud"));
+  // ... and so do the four of the plugins sankey, treemap, matrix and geo
+  for (const type of ["sankey", "treemap", "matrix", "choropleth", "bubbleMap"]) {
+    assert.ok(sandbox.Chart.registry.getController(type), `${type} is not registered`);
+  }
+  assert.ok(sandbox.ChartGeo.topojson, "ChartGeo.topojson is not exposed");
+  // geo loads the world atlas with it, registered for the control
+  assert.ok(sandbox.z2ui5_cci_data["countries-110m.json"].objects.countries);
 });
