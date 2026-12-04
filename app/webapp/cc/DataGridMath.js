@@ -521,8 +521,243 @@ sap.ui.define([], () => {
     });
   }
 
+  // --- rows added by a paste, and the history of what the user did ---------
+  //
+  // Tabulator's own history knows single cell edits only - a paste or a
+  // Delete of a range, and rows added below the last one, are not in it, and
+  // undoing them cell by cell would raise one change per cell. So the grid
+  // keeps its own: every user action is one entry { at, added, cells } -
+  // `at` the number of rows before it, `added` the rows it appended (as
+  // they were appended, before its cells were written), `cells` the cells it
+  // changed as { index, field, before, after } with the values the row
+  // holds. Undo writes `before` back and drops the added rows; redo appends
+  // them again and writes `after`.
+
+  const DATS_LIKE = /^\d{8}$/;
+
+  /** The initial value of a value in the shape it has. */
+  function initial(value) {
+    if (typeof value === "number") return 0;
+    if (typeof value === "boolean") return false;
+    if (Array.isArray(value)) return [];
+    if (value === null || value === undefined) return value;
+    if (typeof value === "object") {
+      const out = {};
+      Object.keys(value).forEach((key) => {
+        out[key] = initial(value[key]);
+      });
+      return out;
+    }
+    // a DATS stays a DATS, as ABAP writes an initial one
+    return DATS_LIKE.test(String(value)) ? "00000000" : "";
+  }
+
+  /**
+   * A new row of the bound table: every component of the last row (the
+   * shape of the table) with its initial value - 0, false, "", 00000000 for
+   * a DATS -, a column the rows do not have yet by its type, and the field
+   * of the check boxes unselected.
+   */
+  function blankRow(rows, specs, selectedField) {
+    const list = Array.isArray(rows) ? rows : [];
+    const like = list[list.length - 1];
+    const row = like && typeof like === "object" ? initial(like) : {};
+    (specs || []).forEach((spec) => {
+      const numeric = spec.type === "number" || spec.type === "integer";
+      // a packed number ABAP sent as text is 0 in a new row
+      if (numeric && typeof row[spec.field] !== "number") row[spec.field] = 0;
+      if (spec.field in row) return;
+      row[spec.field] = spec.type === "boolean" ? false : "";
+    });
+    if (selectedField && !(selectedField in row)) row[selectedField] = false;
+    return row;
+  }
+
+  /**
+   * Whether a typed value differs from what the row holds - not 42000 from
+   * the "42000.00" of a packed number ABAP sent as text.
+   */
+  function differs(spec, was, value) {
+    if (same(was, value)) return false;
+    const prior = toValue(spec, was, was, ABAP_NUMBER, false);
+    return !(prior.ok && same(prior.value, value));
+  }
+
+  /**
+   * The action of a paste: `targets` are the positions (from 0) in the
+   * bound rows the clipboard is laid onto, top down - a position at or
+   * after the end is a row to append (they follow the last row in order).
+   * `columns` are the specs of the columns from the first one of the
+   * selection on (null for one the grid does not know). The clipboard is
+   * repeated over a range larger than it. A new row takes the pasted values
+   * of its editable columns and keeps the initial value elsewhere.
+   */
+  function pasteAction(rows, targets, columns, cells, blank, seps, dayFirst) {
+    const list = Array.isArray(rows) ? rows : [];
+    const at = list.length;
+    const action = { at, added: [], cells: [] };
+    if (!cells.length) return action;
+    const added = targets.filter((index) => index >= at).length;
+    for (let i = 0; i < added; i += 1) action.added.push({ ...blank });
+    const rowAt = (index) => (index < at ? list[index] : action.added[index - at]) || {};
+    const repeated = targets.map((index, r) => {
+      const source = cells[r % cells.length];
+      return columns.map((column, c) => source[c % source.length]);
+    });
+    const patches = pastePatches(
+      repeated,
+      columns,
+      targets.map((index) => rowAt(index)),
+      seps,
+      dayFirst,
+    );
+    targets.forEach((index, r) => {
+      const row = rowAt(index);
+      columns.forEach((spec) => {
+        if (!spec || !(spec.field in patches[r])) return;
+        const value = patches[r][spec.field];
+        if (!differs(spec, row[spec.field], value)) return;
+        action.cells.push({ index, field: spec.field, before: row[spec.field], after: value });
+      });
+    });
+    return action;
+  }
+
+  /**
+   * The action of the cells `diff` found ([{ ROW, FIELD, value }]) - an
+   * edit, a Delete, a flag.
+   */
+  function changeAction(rows, changes) {
+    const list = Array.isArray(rows) ? rows : [];
+    return {
+      at: list.length,
+      added: [],
+      cells: changes
+        .filter((change) => list[change.ROW - 1])
+        .map((change) => ({
+          index: change.ROW - 1,
+          field: change.FIELD,
+          before: list[change.ROW - 1][change.FIELD],
+          after: change.value,
+        })),
+    };
+  }
+
+  /** Whether an action changes anything. */
+  const empty = (action) => !action || (!action.cells.length && !action.added.length);
+
+  const asText = (value) => (value === undefined || value === null ? "" : String(value));
+
+  /**
+   * The bound rows after an action, or after undoing it (`undo`): { rows,
+   * changes, added }. `changes` are the cells as `diff` names them ([{ ROW,
+   * FIELD, OLD, NEW, value }]) - the cell of a new row with OLD empty, none
+   * of a row the undo drops; `added` the rows appended, negative for rows
+   * an undo dropped from the end. Columns that sum others are worked out
+   * again in every row the action touched. The rows passed in are not
+   * changed; a row the action did not touch is the same object.
+   */
+  function applyAction(rows, action, specs, undo = false) {
+    const out = (Array.isArray(rows) ? rows : []).slice();
+    const changes = [];
+    const touched = new Set();
+    if (empty(action)) return { rows: out, changes, added: 0 };
+    const at = action.at;
+    // rows that are not the ones the action saw: nothing is done
+    if (out.length !== (undo ? at + action.added.length : at)) return { rows: out, changes, added: 0 };
+    if (!undo) {
+      action.added.forEach((row, i) => {
+        out[at + i] = { ...row };
+        touched.add(at + i);
+      });
+    }
+    action.cells.forEach((cell) => {
+      if (undo && cell.index >= at) return;
+      if (!out[cell.index]) return;
+      if (!touched.has(cell.index)) out[cell.index] = { ...out[cell.index] };
+      touched.add(cell.index);
+      const [from, to] = undo ? [cell.after, cell.before] : [cell.before, cell.after];
+      out[cell.index][cell.field] = to;
+      changes.push({
+        ROW: cell.index + 1,
+        FIELD: cell.field,
+        OLD: cell.index >= at ? "" : asText(from),
+        NEW: asText(to),
+        value: to,
+      });
+    });
+    if (undo && action.added.length) out.splice(at, action.added.length);
+    const sums = (specs || []).filter((column) => column.sumOf.length);
+    touched.forEach((index) => {
+      if (!out[index]) return;
+      sums.forEach((column) => {
+        out[index][column.field] = rowSum(out[index], column.sumOf, column.decimals);
+      });
+    });
+    return { rows: out, changes, added: undo ? 0 - action.added.length || 0 : action.added.length };
+  }
+
+  /**
+   * The undo and redo stacks of a grid: `push` records a user action and
+   * forgets what was undone, `undo` hands the last action back to be undone,
+   * `redo` the last undone one to be done again; null when there is none.
+   * At most `limit` actions are kept.
+   */
+  function actionHistory(limit = 100) {
+    let done = [];
+    let undone = [];
+    return {
+      push(action) {
+        if (empty(action)) return;
+        done.push(action);
+        if (done.length > limit) done.shift();
+        undone = [];
+      },
+      undo() {
+        const action = done.pop();
+        if (!action) return null;
+        undone.push(action);
+        return action;
+      },
+      redo() {
+        const action = undone.pop();
+        if (!action) return null;
+        done.push(action);
+        return action;
+      },
+      clear() {
+        done = [];
+        undone = [];
+      },
+      get canUndo() {
+        return done.length > 0;
+      },
+      get canRedo() {
+        return undone.length > 0;
+      },
+    };
+  }
+
+  /**
+   * What a key does to the history: "undo" for Ctrl+Z (Cmd+Z), "redo" for
+   * Ctrl+Y and Ctrl+Shift+Z, "" for any other key.
+   */
+  function historyKey(e) {
+    if (!e || !(e.ctrlKey || e.metaKey) || e.altKey) return "";
+    const key = String(e.key || "").toLowerCase();
+    if (key === "z") return e.shiftKey ? "redo" : "undo";
+    if (key === "y" && !e.shiftKey) return "redo";
+    return "";
+  }
+
   return {
+    actionHistory,
     apply,
+    applyAction,
+    blankRow,
+    changeAction,
+    historyKey,
+    pasteAction,
     changedValues,
     clipboardCells,
     columns,

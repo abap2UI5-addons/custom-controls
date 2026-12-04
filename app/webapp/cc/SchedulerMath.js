@@ -265,25 +265,422 @@ sap.ui.define(["z2ui5_cci/cc/GanttMath"], (GanttMath) => {
     a.getMonth() === b.getMonth() &&
     a.getDate() === b.getDate();
 
-  // the texts of the buttons, by language; EventCalendar's own are English
-  const LABELS = {
+  // The texts of the calendar in the language of UI5, for the languages SAP
+  // ships most. Today, day, week, month and year are taken from the
+  // browser's Intl where it knows the language - "today" from
+  // RelativeTimeFormat (day 0 with numeric: "auto"), the units from
+  // DisplayNames (type dateTimeField) -, this table is what an older browser
+  // gets for them, and the only source of the rest. {0} in `more` is the
+  // number of entries left out. A language the table does not have gets
+  // Intl's words and English for the rest.
+  const TEXTS = {
+    en: {
+      today: "Today",
+      day: "Day",
+      week: "Week",
+      month: "Month",
+      year: "Year",
+      list: "List",
+      prev: "Previous",
+      next: "Next",
+      close: "Close",
+      expand: "Expand",
+      collapse: "Collapse",
+      allDay: "All day",
+      more: "+{0} more",
+      noEvents: "No events",
+    },
     de: {
       today: "Heute",
-      resourceTimelineDay: "Tag",
-      resourceTimelineWeek: "Woche",
-      resourceTimelineMonth: "Monat",
-      resourceTimeGridDay: "Tag",
-      resourceTimeGridWeek: "Woche",
-      timeGridDay: "Tag",
-      timeGridWeek: "Woche",
-      dayGridMonth: "Monat",
-      listWeek: "Liste",
+      day: "Tag",
+      week: "Woche",
+      month: "Monat",
+      year: "Jahr",
+      list: "Liste",
+      prev: "Zur\u00fcck",
+      next: "Weiter",
+      close: "Schlie\u00dfen",
+      expand: "Aufklappen",
+      collapse: "Zuklappen",
+      allDay: "Ganzt\u00e4gig",
+      more: "+{0} weitere",
+      noEvents: "Keine Termine",
+    },
+    fr: {
+      today: "Aujourd\u2019hui",
+      day: "Jour",
+      week: "Semaine",
+      month: "Mois",
+      year: "Ann\u00e9e",
+      list: "Liste",
+      prev: "Pr\u00e9c\u00e9dent",
+      next: "Suivant",
+      close: "Fermer",
+      expand: "D\u00e9velopper",
+      collapse: "R\u00e9duire",
+      allDay: "Toute la journ\u00e9e",
+      more: "+{0} autres",
+      noEvents: "Aucun \u00e9v\u00e9nement",
+    },
+    es: {
+      today: "Hoy",
+      day: "D\u00eda",
+      week: "Semana",
+      month: "Mes",
+      year: "A\u00f1o",
+      list: "Lista",
+      prev: "Anterior",
+      next: "Siguiente",
+      close: "Cerrar",
+      expand: "Expandir",
+      collapse: "Contraer",
+      allDay: "Todo el d\u00eda",
+      more: "+{0} m\u00e1s",
+      noEvents: "No hay eventos",
+    },
+    it: {
+      today: "Oggi",
+      day: "Giorno",
+      week: "Settimana",
+      month: "Mese",
+      year: "Anno",
+      list: "Elenco",
+      prev: "Precedente",
+      next: "Successivo",
+      close: "Chiudi",
+      expand: "Espandi",
+      collapse: "Comprimi",
+      allDay: "Tutto il giorno",
+      more: "+{0} altri",
+      noEvents: "Nessun evento",
+    },
+    nl: {
+      today: "Vandaag",
+      day: "Dag",
+      week: "Week",
+      month: "Maand",
+      year: "Jaar",
+      list: "Lijst",
+      prev: "Vorige",
+      next: "Volgende",
+      close: "Sluiten",
+      expand: "Uitvouwen",
+      collapse: "Samenvouwen",
+      allDay: "Hele dag",
+      more: "+{0} meer",
+      noEvents: "Geen afspraken",
+    },
+    pt: {
+      today: "Hoje",
+      day: "Dia",
+      week: "Semana",
+      month: "M\u00eas",
+      year: "Ano",
+      list: "Lista",
+      prev: "Anterior",
+      next: "Pr\u00f3ximo",
+      close: "Fechar",
+      expand: "Expandir",
+      collapse: "Recolher",
+      allDay: "Dia inteiro",
+      more: "+{0} mais",
+      noEvents: "Sem eventos",
+    },
+    pl: {
+      today: "Dzisiaj",
+      day: "Dzie\u0144",
+      week: "Tydzie\u0144",
+      month: "Miesi\u0105c",
+      year: "Rok",
+      list: "Lista",
+      prev: "Poprzedni",
+      next: "Nast\u0119pny",
+      close: "Zamknij",
+      expand: "Rozwi\u0144",
+      collapse: "Zwi\u0144",
+      allDay: "Ca\u0142y dzie\u0144",
+      more: "+{0} wi\u0119cej",
+      noEvents: "Brak wydarze\u0144",
+    },
+    cs: {
+      today: "Dnes",
+      day: "Den",
+      week: "T\u00fdden",
+      month: "M\u011bs\u00edc",
+      year: "Rok",
+      list: "Seznam",
+      prev: "P\u0159edchoz\u00ed",
+      next: "Dal\u0161\u00ed",
+      close: "Zav\u0159\u00edt",
+      expand: "Rozbalit",
+      collapse: "Sbalit",
+      allDay: "Cel\u00fd den",
+      more: "+{0} dal\u0161\u00ed",
+      noEvents: "\u017d\u00e1dn\u00e9 ud\u00e1losti",
+    },
+    sv: {
+      today: "I dag",
+      day: "Dag",
+      week: "Vecka",
+      month: "M\u00e5nad",
+      year: "\u00c5r",
+      list: "Lista",
+      prev: "F\u00f6reg\u00e5ende",
+      next: "N\u00e4sta",
+      close: "St\u00e4ng",
+      expand: "Expandera",
+      collapse: "Komprimera",
+      allDay: "Heldag",
+      more: "+{0} till",
+      noEvents: "Inga h\u00e4ndelser",
+    },
+    da: {
+      today: "I dag",
+      day: "Dag",
+      week: "Uge",
+      month: "M\u00e5ned",
+      year: "\u00c5r",
+      list: "Liste",
+      prev: "Forrige",
+      next: "N\u00e6ste",
+      close: "Luk",
+      expand: "Udvid",
+      collapse: "Skjul",
+      allDay: "Hele dagen",
+      more: "+{0} flere",
+      noEvents: "Ingen begivenheder",
+    },
+    fi: {
+      today: "T\u00e4n\u00e4\u00e4n",
+      day: "P\u00e4iv\u00e4",
+      week: "Viikko",
+      month: "Kuukausi",
+      year: "Vuosi",
+      list: "Luettelo",
+      prev: "Edellinen",
+      next: "Seuraava",
+      close: "Sulje",
+      expand: "Laajenna",
+      collapse: "Supista",
+      allDay: "Koko p\u00e4iv\u00e4",
+      more: "+{0} lis\u00e4\u00e4",
+      noEvents: "Ei tapahtumia",
+    },
+    nb: {
+      today: "I dag",
+      day: "Dag",
+      week: "Uke",
+      month: "M\u00e5ned",
+      year: "\u00c5r",
+      list: "Liste",
+      prev: "Forrige",
+      next: "Neste",
+      close: "Lukk",
+      expand: "Utvid",
+      collapse: "Skjul",
+      allDay: "Hele dagen",
+      more: "+{0} til",
+      noEvents: "Ingen hendelser",
+    },
+    ja: {
+      today: "\u4eca\u65e5",
+      day: "\u65e5",
+      week: "\u9031",
+      month: "\u6708",
+      year: "\u5e74",
+      list: "\u30ea\u30b9\u30c8",
+      prev: "\u524d\u3078",
+      next: "\u6b21\u3078",
+      close: "\u9589\u3058\u308b",
+      expand: "\u5c55\u958b",
+      collapse: "\u6298\u308a\u305f\u305f\u3080",
+      allDay: "\u7d42\u65e5",
+      more: "\u4ed6 {0} \u4ef6",
+      noEvents: "\u4e88\u5b9a\u306f\u3042\u308a\u307e\u305b\u3093",
+    },
+    zh: {
+      today: "\u4eca\u5929",
+      day: "\u65e5",
+      week: "\u5468",
+      month: "\u6708",
+      year: "\u5e74",
+      list: "\u5217\u8868",
+      prev: "\u4e0a\u4e00\u4e2a",
+      next: "\u4e0b\u4e00\u4e2a",
+      close: "\u5173\u95ed",
+      expand: "\u5c55\u5f00",
+      collapse: "\u6298\u53e0",
+      allDay: "\u5168\u5929",
+      more: "\u53e6\u5916 {0} \u4e2a",
+      noEvents: "\u6ca1\u6709\u4e8b\u4ef6",
+    },
+    "zh-hant": {
+      today: "\u4eca\u5929",
+      day: "\u65e5",
+      week: "\u9031",
+      month: "\u6708",
+      year: "\u5e74",
+      list: "\u5217\u8868",
+      prev: "\u4e0a\u4e00\u500b",
+      next: "\u4e0b\u4e00\u500b",
+      close: "\u95dc\u9589",
+      expand: "\u5c55\u958b",
+      collapse: "\u6536\u5408",
+      allDay: "\u5168\u5929",
+      more: "\u53e6\u5916 {0} \u500b",
+      noEvents: "\u6c92\u6709\u4e8b\u4ef6",
+    },
+    ko: {
+      today: "\uc624\ub298",
+      day: "\uc77c",
+      week: "\uc8fc",
+      month: "\uc6d4",
+      year: "\ub144",
+      list: "\ubaa9\ub85d",
+      prev: "\uc774\uc804",
+      next: "\ub2e4\uc74c",
+      close: "\ub2eb\uae30",
+      expand: "\ud3bc\uce58\uae30",
+      collapse: "\uc811\uae30",
+      allDay: "\uc885\uc77c",
+      more: "+{0}\uac1c \ub354\ubcf4\uae30",
+      noEvents: "\uc77c\uc815\uc774 \uc5c6\uc2b5\ub2c8\ub2e4",
+    },
+    ru: {
+      today: "\u0421\u0435\u0433\u043e\u0434\u043d\u044f",
+      day: "\u0414\u0435\u043d\u044c",
+      week: "\u041d\u0435\u0434\u0435\u043b\u044f",
+      month: "\u041c\u0435\u0441\u044f\u0446",
+      year: "\u0413\u043e\u0434",
+      list: "\u0421\u043f\u0438\u0441\u043e\u043a",
+      prev: "\u041d\u0430\u0437\u0430\u0434",
+      next: "\u0412\u043f\u0435\u0440\u0451\u0434",
+      close: "\u0417\u0430\u043a\u0440\u044b\u0442\u044c",
+      expand: "\u0420\u0430\u0437\u0432\u0435\u0440\u043d\u0443\u0442\u044c",
+      collapse: "\u0421\u0432\u0435\u0440\u043d\u0443\u0442\u044c",
+      allDay: "\u0412\u0435\u0441\u044c \u0434\u0435\u043d\u044c",
+      more: "+ \u0435\u0449\u0451 {0}",
+      noEvents: "\u041d\u0435\u0442 \u0441\u043e\u0431\u044b\u0442\u0438\u0439",
+    },
+    tr: {
+      today: "Bug\u00fcn",
+      day: "G\u00fcn",
+      week: "Hafta",
+      month: "Ay",
+      year: "Y\u0131l",
+      list: "Liste",
+      prev: "\u00d6nceki",
+      next: "Sonraki",
+      close: "Kapat",
+      expand: "Geni\u015flet",
+      collapse: "Daralt",
+      allDay: "T\u00fcm g\u00fcn",
+      more: "+{0} daha",
+      noEvents: "Etkinlik yok",
     },
   };
 
-  /** The texts of the buttons in a language (de, de-DE ...); null for English. */
-  function buttonText(language) {
-    return LABELS[text(language).toLowerCase().split(/[-_]/)[0]] || null;
+  /**
+   * The entry of TEXTS for a language tag (de, de-DE, zh_TW, zh-Hant-HK
+   * ...): Chinese of Taiwan, Hong Kong and Macao is the traditional one,
+   * Norwegian (no, nn) Bokmal; "" for a language the table does not have.
+   */
+  function textKey(language) {
+    const tag = text(language).toLowerCase().replace(/_/g, "-");
+    const [base, ...rest] = tag.split("-");
+    if (base === "zh") return rest.some((part) => ["hant", "tw", "hk", "mo"].includes(part)) ? "zh-hant" : "zh";
+    if (base === "no" || base === "nn") return "nb";
+    return Object.prototype.hasOwnProperty.call(TEXTS, base) ? base : "";
+  }
+
+  /** A text with its first letter in upper case, as the language writes it. */
+  function capitalize(value, language) {
+    const raw = String(value ?? "");
+    if (!raw) return raw;
+    let first;
+    try {
+      first = raw[0].toLocaleUpperCase(language || undefined);
+    } catch (e) {
+      first = raw[0].toUpperCase();
+    }
+    return first + raw.slice(1);
+  }
+
+  /**
+   * Today, day, week, month and year from Intl, the first letter in upper
+   * case - only where Intl supports the language itself, as it would answer
+   * in another one otherwise; null where it cannot.
+   */
+  function intlUnits(language, intl = globalThis.Intl) {
+    try {
+      if (!intl || typeof intl.DisplayNames !== "function" || typeof intl.RelativeTimeFormat !== "function") return null;
+      const tag = intl.getCanonicalLocales(text(language).replace(/_/g, "-"))[0];
+      if (!tag) return null;
+      if (!intl.DisplayNames.supportedLocalesOf([tag]).length || !intl.RelativeTimeFormat.supportedLocalesOf([tag]).length) return null;
+      const names = new intl.DisplayNames([tag], { type: "dateTimeField" });
+      const out = {
+        today: new intl.RelativeTimeFormat([tag], { numeric: "auto" }).format(0, "day"),
+        day: names.of("day"),
+        week: names.of("weekOfYear"),
+        month: names.of("month"),
+        year: names.of("year"),
+      };
+      if (Object.values(out).some((value) => typeof value !== "string" || !value)) return null;
+      Object.keys(out).forEach((key) => {
+        out[key] = capitalize(out[key], tag);
+      });
+      return out;
+    } catch (e) {
+      // no Intl, no DisplayNames of type dateTimeField, a tag it refuses
+      return null;
+    }
+  }
+
+  /**
+   * Every text of the calendar in a language (de, de-DE, en-US ...): today,
+   * day, week, month, year, list, prev, next, close, expand, collapse,
+   * allDay, more (a function of the number of entries) and noEvents.
+   */
+  function texts(language, intl = globalThis.Intl) {
+    const table = TEXTS[textKey(language)] || TEXTS.en;
+    const out = { ...table };
+    const own = intlUnits(language, intl);
+    if (own) Object.assign(out, own);
+    out.more = (count) => table.more.replace("{0}", String(count));
+    return out;
+  }
+
+  /**
+   * The buttonText of EventCalendar in a language: a function of the texts
+   * EventCalendar has, as a view adds its own to them - an object would have
+   * to name every one.
+   */
+  function buttonText(language, intl = globalThis.Intl) {
+    const t = texts(language, intl);
+    const words = {
+      today: t.today,
+      dayGridDay: t.day,
+      dayGridWeek: t.week,
+      dayGridMonth: t.month,
+      listDay: t.list,
+      listWeek: t.list,
+      listMonth: t.list,
+      listYear: t.list,
+      resourceTimeGridDay: t.day,
+      resourceTimeGridWeek: t.week,
+      resourceTimelineDay: t.day,
+      resourceTimelineWeek: t.week,
+      resourceTimelineMonth: t.month,
+      resourceTimelineYear: t.year,
+      timeGridDay: t.day,
+      timeGridWeek: t.week,
+      prev: t.prev,
+      next: t.next,
+      close: t.close,
+      expand: t.expand,
+      collapse: t.collapse,
+    };
+    return (defaults) => ({ ...(defaults || {}), ...words });
   }
 
   /** The toolbar: back, forward, today, the title and the views offered. */
@@ -298,8 +695,13 @@ sap.ui.define(["z2ui5_cci/cc/GanttMath"], (GanttMath) => {
 
   return {
     GROUP,
+    TEXTS,
     VIEWS,
     buttonText,
+    capitalize,
+    intlUnits,
+    textKey,
+    texts,
     changed,
     duration,
     endOf,

@@ -26,6 +26,10 @@
 // Bind `events`, `view` and `date` two-way to read what the user changed.
 //
 // Titles and texts are text: EventCalendar writes them as text nodes.
+//
+// The buttons, "all day", "+2 more" and "no events" follow the language of
+// UI5 (or `locale`): today and the units from the browser's Intl, the rest
+// from the table of SchedulerMath.
 sap.ui.define(
   [
     "sap/ui/core/Control",
@@ -194,8 +198,14 @@ sap.ui.define(
           select: (info) => this._onSelect(info),
           datesSet: (info) => this._onDates(info),
         };
-        const labels = SchedulerMath.buttonText(language);
-        if (labels) options.buttonText = labels;
+        // the buttons and the other texts in the language: as text nodes,
+        // since EventCalendar reads a string of allDayContent as HTML
+        const texts = SchedulerMath.texts(language);
+        const node = (value) => ({ domNodes: [document.createTextNode(value)] });
+        options.buttonText = SchedulerMath.buttonText(language);
+        options.allDayContent = () => node(texts.allDay);
+        options.moreLinkContent = ({ num }) => node(texts.more(num));
+        options.noEventsContent = () => node(texts.noEvents);
         const slot = SchedulerMath.duration(this.getSlotDuration());
         if (slot) options.slotDuration = slot;
         const min = SchedulerMath.duration(this.getMinTime());

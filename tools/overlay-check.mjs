@@ -18,7 +18,8 @@
 // not; the control draws the demo's pump and picks a part where Chromium has
 // WebGL 2, and says so where it has none), the DataGrid against Tabulator (an
 // edit, a paste of what Excel copies and a deletion reach the bound rows as
-// one change each) and the DocPreview against docx-preview, JSZip and
+// one change each, a paste appends rows, Ctrl+Z and Ctrl+Y undo and redo a
+// whole action) and the DocPreview against docx-preview, JSZip and
 // Viewer.js (a .docx is drawn, an SVG is never inline), and the Scheduler and
 // the ProjectGantt against EventCalendar and dhtmlxGantt as read back from
 // src/01 (the rows are drawn, a drag with the mouse reaches them, two charts

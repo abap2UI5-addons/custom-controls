@@ -10,9 +10,11 @@
 "! the rows and describes the columns in a ty_t_column table: the component
 "! of the row (field), a title, a type, whether it can be edited, a width, a
 "! calculation under it. The user moves with the arrow keys, Tab and Enter,
-"! types, deletes a range and pastes a range copied from Excel; every edit is
-"! written into the bound rows - numbers as numbers - and raises one event
-"! per action, with the cells it changed in a ty_t_change table.
+"! types, deletes a range and pastes a range copied from Excel - with
+"! addrows a paste longer than the rows below appends rows - and undoes the
+"! last action with Ctrl+Z (Ctrl+Y does it again); every edit is written
+"! into the bound rows - numbers as numbers - and raises one event per
+"! action, with the cells it changed in a ty_t_change table.
 "!
 "! The JavaScript draws with Tabulator, shipped with this repository as
 "! classes under src/01 and served by the abap2UI5 core.
@@ -119,13 +121,20 @@ CLASS z2ui5_cl_cci_data_grid DEFINITION
     "! @parameter selectedfield   | the component of the rows the check boxes
     "!                              write, default SELECTED (abap_bool)
     "! @parameter editable        | false: nothing can be edited, default true
+    "! @parameter addrows         | true: a paste of more lines than there are
+    "!                              rows below the selected cell appends rows
+    "!                              to the bound table (initial values in the
+    "!                              columns not pasted into), default false
     "! @parameter language        | the language of numbers and dates (de,
     "!                              en-US ...); default UI5's
     "! @parameter height          | CSS height, default 400px; auto: as high as
     "!                              the rows
     "! @parameter width           | CSS width, default 100%
-    "! @parameter change          | client->_event( ... ) once per edit, paste
-    "!                              or deletion; parameters count, fields
+    "! @parameter change          | client->_event( ... ) once per edit, paste,
+    "!                              deletion, undo or redo; parameters count,
+    "!                              fields, added (rows appended by a paste,
+    "!                              negative for rows an undo dropped) and
+    "!                              action (edit, paste, delete, undo, redo)
     "! @parameter selectionchange | client->_event( ... ) when a check box
     "!                              changed; parameter rows (comma separated,
     "!                              from 1)
@@ -142,6 +151,7 @@ CLASS z2ui5_cl_cci_data_grid DEFINITION
         selectionmode   TYPE string OPTIONAL
         selectedfield   TYPE string OPTIONAL
         editable        TYPE string OPTIONAL
+        addrows         TYPE string OPTIONAL
         language        TYPE string OPTIONAL
         height          TYPE string OPTIONAL
         width           TYPE string OPTIONAL
@@ -169,6 +179,7 @@ CLASS z2ui5_cl_cci_data_grid IMPLEMENTATION.
                                                 ( |selectionMode={ selectionmode }| )
                                                 ( |selectedField={ selectedfield }| )
                                                 ( |editable={ editable }| )
+                                                ( |addRows={ addrows }| )
                                                 ( |language={ language }| )
                                                 ( |height={ height }| )
                                                 ( |width={ width }| )

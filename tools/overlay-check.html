@@ -8,7 +8,8 @@
   (against SortableJS in node_modules), the OrgChart (against Cytoscape.js and
   the dagre bundle as generated into src/01), the ModelViewer (against
   three.js as it is generated into src/01), the DataGrid (an edit, a paste
-  from Excel and a deletion against Tabulator in node_modules), the DocPreview
+  from Excel, a paste that appends rows, a deletion, undo and redo against
+  Tabulator in node_modules), the DocPreview
   (a .docx, an SVG, a gallery, a JSON, a PDF), the Scheduler and the
   ProjectGantt (against EventCalendar and dhtmlxGantt as generated into
   src/01) - and the script the
@@ -835,6 +836,7 @@ async function dataGrid() {
     { KOSTL: "2000", DEPT: "Production", M01: 1, M02: 2, TOTAL: 0, OK: "", SELECTED: false },
   ];
   let changes = [];
+  let addRows = false;
   const events = [];
   const selections = [];
   const presses = [];
@@ -847,6 +849,7 @@ async function dataGrid() {
     getSelectionMode: () => "Multi",
     getSelectedField: () => "SELECTED",
     getEditable: () => true,
+    getAddRows: () => addRows,
     getLanguage: () => "de-DE",
     getHeight: () => "320px",
     setProperty: (name, value) => {
@@ -934,6 +937,63 @@ async function dataGrid() {
     "DataGrid: a check box selects its row (" + JSON.stringify(selections) + ")");
   grid._rowPressed(cellOf(2, "M01"));
   assert(presses.length === 1 && presses[0].row === 3, "DataGrid: rowPress names the row from 1");
+
+  // Ctrl+Z undoes the last action as one step - the flag, the Delete of a
+  // range, the paste of a range - and Ctrl+Y does it again
+  const key = (init) => stage.firstChild.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
+  const undo = () => key({ key: "z", ctrlKey: true });
+  undo();
+  await later(20);
+  assert(rows[0].OK === "" && events.length === 5 && events[4].action === "undo" && events[4].count === 1,
+    "DataGrid: Ctrl+Z undoes the flag (" + JSON.stringify(rows[0].OK) + ", " + JSON.stringify(events[4]) + ")");
+  undo();
+  await later(20);
+  assert(rows[2].M01 === 7 && rows[2].M02 === 2 && events.length === 6 && events[5].count === 2,
+    "DataGrid: Ctrl+Z undoes the Delete of the range at once (" + JSON.stringify(rows[2]) + ")");
+  undo();
+  await later(20);
+  assert(rows[1].M01 === 10 && rows[1].M02 === 20 && rows[1].TOTAL === 30 && rows[2].M01 === 1 && rows[2].M02 === 2,
+    "DataGrid: Ctrl+Z undoes the whole paste, the sums along (" + JSON.stringify(rows.slice(1)) + ")");
+  assert(events.length === 7 && events[6].count === 3 && events[6].added === 0,
+    "DataGrid: one change for the undo of the paste (" + JSON.stringify(events[6]) + ")");
+  assert(JSON.stringify(changes[0]) === JSON.stringify({ ROW: 2, FIELD: "M01", OLD: "5", NEW: "10" }),
+    "DataGrid: changes of an undo name what it wrote back (" + JSON.stringify(changes) + ")");
+  assert(cellOf(1, "M01").getElement().textContent === "10,00" && cellOf(1, "TOTAL").getElement().textContent === "30,00",
+    "DataGrid: the grid shows the values undone (" + cellOf(1, "M01").getElement().textContent + ")");
+  key({ key: "y", ctrlKey: true });
+  await later(20);
+  assert(rows[1].M01 === 5 && rows[1].M02 === 1000.25 && rows[2].M01 === 7 && events.length === 8 && events[7].action === "redo" && events[7].count === 3,
+    "DataGrid: Ctrl+Y does the paste again (" + JSON.stringify(rows.slice(1)) + ")");
+  assert(cellOf(1, "M02").getElement().textContent === "1.000,25", "DataGrid: and the grid shows it");
+
+  // with addRows a paste longer than the rows below appends rows
+  addRows = true;
+  table.addRange(cellOf(2, "M01"));
+  await later(20);
+  const more = new DataTransfer();
+  more.setData("text/plain", "1\t2\r\n3\t4\r\n5,5\t6\r\n");
+  cellOf(2, "M01").getElement().dispatchEvent(new ClipboardEvent("paste", { clipboardData: more, bubbles: true, cancelable: true }));
+  await later(50);
+  assert(rows.length === 5 && table.getData().length === 5, "DataGrid: a paste of three lines on the last row appends two (" + rows.length + ", " + table.getData().length + ")");
+  assert(rows[2].M01 === 1 && rows[2].M02 === 2 && JSON.stringify(rows[4]) === JSON.stringify({ KOSTL: "", DEPT: "", M01: 5.5, M02: 6, TOTAL: 11.5, OK: "", SELECTED: false }),
+    "DataGrid: a new row takes the pasted numbers, initial values elsewhere (" + JSON.stringify(rows[4]) + ")");
+  const last = events[events.length - 1];
+  assert(last.added === 2 && last.action === "paste" && last.count === 5, "DataGrid: one change names the rows added (" + JSON.stringify(last) + ")");
+  assert(changes.some((c) => c.ROW === 5 && c.FIELD === "M01" && c.OLD === "" && c.NEW === "5.5"), "DataGrid: a cell of a new row has no old value (" + JSON.stringify(changes) + ")");
+  assert(cellOf(4, "TOTAL") && cellOf(4, "TOTAL").getElement().textContent === "11,50", "DataGrid: the grid shows the new rows with their sum");
+  undo();
+  await later(50);
+  assert(rows.length === 3 && table.getData().length === 3 && rows[2].M01 === 7 && events[events.length - 1].added === -2,
+    "DataGrid: Ctrl+Z drops the rows the paste added (" + rows.length + ", " + JSON.stringify(events[events.length - 1]) + ")");
+  key({ key: "z", ctrlKey: true, shiftKey: true });
+  await later(50);
+  assert(rows.length === 5 && table.getData().length === 5 && rows[4].M01 === 5.5, "DataGrid: Ctrl+Shift+Z appends them again (" + rows.length + ")");
+  addRows = false;
+  table.addRange(cellOf(4, "M01"));
+  await later(20);
+  cellOf(4, "M01").getElement().dispatchEvent(new ClipboardEvent("paste", { clipboardData: more, bubbles: true, cancelable: true }));
+  await later(50);
+  assert(rows.length === 5 && rows[4].M01 === 1, "DataGrid: without addRows the paste stops at the last row (" + rows.length + ")");
 
   // what the control wrote comes back from the model: nothing is redrawn;
   // other rows replace the data
@@ -1200,7 +1260,9 @@ async function scheduler() {
   assert(drawn().length === 4, "Scheduler: an event from ABAP is drawn (" + drawn().length + ")");
 
   // the toolbar: a day forward writes the date back
-  const next = document.querySelector("#sch .ec-next, #sch button[aria-label*='Next'], #sch .ec-button.ec-next");
+  const next = document.querySelector("#sch .ec-next, #sch button[aria-label*='Weiter'], #sch .ec-button.ec-next");
+  assert(!!next && (next.getAttribute("aria-label") || next.getAttribute("title")) === "Weiter",
+    "Scheduler: the arrows are labelled in German too (" + (next && next.outerHTML.slice(0, 120)) + ")");
   if (next) next.click();
   await later(100);
   const dates = fired.filter(([name]) => name === "datesChange");
