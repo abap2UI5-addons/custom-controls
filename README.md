@@ -290,6 +290,10 @@ z2ui5_cl_cci_chartjs=>render( view    = page
 
 <img width="1248" height="630" alt="The ChartJs sample" src="https://github.com/user-attachments/assets/7b20eb12-1823-4b25-a3ad-0dfcab95077a" />
 
+<img width="1020" height="340" alt="Stacked bars and bars with a threshold from z2ui5_cl_cci_chartjs_cfg" src="img/chartjs-cfg.png" />
+
+<img width="1280" height="960" alt="Sankey, treemap, calendar heatmap, choropleth and bubble map" src="img/chartjs-plugins.png" />
+
 ### Barcode
 
 `bcid`, `text`, `alttext`, `scale`, `height`, `includetext`, `textalign`,
@@ -905,12 +909,16 @@ DATA(boxes) = z2ui5_cl_cci_floor_layout=>flow( boxes = boxes per_row = 30 ).
 t_area = z2ui5_cl_cci_floor_layout=>areas( boxes = boxes margin = 2 ).
 ```
 
+<img width="420" height="606" alt="Boxes placed by z2ui5_cl_cci_floor_layout" src="img/floor-layout.png" />
+
 **`z2ui5_cl_cci_band`** turns a number into a value of `cs_state`:
 `state( val warning error low_is_bad )` by two thresholds,
 `state_by_bands( val bands above )` by bands ascending (a fill level that is a
 warning nearly empty and an error above full), and `levels( values levels )`
 ranks values into equal parts - terciles by default, values of 0 left out.
 Both classes have ABAP Unit tests (`npm run test:unit`).
+
+<img width="1248" height="380" alt="States and terciles from z2ui5_cl_cci_band" src="img/band.png" />
 
 ### PdfDesigner
 
@@ -1016,6 +1024,8 @@ are the two states of a working lock. What decides is tested
 (`tools/wake-lock.test.mjs`); whether a given device grants the lock is only
 seen on that device.
 
+<img width="640" height="88" alt="The WakeLock sample" src="img/wake-lock.png" />
+
 ### Speech
 
 `text` (bind), `trigger` (bind of an integer), `lang`, `rate`, `pitch`,
@@ -1044,6 +1054,8 @@ z2ui5_cl_cci_speech=>render( view    = page
   button only then. Chrome sends the audio to a service of its vendor: it
   needs a network and the sound leaves the building. Good for a few words, not
   a replacement for an industrial voice system.
+
+<img width="900" height="216" alt="The Speech sample" src="img/speech.png" />
 
 ### Heatmap
 
@@ -1106,6 +1118,8 @@ z2ui5_cl_cci_world_map=>render(
                                   arg = `${$parameters>/key}` ) ).
 ```
 
+<img width="1248" height="530" alt="The WorldMap sample" src="img/world-map.png" />
+
 ### MicroChart
 
 `type` (`cs_type-line`, `bar`, `bullet`), `values` (bind of `ty_t_value`,
@@ -1126,6 +1140,8 @@ z2ui5_cl_cci_micro_chart=>render( view   = cells
                                   target = `{TARGET}`
                                   bands  = `{BANDS}` ).
 ```
+
+<img width="1248" height="290" alt="The MicroChart sample" src="img/micro-chart.png" />
 
 ### FillLevel
 
@@ -1148,6 +1164,8 @@ z2ui5_cl_cci_fill_level=>render( view  = box
                                  label = `{NAME}`
                                  bands = client->_bind( t_band ) ).
 ```
+
+<img width="980" height="200" alt="The FillLevel sample" src="img/fill-level.png" />
 
 ### KeyPress
 
@@ -1205,6 +1223,8 @@ z2ui5_cl_cci_doc_flow=>render(
 Drawn on a canvas with Cytoscape.js and cytoscape-dagre; the colours are
 read from the theme when the graph is drawn.
 
+<img width="1248" height="176" alt="The DocFlow sample" src="img/doc-flow.png" />
+
 ### Gantt
 
 `tasks` (bind of a `ty_t_task` table), `rows` (bind of a `ty_t_row` table),
@@ -1240,6 +1260,8 @@ time is the whole of that day, an end with a time the moment the task ends.
 Drawn as SVG with Frappe Gantt 1.2; a task's name and the popup are text,
 never HTML.
 
+<img width="1248" height="380" alt="The Gantt sample" src="img/gantt.png" />
+
 ### ImageMarkup
 
 `src` (a picture as a data URL or a URL of the same origin), `value` (bind
@@ -1265,6 +1287,8 @@ z2ui5_cl_cci_image_markup=>render(
 
 Drawn with Konva on a canvas. A picture from another host taints the
 canvas and cannot be exported - pass it as a data URL.
+
+<img width="1248" height="482" alt="The ImageMarkup sample" src="img/image-markup.png" />
 
 ### Hall3D
 
@@ -1296,6 +1320,8 @@ Drawn with three.js and WebGL 2; all boxes are two instanced meshes, so a
 hall of a few hundred boxes stays smooth, and the scene is drawn only when
 something changes. Where WebGL is not available - an old device, a browser
 with hardware acceleration off - the control says so instead of drawing.
+
+<img width="760" height="410" alt="The Hall3D sample" src="img/hall-3d.png" />
 
 ### Binding a configuration structure
 
