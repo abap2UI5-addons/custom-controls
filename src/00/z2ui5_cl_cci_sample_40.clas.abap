@@ -245,7 +245,10 @@ CLASS z2ui5_cl_cci_sample_40 IMPLEMENTATION.
     bar->ele( `SegmentedButton`
         )->a( n = `selectedKey`
               v = client->_bind( view_name )
-
+        " a width of its own: measured inside the HBox, the items come out
+        " too narrow for their texts
+        )->a( n = `width`
+              v = `18rem`
         )->ele( `items`
             )->tag( `SegmentedButtonItem`
                 )->a( n = `key`
@@ -287,7 +290,7 @@ CLASS z2ui5_cl_cci_sample_40 IMPLEMENTATION.
         viewname     = client->_bind( view_name )
         date         = client->_bind( date )
         slotduration = `01:00`
-        slotwidth    = `48`
+        slotwidth    = `64`
         mintime      = `07:00`
         maxtime      = `18:00`
         eventpress   = client->_event( val = `ORDER`

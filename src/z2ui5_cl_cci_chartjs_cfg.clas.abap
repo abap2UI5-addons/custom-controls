@@ -558,6 +558,12 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         VALUE(result) TYPE z2ui5_cl_cci_chartjs=>ty_shapes.
 
     "! a value with at most two decimals, as text
+    "! every value of every list of a box plot, for the range of its axis
+    CLASS-METHODS all_values
+      IMPORTING
+        series        TYPE ty_t_box_series
+      RETURNING
+        VALUE(result) TYPE ty_t_value.
     CLASS-METHODS rounded
       IMPORTING
         val           TYPE ty_value
@@ -882,6 +888,8 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
                     labels = lt_label
                     title  = title ).
     result-options-plugins-legend-display = z2ui5_cl_cci_chartjs=>cs_flag-false.
+    " room above the highest bar for its label
+    result-options-layout-padding-top = `24`.
     INSERT ls_dataset INTO TABLE result-data-datasets.
 
   ENDMETHOD.
@@ -1097,6 +1105,18 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
       result-options-plugins-legend-display = z2ui5_cl_cci_chartjs=>cs_flag-false.
     ENDIF.
 
+    " the axis spans the values plus a tenth of their range on each side - a
+    " spread of a few grams at 500 g must not sit flat on an axis from 0
+    DATA(lt_all) = all_values( series ).
+    SORT lt_all BY table_line.
+    IF lt_all IS NOT INITIAL.
+      DATA(lv_low) = lt_all[ 1 ].
+      DATA(lv_high) = lt_all[ lines( lt_all ) ].
+      DATA(lv_margin) = COND ty_value( WHEN lv_high > lv_low THEN ( lv_high - lv_low ) / 10 ELSE 1 ).
+      result-options-scales-y-min = rounded( lv_low - lv_margin ).
+      result-options-scales-y-max = rounded( lv_high + lv_margin ).
+    ENDIF.
+
     LOOP AT series INTO DATA(ls_series).
       CLEAR ls_dataset.
       ls_dataset-label        = ls_series-label.
@@ -1118,14 +1138,33 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD all_values.
+
+    LOOP AT series INTO DATA(ls_series).
+      LOOP AT ls_series-lists INTO DATA(lt_value).
+        INSERT LINES OF lt_value INTO TABLE result.
+      ENDLOOP.
+    ENDLOOP.
+
+  ENDMETHOD.
+
   METHOD funnel.
 
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
     DATA lt_label TYPE string_table.
 
+    " the plugin draws shares from 0 to 1 and labels them in per cent: every
+    " step as its share of the largest one, the number itself in the label
+    DATA lv_top TYPE ty_value.
+    LOOP AT steps INTO DATA(ls_top).
+      IF ls_top-value > lv_top.
+        lv_top = ls_top-value.
+      ENDIF.
+    ENDLOOP.
     LOOP AT steps INTO DATA(ls_step).
-      INSERT ls_step-label INTO TABLE lt_label.
-      INSERT number( ls_step-value ) INTO TABLE ls_dataset-data.
+      INSERT |{ ls_step-label } ({ number( ls_step-value ) })| INTO TABLE lt_label.
+      INSERT rounded( COND ty_value( WHEN lv_top > 0 THEN ls_step-value / lv_top ELSE 0 ) )
+             INTO TABLE ls_dataset-data.
       INSERT ls_step-color INTO TABLE ls_dataset-background_color_t.
     ENDLOOP.
     " no colour at all: the plugin's blues, darker for a larger step; else a
@@ -1138,6 +1177,9 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     LOOP AT ls_dataset-background_color_t ASSIGNING FIELD-SYMBOL(<lv_color>) WHERE table_line IS INITIAL.
       <lv_color> = `#5899da`.
     ENDLOOP.
+
+    " the labels of the datalabels plugin are sized to fit a step
+    ls_dataset-datalabels-font-size = 12.
 
     result = frame( type   = z2ui5_cl_cci_chartjs=>cs_type-funnel
                     labels = lt_label

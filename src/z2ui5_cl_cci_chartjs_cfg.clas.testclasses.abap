@@ -440,6 +440,11 @@ CLASS ltcl_cfg IMPLEMENTATION.
                                         act = ls_dataset-data_lists[ 1 ] ).
     cl_abap_unit_assert=>assert_equals( exp = `#0a6ed180`
                                         act = ls_dataset-background_color ).
+    " the axis: 498 to 502 and a tenth of that range on each side
+    cl_abap_unit_assert=>assert_equals( exp = `497.6`
+                                        act = ls_chart-options-scales-y-min ).
+    cl_abap_unit_assert=>assert_equals( exp = `502.4`
+                                        act = ls_chart-options-scales-y-max ).
     cl_abap_unit_assert=>assert_equals( exp = `#0a6ed1`
                                         act = ls_dataset-border_color ).
     cl_abap_unit_assert=>assert_equals( exp = z2ui5_cl_cci_chartjs=>cs_flag-false
@@ -461,8 +466,11 @@ CLASS ltcl_cfg IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals( exp = `funnel`
                                         act = ls_chart-type ).
-    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `1200` ) ( `300` ) ( `87.5` ) )
+    " shares of the largest step - the plugin labels them in per cent
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `1` ) ( `0.25` ) ( `0.07` ) )
                                         act = ls_chart-data-datasets[ 1 ]-data ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Leads (1200)` ) ( `Offers (300)` ) ( `Orders (87.5)` ) )
+                                        act = ls_chart-data-labels ).
     " no colour given: the plugin's
     cl_abap_unit_assert=>assert_initial( ls_chart-data-datasets[ 1 ]-background_color_t ).
 

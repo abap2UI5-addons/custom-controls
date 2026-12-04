@@ -213,6 +213,10 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
               v = client->_bind( variant )
         )->a( n = `selectionChange`
               v = client->_event( `VARIANT` )
+        " a width of its own: measured inside the HBox, the items come out
+        " too narrow for their texts
+        )->a( n = `width`
+              v = `14rem`
         )->ele( `items`
             )->tag( `SegmentedButtonItem`
                 )->a( n = `key`

@@ -155,7 +155,9 @@ sap.ui.define(
     // omit_initial: a tick step of 0.5, a suggested minimum of 0, the tension
     // animation from 0.4 to 0. Chart.js computes with them (an animation
     // picks its interpolator by typeof), so they are turned into numbers.
-    const NUMBERS = new Set(["stepSize", "suggestedMin", "suggestedMax", "from", "to"]);
+    // min and max of a scale too - a numeric "100" would otherwise be drawn
+    // as the tick label 100.000000000000; a date stays the text it is.
+    const NUMBERS = new Set(["stepSize", "suggestedMin", "suggestedMax", "from", "to", "min", "max"]);
 
     // Lists of numbers ABAP sends as a string table: the range of the size
     // scale of a bubbleMap, in pixels.
