@@ -22,6 +22,13 @@
 "! number where 0 or a fraction counts (ticks-step_size, scale-suggested_min,
 "! the tension animation's from and to) is a ty_number text.
 "!
+"! The chart types of the plugins sankey, treemap, matrix and geo (cs_type)
+"! take their data from a component of their own - data_flow, tree,
+"! data_matrix, data_geo - and the control fills in what ABAP cannot send:
+"! the colours of nodes, groups and cells, the size of a cell, the
+"! countries of the world atlas for a country code. z2ui5_cl_cci_chartjs_cfg
+"! builds all five from typed tables.
+"!
 "! Ported from abap2UI5-addons/js-libraries-obsolet (z2ui5_cl_cc_chartjs). The type
 "! tree is carried over unchanged, the JavaScript is now a real module in this
 "! repository (app/webapp/cc) instead of a string built in ABAP.
@@ -58,7 +65,65 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
       END OF ty_x_y_r_data.
 
     TYPES ty_x_y_r_data_t TYPE STANDARD TABLE OF ty_x_y_r_data WITH EMPTY KEY.
+    TYPES:
+      "! A floating bar of a horizontal bar chart: x from where to where
+      "! (two values), y the label of its row
+      BEGIN OF ty_span_data,
+        x TYPE string_table,
+        y TYPE string,
+      END OF ty_span_data.
+    TYPES ty_span_data_t TYPE STANDARD TABLE OF ty_span_data WITH EMPTY KEY.
     TYPES ty_bg_color TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    TYPES:
+      "! A flow of a sankey chart: flow from the node from to the node to -
+      "! numbers as text, see ty_number
+      BEGIN OF ty_flow_data,
+        from TYPE string,
+        to   TYPE string,
+        flow TYPE string,
+      END OF ty_flow_data.
+    TYPES ty_flow_data_t TYPE STANDARD TABLE OF ty_flow_data WITH EMPTY KEY.
+    TYPES:
+      "! A node of a sankey chart: the text shown for its key, its colour
+      BEGIN OF ty_node,
+        key   TYPE string,
+        text  TYPE string,
+        color TYPE string,
+      END OF ty_node.
+    TYPES ty_node_t TYPE STANDARD TABLE OF ty_node WITH EMPTY KEY.
+    TYPES:
+      "! A cell of a matrix chart: x and y a label of the category axes, v
+      "! the value, d what the tooltip names it by (a date)
+      BEGIN OF ty_matrix_data,
+        x TYPE string,
+        y TYPE string,
+        v TYPE string,
+        d TYPE string,
+      END OF ty_matrix_data.
+    TYPES ty_matrix_data_t TYPE STANDARD TABLE OF ty_matrix_data WITH EMPTY KEY.
+    TYPES:
+      "! A country of a choropleth (key: ISO 3166-1 alpha-2 code such as DE,
+      "! the numeric code or the English name; value) or a point of a
+      "! bubbleMap (latitude, longitude, value). The control turns a key into
+      "! the country of the world atlas that ships with this repository.
+      BEGIN OF ty_geo_data,
+        key         TYPE string,
+        value       TYPE string,
+        latitude    TYPE string,
+        longitude   TYPE string,
+        description TYPE string,
+      END OF ty_geo_data.
+    TYPES ty_geo_data_t TYPE STANDARD TABLE OF ty_geo_data WITH EMPTY KEY.
+    TYPES:
+      "! A leaf of a treemap: its group (empty: no groups), its name, its
+      "! value and - empty for the colour of its group - its colour
+      BEGIN OF ty_tree_data,
+        group TYPE string,
+        name  TYPE string,
+        value TYPE string,
+        color TYPE string,
+      END OF ty_tree_data.
+    TYPES ty_tree_data_t TYPE STANDARD TABLE OF ty_tree_data WITH EMPTY KEY.
 
     TYPES:
       BEGIN OF ty_padding,
@@ -132,6 +197,26 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         data               TYPE string_table,
         data_venn          TYPE ty_data_venn_t,
         data_radial        TYPE ty_x_y_r_data_t,
+        "! floating bars, see ty_span_data - sent as data
+        data_span          TYPE ty_span_data_t,
+        "! the flows of a sankey chart - sent as data
+        data_flow          TYPE ty_flow_data_t,
+        "! the cells of a matrix chart - sent as data
+        data_matrix        TYPE ty_matrix_data_t,
+        "! the countries of a choropleth, the points of a bubbleMap
+        data_geo           TYPE ty_geo_data_t,
+        "! the leaves of a treemap
+        tree               TYPE ty_tree_data_t,
+        "! sankey: the texts and colours of the nodes
+        nodes              TYPE ty_node_t,
+        "! sankey: gradient (default), from or to
+        color_mode         TYPE string,
+        "! matrix: a colour whose opacity follows the value of a cell
+        value_color        TYPE string,
+        "! choropleth, bubbleMap: the outline of the countries
+        show_outline       TYPE ty_flag,
+        "! choropleth, bubbleMap: the lines of latitude and longitude
+        show_graticule     TYPE abap_bool,
         border_width       TYPE i,
         border_color       TYPE string,
         border_radius      TYPE i,
@@ -312,6 +397,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         font             TYPE ty_font,
         x_value          TYPE string,
         y_value          TYPE string,
+        position         TYPE string,
       END OF ty_label.
 
     TYPES:
@@ -454,6 +540,14 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
       END OF ty_angle_lines .
 
     TYPES:
+      "! The legend of the color scale of a choropleth
+      BEGIN OF ty_scale_legend,
+        "! top-left, bottom-right (default), ...
+        position TYPE string,
+        align    TYPE string,
+      END OF ty_scale_legend.
+
+    TYPES:
       BEGIN OF ty_scale,
         begin_at_zero    TYPE abap_bool,
         min              TYPE string,
@@ -481,13 +575,32 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         labels           TYPE string_table,
         angle_lines      TYPE ty_angle_lines,
         start_angle      TYPE i,
+        "! scale projection of a geo chart: equalEarth (default), mercator,
+        "! naturalEarth1, ...
+        projection       TYPE string,
+        "! scale color of a choropleth: the number of colour steps (default 5)
+        quantize         TYPE i,
+        "! scale color: the d3 colour scheme - blues, greens, reds, ...
+        interpolate      TYPE string,
+        "! scale color: the colour of a country without a value
+        missing          TYPE string,
+        "! scale color: where its legend sits
+        legend           TYPE ty_scale_legend,
+        "! scale size of a bubbleMap: the smallest and largest radius in px
+        range            TYPE string_table,
       END OF ty_scale .
 
     TYPES:
       BEGIN OF ty_scales,
-        y TYPE ty_scale,
-        x TYPE ty_scale,
-        r TYPE ty_scale,
+        y          TYPE ty_scale,
+        x          TYPE ty_scale,
+        r          TYPE ty_scale,
+        "! geo charts: how the globe is drawn flat
+        projection TYPE ty_scale,
+        "! choropleth: value to colour
+        color      TYPE ty_scale,
+        "! bubbleMap: value to radius
+        size       TYPE ty_scale,
       END OF ty_scales .
 
     TYPES:
@@ -587,16 +700,18 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
 
     TYPES:
       BEGIN OF ty_options,
-        scales      TYPE ty_scales,
-        responsive  TYPE ty_flag,
-        plugins     TYPE ty_plugins,
-        hover       TYPE ty_hover,
-        interaction TYPE ty_interaction,
-        animations  TYPE ty_animations,
-        layout      TYPE ty_layout,
-        elements    TYPE ty_elements,
-        index_axis  TYPE string,
-        events      TYPE string_table,
+        scales                TYPE ty_scales,
+        responsive            TYPE ty_flag,
+        "! cs_flag-false: the chart fills the height of the control
+        maintain_aspect_ratio TYPE ty_flag,
+        plugins               TYPE ty_plugins,
+        hover                 TYPE ty_hover,
+        interaction           TYPE ty_interaction,
+        animations            TYPE ty_animations,
+        layout                TYPE ty_layout,
+        elements              TYPE ty_elements,
+        index_axis            TYPE string,
+        events                TYPE string_table,
       END OF ty_options .
 
     "ChartJS Configuration
@@ -632,7 +747,26 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         venn       TYPE string VALUE `venn`,
         "! the `wordCloud` chart type
         wordcloud  TYPE string VALUE `wordcloud`,
+        "! the `sankey` chart type - flows between nodes
+        sankey     TYPE string VALUE `sankey`,
+        "! the `treemap` chart type - rectangles by value, in groups
+        treemap    TYPE string VALUE `treemap`,
+        "! the `matrix` chart type - a calendar heatmap
+        matrix     TYPE string VALUE `matrix`,
+        "! the `choropleth` and `bubbleMap` chart types, with the world
+        "! atlas (countries at 1:110m) they draw on
+        geo        TYPE string VALUE `geo`,
       END OF cs_plugin.
+
+    CONSTANTS:
+      "! The chart types the plugins of cs_plugin bring, for ty_chart-type
+      BEGIN OF cs_type,
+        sankey     TYPE string VALUE `sankey`,
+        treemap    TYPE string VALUE `treemap`,
+        matrix     TYPE string VALUE `matrix`,
+        choropleth TYPE string VALUE `choropleth`,
+        bubble_map TYPE string VALUE `bubbleMap`,
+      END OF cs_type.
 
     "! Emit &lt;z2ui5_cci:ChartJs/&gt; into an existing view.
     "!

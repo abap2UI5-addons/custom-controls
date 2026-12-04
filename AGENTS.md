@@ -78,7 +78,9 @@ then `npm run app2abap`) and commit what it writes.
   into the text the system serves: JavaScript as a terser print (no compress,
   no mangle, no comments, 7-bit ASCII - proven the same program by a second
   parse), a stylesheet as published with non-ASCII as CSS escapes, the one
-  WebAssembly module as base64 in a script (`tools/embed-wasm.mjs`), Font
+  WebAssembly module as base64 in a script (`tools/embed-wasm.mjs`), a data
+  file (kind `json`, the world atlas of chartjs-chart-geo) as a script that
+  registers it under `window.z2ui5_cci_data` (`tools/embed-json.mjs`), Font
   Awesome's woff2 inline as data URIs. A stylesheet that would request
   anything (a relative `url( )`, an `@import`) is refused.
   A library that is published as ES modules and not as one file (pdfme) is an
@@ -166,9 +168,11 @@ JavaScript checks are this repository's own jobs in the same workflow:
   (`npm run rename`, see "Namespace rename" below); `build-rename` (manual)
   pushes a renamed branch `rename_<name>`
 
-No sibling addon, so no `.github/deps.json`. One class has ABAP Unit tests -
-`z2ui5_cl_cci_floor_route`, the only one here that computes instead of
-emitting an element: `npm run test:unit` runs them in the transpiled backend
+No sibling addon, so no `.github/deps.json`. The classes that compute
+instead of emitting an element have ABAP Unit tests -
+`z2ui5_cl_cci_floor_route`, `_floor_layout`, `_band`, `_chartjs_cfg` and `_gantt`
+(a new one is added to the file list of `test:unit` in `package.json`):
+`npm run test:unit` runs them in the transpiled backend
 (`abap2ui5-unit` of `@abap2ui5/mcp-server`, no SAP system), as a step of the
 `js` job, so there is still no `unit` job. The job names above are the required status checks of the branch
 protection.

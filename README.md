@@ -10,14 +10,15 @@
 [![check-abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fcheck-abap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 [![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fabap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 
-**Twenty-three ready-to-use custom controls for
+**Thirty ready-to-use custom controls for
 [abap2UI5](https://github.com/abap2UI5/abap2UI5)** — signature pad, charts,
 barcodes, a scanner that reads several barcodes at once, Excel export, form
 validation, product tours, Font Awesome, animations, clickable image maps,
 Markdown, a code editor, a rich text editor, a network status display, a
 clock, a scan field, a gauge with a needle, a grid of boxes the user can
 rearrange, a zoomable floor plan with routes and markers, a page to draw a PDF
-form on, a screen wake lock, speech output and a heatmap. Each one is
+form on, a screen wake lock, speech output, a heatmap, a document flow, a
+Gantt chart, markup on photos and a warehouse hall in 3D. Each one is
 a builder class
 with one `render( )` method, for abap2UI5 developers who need a control UI5
 does not bring along.
@@ -69,7 +70,7 @@ MessageManager as its own control `z2ui5.cc.MessageManager`).
    `702` is generated from `main` by CI - see [Branches](#branches).
 
 Nothing else: no ICF node, no BSP, no internet access for the browser. The
-package `src/01` is about 14 MB of generated classes (the libraries), so the
+package `src/01` is about 15 MB of generated classes (the libraries), so the
 first pull takes a moment.
 
 **Upgrading from an installation with the BSP `Z2UI5_CCI`** - the BSP
@@ -155,6 +156,17 @@ and events arrive in `on_event` like for any built-in control.
 | Heatmap | a table of cells, each the darker the larger its value; a click reports row and column | `z2ui5_cl_cci_heatmap` | `..._sample_22` |
 | FloorPlan routes | lines and markers on a FloorPlan, and the shortest way around its boxes worked out in ABAP | `z2ui5_cl_cci_floor_route` | `..._sample_23` |
 | KeyPress | a key pressed while the focus is in one control — Delete in a list, Enter in a form — and not while the user types in a field | `z2ui5_cl_cci_key_press` | `..._sample_24` |
+| FloorPlan layout | places for the boxes nobody measured, below the others, and an outline around every group | `z2ui5_cl_cci_floor_layout` | `..._sample_25` |
+| Bands and levels | a number as a colour of the theme by thresholds or bands, values ranked into terciles | `z2ui5_cl_cci_band` | `..._sample_26` |
+| Chart.js configs | stacked bars, bars and lines with a threshold, a timeline - a `ty_chart` from typed tables | `z2ui5_cl_cci_chartjs_cfg` | `..._sample_27` |
+| WorldMap | markers, lines between them and countries coloured by a value with a legend on a zoomable map of the world, with [jsvectormap](https://github.com/themustafaomar/jsvectormap); a click on a marker or a country reports its key | `z2ui5_cl_cci_world_map` | `..._sample_28` |
+| Chart.js plugins | sankey, treemap, calendar heatmap, choropleth and bubbles on a world map - Chart.js with [chartjs-chart-sankey](https://github.com/kurkle/chartjs-chart-sankey), [-treemap](https://github.com/kurkle/chartjs-chart-treemap), [-matrix](https://github.com/kurkle/chartjs-chart-matrix) and [-geo](https://github.com/sgratzl/chartjs-chart-geo) | `z2ui5_cl_cci_chartjs_cfg` | `..._sample_29` |
+| MicroChart | a line, columns or a bullet chart small enough for a table cell, coloured by a state | `z2ui5_cl_cci_micro_chart` | `..._sample_30` |
+| FillLevel | a silo, a tank or a rack filled up to a percentage, coloured by the bands of `z2ui5_cl_cci_band` | `z2ui5_cl_cci_fill_level` | `..._sample_31` |
+| DocFlow | a document flow - order, delivery, warehouse tasks, handling unit, goods issue, invoice - laid out left to right with [Cytoscape.js](https://js.cytoscape.org) and dagre; a click reports the document | `z2ui5_cl_cci_doc_flow` | `..._sample_32` |
+| Gantt | bars on a time axis, several per row - production orders per work centre, trucks per dock door; dragged dates and progress go back into the table, with [Frappe Gantt](https://frappe.io/gantt) | `z2ui5_cl_cci_gantt` | `..._sample_33` |
+| ImageMarkup | arrows, ellipses, rectangles, freehand and text drawn on a photo, sent back as a PNG, with [Konva](https://konvajs.org) | `z2ui5_cl_cci_image_markup` | `..._sample_34` |
+| Hall3D | a warehouse hall in 3D - racks with a fill level, doors, forklifts, routes - with [three.js](https://threejs.org); a click reports the bay | `z2ui5_cl_cci_hall_3d` | `..._sample_35` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -218,11 +230,24 @@ describe works from ABAP. Change the structure and the chart updates in
 place — the framework pushes the changed model on its own. `plugins` takes the
 names from
 `z2ui5_cl_cci_chartjs=>cs_plugin` (`datalabels`, `autocolors`, `deferred`,
-`annotation`, `venn`, `wordcloud`). A plugin is handed to the one chart that
-names it, so labels or colours asked for by one chart do not appear on the
-others. Two exceptions touch Chart.js' page-wide registry because Chart.js
-offers no other way: `annotation` (its element types; it draws nothing on a
-chart without annotations) and the chart types `venn` and `wordcloud`.
+`annotation`, `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `geo`). A
+plugin is handed to the one chart that names it, so labels or colours asked
+for by one chart do not appear on the others. The exceptions touch Chart.js'
+page-wide registry because Chart.js offers no other way: `annotation` (its
+element types; it draws nothing on a chart without annotations) and the chart
+types `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `choropleth` and
+`bubbleMap`.
+
+The chart types of the four last plugins need functions where ABAP has data -
+the colour of a rectangle, the size of a cell - so the control fills those in
+(`ChartTypes.js`): a sankey's flows come as `data_flow` with `nodes` for their
+names and colours, a treemap's table as `tree` (`group`, `name`, `value`,
+`color`), a calendar's cells as `data_matrix`, the countries and places of a
+map as `data_geo`. `geo` brings the world (Natural Earth 1:110m, as TopoJSON
+from [world-atlas](https://github.com/topojson/world-atlas)) along as a
+library file; a country is named by its ISO code (`DE`), its numeric code or
+its name. A click reports the key of what was hit - the country code, the
+day, the bin - as `label`.
 
 Bind `config` with `omit_initial = abap_true` and nothing else: the control
 turns the ABAP field names into the camelCase names Chart.js reads
@@ -235,7 +260,33 @@ drop an `abap_false`, and Chart.js would fall back to true), `cs_flag-true` or
 (`border_dash`, `tick_border_dash`, `dash`) a `ty_dash` table of segment
 lengths, and the numbers where `0` or a fraction counts (`ticks-step_size`,
 `suggested_min`, `suggested_max`, the tension animation's `from` and `to`) a
-`ty_number` text.
+`ty_number` text. `maintain_aspect_ratio = cs_flag-false` lets the chart fill
+the height of the control; a dataset's `data_span` holds floating bars
+(`x` from and to, `y` the row) and is sent as its `data`.
+
+**`z2ui5_cl_cci_chartjs_cfg`** fills a `ty_chart` from typed tables for three
+charts that come up again and again: `stacked_bar( labels series )`,
+`bar_line( labels bars lines thresholds )` - the thresholds horizontal lines of
+the `annotation` plugin, which the chart is then rendered with - and
+`timeline( rows series axis_min axis_max )`, bars from an hour to an hour. The
+result is a `ty_chart` like any other (sample 27). Five more for the plugins
+(sample 29) - render the chart with the plugin named in brackets:
+
+| Method | From | Plugin |
+|---|---|---|
+| `sankey( flows nodes )` | `from`, `to`, `value` - and a name and a colour per node | `sankey` |
+| `treemap( items )` | `group`, `name`, `value`, `color` - a box per group | `treemap` |
+| `calendar_heatmap( days color )` | `date`, `value` - weeks from Monday, a cell per day | `matrix` |
+| `geo_choropleth( values label scheme )` | `code` (ISO 3166 alpha-2), `value`, `text` | `geo` |
+| `geo_bubbles( points label color )` | `key`, `name`, `latitude`, `longitude`, `value` | `geo` |
+
+```abap
+s_sales = z2ui5_cl_cci_chartjs_cfg=>geo_choropleth( values = VALUE #( ( code = `DE` value = 1250 )
+                                                                     ( code = `FR` value = 860 ) ) ).
+z2ui5_cl_cci_chartjs=>render( view    = page
+                              config  = client->_bind( val = s_sales omit_initial = abap_true )
+                              plugins = z2ui5_cl_cci_chartjs=>cs_plugin-geo ).
+```
 
 <img width="1248" height="630" alt="The ChartJs sample" src="https://github.com/user-attachments/assets/7b20eb12-1823-4b25-a3ad-0dfcab95077a" />
 
@@ -843,6 +894,24 @@ tests (`npm run test:unit`); it has not run on an ABAP system.
 
 <img width="1250" height="795" alt="Lines and markers on a FloorPlan" src="img/floor-plan-routes.png" />
 
+**`z2ui5_cl_cci_floor_layout`** places what has no place yet. `flow( )` keeps
+the boxes that are `placed` and puts the others below them - in the order
+given, a block of rows per `group`, at most `per_row` a row, `gap`, `row_gap`
+and `group_gap` between them. `areas( )` gives one outline per group: the
+rectangle around its boxes plus `margin`, and `title_space` more on top.
+
+```abap
+DATA(boxes) = z2ui5_cl_cci_floor_layout=>flow( boxes = boxes per_row = 30 ).
+t_area = z2ui5_cl_cci_floor_layout=>areas( boxes = boxes margin = 2 ).
+```
+
+**`z2ui5_cl_cci_band`** turns a number into a value of `cs_state`:
+`state( val warning error low_is_bad )` by two thresholds,
+`state_by_bands( val bands above )` by bands ascending (a fill level that is a
+warning nearly empty and an error above full), and `levels( values levels )`
+ranks values into equal parts - terciles by default, values of 0 left out.
+Both classes have ABAP Unit tests (`npm run test:unit`).
+
 ### PdfDesigner
 
 `page` (bind of a `ty_s_page` structure), `elements` (bind of a `ty_t_element`
@@ -1007,6 +1076,79 @@ value of 0 is a value.
 
 <img width="1250" height="477" alt="The Heatmap sample" src="img/heatmap.png" />
 
+### WorldMap
+
+`markers` (bind of `ty_t_marker`), `lines` (`ty_t_line`), `regions`
+(`ty_t_region`), `map`, `focus`, `legendtitle`, `steps`, `min`, `max`,
+`colorlow`, `colorhigh`, `regioncolor`, `curvature`, `zoombuttons`,
+`zoomonscroll`, `width`, `height` · events `markerpress`
+(`$parameters>/key`, `/name`) and `regionpress` (`/code`, `/name`, `/value`).
+
+A map of the world with [jsvectormap](https://github.com/themustafaomar/jsvectormap):
+markers at a latitude and longitude (`key`, `name`, `state` or `color`, `size`,
+`tooltip`), lines from marker to marker (`state` or `color`, `width`, `dash`,
+`animate`), and countries by their ISO code - coloured by `value` in `steps`
+shades from `colorlow` to `colorhigh` with a legend, or by a `state` of their
+own. Zoom with the buttons or the mouse wheel, pan by dragging; `focus` zooms
+onto a list of countries (`cs_focus-europe`), `map` picks the projection
+(`cs_map-world`, Miller, or `cs_map-world_merc`). jsvectormap has no map of
+Europe of its own - `focus` stands in. A new `markers` or `regions` table
+recolours the map and keeps the zoom.
+
+```abap
+z2ui5_cl_cci_world_map=>render(
+    view        = page
+    markers     = client->_bind( t_marker )
+    lines       = client->_bind( t_line )
+    regions     = client->_bind( t_region )
+    legendtitle = `Sales (kEUR)`
+    markerpress = client->_event( val = `MARKER`
+                                  arg = `${$parameters>/key}` ) ).
+```
+
+### MicroChart
+
+`type` (`cs_type-line`, `bar`, `bullet`), `values` (bind of `ty_t_value`,
+or `3,5,2`), `actual`, `target`, `bands`, `min`, `max`, `state`, `color`,
+`showvalue`, `unit`, `width` (100%), `height` (2rem) · event `press`.
+
+A chart for a table cell, in plain SVG: a line with its last value as a dot
+and a number, columns (a row of `ty_t_value` may carry a `state` of its own -
+a bad shift red), or a bullet chart - the bar of `actual`, the mark of
+`target` and the bands of a `z2ui5_cl_cci_band=>ty_t_band` table behind them,
+the bar coloured by the band it ends in. Bind it in a table template with a
+relative path (`` values = `{TREND}` ``).
+
+```abap
+z2ui5_cl_cci_micro_chart=>render( view   = cells
+                                  type   = z2ui5_cl_cci_micro_chart=>cs_type-bullet
+                                  actual = `{ACTUAL}`
+                                  target = `{TARGET}`
+                                  bands  = `{BANDS}` ).
+```
+
+### FillLevel
+
+`value`, `max` (100), `shape` (`cs_shape-silo`, `tank`, `rack`), `levels`
+(the shelves of a rack), `label`, `bands`, `above`, `warning`, `error`,
+`lowisbad`, `state`, `color`, `showvalue`, `animate`, `width`, `height` ·
+event `press`.
+
+A silo, a tank or a rack filled up to `value` of `max`, in plain SVG. The
+colour follows the rules of `z2ui5_cl_cci_band`: `state` if set, else the
+band of `bands` the percentage is in, else the thresholds `warning` and
+`error` - the same state an ObjectStatus next to it gets from
+`z2ui5_cl_cci_band=>state_by_bands( )` in ABAP. A new value fills or empties
+the shape smoothly.
+
+```abap
+z2ui5_cl_cci_fill_level=>render( view  = box
+                                 value = `{VALUE}`
+                                 shape = z2ui5_cl_cci_fill_level=>cs_shape-silo
+                                 label = `{NAME}`
+                                 bands = client->_bind( t_band ) ).
+```
+
 ### KeyPress
 
 `keys`, `within`, `inputs`, event `press`.
@@ -1036,6 +1178,124 @@ z2ui5_cl_cci_key_press=>render(
 
 The control draws nothing and loads no library; put it anywhere in the view.
 A key it raises `press` for does not reach the browser's own handling.
+
+### DocFlow
+
+`nodes` (bind of a `ty_t_node` table), `edges` (bind of a `ty_t_edge` table),
+`selectedkey`, `direction` (`cs_direction`), `showcontrols`, `width`,
+`height` · event `nodepress` (`$parameters>/key`).
+
+A document flow: one box per document, one arrow per link, laid out by
+[dagre](https://github.com/dagrejs/dagre) from left to right (or top down).
+A node shows a short `icon` text and its `type`, a `title`, a `subtitle` and
+the colour of its `state` (or its own `color`) as a stripe; `disabled` draws
+it pale and without a click. An edge has a `label`, a state and `dashed` for
+what has not happened yet. An edge whose ends are not both nodes is left out.
+The user zooms, pans and fits the graph with the buttons in the corner.
+
+```abap
+z2ui5_cl_cci_doc_flow=>render(
+    view      = page
+    nodes     = client->_bind( t_node )
+    edges     = client->_bind( t_edge )
+    nodepress = client->_event( val = `NODE`
+                                arg = `${$parameters>/key}` ) ).
+```
+
+Drawn on a canvas with Cytoscape.js and cytoscape-dagre; the colours are
+read from the theme when the graph is drawn.
+
+### Gantt
+
+`tasks` (bind of a `ty_t_task` table), `rows` (bind of a `ty_t_row` table),
+`viewmode` (`cs_view_mode`: Hour, Quarter Day, Half Day, Day, Week, Month),
+`editable`, `progresseditable`, `popup`, `scrollto`, `snapat`, `barheight`,
+`columnwidth`, `rowheaderwidth`, `language`, `width` · events `taskpress`
+(`/key`), `datechange` (`/key`, `/start`, `/end`), `progresschange`
+(`/key`, `/progress`).
+
+Bars on a time axis. A task has a `start` and an `end` as text -
+`date( )` writes `2026-12-04`, `datetime( )` `2026-12-04 06:30` - a
+`progress`, a `state` or `color`, a `css_class` and the comma separated keys
+it `depends` on (an arrow from each). With a `rows` table every task names
+its `row` and the bars of a row share one line, with the row's `text` and
+`info` in a column on the left: the operations of the production orders per
+work centre, the trucks per dock door in slots of an hour. Without it every
+task is a line of its own.
+
+```abap
+z2ui5_cl_cci_gantt=>render(
+    view       = page
+    tasks      = client->_bind( t_task )
+    rows       = client->_bind( t_row )
+    viewmode   = z2ui5_cl_cci_gantt=>cs_view_mode-hour
+    datechange = client->_event( val = `MOVED`
+                                 arg = `${$parameters>/key}` ) ).
+```
+
+A bar that is dragged or stretched is written back into the bound table in
+the shape its dates came in - `to_date( )` and `to_time( )` read them - and
+`datechange` is raised once, when the mouse is released. An end without a
+time is the whole of that day, an end with a time the moment the task ends.
+Drawn as SVG with Frappe Gantt 1.2; a task's name and the popup are text,
+never HTML.
+
+### ImageMarkup
+
+`src` (a picture as a data URL or a URL of the same origin), `value` (bind
+two-way: the picture with the marks as a PNG data URL), `tool` (`cs_tool`:
+arrow, ellipse, rect, pen, text), `color`, `colors`, `strokewidth`,
+`fontsize`, `showtoolbar`, `editable`, `maxexportwidth`, `width`, `height` ·
+event `change` (`$parameters>/value`).
+
+Marks on a photo: an arrow at the crushed carton, a circle around the torn
+label, a word. The toolbar has the tools, the colours, undo and clear. Every
+mark writes the picture with all marks into `value` and raises `change`, like
+the SignaturePad - in the size of the picture, at most `maxexportwidth`
+pixels wide. Without marks the value is empty; an empty value from ABAP takes
+the marks off, a new `src` starts over.
+
+```abap
+z2ui5_cl_cci_image_markup=>render(
+    view   = page
+    src    = client->_bind( photo )
+    value  = client->_bind( marked )
+    change = client->_event( `MARKED` ) ).
+```
+
+Drawn with Konva on a canvas. A picture from another host taints the
+canvas and cannot be exported - pass it as a data URL.
+
+### Hall3D
+
+`boxes` (bind of a `ty_t_box` table), `doors`, `markers`, `routes` (binds of
+`ty_t_door`, `ty_t_marker`, `ty_t_route`), `floorwidth`, `floordepth`,
+`markersize`, `selectedkey`, `showcontrols`, `width`, `height` · events
+`boxpress` and `markerpress` (`$parameters>/key`).
+
+A warehouse hall in 3D, on the plan of the FloorPlan (x to the right, y
+downwards, in metres or any unit) with a height: a box is a lane or a rack
+with `x`, `y`, `width`, `depth`, `height` and the share that is full, `fill`,
+drawn from the floor up in the colour of its `state`. Doors are panels with
+their name, markers small forklifts with a label, a route a band along its
+`points` on the floor - e.g. from `z2ui5_cl_cci_floor_route=>shortest( )`.
+The user turns, zooms and pans with the mouse or two fingers, hovers a box for
+its `title`, `text` and fill, and clicks it.
+
+```abap
+z2ui5_cl_cci_hall_3d=>render(
+    view     = page
+    boxes    = client->_bind( t_box )
+    doors    = client->_bind( t_door )
+    markers  = client->_bind( t_marker )
+    boxpress = client->_event( val = `BOX`
+                               arg = `${$parameters>/key}` ) ).
+```
+
+Drawn with three.js and WebGL 2; all boxes are two instanced meshes, so a
+hall of a few hundred boxes stays smooth, and the scene is drawn only when
+something changes. Where WebGL is not available - an old device, a browser
+with hardware acceleration off - the control says so instead of drawing.
 
 ### Binding a configuration structure
 
@@ -1076,22 +1336,26 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 ### Third-party libraries
 
-Eleven controls wrap a library that is not part of UI5 — Chart.js 4, bwip-js 4,
-driver.js 1, Font Awesome 7, animate.css 4, marked 18 and SunEditor 3 (each
-together with DOMPurify 3), zxing-wasm 3, canvas-gauges 2, gridstack.js 14 and
-pdfme 6.
+Sixteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
+its plugins, among them chartjs-chart-geo 4 and the world atlas of
+world-atlas 2), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
+marked 18 and SunEditor 3 (each together with DOMPurify 3), zxing-wasm 3,
+canvas-gauges 2, gridstack.js 14, pdfme 6, jsvectormap 1 (WorldMap),
+Cytoscape.js 3 with cytoscape-dagre 4 (DocFlow), Frappe Gantt 1,
+Konva 10 (ImageMarkup) and three.js (Hall3D).
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
-The other thirteen need nothing: SignaturePad, Validator, NetworkStatus, Clock,
+The other fifteen need nothing: SignaturePad, Validator, NetworkStatus, Clock,
 ScanInput, WakeLock, Speech and KeyPress are self-contained, ExportSpreadsheet and
-CodeEditor use libraries the UI5 distribution already carries, ImageMapster
-and FloorPlan draw their own SVG, and Heatmap plain HTML.
+CodeEditor use libraries the UI5 distribution already carries, ImageMapster,
+FloorPlan, MicroChart and FillLevel draw their own SVG, and Heatmap plain HTML.
 
 **Everything ships with the repository.** Each library is generated into an
-ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 12 MB of
+ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 14 MB of
 text in all - 7.3 MB of it pdfme, 1.25 MB the barcode reader's WebAssembly
-module, 1.1 MB bwip-js, 0.85 MB SunEditor) and served by the abap2UI5
+module, 1.1 MB bwip-js, 0.85 MB SunEditor, 0.58 MB three.js, 0.48 MB
+Cytoscape.js with dagre) and served by the abap2UI5
 endpoint:
 
 ```
@@ -1138,6 +1402,11 @@ What happens to a library on its way into a class:
   `tools/embed-wasm.mjs`, registers it for the control, which decodes it -
   nothing is fetched at run time. `npm test` decodes it back and compares it
   with the original byte for byte.
+- **The world atlas is data**, a JSON file (`kind: "json"` in
+  `tools/libs.json`): `tools/embed-json.mjs` makes it a script that registers
+  the parsed object under its name (`window.z2ui5_cci_data`), which ChartJs
+  loads next to chartjs-chart-geo - a script tag can load it, the endpoint
+  serves it like any other library, and nothing is fetched at run time.
 - **pdfme is bundled first.** It is published as ES modules with a tree of
   dependencies, not as one file a script tag can load, so esbuild makes one
   script of `tools/pdfme-entry.mjs` - the canvas and the four kinds of

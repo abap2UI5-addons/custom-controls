@@ -22,9 +22,12 @@
 //      Chart.register would switch a plugin on for every chart on the page -
 //      one chart asking for datalabels or autocolors relabelled and recoloured
 //      every other chart the page drew afterwards, its neighbours' included.
+//   4. the chart types of the plugins sankey, treemap, matrix and geo need
+//      functions and GeoJSON an ABAP structure cannot send - ChartTypes fills
+//      them in after normalize, see there.
 sap.ui.define(
-  ["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls"],
-  (Control, Util, LibUrls) => {
+  ["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls", "z2ui5_cci/cc/ChartTypes"],
+  (Control, Util, LibUrls, ChartTypes) => {
     "use strict";
 
     const CHART_URL = LibUrls.chartJs;
@@ -43,11 +46,13 @@ sap.ui.define(
     //                   descriptor handling, neither of which an inline plugin
     //                   gets. Registered globally it is inert on a chart that
     //                   configures no options.plugins.annotation.annotations.
-    //   venn, wordcloud no `global`. These are chart TYPES: their builds add a
-    //                   controller and element classes to the registry on load,
-    //                   which is the only way Chart.js finds a chart type. A
-    //                   controller only acts on a chart of its own `type`, so
-    //                   the other charts on the page are not affected.
+    //   venn, wordcloud, no `global`. These are chart TYPES: their builds add a
+    //   sankey, treemap, controller and element classes to the registry on
+    //   matrix, geo     load, which is the only way Chart.js finds a chart
+    //                   type. A controller only acts on a chart of its own
+    //                   `type`, so the other charts on the page are not
+    //                   affected. geo brings the choropleth and the bubbleMap
+    //                   and, as `data`, the world atlas they draw on.
     const PLUGINS = {
       datalabels: {
         url: LibUrls.chartJsDatalabels,
@@ -73,19 +78,39 @@ sap.ui.define(
       wordcloud: {
         url: LibUrls.chartJsWordcloud,
       },
+      sankey: {
+        url: LibUrls.chartJsSankey,
+      },
+      treemap: {
+        url: LibUrls.chartJsTreemap,
+      },
+      // the calendar heatmap
+      matrix: {
+        url: LibUrls.chartJsMatrix,
+      },
+      geo: {
+        url: LibUrls.chartJsGeo,
+        // registers itself on window.z2ui5_cci_data, see tools/embed-json.mjs
+        data: LibUrls.worldAtlas110m,
+      },
     };
 
     // Keys an ABAP structure cannot spell the way Chart.js wants them.
     //
-    //   dataVenn/dataRadial  ABAP needs one component per shape of `data`
-    //                        (a string table, a set list, x/y/r points) and
-    //                        cannot give three of them the same name
+    //   dataVenn/dataRadial/ ABAP needs one component per shape of `data`
+    //   dataSpan/dataFlow/   (a string table, a set list, x/y/r points,
+    //   dataMatrix           floating bars, the flows of a sankey, the cells
+    //                        of a matrix) and cannot give them one name.
+    //                        dataGeo is turned into data by ChartTypes
     //   scaleID/xScaleID     camelCase from an ABAP field lower-cases its
     //                        trailing capitals, so scale_id arrives as
     //                        scaleid and the annotation plugin ignores it
     const RENAME = {
       dataVenn: "data",
       dataRadial: "data",
+      dataSpan: "data",
+      dataFlow: "data",
+      dataMatrix: "data",
       scaleid: "scaleID",
       xScaleid: "xScaleID",
       yScaleid: "yScaleID",
@@ -101,8 +126,8 @@ sap.ui.define(
     const FLAGS = new Set([
       "autoPadding", "autoSkip", "capBezierPoints", "circular", "clip",
       "display", "displayColors", "drawOnChartArea", "drawTicks", "enabled",
-      "fullSize", "includeBounds", "intersect", "offset", "propagate",
-      "responsive", "showLabelBackdrop", "showLine",
+      "fullSize", "includeBounds", "intersect", "maintainAspectRatio", "offset",
+      "propagate", "responsive", "showLabelBackdrop", "showLine",
     ]);
 
     // Numbers ABAP sends as text, so that 0 and fractions survive
@@ -110,6 +135,10 @@ sap.ui.define(
     // animation from 0.4 to 0. Chart.js computes with them (an animation
     // picks its interpolator by typeof), so they are turned into numbers.
     const NUMBERS = new Set(["stepSize", "suggestedMin", "suggestedMax", "from", "to"]);
+
+    // Lists of numbers ABAP sends as a string table: the range of the size
+    // scale of a bubbleMap, in pixels.
+    const NUMBER_LISTS = new Set(["range"]);
 
     // Depth-first rename - the ABAP field names become camelCase, see
     // Util.camelCase. The original did a string replace over the whole
@@ -124,6 +153,10 @@ sap.ui.define(
         if ((FLAGS.has(key) || NUMBERS.has(key)) && typeof entry === "string") {
           const next = FLAGS.has(key) ? Util.toFlag(entry) : Util.toNumber(entry);
           if (next !== undefined) out[key] = next;
+          continue;
+        }
+        if (NUMBER_LISTS.has(key) && Array.isArray(entry)) {
+          out[key] = entry.map((item) => Util.toNumber(item));
           continue;
         }
         out[RENAME[key] || key] = normalize(entry);
@@ -188,7 +221,11 @@ sap.ui.define(
 
         return Util
           .loadScript(this.getLibUrl(), () => typeof window.Chart !== "undefined")
-          .then(() => Util.loadScripts(known.map((name) => PLUGINS[name].url)))
+          .then(() =>
+            Util.loadScripts(
+              known.flatMap((name) => [PLUGINS[name].url, PLUGINS[name].data].filter(Boolean)),
+            ),
+          )
           .then(() => {
             const inline = [];
             known.forEach((name) => {
@@ -230,21 +267,36 @@ sap.ui.define(
         const config = this.getConfig();
         if (!canvas || !config) return;
 
-        const next = normalize(config);
+        // the functions and countries the chart types of plugins need
+        const next = ChartTypes.prepare(normalize(config), {
+          atlas: window.z2ui5_cci_data && window.z2ui5_cci_data[ChartTypes.ATLAS],
+          topojson: window.ChartGeo && window.ChartGeo.topojson,
+        });
         // per chart, never Chart.register - see PLUGINS. A function cannot
         // come from ABAP, so nothing the app sent is overwritten here.
         next.plugins = plugins || [];
         // Route clicks out as a UI5 event. Done here rather than in the
         // config so an app never has to send a function from ABAP.
         next.options = next.options || {};
-        next.options.onClick = (event, elements) => {
+        next.options.onClick = (event, elements, chart) => {
           if (!elements || !elements.length) return;
-          const hit = elements[0];
-          const labels = (next.data && next.data.labels) || [];
+          const nodeOf = (element) => {
+            const meta = chart && chart.getDatasetMeta ? chart.getDatasetMeta(element.datasetIndex) : null;
+            return meta && meta._parsed ? meta._parsed[element.index] : null;
+          };
+          // a treemap reports the hall and the bin in it: the bin is meant
+          const hit = elements.find((element) => (nodeOf(element) || {}).isLeaf) || elements[0];
+          const data = (chart && chart.data) || next.data || {};
+          const labels = data.labels || [];
+          // a country code, a day, a node - see ChartTypes.keyOf. The data
+          // of the chart, not the config - and a treemap builds its rectangles
+          // into its meta, not into the data
+          const node = nodeOf(hit);
+          const raw = node && node._data ? node : (((data.datasets || [])[hit.datasetIndex] || {}).data || [])[hit.index];
           this.fireElementPress({
             index: hit.index,
             datasetIndex: hit.datasetIndex,
-            label: String(labels[hit.index] ?? ""),
+            label: ChartTypes.keyOf(raw, labels[hit.index]),
           });
         };
 

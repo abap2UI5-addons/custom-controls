@@ -24,8 +24,10 @@
     "created again on every system. tools/app2abap.mjs refuses a name that is too",
     "long or taken.",
     "",
-    "'kind' is js, css, wasm or bundle. A wasm entry is a WebAssembly module,",
+    "'kind' is js, css, wasm, json or bundle. A wasm entry is a WebAssembly module,",
     "shipped as a script that holds it as base64 (tools/embed-wasm.mjs).",
+    "A json entry is a data file, shipped as a script that registers it under",
+    "its file name on window.z2ui5_cci_data (tools/embed-json.mjs).",
     "",
     "A bundle entry is a library that is published as ES modules and not as one",
     "file a script tag can load. It has no 'file': 'entry' is a file of this",
@@ -90,6 +92,57 @@
       "package": "chartjs-chart-wordcloud",
       "file": "build/index.umd.min.js",
       "target": "chartjs_chart_wordcloud.js",
+      "kind": "js"
+    },
+    {
+      "key": "chartJsGeo",
+      "id": "chartgeo",
+      "_comment": [
+        "The chart types choropleth and bubbleMap, with d3-geo and topojson-client built in.",
+        "Its UMD build registers them on load and parks the rest as ChartGeo -",
+        "ChartJs.js takes ChartGeo.topojson to turn the world atlas below into countries."
+      ],
+      "package": "chartjs-chart-geo",
+      "file": "build/index.umd.min.js",
+      "target": "chartjs_chart_geo.js",
+      "kind": "js",
+      "notice": "The published build of chartjs-chart-geo has code of d3-array, d3-color, d3-geo, d3-interpolate and d3-scale-chromatic (Copyright 2010-2023 Mike Bostock) and of topojson-client (Copyright 2012-2019 Michael Bostock) built in, each licensed under the ISC License: Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. d3-geo carries code of GeographicLib (Copyright 2008-2012 Charles Karney), licensed under the MIT License (https://opensource.org/license/mit)."
+    },
+    {
+      "key": "worldAtlas110m",
+      "id": "atlas110",
+      "_comment": [
+        "The countries of the world at 1:110m as TopoJSON - what a choropleth or a",
+        "bubbleMap of chartJsGeo draws. Shipped as a script that registers the data",
+        "(tools/embed-json.mjs), because the core serves scripts and stylesheets."
+      ],
+      "package": "world-atlas",
+      "file": "countries-110m.json",
+      "target": "world_atlas_countries_110m.js",
+      "kind": "json"
+    },
+    {
+      "key": "chartJsSankey",
+      "id": "chartsk",
+      "package": "chartjs-chart-sankey",
+      "file": "dist/chartjs-chart-sankey.min.js",
+      "target": "chartjs_chart_sankey.js",
+      "kind": "js"
+    },
+    {
+      "key": "chartJsTreemap",
+      "id": "charttm",
+      "package": "chartjs-chart-treemap",
+      "file": "dist/chartjs-chart-treemap.min.js",
+      "target": "chartjs_chart_treemap.js",
+      "kind": "js"
+    },
+    {
+      "key": "chartJsMatrix",
+      "id": "chartmx",
+      "package": "chartjs-chart-matrix",
+      "file": "dist/chartjs-chart-matrix.min.js",
+      "target": "chartjs_chart_matrix.js",
       "kind": "js"
     },
     {
@@ -406,6 +459,43 @@
       "kind": "css"
     },
     {
+      "key": "jsVectorMap",
+      "id": "jvm",
+      "package": "jsvectormap",
+      "file": "dist/jsvectormap.min.js",
+      "target": "jsvectormap.js",
+      "kind": "js"
+    },
+    {
+      "key": "jsVectorMapCss",
+      "id": "jvmcss",
+      "package": "jsvectormap",
+      "file": "dist/jsvectormap.min.css",
+      "target": "jsvectormap.css",
+      "kind": "css"
+    },
+    {
+      "key": "jsVectorMapWorld",
+      "id": "jvmworld",
+      "_comment": [
+        "The maps WorldMap draws: jsVectorMap.addMap( ) of the world in the Miller",
+        "projection (world) and in Mercator (world_merc). jsvectormap 1.7.0 ships no",
+        "map of Europe - WorldMap's focus zooms the world map onto countries instead."
+      ],
+      "package": "jsvectormap",
+      "file": "dist/maps/world.js",
+      "target": "jsvectormap_world.js",
+      "kind": "js"
+    },
+    {
+      "key": "jsVectorMapWorldMerc",
+      "id": "jvmmerc",
+      "package": "jsvectormap",
+      "file": "dist/maps/world-merc.js",
+      "target": "jsvectormap_world_merc.js",
+      "kind": "js"
+    },
+    {
       "key": "pdfme",
       "id": "pdfme",
       "_comment": [
@@ -433,6 +523,66 @@
       "target": "fontawesome.css",
       "kind": "css",
       "generator": "fontawesome"
+    },
+    {
+      "key": "cytoscape",
+      "id": "cyto",
+      "_comment": [
+        "Cytoscape.js, the graph of the control DocFlow. The script is a UMD build that sets 'cytoscape'; the layout comes from the bundle below."
+      ],
+      "package": "cytoscape",
+      "file": "dist/cytoscape.min.js",
+      "target": "cytoscape.js",
+      "kind": "js"
+    },
+    {
+      "key": "cytoscapeDagre",
+      "id": "cytodag",
+      "_comment": [
+        "The left-to-right layout of DocFlow: cytoscape-dagre from its sources with the dagre of package.json (tools/cytoscape-dagre-entry.mjs). register( ) takes the cytoscape loaded above."
+      ],
+      "package": "cytoscape-dagre",
+      "entry": "tools/cytoscape-dagre-entry.mjs",
+      "global": "z2ui5CciDagre",
+      "target": "cytoscape_dagre.js",
+      "kind": "bundle",
+      "notice": "@dagrejs/dagre is published as one file that holds its own dependency @dagrejs/graphlib (https://github.com/dagrejs/graphlib), Copyright (c) 2012-2014 Chris Pettitt, licensed under the MIT License - the same text as the one of @dagrejs/dagre printed here."
+    },
+    {
+      "key": "frappeGantt",
+      "id": "gantt",
+      "package": "frappe-gantt",
+      "file": "dist/frappe-gantt.umd.js",
+      "target": "frappe_gantt.js",
+      "kind": "js"
+    },
+    {
+      "key": "frappeGanttCss",
+      "id": "ganttcss",
+      "package": "frappe-gantt",
+      "file": "dist/frappe-gantt.css",
+      "target": "frappe_gantt.css",
+      "kind": "css"
+    },
+    {
+      "key": "konva",
+      "id": "konva",
+      "package": "konva",
+      "file": "konva.min.js",
+      "target": "konva.js",
+      "kind": "js"
+    },
+    {
+      "key": "three",
+      "id": "three",
+      "_comment": [
+        "three.js for Hall3D: only the classes tools/three-entry.mjs names, and OrbitControls from three's examples, bundled by esbuild. No loader, no worker, no WebGPU."
+      ],
+      "package": "three",
+      "entry": "tools/three-entry.mjs",
+      "global": "z2ui5CciThree",
+      "target": "three.js",
+      "kind": "bundle"
     }
   ],
   "fontAwesome": {

@@ -9,6 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { loadChartTypes } from "./chart-types-module.mjs";
 import { loadUtil } from "./util-module.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,6 +24,7 @@ function loadDefinition() {
           "sap/ui/core/Control": { extend: (name, def) => def },
           "z2ui5_cci/cc/Util": loadUtil(),
           "z2ui5_cci/cc/LibUrls": {},
+          "z2ui5_cci/cc/ChartTypes": loadChartTypes(),
         };
         definition = factory(...names.map((name) => deps[name]));
       },
@@ -88,5 +90,19 @@ test("ChartJs: booleans, numbers and text outside the flags are untouched", () =
   assert.deepEqual(
     normalize({ TITLE: { DISPLAY: true, TEXT: "false" }, DATALABELS: { OFFSET: 4 } }),
     { title: { display: true, text: "false" }, datalabels: { offset: 4 } },
+  );
+});
+
+test("ChartJs: floating bars of DATA_SPAN arrive as data", () => {
+  assert.deepEqual(
+    normalize({ DATA_SPAN: [{ X: ["6", "8"], Y: "Dock 1" }] }),
+    { data: [{ x: ["6", "8"], y: "Dock 1" }] },
+  );
+});
+
+test("ChartJs: maintainAspectRatio can be switched off from ABAP", () => {
+  assert.deepEqual(
+    normalize({ OPTIONS: { MAINTAIN_ASPECT_RATIO: "false" } }),
+    { options: { maintainAspectRatio: false } },
   );
 });
