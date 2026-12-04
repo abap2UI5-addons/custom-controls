@@ -32,6 +32,7 @@ sap.ui.define([], () => {
     text: ["--sapTextColor", "#32363a"],
     label: ["--sapContent_LabelColor", "#6a6d70"],
     selected: ["--sapSelectedColor", "#0854a0"],
+    focus: ["--sapContent_FocusColor", "#000000"],
     button: ["--sapButton_Background", "#ffffff"],
     buttonBorder: ["--sapButton_BorderColor", "#0854a0"],
     buttonText: ["--sapButton_TextColor", "#0854a0"],

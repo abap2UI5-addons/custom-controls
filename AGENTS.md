@@ -140,6 +140,12 @@ file must be what `npm run build` writes. CI runs `npm run build` itself and
 compares with git. See [CONTRIBUTING.md](CONTRIBUTING.md) for what each gate
 proves and how the abap2UI5-linter baseline works.
 
+`npm run check:ui5` is not part of `check` and not run by CI: it drives the
+Kanban and the OrgChart in a real OpenUI5 with Playwright, and needs both
+installed without recording them in `package.json` (see
+`tools/ui5-check.mjs`) - it is skipped without them. Run it after a change
+to how a control renders or handles input.
+
 ## CI
 
 The ABAP checks come from the shared CI template of abap2UI5-addons (reusable

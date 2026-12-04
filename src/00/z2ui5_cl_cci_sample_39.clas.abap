@@ -13,6 +13,9 @@
 "! in a bound text. <em>Find</em> looks a name up in ABAP and writes its key
 "! into selectedkey - the chart opens the way to it and centres it.
 "!
+"! With the keyboard: Tab into the chart, the arrow keys go from box to box,
+"! Enter selects like a click, Space folds a team like the badge.
+"!
 "! The people are made up.
 CLASS z2ui5_cl_cci_sample_39 DEFINITION
   PUBLIC
