@@ -167,6 +167,8 @@ and events arrive in `on_event` like for any built-in control.
 | Gantt | bars on a time axis, several per row - production orders per work centre, trucks per dock door; dragged dates and progress go back into the table, with [Frappe Gantt](https://frappe.io/gantt) | `z2ui5_cl_cci_gantt` | `..._sample_33` |
 | ImageMarkup | arrows, ellipses, rectangles, freehand and text drawn on a photo, sent back as a PNG, with [Konva](https://konvajs.org) | `z2ui5_cl_cci_image_markup` | `..._sample_34` |
 | Hall3D | a warehouse hall in 3D - racks with a fill level, doors, forklifts, routes - with [three.js](https://threejs.org); a click reports the bay | `z2ui5_cl_cci_hall_3d` | `..._sample_35` |
+| Chart.js finance and quality | waterfall, control chart, Pareto, burn-down, box plot and funnel from typed tables - with [chartjs-chart-boxplot](https://github.com/sgratzl/chartjs-chart-boxplot) and [chartjs-chart-funnel](https://github.com/sgratzl/chartjs-chart-funnel) | `z2ui5_cl_cci_chartjs_cfg` | `..._sample_36` |
+| PaymentQr | the EPC QR code (GiroCode) and the Swiss QR-bill code built and checked in ABAP, drawn by the Barcode control | `z2ui5_cl_cci_payment_qr` | `..._sample_37` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -230,13 +232,14 @@ describe works from ABAP. Change the structure and the chart updates in
 place — the framework pushes the changed model on its own. `plugins` takes the
 names from
 `z2ui5_cl_cci_chartjs=>cs_plugin` (`datalabels`, `autocolors`, `deferred`,
-`annotation`, `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `geo`). A
+`annotation`, `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `geo`,
+`boxplot`, `funnel`). A
 plugin is handed to the one chart that names it, so labels or colours asked
 for by one chart do not appear on the others. The exceptions touch Chart.js'
 page-wide registry because Chart.js offers no other way: `annotation` (its
 element types; it draws nothing on a chart without annotations) and the chart
-types `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `choropleth` and
-`bubbleMap`.
+types `venn`, `wordcloud`, `sankey`, `treemap`, `matrix`, `choropleth`,
+`bubbleMap`, `boxplot`, `violin` and `funnel`.
 
 The chart types of the four last plugins need functions where ABAP has data -
 the colour of a rectangle, the size of a cell - so the control fills those in
@@ -287,6 +290,10 @@ z2ui5_cl_cci_chartjs=>render( view    = page
                               config  = client->_bind( val = s_sales omit_initial = abap_true )
                               plugins = z2ui5_cl_cci_chartjs=>cs_plugin-geo ).
 ```
+
+Six more for controlling and quality - waterfall, control chart, Pareto,
+burn-down, box plot, funnel - are described under
+[Chart.js finance and quality](#chartjs-finance-and-quality) (sample 36).
 
 <img width="1248" height="630" alt="The ChartJs sample" src="https://github.com/user-attachments/assets/7b20eb12-1823-4b25-a3ad-0dfcab95077a" />
 
@@ -1297,6 +1304,95 @@ hall of a few hundred boxes stays smooth, and the scene is drawn only when
 something changes. Where WebGL is not available - an old device, a browser
 with hardware acceleration off - the control says so instead of drawing.
 
+### Chart.js finance and quality
+
+Six more builders of `z2ui5_cl_cci_chartjs_cfg` for controlling and quality
+(sample 36) - render the chart with the plugins in brackets:
+
+| Method | From | Plugin |
+|---|---|---|
+| `waterfall( start_label start steps end_label )` | `label`, `value` (the change), `total` (a subtotal column) - colours up, down, total | `datalabels` (optional) |
+| `control_chart( labels values limits )` | the measured values; `limits` (`center`, `ucl`, `lcl`) given, or mean ± 3 sigma (`control_limits( )`) | `annotation` |
+| `pareto( items cutoff )` | `label`, `value` - sorted from the largest down, the cumulative % on the axis `y1` | `annotation` |
+| `burn_down( start finish total actual )` | `date`, `value` - the remaining work per day against the ideal line | - |
+| `box_plot( labels series violin )` | per label the raw values of its box (`lists`) | `boxplot` |
+| `funnel( steps )` | `label`, `value`, `color` | `funnel`, `datalabels` |
+
+A waterfall is a bar chart of floating bars: `data_span` with the pair in `x`
+and a dataset's `parsing` (`x_axis_key = y`, `y_axis_key = x`) that stands
+them upright; with the `datalabels` plugin each bar is labelled with its
+change (+180, -95), a label that would overlap another is left out. The
+control chart draws a point outside the limits in the colour of an error
+(`point_background_color_t`), the limits and the centre line as lines of
+the annotation plugin. A box plot and a violin come from
+[chartjs-chart-boxplot](https://github.com/sgratzl/chartjs-chart-boxplot)
+(`data_lists`: the raw values, the plugin computes the quartiles), a funnel
+from [chartjs-chart-funnel](https://github.com/sgratzl/chartjs-chart-funnel);
+both ship as library classes like every other plugin.
+
+A colour per bar or per point - `background_color_t`, `border_color_t`,
+`point_background_color_t`, `point_border_color_t` - is sent as the option
+without `_t`; set the one or the other. `y_axis_id` names a second axis
+(`scales-y1`).
+
+```abap
+s_bridge = z2ui5_cl_cci_chartjs_cfg=>waterfall( start_label = `Plan`
+                                                start       = 1200
+                                                steps       = VALUE #( ( label = `Price` value = 180 )
+                                                                       ( label = `Volume` value = -95 ) )
+                                                end_label   = `Actual` ).
+z2ui5_cl_cci_chartjs=>render( view    = page
+                              config  = client->_bind( val = s_bridge omit_initial = abap_true )
+                              plugins = z2ui5_cl_cci_chartjs=>cs_plugin-datalabels ).
+```
+
+### PaymentQr
+
+`z2ui5_cl_cci_payment_qr` builds the text of the QR code of a payment - pure
+ABAP, drawn with the Barcode control (sample 37):
+
+- `epc_payload( )` - the EPC QR code (GiroCode) of a SEPA credit transfer,
+  EPC069-12 version 002 (or 001): BIC (optional in 002), name, IBAN, an
+  amount in euros, a purpose, a creditor reference or a text, a note to the
+  payer. UTF-8, separated by LF, at most 331 bytes.
+- `swiss_payload( )` - the Swiss QR Code of a QR-bill after the Swiss
+  Implementation Guidelines QR-bill 2.4: SPC 0200 1, the IBAN or QR-IBAN of
+  a CH or LI account, the creditor and the debtor as structured addresses
+  (type S - the combined type K is not allowed since 2.3), amount in CHF or
+  EUR, the reference QRR, SCOR or NON, a message, EPD, billing information
+  and up to two alternative procedures. Separated by CR LF, at most 997
+  characters. A QR-IBAN takes a QR reference and nothing else, and both are
+  for CHF only (2.4).
+
+Both return `payload` and `messages` - one per problem, naming the field
+(`creditor-town`) - and no payload while there are messages, so a code a
+banking app would refuse is never drawn. The helpers: `iban_valid( )`
+(modulo 97), `qr_iban( )` (institution id 30000 to 31999), `qrr_create( )`
+and `qrr_valid( )` (the QR reference, modulo 10 recursive),
+`creditor_reference( )` and `creditor_reference_valid( )` (ISO 11649).
+
+```abap
+DATA(result) = z2ui5_cl_cci_payment_qr=>swiss_payload( VALUE #(
+    iban      = `CH44 3199 9123 0008 8901 2`
+    creditor  = VALUE #( name = `Muster AG` street = `Musterstrasse` building = `12`
+                         postal_code = `8000` town = `Seldwyla` country = `CH` )
+    amount    = '1949.75'
+    reference = `210000000003139471430009017` ) ).
+payload = result-payload.
+
+z2ui5_cl_cci_barcode=>render( view    = page
+                              bcid    = z2ui5_cl_cci_payment_qr=>cs_bcid-swiss
+                              text    = client->_bind( payload )
+                              options = z2ui5_cl_cci_payment_qr=>c_options ).
+```
+
+`swissqrcode` is the bwip-js symbology that draws the Swiss cross into the
+code; the EPC QR code is a plain `qrcode`, both with error correction level
+M. The character set of the QR-bill (Latin, chapter 4.1.1 of the
+guidelines) is not checked character by character - only a line break
+inside a field is refused - and the 331 bytes of the EPC QR code are
+counted with two bytes for every character beyond 7-bit ASCII.
+
 ### Binding a configuration structure
 
 Five controls take a whole configuration as one property (Chart.js config,
@@ -1338,7 +1434,7 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 Sixteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
 its plugins, among them chartjs-chart-geo 4 and the world atlas of
-world-atlas 2), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
+world-atlas 2, chartjs-chart-boxplot 4 and chartjs-chart-funnel 4), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
 marked 18 and SunEditor 3 (each together with DOMPurify 3), zxing-wasm 3,
 canvas-gauges 2, gridstack.js 14, pdfme 6, jsvectormap 1 (WorldMap),
 Cytoscape.js 3 with cytoscape-dagre 4 (DocFlow), Frappe Gantt 1,

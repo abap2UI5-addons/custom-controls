@@ -19,6 +19,14 @@ CLASS ltcl_cfg DEFINITION FINAL FOR TESTING
     METHODS calendar_empty FOR TESTING.
     METHODS choropleth_countries FOR TESTING.
     METHODS bubbles_places FOR TESTING.
+    METHODS waterfall_bridge FOR TESTING.
+    METHODS control_limits_computed FOR TESTING.
+    METHODS control_chart_out_of_limits FOR TESTING.
+    METHODS control_chart_given_limits FOR TESTING.
+    METHODS pareto_sorted_cumulative FOR TESTING.
+    METHODS burn_down_days FOR TESTING.
+    METHODS box_plot_lists FOR TESTING.
+    METHODS funnel_steps FOR TESTING.
 
 ENDCLASS.
 
@@ -231,6 +239,237 @@ CLASS ltcl_cfg IMPLEMENTATION.
                                         act = ls_chart-options-scales-color-interpolate ).
     cl_abap_unit_assert=>assert_equals( exp = `equalEarth`
                                         act = ls_chart-options-scales-projection-projection ).
+
+  ENDMETHOD.
+
+  METHOD waterfall_bridge.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>waterfall(
+        start_label = `Plan`
+        start       = 1000
+        steps       = VALUE #( ( label = `Price` value = 120 )
+                               ( label = `Volume` value = '-45.5' )
+                               ( label = `Subtotal` total = abap_true )
+                               ( label = `Cost` value = -80 ) )
+        end_label   = `Actual`
+        color_down  = `#aa0808` ).
+
+    DATA(ls_dataset) = ls_chart-data-datasets[ 1 ].
+    cl_abap_unit_assert=>assert_equals( exp = `bar`
+                                        act = ls_chart-type ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Plan` ) ( `Price` ) ( `Volume` ) ( `Subtotal` ) ( `Cost` ) ( `Actual` ) )
+                                        act = ls_chart-data-labels ).
+    cl_abap_unit_assert=>assert_equals( exp = 6
+                                        act = lines( ls_dataset-data_span ) ).
+    " the start from 0, a change from the running total, a subtotal from 0
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `1000` ) )
+                                        act = ls_dataset-data_span[ 1 ]-x ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `1120` ) ( `1074.5` ) )
+                                        act = ls_dataset-data_span[ 3 ]-x ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `1074.5` ) )
+                                        act = ls_dataset-data_span[ 4 ]-x ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `994.5` ) )
+                                        act = ls_dataset-data_span[ 6 ]-x ).
+    cl_abap_unit_assert=>assert_equals( exp = `Cost`
+                                        act = ls_dataset-data_span[ 5 ]-y ).
+    cl_abap_unit_assert=>assert_equals(
+        exp = VALUE string_table( ( `#0a6ed1` ) ( `#107e3e` ) ( `#aa0808` ) ( `#0a6ed1` ) ( `#aa0808` ) ( `#0a6ed1` ) )
+        act = ls_dataset-background_color_t ).
+    " upright: the pair is read for y, the label for x
+    cl_abap_unit_assert=>assert_equals( exp = `y`
+                                        act = ls_dataset-parsing-x_axis_key ).
+    cl_abap_unit_assert=>assert_equals( exp = `x`
+                                        act = ls_dataset-parsing-y_axis_key ).
+    cl_abap_unit_assert=>assert_equals( exp = `auto`
+                                        act = ls_dataset-datalabels-display ).
+    cl_abap_unit_assert=>assert_initial( ls_chart-options-index_axis ).
+
+  ENDMETHOD.
+
+  METHOD control_limits_computed.
+
+    " mean 10, sample standard deviation 2 (squares 4 + 4 + 0 + 4 + 4 over 4)
+    DATA(ls_limits) = z2ui5_cl_cci_chartjs_cfg=>control_limits( VALUE #( ( 8 ) ( 12 ) ( 10 ) ( 8 ) ( 12 ) ) ).
+
+    cl_abap_unit_assert=>assert_equals( exp = 10
+                                        act = ls_limits-center ).
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = ls_limits-sigma ).
+    cl_abap_unit_assert=>assert_equals( exp = 16
+                                        act = ls_limits-ucl ).
+    cl_abap_unit_assert=>assert_equals( exp = 4
+                                        act = ls_limits-lcl ).
+    cl_abap_unit_assert=>assert_initial( z2ui5_cl_cci_chartjs_cfg=>control_limits( VALUE #( ) ) ).
+
+  ENDMETHOD.
+
+  METHOD control_chart_out_of_limits.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>control_chart(
+        labels = VALUE #( ( `1` ) ( `2` ) ( `3` ) ( `4` ) ( `5` ) )
+        values = VALUE #( ( 8 ) ( 12 ) ( 10 ) ( 8 ) ( 12 ) )
+        limits = VALUE #( ucl = 11 lcl = 9 )
+        label  = `Weight` ).
+
+    DATA(ls_dataset) = ls_chart-data-datasets[ 1 ].
+    cl_abap_unit_assert=>assert_equals( exp = `line`
+                                        act = ls_chart-type ).
+    " outside the given limits: 8 and 12 - the centre is the mean
+    cl_abap_unit_assert=>assert_equals(
+        exp = VALUE string_table( ( `#bb0000` ) ( `#bb0000` ) ( `#0a6ed1` ) ( `#bb0000` ) ( `#bb0000` ) )
+        act = ls_dataset-point_background_color_t ).
+    cl_abap_unit_assert=>assert_equals( exp = ls_dataset-point_background_color_t
+                                        act = ls_dataset-point_border_color_t ).
+    cl_abap_unit_assert=>assert_equals( exp = `10`
+                                        act = ls_chart-options-plugins-annotation-annotations-shape1-y_min ).
+    cl_abap_unit_assert=>assert_equals( exp = `CL 10`
+                                        act = ls_chart-options-plugins-annotation-annotations-shape1-label-content ).
+    cl_abap_unit_assert=>assert_equals( exp = `11`
+                                        act = ls_chart-options-plugins-annotation-annotations-shape2-y_min ).
+    cl_abap_unit_assert=>assert_equals( exp = `UCL 11`
+                                        act = ls_chart-options-plugins-annotation-annotations-shape2-label-content ).
+    cl_abap_unit_assert=>assert_equals( exp = `9`
+                                        act = ls_chart-options-plugins-annotation-annotations-shape3-y_max ).
+    cl_abap_unit_assert=>assert_equals( exp = `#bb0000`
+                                        act = ls_chart-options-plugins-annotation-annotations-shape3-border_color ).
+    " the limits inside the axis: a sixth of their distance as margin
+    cl_abap_unit_assert=>assert_equals( exp = `8.67`
+                                        act = ls_chart-options-scales-y-suggested_min ).
+    cl_abap_unit_assert=>assert_equals( exp = `11.33`
+                                        act = ls_chart-options-scales-y-suggested_max ).
+
+  ENDMETHOD.
+
+  METHOD control_chart_given_limits.
+
+    " no limits given: mean +- 3 sigma, nothing outside
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>control_chart( labels = labels( )
+                                                              values = VALUE #( ( 9 ) ( 11 ) ) ).
+
+    cl_abap_unit_assert=>assert_equals( exp = `10`
+                                        act = ls_chart-options-plugins-annotation-annotations-shape1-y_min ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `#0a6ed1` ) ( `#0a6ed1` ) )
+                                        act = ls_chart-data-datasets[ 1 ]-point_background_color_t ).
+    " given ones with a centre of their own
+    ls_chart = z2ui5_cl_cci_chartjs_cfg=>control_chart( labels = labels( )
+                                                        values = VALUE #( ( 9 ) ( 11 ) )
+                                                        limits = VALUE #( center = '10.5' ucl = 12 lcl = 9 ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `10.5`
+                                        act = ls_chart-options-plugins-annotation-annotations-shape1-y_min ).
+
+  ENDMETHOD.
+
+  METHOD pareto_sorted_cumulative.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>pareto(
+        items = VALUE #( ( label = `Scratch` value = 10 )
+                         ( label = `Dent` value = 50 )
+                         ( label = `Label` value = 25 )
+                         ( label = `Other` value = 15 ) )
+        label = `Defects` ).
+
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Dent` ) ( `Label` ) ( `Other` ) ( `Scratch` ) )
+                                        act = ls_chart-data-labels ).
+    DATA(ls_line) = ls_chart-data-datasets[ 1 ].
+    DATA(ls_bars) = ls_chart-data-datasets[ 2 ].
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `50` ) ( `25` ) ( `15` ) ( `10` ) )
+                                        act = ls_bars-data ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `50` ) ( `75` ) ( `90` ) ( `100` ) )
+                                        act = ls_line-data ).
+    cl_abap_unit_assert=>assert_equals( exp = `line`
+                                        act = ls_line-type ).
+    cl_abap_unit_assert=>assert_equals( exp = `y1`
+                                        act = ls_line-y_axis_id ).
+    cl_abap_unit_assert=>assert_equals( exp = `100`
+                                        act = ls_chart-options-scales-y1-max ).
+    cl_abap_unit_assert=>assert_equals( exp = `right`
+                                        act = ls_chart-options-scales-y1-position ).
+    DATA(ls_cutoff) = ls_chart-options-plugins-annotation-annotations-shape1.
+    cl_abap_unit_assert=>assert_equals( exp = `y1`
+                                        act = ls_cutoff-scaleid ).
+    cl_abap_unit_assert=>assert_equals( exp = `80`
+                                        act = ls_cutoff-value ).
+
+    " no line across
+    ls_chart = z2ui5_cl_cci_chartjs_cfg=>pareto( items  = VALUE #( ( label = `A` value = 1 ) )
+                                                 cutoff = 0 ).
+    cl_abap_unit_assert=>assert_initial( ls_chart-options-plugins-annotation-annotations-shape1 ).
+
+  ENDMETHOD.
+
+  METHOD burn_down_days.
+
+    " five days, 40 hours; counted on the first, second and fourth day
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>burn_down(
+        start  = '20261207'
+        finish = '20261211'
+        total  = 40
+        actual = VALUE #( ( date = '20261207' value = 38 )
+                          ( date = '20261208' value = 30 )
+                          ( date = '20261210' value = 12 ) ) ).
+
+    cl_abap_unit_assert=>assert_equals( exp = 5
+                                        act = lines( ls_chart-data-labels ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `2026-12-11`
+                                        act = ls_chart-data-labels[ 5 ] ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `40` ) ( `30` ) ( `20` ) ( `10` ) ( `0` ) )
+                                        act = ls_chart-data-datasets[ 1 ]-data ).
+    " the third day keeps the second's, the fifth is not drawn yet
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `38` ) ( `30` ) ( `30` ) ( `12` ) )
+                                        act = ls_chart-data-datasets[ 2 ]-data ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE z2ui5_cl_cci_chartjs=>ty_dash( ( 6 ) ( 6 ) )
+                                        act = ls_chart-data-datasets[ 1 ]-border_dash ).
+
+  ENDMETHOD.
+
+  METHOD box_plot_lists.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>box_plot(
+        labels = labels( )
+        series = VALUE #( ( label = `Batch`
+                            color = `#0a6ed1`
+                            lists = VALUE #( ( VALUE #( ( '499.5' ) ( 501 ) ( 500 ) ) )
+                                             ( VALUE #( ( 498 ) ( 502 ) ) ) ) ) ) ).
+
+    DATA(ls_dataset) = ls_chart-data-datasets[ 1 ].
+    cl_abap_unit_assert=>assert_equals( exp = `boxplot`
+                                        act = ls_chart-type ).
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = lines( ls_dataset-data_lists ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `499.5` ) ( `501` ) ( `500` ) )
+                                        act = ls_dataset-data_lists[ 1 ] ).
+    cl_abap_unit_assert=>assert_equals( exp = `#0a6ed180`
+                                        act = ls_dataset-background_color ).
+    cl_abap_unit_assert=>assert_equals( exp = `#0a6ed1`
+                                        act = ls_dataset-border_color ).
+    cl_abap_unit_assert=>assert_equals( exp = z2ui5_cl_cci_chartjs=>cs_flag-false
+                                        act = ls_chart-options-plugins-legend-display ).
+
+    ls_chart = z2ui5_cl_cci_chartjs_cfg=>box_plot( labels = labels( )
+                                                   series = VALUE #( )
+                                                   violin = abap_true ).
+    cl_abap_unit_assert=>assert_equals( exp = `violin`
+                                        act = ls_chart-type ).
+
+  ENDMETHOD.
+
+  METHOD funnel_steps.
+
+    DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>funnel( VALUE #( ( label = `Leads` value = 1200 )
+                                                                ( label = `Offers` value = 300 )
+                                                                ( label = `Orders` value = '87.5' ) ) ).
+
+    cl_abap_unit_assert=>assert_equals( exp = `funnel`
+                                        act = ls_chart-type ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `1200` ) ( `300` ) ( `87.5` ) )
+                                        act = ls_chart-data-datasets[ 1 ]-data ).
+    " no colour given: the plugin's
+    cl_abap_unit_assert=>assert_initial( ls_chart-data-datasets[ 1 ]-background_color_t ).
+
+    ls_chart = z2ui5_cl_cci_chartjs_cfg=>funnel( VALUE #( ( label = `Leads` value = 10 color = `#0a6ed1` )
+                                                          ( label = `Orders` value = 2 ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `#0a6ed1` ) ( `#5899da` ) )
+                                        act = ls_chart-data-datasets[ 1 ]-background_color_t ).
 
   ENDMETHOD.
 

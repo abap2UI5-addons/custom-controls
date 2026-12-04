@@ -14,6 +14,15 @@
 //             a country is a GeoJSON feature, which an app cannot send; it
 //             sends a country code and a value, and the countries come from
 //             the world atlas that ships with this repository
+//   boxplot/violin
+//             the plugin computes the quartiles from the raw values itself -
+//             as text (which is how ABAP sends a number) it would sort them
+//             as text, so they become numbers
+//   funnel    the values become numbers too
+//
+// And one thing of plain bar charts: a floating bar ([from, to] - a step of
+// a waterfall, a slot of a timeline) is labelled by the datalabels plugin
+// with its length, signed - not with the pair.
 //
 // prepare( ) fills in exactly that, after ChartJs.normalize, and only where
 // the app did not set the option itself - a chart of another type is not
@@ -211,6 +220,52 @@ sap.ui.define(["z2ui5_cci/cc/GeoCountries"], (GeoCountries) => {
     return { max, columns, rows };
   }
 
+  // --- boxplot, violin, funnel ---------------------------------------------
+
+  // A box per label: its raw values as numbers, what is not a number left out.
+  function boxplot(dataset) {
+    dataset.data = (dataset.data || []).map((values) =>
+      (Array.isArray(values) ? values : [])
+        .map((value) => (typeof value === "number" ? value : Number.parseFloat(value)))
+        .filter(Number.isFinite),
+    );
+    return { data: dataset.data };
+  }
+
+  function funnel(dataset) {
+    dataset.data = (dataset.data || []).map(num);
+    return { data: dataset.data };
+  }
+
+  // --- floating bars ---------------------------------------------------------
+
+  // The pair of a floating bar - the entry itself or its x or y, depending
+  // on which axis carries the values; null for any other entry.
+  function spanOf(entry) {
+    if (Array.isArray(entry)) return entry;
+    if (entry && typeof entry === "object") {
+      if (Array.isArray(entry.x)) return entry.x;
+      if (Array.isArray(entry.y)) return entry.y;
+    }
+    return null;
+  }
+
+  // A floating bar labelled with its length, signed: +40, -15. Only where
+  // the app set no formatter; only drawn when the datalabels plugin is there.
+  function floatingBars(dataset) {
+    if (!(dataset.data || []).some((entry) => spanOf(entry) && spanOf(entry).length === 2)) return null;
+    dataset.datalabels = dataset.datalabels || {};
+    if (typeof dataset.datalabels.formatter !== "function") {
+      dataset.datalabels.formatter = (value) => {
+        const span = spanOf(value);
+        if (!span || span.length !== 2) return value;
+        const length = num(span[1]) - num(span[0]);
+        return length > 0 ? `+${format(length)}` : format(length);
+      };
+    }
+    return { formatter: dataset.datalabels.formatter };
+  }
+
   // --- geo -----------------------------------------------------------------
 
   // The countries of the world atlas as GeoJSON features, once per atlas.
@@ -343,6 +398,9 @@ sap.ui.define(["z2ui5_cci/cc/GeoCountries"], (GeoCountries) => {
       else if (kind === "matrix") matrix(dataset, config);
       else if (kind === "choropleth") choropleth(dataset, config, countries(env.atlas, env.topojson));
       else if (kind === "bubbleMap") bubbleMap(dataset, config, countries(env.atlas, env.topojson));
+      else if (kind === "boxplot" || kind === "violin") boxplot(dataset);
+      else if (kind === "funnel") funnel(dataset);
+      else if (kind === "bar") floatingBars(dataset);
     });
     return config;
   }
