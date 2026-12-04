@@ -4,7 +4,8 @@
   Browser checks for the parts of the controls only a browser can answer: the
   ImageMapster SVG overlay, the SignaturePad canvas, the code view of the
   RichTextEditor (against SunEditor in node_modules), the canvas of the
-  PdfDesigner (against pdfme as it is generated into src/01) - and the script the
+  PdfDesigner (against pdfme as it is generated into src/01), the Scheduler and
+  the ProjectGantt (against EventCalendar and dhtmlxGantt, the same way) - and the script the
   abap2UI5 core serves for a control list, loaded by a script tag the way the
   frontend loads it (servedScript below).
 
@@ -400,6 +401,287 @@ async function pdfDesigner() {
   def.exit.call(control);
 }
 
+function stylesheet(path) {
+  return new Promise((resolve, reject) => {
+    const tag = document.createElement("link");
+    tag.rel = "stylesheet";
+    tag.href = path;
+    tag.onload = resolve;
+    tag.onerror = () => reject(new Error("could not load " + path));
+    document.head.appendChild(tag);
+  });
+}
+
+// A control of the given definition without UI5: the getters read `props`
+// (else the default of the metadata), setProperty writes them, every event
+// is recorded in `fired`.
+function fakeControl(def, id, props) {
+  const values = {};
+  for (const [name, property] of Object.entries(def.metadata.properties)) values[name] = property.defaultValue;
+  Object.assign(values, props);
+  const fired = [];
+  const cap = (name) => name[0].toUpperCase() + name.slice(1);
+  const control = Object.create(def);
+  for (const name of Object.keys(values)) control["get" + cap(name)] = () => values[name];
+  for (const name of Object.keys(def.metadata.events)) control["fire" + cap(name)] = (p) => fired.push([name, p]);
+  Object.assign(control, {
+    getId: () => id,
+    getDomRef: () => document.getElementById(id),
+    setProperty: (name, value) => { values[name] = value; },
+  });
+  return { control, values, fired };
+}
+
+// a drag with the mouse (and the pointer events of the same gesture) from a
+// point to a point, in steps
+async function drag(from, to, target) {
+  const at = (x, y, type, buttons) => {
+    const init = { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons, pointerId: 1, isPrimary: true, pointerType: "mouse" };
+    const on = type.endsWith("down") ? target : document.elementFromPoint(x, y) || document.body;
+    on.dispatchEvent(type.startsWith("pointer") ? new PointerEvent(type, init) : new MouseEvent(type, init));
+  };
+  at(from.x, from.y, "pointerdown", 1);
+  at(from.x, from.y, "mousedown", 1);
+  for (let i = 1; i <= 8; i += 1) {
+    const x = from.x + ((to.x - from.x) * i) / 8;
+    const y = from.y + ((to.y - from.y) * i) / 8;
+    at(x, y, "pointermove", 1);
+    at(x, y, "mousemove", 1);
+    await later(20);
+  }
+  at(to.x, to.y, "pointerup", 0);
+  at(to.x, to.y, "mouseup", 0);
+  await later(50);
+}
+
+const center = (el) => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, width: r.width, height: r.height };
+};
+
+// Scheduler against EventCalendar as it is generated into src/01: the rows
+// are drawn as text, a drag with the mouse moves an event to another hour and
+// another technician and reaches the row once, the toolbar writes the date
+// back.
+async function scheduler() {
+  let loaded = true;
+  await stylesheet("../build/check/event_calendar.css").catch(() => { loaded = false; });
+  await script("../build/check/event_calendar.js").catch(() => { loaded = false; });
+  assert(loaded && typeof window.EventCalendar?.create === "function",
+    "Scheduler: lib/event_calendar.js and .css as generated into src/01 load and set EventCalendar");
+  if (!loaded || typeof window.EventCalendar?.create !== "function") return;
+
+  await load("../app/webapp/cc/GanttMath.js", "GanttMath", {});
+  await load("../app/webapp/cc/ThemeColor.js", "ThemeColor", {});
+  await load("../app/webapp/cc/SchedulerMath.js", "SchedulerMath", { "z2ui5_cci/cc/GanttMath": modules.GanttMath });
+  await load("../app/webapp/cc/Scheduler.js", "Scheduler", {
+    "sap/ui/core/Control": { extend: (n, def) => def },
+    "z2ui5_cci/cc/Util": Util,
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/SchedulerMath": modules.SchedulerMath,
+    "z2ui5_cci/cc/GanttMath": modules.GanttMath,
+    "z2ui5_cci/cc/ThemeColor": modules.ThemeColor,
+  });
+  const def = modules.Scheduler;
+  host.innerHTML = "<div id='sch' class='z2ui5CciScheduler' style='width:1000px'><div id='sch-stage'></div></div>";
+  const { control, values, fired } = fakeControl(def, "sch", {
+    resources: [{ KEY: "T1", TITLE: "Anna" }, { KEY: "T2", TITLE: "Ben" }],
+    events: [
+      { KEY: "SO1", RESOURCE: "T1", START: "2026-12-07 08:00", END: "2026-12-07 12:00", TITLE: "<b>Boiler</b>", TEXT: "Main St 1", STATE: "Success" },
+      { KEY: "SO2", RESOURCE: "T2", START: "2026-12-07 09:00", END: "2026-12-07 11:00", TITLE: "Heat pump" },
+      { KEY: "SO3", RESOURCE: "T2", START: "2026-12-07 10:00", END: "2026-12-07 13:00", TITLE: "Overlap", READONLY: "X" },
+    ],
+    view: "resourceTimelineDay",
+    date: "2026-12-07",
+    slotDuration: "01:00",
+    minTime: "06:00",
+    maxTime: "18:00",
+    locale: "de",
+  });
+  control._create(document.getElementById("sch-stage"));
+  const drawn = () => [...document.querySelectorAll("#sch .ec-event")];
+  // EventCalendar fills the texts in a moment after the boxes
+  const filled = () => drawn().length >= 3 && document.querySelector("#sch").textContent.includes("Overlap");
+  for (let i = 0; i < 100 && !filled(); i += 1) await later(50);
+  assert(drawn().length === 3, "Scheduler: the three events are drawn (" + drawn().length + ")");
+  const boiler = drawn().find((node) => node.textContent.includes("Boiler"));
+  assert(!!boiler && boiler.textContent.includes("<b>Boiler</b>") && !boiler.querySelector("b") && boiler.textContent.includes("Main St 1"),
+    "Scheduler: a title and a text are text, not HTML");
+  const sidebar = document.querySelector("#sch").textContent;
+  assert(sidebar.includes("Anna") && sidebar.includes("Ben") && sidebar.includes("Heute"),
+    "Scheduler: the resources are lines, the toolbar speaks German");
+
+  // one hour later, on Ben's line
+  const ben = [...document.querySelectorAll("#sch .ec-sidebar *, #sch .ec-resource")].find((node) => node.children.length === 0 && node.textContent.trim() === "Ben");
+  document.getElementById("sch").scrollIntoView({ block: "start" });
+  const annaEvent = boiler ? center(boiler) : null;
+  if (boiler && ben) {
+    const to = { x: annaEvent.x + annaEvent.width / 4, y: center(ben).y };
+    await drag(annaEvent, to, boiler);
+  }
+  const changes = fired.filter(([name]) => name === "eventChange");
+  const row = values.events.find((r) => r.KEY === "SO1");
+  assert(changes.length === 1 && changes[0][1].key === "SO1" && changes[0][1].resource === "T2",
+    "Scheduler: a drag raises eventChange once, with the new resource (" + JSON.stringify(changes.map((c) => c[1])) + ")");
+  assert(!!row && row.START === "2026-12-07 09:00" && row.END === "2026-12-07 13:00" && row.RESOURCE === "T2" && row.TEXT === "Main St 1",
+    "Scheduler: the row has the new start, end and resource in its shape (" + JSON.stringify(row) + ")");
+
+  // a free range on Anna's line, 14:00 to 16:00: an hour is a quarter of the
+  // four hours the event was wide, and it began at 8:00
+  const anna = [...document.querySelectorAll("#sch .ec-sidebar *")].find((node) => node.children.length === 0 && node.textContent.trim() === "Anna");
+  if (boiler && anna) {
+    const hour = annaEvent.width / 4;
+    const eight = annaEvent.x - annaEvent.width / 2;
+    const y = center(anna).y;
+    const from = { x: eight + hour * 6 + 2, y };
+    const spot = document.elementFromPoint(from.x, from.y);
+    await drag(from, { x: eight + hour * 8 - 2, y }, spot);
+  }
+  const selected = fired.filter(([name]) => name === "select");
+  assert(selected.length === 1 && selected[0][1].resource === "T1" && selected[0][1].start === "2026-12-07 14:00" && selected[0][1].end === "2026-12-07 16:00",
+    "Scheduler: a free range raises select with start, end and the resource (" + JSON.stringify(selected.map((s) => s[1])) + ")");
+
+  // a READONLY entry stays where it is
+  const locked = drawn().find((node) => node.textContent.includes("Overlap"));
+  if (locked) {
+    const from = center(locked);
+    await drag(from, { x: from.x + from.width / 2, y: from.y }, locked);
+  }
+  assert(!!locked && fired.filter(([name]) => name === "eventChange").length === 1 && values.events.find((r) => r.KEY === "SO3").START === "2026-12-07 10:00",
+    "Scheduler: a READONLY entry cannot be dragged");
+
+  // the table coming back as it was written does not draw again; a new one does
+  control.setEvents(values.events);
+  const added = [...values.events, { KEY: "SO4", RESOURCE: "T1", START: "2026-12-07 14:00", END: "2026-12-07 15:00", TITLE: "New" }];
+  control.setEvents(added);
+  for (let i = 0; i < 40 && drawn().length < 4; i += 1) await later(50);
+  assert(drawn().length === 4, "Scheduler: an event from ABAP is drawn (" + drawn().length + ")");
+
+  // the toolbar: a day forward writes the date back
+  const next = document.querySelector("#sch .ec-next, #sch button[aria-label*='Next'], #sch .ec-button.ec-next");
+  if (next) next.click();
+  await later(100);
+  const dates = fired.filter(([name]) => name === "datesChange");
+  assert(values.date === "2026-12-08" && dates.length === 1 && dates[0][1].start === "2026-12-08",
+    "Scheduler: the next day writes the date back and raises datesChange (" + values.date + ", " + JSON.stringify(dates.map((d) => d[1])) + ")");
+
+  def.exit.call(control);
+  assert(control._ec === null, "Scheduler: exit takes the calendar down");
+}
+
+// ProjectGantt against dhtmlxGantt as it is generated into src/01: two charts
+// on one page, each with its own data, the texts as text, a drag with the
+// mouse that reaches the row once, links added and deleted, OPEN written back.
+async function projectGantt() {
+  let loaded = true;
+  await stylesheet("../build/check/dhtmlx_gantt.css").catch(() => { loaded = false; });
+  await script("../build/check/dhtmlx_gantt.js").catch(() => { loaded = false; });
+  assert(loaded && typeof window.Gantt?.getGanttInstance === "function",
+    "ProjectGantt: lib/dhtmlx_gantt.js and .css as generated into src/01 load and set Gantt");
+  if (!loaded || typeof window.Gantt?.getGanttInstance !== "function") return;
+
+  await load("../app/webapp/cc/ProjectGanttMath.js", "ProjectGanttMath", { "z2ui5_cci/cc/GanttMath": modules.GanttMath });
+  await load("../app/webapp/cc/ProjectGantt.js", "ProjectGantt", {
+    "sap/ui/core/Control": { extend: (n, def) => def },
+    "z2ui5_cci/cc/Util": Util,
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/ProjectGanttMath": modules.ProjectGanttMath,
+    "z2ui5_cci/cc/GanttMath": modules.GanttMath,
+    "z2ui5_cci/cc/ThemeColor": modules.ThemeColor,
+  });
+  const def = modules.ProjectGantt;
+  host.innerHTML =
+    "<div id='pg1' class='z2ui5CciProjectGantt' style='width:1100px'><div id='pg1-stage' style='width:100%'></div></div>" +
+    "<div id='pg2' class='z2ui5CciProjectGantt' style='width:800px'><div id='pg2-stage' style='width:100%'></div></div>";
+  const day = (offset) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return modules.GanttMath.format(d, {});
+  };
+  const one = fakeControl(def, "pg1", {
+    tasks: [
+      { ID: "P1", TEXT: "Rollout", TYPE: "project", START: day(-2), END: day(6), OPEN: true },
+      { ID: "T1", PARENT: "P1", TEXT: "<img src=x onerror=window.z2ui5Xss=1>Kick-off", START: day(-2), END: day(0), PROGRESS: 50 },
+      { ID: "T2", PARENT: "P1", TEXT: "Install", START: day(1), DURATION: 3, PROGRESS: 0 },
+      { ID: "M1", PARENT: "P1", TEXT: "Go-live", TYPE: "milestone", START: day(6) },
+    ],
+    links: [{ ID: "L1", SOURCE: "T1", TARGET: "T2", TYPE: "FS" }],
+    locale: "de",
+  });
+  const two = fakeControl(def, "pg2", {
+    tasks: [{ ID: "X", TEXT: "Other chart", START: day(0), END: day(1), READONLY: "X" }],
+  });
+  one.control._create(document.getElementById("pg1-stage"));
+  two.control._create(document.getElementById("pg2-stage"));
+  await later(100);
+  const bars = (id) => [...document.querySelectorAll("#" + id + " .gantt_task_line")];
+  assert(bars("pg1").length === 4 && bars("pg2").length === 1 && one.control._gantt !== two.control._gantt,
+    "ProjectGantt: two charts on one page, each with its own tasks (" + bars("pg1").length + ", " + bars("pg2").length + ")");
+  assert(!document.querySelector("#pg1 img") && window.z2ui5Xss === undefined && document.querySelector("#pg1").textContent.includes("<img src=x"),
+    "ProjectGantt: a task's text is text, in the grid and on the bar");
+  assert(document.querySelector("#pg1 .gantt_grid_scale").textContent.includes("Vorgangsname"),
+    "ProjectGantt: the grid speaks German with locale de");
+  assert(!!document.querySelector("#pg1 .z2ui5CciPgToday"), "ProjectGantt: the column of today is tinted");
+  assert(document.querySelectorAll("#pg1 .gantt_task_link").length === 1, "ProjectGantt: the link is drawn");
+
+  // drag Install later - by how many days dhtmlxGantt's rounding decides;
+  // what counts is that the row and the event say the same
+  const gantt = one.control._gantt;
+  const install = bars("pg1").find((node) => node.textContent.includes("Install"));
+  if (install) {
+    install.scrollIntoView({ block: "center" });
+    const from = center(install);
+    // the bar is three days long
+    const column = from.width / 3;
+    await drag(from, { x: from.x + column * 2 + 2, y: from.y }, install.querySelector(".gantt_task_content") || install);
+    await later(50);
+  }
+  const changes = one.fired.filter(([name]) => name === "taskChange");
+  const row = one.values.tasks.find((r) => r.ID === "T2");
+  assert(changes.length === 1 && changes[0][1].id === "T2" && changes[0][1].start > day(1) && changes[0][1].start === row.START,
+    "ProjectGantt: a drag raises taskChange once with the new start (" + JSON.stringify(changes.map((c) => c[1])) + ")");
+  assert(!!row && /^\d{4}-\d{2}-\d{2}$/.test(row.START) && row.DURATION === 3 && !("END" in row),
+    "ProjectGantt: the row keeps its DURATION and the shape of its START (" + JSON.stringify(row) + ")");
+
+  // the task of the other chart is READONLY
+  const other = bars("pg2")[0];
+  if (other) {
+    other.scrollIntoView({ block: "center" });
+    const from = center(other);
+    await drag(from, { x: from.x + from.width, y: from.y }, other.querySelector(".gantt_task_content") || other);
+    await later(50);
+  }
+  assert(!!other && two.fired.length === 0 && two.values.tasks[0].START === day(0), "ProjectGantt: a READONLY task cannot be dragged");
+
+  // a link drawn by the user, then deleted
+  const t1 = gantt.getTaskByIndex(1).id;
+  const m1 = gantt.getTaskByIndex(3).id;
+  const linkId = gantt.addLink({ source: t1, target: m1, type: gantt.config.links.start_to_start });
+  const added = one.values.links.find((l) => l.SOURCE === "T1" && l.TARGET === "M1");
+  assert(!!added && added.TYPE === "SS" && one.fired.some(([name, p]) => name === "linkAdd" && p.id === added.ID),
+    "ProjectGantt: a new link is a row of the links and raises linkAdd (" + JSON.stringify(added) + ")");
+  gantt.deleteLink(linkId);
+  assert(!one.values.links.some((l) => l.TARGET === "M1") && one.fired.some(([name, p]) => name === "linkDelete" && p.id === "T1-M1"),
+    "ProjectGantt: a deleted link leaves the rows and raises linkDelete");
+
+  // close the project
+  gantt.close(gantt.getTaskByIndex(0).id);
+  assert(one.values.tasks[0].OPEN === false, "ProjectGantt: a closed summary task writes OPEN back");
+
+  // ABAP sends another plan
+  errors = [];
+  one.control.setTasks([{ ID: "N1", TEXT: "New plan", START: day(0), END: day(2) }]);
+  await later(50);
+  const left = errors;
+  errors = null;
+  assert(left.length === 1 && left[0].includes("link L1"), "ProjectGantt: a link whose tasks are gone is left out, and says so");
+  assert(bars("pg1").length === 1 && bars("pg2").length === 1, "ProjectGantt: a table from ABAP is drawn again, the other chart stays");
+
+  def.exit.call(one.control);
+  def.exit.call(two.control);
+  assert(one.control._gantt === null && two.control._gantt === null, "ProjectGantt: exit takes the charts down");
+}
+
 // The script z2ui5_cl_cci_bundle=>get( `Util` ) answers with, loaded by a
 // script tag from an address with parameters of its own - what only a browser
 // can answer: document.currentScript, and the URL a library name becomes.
@@ -619,6 +901,8 @@ async function servedScript() {
   await signaturePad();
   await richTextEditor();
   await pdfDesigner();
+  await scheduler();
+  await projectGantt();
   await servedScript();
 
   out.textContent = lines.join("\n");

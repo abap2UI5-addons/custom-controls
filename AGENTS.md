@@ -82,7 +82,11 @@ then `npm run app2abap`) and commit what it writes.
   file (kind `json`, the world atlas of chartjs-chart-geo) as a script that
   registers it under `window.z2ui5_cci_data` (`tools/embed-json.mjs`), Font
   Awesome's woff2 inline as data URIs. A stylesheet that would request
-  anything (a relative `url( )`, an `@import`) is refused.
+  anything (a relative `url( )`, an `@import`) is refused; the `@font-face`
+  rules of a web font it would load from another host are dropped by name
+  (`dropFontFaces` of the entry - dhtmlx-gantt's Inter). A package without a
+  licence file (`@event-calendar/build`) carries its licence as the `notice`
+  of its entry.
   A library that is published as ES modules and not as one file (pdfme) is an
   entry of kind `bundle`: esbuild makes one minified script of an entry file
   under `tools/` and everything it imports, which sets one global, and that

@@ -72,6 +72,10 @@ sap.ui.define([], () => {
     frappeGantt: "lib/frappe_gantt.js",
     frappeGanttCss: "lib/frappe_gantt.css",
     konva: "lib/konva.js",
+    eventCalendar: "lib/event_calendar.js",
+    eventCalendarCss: "lib/event_calendar.css",
+    dhtmlxGantt: "lib/dhtmlx_gantt.js",
+    dhtmlxGanttCss: "lib/dhtmlx_gantt.css",
     three: "lib/three.js",
 
     // name -> the hash of the text the system serves under it. It travels
@@ -138,6 +142,10 @@ sap.ui.define([], () => {
       "lib/frappe_gantt.js": "a1483c21410c2def",
       "lib/frappe_gantt.css": "74ccfd2390849e72",
       "lib/konva.js": "025f4834427aa342",
+      "lib/event_calendar.js": "bd21dfa1b15d7e25",
+      "lib/event_calendar.css": "b7e5490235cc2695",
+      "lib/dhtmlx_gantt.js": "3cb94a97dc7e30b8",
+      "lib/dhtmlx_gantt.css": "1bd98c8dd01e8a48",
       "lib/three.js": "360f2371044bf67a",
     },
   };

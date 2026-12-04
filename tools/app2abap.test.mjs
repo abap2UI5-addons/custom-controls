@@ -45,7 +45,7 @@ import {
   serve,
 } from "./app2abap.mjs";
 import { asciiCss, externalCssUrls, hashOf, printJs } from "./print.mjs";
-import { LICENSES, ROOT, libUrlsSource, licenseText } from "./vendor.mjs";
+import { LICENSES, ROOT, dropFontFaces, libUrlsSource, licenseText } from "./vendor.mjs";
 
 const SRC01 = join(ROOT, "src", "01");
 const abap = (name) => readFileSync(join(SRC01, `${name}.clas.abap`), "utf8");
@@ -164,6 +164,17 @@ test("a stylesheet that would request something is found out", () => {
   assert.deepEqual(externalCssUrls("@font-face{src:url(../webfonts/fa.woff2)}"), ["../webfonts/fa.woff2"]);
   assert.deepEqual(externalCssUrls('a{background:url( "https://cdn.example/x.png" )}'), ["https://cdn.example/x.png"]);
   assert.equal(externalCssUrls('@import "other.css";').length, 1);
+});
+
+test("the web font of another host is dropped by name, the rest of the stylesheet stays", () => {
+  const css =
+    '@font-face{font-family:Inter;src:url(https://fonts.example/a.ttf)}' +
+    '@font-face{font-family:"Inter";font-weight:700;src:url(https://fonts.example/b.ttf)}' +
+    "@font-face{font-family:icons;src:url(data:font/woff;base64,AAAA)}.a{font-family:Inter,Arial}";
+  const out = dropFontFaces(css, ["Inter"]);
+  assert.equal(out, "@font-face{font-family:icons;src:url(data:font/woff;base64,AAAA)}.a{font-family:Inter,Arial}");
+  assert.deepEqual(externalCssUrls(out), []);
+  assert.throws(() => dropFontFaces(css, ["Roboto"], "x.css"), /x\.css: no @font-face rule of Roboto/);
 });
 
 test("no shipped stylesheet requests anything, and every library is ASCII", () => {
