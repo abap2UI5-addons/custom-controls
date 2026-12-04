@@ -73,6 +73,7 @@ sap.ui.define([], () => {
     frappeGanttCss: "lib/frappe_gantt.css",
     konva: "lib/konva.js",
     three: "lib/three.js",
+    sortable: "lib/sortable.js",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -139,6 +140,7 @@ sap.ui.define([], () => {
       "lib/frappe_gantt.css": "74ccfd2390849e72",
       "lib/konva.js": "025f4834427aa342",
       "lib/three.js": "360f2371044bf67a",
+      "lib/sortable.js": "1db44ad534e1f299",
     },
   };
 });

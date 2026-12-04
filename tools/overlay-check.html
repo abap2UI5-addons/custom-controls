@@ -4,7 +4,9 @@
   Browser checks for the parts of the controls only a browser can answer: the
   ImageMapster SVG overlay, the SignaturePad canvas, the code view of the
   RichTextEditor (against SunEditor in node_modules), the canvas of the
-  PdfDesigner (against pdfme as it is generated into src/01) - and the script the
+  PdfDesigner (against pdfme as it is generated into src/01), the Kanban
+  (against SortableJS in node_modules), the OrgChart (against Cytoscape.js and
+  the dagre bundle as generated into src/01) - and the script the
   abap2UI5 core serves for a control list, loaded by a script tag the way the
   frontend loads it (servedScript below).
 
@@ -400,6 +402,258 @@ async function pdfDesigner() {
   def.exit.call(control);
 }
 
+// A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
+// the HTML it would write, as a string.
+function renderHtml(def, control) {
+  const parts = [];
+  let open = null;
+  const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const rm = {
+    openStart(tag, id) {
+      open = { tag, attrs: [], cls: [], style: [] };
+      const value = typeof id === "string" ? id : id ? control.getId() : "";
+      if (value) open.attrs.push(["id", value]);
+      return rm;
+    },
+    class(name) { open.cls.push(name); return rm; },
+    attr(name, value) { open.attrs.push([name, value]); return rm; },
+    style(name, value) { if (value !== "" && value != null) open.style.push(name + ":" + value); return rm; },
+    openEnd() {
+      const attrs = open.attrs.map(([n, v]) => " " + n + "=\"" + esc(v) + "\"").join("");
+      const cls = open.cls.length ? " class=\"" + esc(open.cls.join(" ")) + "\"" : "";
+      const style = open.style.length ? " style=\"" + esc(open.style.join(";")) + "\"" : "";
+      parts.push("<" + open.tag + attrs + cls + style + ">");
+      return rm;
+    },
+    text(value) { parts.push(esc(value)); return rm; },
+    close(tag) { parts.push("</" + tag + ">"); return rm; },
+  };
+  def.renderer.render(rm, control);
+  return parts.join("");
+}
+
+// A control of `def` with the properties of `props`: getters, setProperty,
+// fire<Event> into `events`, and an invalidate that renders again into #host
+// on the next task, the way the UI5 core does.
+function mockControl(def, id, props) {
+  const control = Object.create(def);
+  const values = { ...props };
+  const events = [];
+  Object.keys(values).forEach((name) => {
+    const cap = name[0].toUpperCase() + name.slice(1);
+    control["get" + cap] = () => values[name];
+  });
+  Object.assign(control, {
+    values,
+    events,
+    renders: 0,
+    getId: () => id,
+    getDomRef: () => document.getElementById(id),
+    setProperty: (name, value) => { values[name] = value; },
+    hasListeners: () => true,
+    invalidate: () => {
+      if (control._pending) return;
+      control._pending = true;
+      setTimeout(() => { control._pending = false; control.rerender(); });
+    },
+    rerender: () => {
+      if (def.onBeforeRendering) def.onBeforeRendering.call(control);
+      host.innerHTML = renderHtml(def, control);
+      control.renders += 1;
+      def.onAfterRendering.call(control);
+    },
+  });
+  ["CardMove", "CardPress", "NodePress", "Toggle"].forEach((name) => {
+    control["fire" + name] = (p) => events.push([name, p]);
+  });
+  return control;
+}
+
+const until = async (test, ms = 3000) => {
+  const end = Date.now() + ms;
+  while (!test() && Date.now() < end) await later(20);
+  return test();
+};
+
+// Kanban: the board drawn from the rows, a card moved with the keyboard and
+// dragged with SortableJS (from node_modules) - the rows, the event, the
+// counts against the WIP limit.
+async function kanban() {
+  await load("../app/webapp/cc/KanbanMath.js", "KanbanMath", {});
+  await load("../app/webapp/cc/ThemeColor.js", "ThemeColor", {});
+  await load("../app/webapp/cc/Kanban.js", "Kanban", {
+    "sap/ui/core/Control": { extend: (n, def) => def },
+    "z2ui5_cci/cc/Util": Util,
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/KanbanMath": modules.KanbanMath,
+    "z2ui5_cci/cc/ThemeColor": modules.ThemeColor,
+  });
+  const def = modules.Kanban;
+  const control = mockControl(def, "kb", {
+    columns: [{ KEY: "A", TITLE: "Lead" }, { KEY: "B", TITLE: "Offer", LIMIT: 1 }, { KEY: "C", TITLE: "Lost", COLLAPSED: true }],
+    cards: [
+      { KEY: "1", COLUMN: "A", TITLE: "one", AMOUNT: 5 },
+      { KEY: "2", COLUMN: "A", TITLE: "<b>two</b>" },
+      { KEY: "3", COLUMN: "B", TITLE: "three" },
+      { KEY: "4", COLUMN: "A", TITLE: "fixed", DISABLED: true },
+    ],
+    editable: true,
+    columnWidth: "12rem",
+    width: "100%",
+    height: "",
+    libUrl: "../node_modules/sortablejs/Sortable.min.js",
+  });
+  control.rerender();
+  const root = () => document.getElementById("kb");
+  const column = (key) => root().querySelector(".z2ui5CciKanbanList[data-column='" + key + "']");
+  const card = (key) => root().querySelector(".z2ui5CciKanbanCard[data-key='" + key + "']");
+  const order = () => control.values.cards.map((row) => row.KEY + row.COLUMN).join(" ");
+  const sortables = () => (control._sortables || []).length === 2;
+
+  assert(root().querySelectorAll(".z2ui5CciKanbanColumn").length === 3 && !column("C"),
+    "Kanban: three columns, the collapsed one without a list");
+  assert(card("2").textContent.includes("<b>two</b>") && !card("2").querySelector("b"), "Kanban: a title is text, not markup");
+  assert(root().querySelectorAll(".z2ui5CciKanbanColumn")[1].classList.contains("z2ui5CciKanbanReached"),
+    "Kanban: a column at its WIP limit says so");
+  assert(await until(sortables), "Kanban: SortableJS on both open lists");
+
+  // the keyboard: Ctrl+ArrowRight takes card 1 into Offer - UI5 hands the
+  // keydown to onkeydown, which is called here directly
+  card("1").focus();
+  def.onkeydown.call(control, { target: card("1"), key: "ArrowRight", ctrlKey: true, preventDefault() {} });
+  assert(order() === "2A 1B 3B 4A", "Kanban: Ctrl+ArrowRight moves the row into the next column, at the same height (" + order() + ")");
+  assert(JSON.stringify(control.events) === JSON.stringify([["CardMove", { key: "1", from: "A", to: "B", index: 0 }]]),
+    "Kanban: cardMove with key, from, to and index (" + JSON.stringify(control.events) + ")");
+  assert(control.values.cards[1].AMOUNT === 5, "Kanban: the other fields of the row are kept");
+  await until(() => control.renders === 2);
+  const count = () => root().querySelectorAll(".z2ui5CciKanbanCount")[1].textContent;
+  assert(root().querySelectorAll(".z2ui5CciKanbanColumn")[1].classList.contains("z2ui5CciKanbanExceeded") && count() === "2 / 1",
+    "Kanban: drawn again, the column above its limit (" + count() + ")");
+  assert(document.activeElement === card("1"), "Kanban: the focus stays on the card that moved");
+  assert(/Offer, 1/.test(document.getElementById("kb-live").textContent), "Kanban: the move is announced");
+
+  // a drag with SortableJS: its fallback (pointer events instead of the
+  // native drag and drop a script cannot start) takes card 2 into Offer
+  await until(sortables);
+  control._sortables.forEach((sortable) => {
+    sortable.option("forceFallback", true);
+    // read when the list was made, not from the option
+    sortable.nativeDraggable = false;
+  });
+  const from = card("2").getBoundingClientRect();
+  const target = card("3").getBoundingClientRect();
+  const at = (x, y, type) => new PointerEvent(type, {
+    bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons: type === "pointerup" ? 0 : 1,
+    pointerType: "mouse", isPrimary: true, pointerId: 1,
+  });
+  const x0 = from.left + 20;
+  const y0 = from.top + 10;
+  const x1 = target.left + target.width / 2;
+  const y1 = target.bottom - 4;
+  card("2").dispatchEvent(at(x0, y0, "pointerdown"));
+  for (let i = 1; i <= 12; i += 1) {
+    document.dispatchEvent(at(x0 + ((x1 - x0) * i) / 12, y0 + ((y1 - y0) * i) / 12, "pointermove"));
+    await later(30);
+  }
+  await later(200);
+  document.dispatchEvent(at(x1, y1, "pointerup"));
+  await until(() => control.events.length === 2);
+  const drop = control.events[1] || [];
+  assert(drop[0] === "CardMove" && drop[1].key === "2" && drop[1].from === "A" && drop[1].to === "B",
+    "Kanban: a card dragged into another column raises cardMove (" + JSON.stringify(drop) + ")");
+  const inB = control.values.cards.filter((row) => row.COLUMN === "B").map((row) => row.KEY);
+  assert(inB.length === 3 && inB.indexOf("2") === drop[1].index && order().endsWith(" 4A"),
+    "Kanban: and the rows follow the drop (" + order() + ")");
+  await until(() => control.renders === 3);
+
+  // a click is a press - also on a card that cannot be dragged
+  control._draggedAt = 0;
+  def.onclick.call(control, { target: card("4") });
+  assert(JSON.stringify(control.events[2]) === JSON.stringify(["CardPress", { key: "4" }]), "Kanban: a click raises cardPress");
+
+  // the arrow of a collapsed column opens it and writes COLLAPSED back
+  def.onclick.call(control, { target: root().querySelector("button[data-toggle='C']") });
+  assert(control.values.columns[2].COLLAPSED === false, "Kanban: the arrow in the header writes COLLAPSED back");
+  assert(await until(() => !!column("C")), "Kanban: and the column opens");
+
+  // rows from the server that say what is drawn do not draw again
+  const before = control.renders;
+  def.setCards.call(control, control.values.cards.map((row) => ({ ...row })));
+  await later(50);
+  assert(control.renders === before, "Kanban: the same rows back from the server draw nothing");
+  def.exit.call(control);
+  host.innerHTML = "";
+}
+
+// OrgChart: Cytoscape.js from node_modules and the dagre bundle as src/01
+// serves it - the boxes, the badges, a click on a badge, a key from ABAP that
+// is folded away.
+async function orgChart() {
+  await load("../app/webapp/cc/OrgChartMath.js", "OrgChartMath", {});
+  await load("../app/webapp/cc/OrgChart.js", "OrgChart", {
+    "sap/ui/core/Control": { extend: (n, def) => def },
+    "z2ui5_cci/cc/Util": Util,
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/OrgChartMath": modules.OrgChartMath,
+    "z2ui5_cci/cc/ThemeColor": modules.ThemeColor,
+  });
+  const def = modules.OrgChart;
+  const control = mockControl(def, "oc", {
+    nodes: [
+      { KEY: "CEO", NAME: "Anna Berg", TITLE: "CEO", PHOTO: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/%3E" },
+      { KEY: "FIN", PARENT: "CEO", NAME: "Carl Dahl", STATE: "Success" },
+      { KEY: "AP", PARENT: "FIN", NAME: "Lena Koch" },
+      { KEY: "AR", PARENT: "FIN", VACANT: true, TITLE: "Receivables" },
+      { KEY: "X", PARENT: "nobody", NAME: "Lost Soul", PHOTO: "https://elsewhere.example/a.png" },
+    ],
+    selectedKey: "",
+    collapsed: "",
+    showControls: true,
+    width: "800px",
+    height: "500px",
+    libUrl: "../node_modules/cytoscape/dist/cytoscape.min.js",
+    layoutUrl: "../build/check/cytoscape_dagre.js",
+  });
+  errors = [];
+  control.rerender();
+  const ok = await until(() => !!control._cy, 10000);
+  assert(ok, "OrgChart: Cytoscape.js and the dagre bundle of src/01 draw the chart");
+  if (!ok) { errors = null; return; }
+  const people = () => control._cy.nodes(".z2-person").map((n) => n.id()).join(",");
+  assert(people() === "CEO,FIN,AP,AR,X", "OrgChart: a box per person (" + people() + ")");
+  assert(errors.length === 1 && /unknown 'nobody'/.test(errors[0]), "OrgChart: an unknown manager is named in the console (" + errors.join(" | ") + ")");
+  errors = null;
+  const ceo = control._cy.getElementById("CEO");
+  const fin = control._cy.getElementById("FIN");
+  assert(fin.position("y") > ceo.position("y") && control._cy.getElementById("AP").position("y") > fin.position("y"),
+    "OrgChart: laid out top down");
+  const badge = control._cy.getElementById("FIN\u0001badge");
+  assert(badge.length === 1 && badge.data("label") === "2" && Math.abs(badge.position("y") - fin.position("y") - 38) < 0.5,
+    "OrgChart: a badge with the number of reports at the lower edge (" + badge.data("label") + ")");
+  const images = ceo.pstyle("background-image").value;
+  assert(Array.isArray(images) && images.length === 2 && /^data:image\/svg\+xml,/.test(images[0]),
+    "OrgChart: the photo and the ring as two background images (" + JSON.stringify(images).slice(0, 60) + ")");
+  assert(/^data:image\/svg\+xml;charset=utf-8,/.test(control._cy.getElementById("X").data("image")),
+    "OrgChart: a picture of another host is replaced by the initials");
+
+  badge.emit("tap");
+  assert(control.values.collapsed === "FIN" && people() === "CEO,FIN,X",
+    "OrgChart: a click on the badge folds the team away (" + control.values.collapsed + ": " + people() + ")");
+  assert(control._cy.getElementById("FIN\u0001badge").data("label") === "+2", "OrgChart: the badge then says +2");
+  assert(JSON.stringify(control.events[0]) === JSON.stringify(["Toggle", { key: "FIN", collapsed: true }]), "OrgChart: and raises toggle");
+
+  def.setSelectedKey.call(control, "AP");
+  assert(control.values.collapsed === "" && people() === "CEO,FIN,AP,AR,X" &&
+    control._cy.getElementById("AP").hasClass("z2-selected"),
+    "OrgChart: a selectedKey from ABAP inside a folded team opens it and selects it (" + control.values.collapsed + ")");
+
+  control._cy.getElementById("AR").emit("tap");
+  assert(control.values.selectedKey === "AR" && JSON.stringify(control.events[1]) === JSON.stringify(["NodePress", { key: "AR" }]),
+    "OrgChart: a click on a box raises nodePress and writes selectedKey");
+  def.exit.call(control);
+  host.innerHTML = "";
+}
+
 // The script z2ui5_cl_cci_bundle=>get( `Util` ) answers with, loaded by a
 // script tag from an address with parameters of its own - what only a browser
 // can answer: document.currentScript, and the URL a library name becomes.
@@ -619,6 +873,8 @@ async function servedScript() {
   await signaturePad();
   await richTextEditor();
   await pdfDesigner();
+  await kanban();
+  await orgChart();
   await servedScript();
 
   out.textContent = lines.join("\n");

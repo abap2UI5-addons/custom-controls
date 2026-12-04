@@ -583,6 +583,17 @@
       "global": "z2ui5CciThree",
       "target": "three.js",
       "kind": "bundle"
+    },
+    {
+      "key": "sortable",
+      "id": "sortable",
+      "_comment": [
+        "SortableJS, the drag and drop of the control Kanban. The script is a UMD build that sets 'Sortable'."
+      ],
+      "package": "sortablejs",
+      "file": "Sortable.min.js",
+      "target": "sortable.js",
+      "kind": "js"
     }
   ],
   "fontAwesome": {

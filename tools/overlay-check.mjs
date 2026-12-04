@@ -9,7 +9,10 @@
 // bitmap), the RichTextEditor's code view against SunEditor from
 // node_modules (an edit there reaches the model) and the PdfDesigner against
 // pdfme as it is read back from the classes under src/01 (the canvas draws
-// the rows, and a move reaches them).
+// the rows, and a move reaches them), the Kanban against SortableJS from
+// node_modules (a card dragged or moved with the keyboard reaches the rows)
+// and the OrgChart against Cytoscape.js and the dagre bundle of src/01 (a
+// click on a badge folds the team away).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -73,17 +76,23 @@ writeFileSync(join(ROOT, "build", "check", "cci.js"), controlScript("Util", cont
 
 // ...and lib/pdfme.js as a system serves it: the committed classes of the
 // library, each read back the way ABAP would evaluate its get( ), in the order
-// z2ui5_cl_cci_bundle joins them
-const pdfme = loadConfig().entries.find((entry) => entry.key === "pdfme");
+// z2ui5_cl_cci_bundle joins them. The same for lib/cytoscape_dagre.js, the
+// layout of OrgChart, a bundle esbuild made that exists nowhere else.
 const part = (file) => Number(/_(\d+)\.clas\.abap$/.exec(file)?.[1] ?? 1);
-const classes = readdirSync(join(ROOT, "src", "01"))
-  .filter((file) => new RegExp(`^${LIB_CLASS_PREFIX}${pdfme.id}(_\\d+)?\\.clas\\.abap$`).test(file))
-  .sort((a, b) => part(a) - part(b));
-writeFileSync(
-  join(ROOT, "build", "check", "pdfme.js"),
-  classes.map((file) => abapMethodResult(readFileSync(join(ROOT, "src", "01", file), "utf8"), "get")).join(""),
-  "utf8",
-);
+for (const [key, name] of [
+  ["pdfme", "pdfme.js"],
+  ["cytoscapeDagre", "cytoscape_dagre.js"],
+]) {
+  const entry = loadConfig().entries.find((candidate) => candidate.key === key);
+  const classes = readdirSync(join(ROOT, "src", "01"))
+    .filter((file) => new RegExp(`^${LIB_CLASS_PREFIX}${entry.id}(_\\d+)?\\.clas\\.abap$`).test(file))
+    .sort((a, b) => part(a) - part(b));
+  writeFileSync(
+    join(ROOT, "build", "check", name),
+    classes.map((file) => abapMethodResult(readFileSync(join(ROOT, "src", "01", file), "utf8"), "get")).join(""),
+    "utf8",
+  );
+}
 
 // The page is driven over the DevTools protocol on a pipe (fd 3 and 4, no
 // port, no npm package) in real time, until it has written #out. It used to be

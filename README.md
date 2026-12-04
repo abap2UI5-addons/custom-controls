@@ -10,7 +10,7 @@
 [![check-abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fcheck-abap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 [![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fcustom-controls%2Fbadges%2Fabap2ui5.json)](https://github.com/abap2UI5-addons/custom-controls/actions/workflows/ci.yaml)
 
-**Thirty ready-to-use custom controls for
+**Thirty-two ready-to-use custom controls for
 [abap2UI5](https://github.com/abap2UI5/abap2UI5)** — signature pad, charts,
 barcodes, a scanner that reads several barcodes at once, Excel export, form
 validation, product tours, Font Awesome, animations, clickable image maps,
@@ -18,7 +18,8 @@ Markdown, a code editor, a rich text editor, a network status display, a
 clock, a scan field, a gauge with a needle, a grid of boxes the user can
 rearrange, a zoomable floor plan with routes and markers, a page to draw a PDF
 form on, a screen wake lock, speech output, a heatmap, a document flow, a
-Gantt chart, markup on photos and a warehouse hall in 3D. Each one is
+Gantt chart, markup on photos, a warehouse hall in 3D, a Kanban board and an
+organisation chart. Each one is
 a builder class
 with one `render( )` method, for abap2UI5 developers who need a control UI5
 does not bring along.
@@ -167,6 +168,8 @@ and events arrive in `on_event` like for any built-in control.
 | Gantt | bars on a time axis, several per row - production orders per work centre, trucks per dock door; dragged dates and progress go back into the table, with [Frappe Gantt](https://frappe.io/gantt) | `z2ui5_cl_cci_gantt` | `..._sample_33` |
 | ImageMarkup | arrows, ellipses, rectangles, freehand and text drawn on a photo, sent back as a PNG, with [Konva](https://konvajs.org) | `z2ui5_cl_cci_image_markup` | `..._sample_34` |
 | Hall3D | a warehouse hall in 3D - racks with a fill level, doors, forklifts, routes - with [three.js](https://threejs.org); a click reports the bay | `z2ui5_cl_cci_hall_3d` | `..._sample_35` |
+| Kanban | a board of columns with cards dragged from one to the next or up and down, with WIP limits; the new order goes back into the table, with [SortableJS](https://sortablejs.github.io/Sortable/) | `z2ui5_cl_cci_kanban` | `..._sample_38` |
+| OrgChart | an organisation chart laid out top down - photos or initials, vacancies, teams folded with a click - with [Cytoscape.js](https://js.cytoscape.org) and dagre; a click reports the person | `z2ui5_cl_cci_org_chart` | `..._sample_39` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -1297,6 +1300,92 @@ hall of a few hundred boxes stays smooth, and the scene is drawn only when
 something changes. Where WebGL is not available - an old device, a browser
 with hardware acceleration off - the control says so instead of drawing.
 
+### Kanban
+
+`columns` (bind of a `ty_t_column` table), `cards` (bind of a `ty_t_card`
+table), `editable`, `columnwidth`, `width`, `height` · events `cardmove`
+(`$parameters>/key`, `/from`, `/to`, `/index`), `cardpress`
+(`$parameters>/key`).
+
+A board of columns with cards: opportunities from lead to won, orders from
+open to shipped. A column has a `title`, an `info` line (a total), a `state`
+or `color` for the line along its top and a WIP `limit` - the header shows
+`count / limit`, in the colour of a warning when the limit is reached and of
+an error above it. A card shows a `title`, a `subtitle`, a `text`, comma
+separated `tags` and an `info` line (an amount, a due date), with the colour
+of its `state` (or its own `color`) as a stripe; a `disabled` card stays
+where it is. The cards of a column are shown in the order of their rows.
+
+```abap
+z2ui5_cl_cci_kanban=>render(
+    view     = page
+    columns  = client->_bind( t_column )
+    cards    = client->_bind( t_card )
+    cardmove = client->_event( val   = `MOVE`
+                               t_arg = VALUE #( ( `${$parameters>/key}` )
+                                                ( `${$parameters>/from}` )
+                                                ( `${$parameters>/to}` )
+                                                ( `${$parameters>/index}` ) ) ) ).
+```
+
+The user drags a card into another column or up and down inside one, with
+the mouse or a finger (on a touch screen after a short press, so that a
+swipe still scrolls). On the drop the control writes the move into the bound
+card table - the row gets the new `column` and moves to its new place among
+the rows, every other row stays as it is - and raises `cardmove` once, with
+the position counted from 0 among the cards of that column. The handler reads
+its own table; a total in a column's `info` is the app's to work out again.
+A click, Enter or Space on a card raises `cardpress`. With the keyboard the
+arrow keys go from card to card and Ctrl with an arrow key moves the card -
+up or down, into the next column at the same height - with the same write
+back and event, announced to a screen reader. The arrow in a header folds a
+column to a narrow strip and writes `collapsed` back into the column table.
+
+Plain HTML that follows the theme; the texts are written as text, never as
+markup. SortableJS only does the dragging.
+
+### OrgChart
+
+`nodes` (bind of a `ty_t_node` table), `selectedkey` (bind two-way),
+`collapsed` (bind two-way, comma separated keys), `showcontrols`, `width`,
+`height` · events `nodepress` (`$parameters>/key`), `toggle`
+(`$parameters>/key`, `/collapsed`).
+
+An organisation chart, top down: one box per position under the position its
+`parent` names - empty for the top; several tops are allowed. A box shows a
+`photo` or the `initials` (from the `name` when empty) in a circle, the
+name, the `title` and the `unit`, and the colour of its `state` (or `color`)
+as a stripe along the top. A `vacant` position is dashed and says Vacant, an
+`assistant` is dotted and hangs on a dashed line. A row whose parent is not
+in the table, is the row itself or closes a cycle becomes one more top and
+is named in the browser console.
+
+```abap
+z2ui5_cl_cci_org_chart=>render(
+    view        = page
+    nodes       = client->_bind( t_node )
+    selectedkey = client->_bind( selected )
+    collapsed   = client->_bind( collapsed )
+    nodepress   = client->_event( val = `NODE`
+                                  arg = `${$parameters>/key}` ) ).
+```
+
+Under every manager a badge counts the direct reports. A click on it folds
+that part of the tree away (the badge then says `+3`) and a second one opens
+it; the folded keys are written into `collapsed` - so an app can open a chart
+folded (``collapsed = `HR,OPS` ``) and keeps what the user folded - and
+`toggle` is raised. A click on a box raises `nodepress` and writes its key
+into `selectedkey`. A key the app writes into `selectedkey` is unfolded,
+selected and moved into the middle - a search is a `selectedkey`. Zoom and
+fit buttons in the corner, as in DocFlow.
+
+A `photo` is a `data:image/...` URL or an address of the same origin as the
+page; any other address is left out and the initials are shown - the
+Content-Security-Policy allows no other host, and a picture of another origin
+would taint the canvas. An SVG picture needs a `width` and a `height`. Drawn
+with Cytoscape.js and cytoscape-dagre, the libraries of DocFlow; the colours
+are read from the theme when the chart is drawn.
+
 ### Binding a configuration structure
 
 Five controls take a whole configuration as one property (Chart.js config,
@@ -1336,13 +1425,13 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 ### Third-party libraries
 
-Sixteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
+Eighteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
 its plugins, among them chartjs-chart-geo 4 and the world atlas of
 world-atlas 2), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
 marked 18 and SunEditor 3 (each together with DOMPurify 3), zxing-wasm 3,
 canvas-gauges 2, gridstack.js 14, pdfme 6, jsvectormap 1 (WorldMap),
-Cytoscape.js 3 with cytoscape-dagre 4 (DocFlow), Frappe Gantt 1,
-Konva 10 (ImageMarkup) and three.js (Hall3D).
+Cytoscape.js 3 with cytoscape-dagre 4 (DocFlow, OrgChart), Frappe Gantt 1,
+Konva 10 (ImageMarkup), three.js (Hall3D) and SortableJS 1 (Kanban).
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
