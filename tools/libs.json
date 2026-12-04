@@ -433,6 +433,66 @@
       "target": "fontawesome.css",
       "kind": "css",
       "generator": "fontawesome"
+    },
+    {
+      "key": "cytoscape",
+      "id": "cyto",
+      "_comment": [
+        "Cytoscape.js, the graph of the control DocFlow. The script is a UMD build that sets 'cytoscape'; the layout comes from the bundle below."
+      ],
+      "package": "cytoscape",
+      "file": "dist/cytoscape.min.js",
+      "target": "cytoscape.js",
+      "kind": "js"
+    },
+    {
+      "key": "cytoscapeDagre",
+      "id": "cytodag",
+      "_comment": [
+        "The left-to-right layout of DocFlow: cytoscape-dagre from its sources with the dagre of package.json (tools/cytoscape-dagre-entry.mjs). register( ) takes the cytoscape loaded above."
+      ],
+      "package": "cytoscape-dagre",
+      "entry": "tools/cytoscape-dagre-entry.mjs",
+      "global": "z2ui5CciDagre",
+      "target": "cytoscape_dagre.js",
+      "kind": "bundle",
+      "notice": "@dagrejs/dagre is published as one file that holds its own dependency @dagrejs/graphlib (https://github.com/dagrejs/graphlib), Copyright (c) 2012-2014 Chris Pettitt, licensed under the MIT License - the same text as the one of @dagrejs/dagre printed here."
+    },
+    {
+      "key": "frappeGantt",
+      "id": "gantt",
+      "package": "frappe-gantt",
+      "file": "dist/frappe-gantt.umd.js",
+      "target": "frappe_gantt.js",
+      "kind": "js"
+    },
+    {
+      "key": "frappeGanttCss",
+      "id": "ganttcss",
+      "package": "frappe-gantt",
+      "file": "dist/frappe-gantt.css",
+      "target": "frappe_gantt.css",
+      "kind": "css"
+    },
+    {
+      "key": "konva",
+      "id": "konva",
+      "package": "konva",
+      "file": "konva.min.js",
+      "target": "konva.js",
+      "kind": "js"
+    },
+    {
+      "key": "three",
+      "id": "three",
+      "_comment": [
+        "three.js for Hall3D: only the classes tools/three-entry.mjs names, and OrbitControls from three's examples, bundled by esbuild. No loader, no worker, no WebGPU."
+      ],
+      "package": "three",
+      "entry": "tools/three-entry.mjs",
+      "global": "z2ui5CciThree",
+      "target": "three.js",
+      "kind": "bundle"
     }
   ],
   "fontAwesome": {

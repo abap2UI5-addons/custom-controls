@@ -168,7 +168,7 @@ JavaScript checks are this repository's own jobs in the same workflow:
 
 No sibling addon, so no `.github/deps.json`. The classes that compute
 instead of emitting an element have ABAP Unit tests -
-`z2ui5_cl_cci_floor_route`, `_floor_layout`, `_band` and `_chartjs_cfg`
+`z2ui5_cl_cci_floor_route`, `_floor_layout`, `_band`, `_chartjs_cfg` and `_gantt`
 (a new one is added to the file list of `test:unit` in `package.json`):
 `npm run test:unit` runs them in the transpiled backend
 (`abap2ui5-unit` of `@abap2ui5/mcp-server`, no SAP system), as a step of the

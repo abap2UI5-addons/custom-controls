@@ -58,6 +58,12 @@ sap.ui.define([], () => {
     gridStackCss: "lib/gridstack.css",
     pdfme: "lib/pdfme.js",
     fontAwesomeCss: "lib/fontawesome.css",
+    cytoscape: "lib/cytoscape.js",
+    cytoscapeDagre: "lib/cytoscape_dagre.js",
+    frappeGantt: "lib/frappe_gantt.js",
+    frappeGanttCss: "lib/frappe_gantt.css",
+    konva: "lib/konva.js",
+    three: "lib/three.js",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -109,6 +115,12 @@ sap.ui.define([], () => {
       "lib/gridstack.css": "74efc82159c5e8d2",
       "lib/pdfme.js": "2c48b5f8389620cb",
       "lib/fontawesome.css": "66f6cf15f0de7cc1",
+      "lib/cytoscape.js": "d05888a56708506f",
+      "lib/cytoscape_dagre.js": "fb2390414103bb49",
+      "lib/frappe_gantt.js": "a1483c21410c2def",
+      "lib/frappe_gantt.css": "74ccfd2390849e72",
+      "lib/konva.js": "025f4834427aa342",
+      "lib/three.js": "360f2371044bf67a",
     },
   };
 });

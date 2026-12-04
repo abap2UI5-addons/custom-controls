@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _24.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _35.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -394,7 +394,27 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/ChartJs`
         description = `Stacked bars, bars with a line and a threshold, and a timeline built from typed tables`
         library     = `Chart.js`
-        app         = |{ demo }27| ) ).
+        app         = |{ demo }27| )
+      ( name        = `DocFlow`
+        module      = `z2ui5_cci/cc/DocFlow`
+        description = `Document flow from order to invoice as a graph laid out left to right; a click reports the document`
+        library     = `Cytoscape.js, cytoscape-dagre`
+        app         = |{ demo }32| )
+      ( name        = `Gantt`
+        module      = `z2ui5_cci/cc/Gantt`
+        description = `Bars on a time axis per row - work centres, dock doors; dragged dates go back into the table`
+        library     = `Frappe Gantt`
+        app         = |{ demo }33| )
+      ( name        = `ImageMarkup`
+        module      = `z2ui5_cci/cc/ImageMarkup`
+        description = `Arrows, circles, boxes and text drawn on a photo; the result goes back as a PNG`
+        library     = `Konva`
+        app         = |{ demo }34| )
+      ( name        = `Hall3D`
+        module      = `z2ui5_cci/cc/Hall3D`
+        description = `A warehouse hall in 3D - racks with a fill level, doors, forklifts and routes; a click reports the bay`
+        library     = `three.js`
+        app         = |{ demo }35| ) ).
 
   ENDMETHOD.
 
