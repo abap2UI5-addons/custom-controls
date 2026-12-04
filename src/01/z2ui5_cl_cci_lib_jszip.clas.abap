@@ -4,7 +4,688 @@
 * Licence: (MIT OR GPL-3.0-or-later) - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/jszip.js, hash f9132bcf9241a348.
+* Served as z2ui5-name=lib/jszip.js, hash 43910f353b65e136.
+*
+* The copyright notices and licence texts of what this file carries:
+*
+* ============================================================================
+* jszip 3.10.2  -  (MIT OR GPL-3.0-or-later)
+*
+* ============================================================================
+*
+* JSZip is dual licensed. At your choice you may use it under the MIT license *or* the GPLv3
+* license.
+*
+* The MIT License
+* ===============
+*
+* Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, Ant\u00f3nio Afonso
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in
+* all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+* THE SOFTWARE.
+*
+*
+* GPL version 3
+* =============
+*
+*                     GNU GENERAL PUBLIC LICENSE
+*                        Version 3, 29 June 2007
+*
+*  Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>
+*  Everyone is permitted to copy and distribute verbatim copies
+*  of this license document, but changing it is not allowed.
+*
+*                             Preamble
+*
+*   The GNU General Public License is a free, copyleft license for
+* software and other kinds of works.
+*
+*   The licenses for most software and other practical works are designed
+* to take away your freedom to share and change the works.  By contrast,
+* the GNU General Public License is intended to guarantee your freedom to
+* share and change all versions of a program--to make sure it remains free
+* software for all its users.  We, the Free Software Foundation, use the
+* GNU General Public License for most of our software; it applies also to
+* any other work released this way by its authors.  You can apply it to
+* your programs, too.
+*
+*   When we speak of free software, we are referring to freedom, not
+* price.  Our General Public Licenses are designed to make sure that you
+* have the freedom to distribute copies of free software (and charge for
+* them if you wish), that you receive source code or can get it if you
+* want it, that you can change the software or use pieces of it in new
+* free programs, and that you know you can do these things.
+*
+*   To protect your rights, we need to prevent others from denying you
+* these rights or asking you to surrender the rights.  Therefore, you have
+* certain responsibilities if you distribute copies of the software, or if
+* you modify it: responsibilities to respect the freedom of others.
+*
+*   For example, if you distribute copies of such a program, whether
+* gratis or for a fee, you must pass on to the recipients the same
+* freedoms that you received.  You must make sure that they, too, receive
+* or can get the source code.  And you must show them these terms so they
+* know their rights.
+*
+*   Developers that use the GNU GPL protect your rights with two steps:
+* (1) assert copyright on the software, and (2) offer you this License
+* giving you legal permission to copy, distribute and/or modify it.
+*
+*   For the developers' and authors' protection, the GPL clearly explains
+* that there is no warranty for this free software.  For both users' and
+* authors' sake, the GPL requires that modified versions be marked as
+* changed, so that their problems will not be attributed erroneously to
+* authors of previous versions.
+*
+*   Some devices are designed to deny users access to install or run
+* modified versions of the software inside them, although the manufacturer
+* can do so.  This is fundamentally incompatible with the aim of
+* protecting users' freedom to change the software.  The systematic
+* pattern of such abuse occurs in the area of products for individuals to
+* use, which is precisely where it is most unacceptable.  Therefore, we
+* have designed this version of the GPL to prohibit the practice for those
+* products.  If such problems arise substantially in other domains, we
+* stand ready to extend this provision to those domains in future versions
+* of the GPL, as needed to protect the freedom of users.
+*
+*   Finally, every program is threatened constantly by software patents.
+* States should not allow patents to restrict development and use of
+* software on general-purpose computers, but in those that do, we wish to
+* avoid the special danger that patents applied to a free program could
+* make it effectively proprietary.  To prevent this, the GPL assures that
+* patents cannot be used to render the program non-free.
+*
+*   The precise terms and conditions for copying, distribution and
+* modification follow.
+*
+*                        TERMS AND CONDITIONS
+*
+*   0. Definitions.
+*
+*   "This License" refers to version 3 of the GNU General Public License.
+*
+*   "Copyright" also means copyright-like laws that apply to other kinds of
+* works, such as semiconductor masks.
+*
+*   "The Program" refers to any copyrightable work licensed under this
+* License.  Each licensee is addressed as "you".  "Licensees" and
+* "recipients" may be individuals or organizations.
+*
+*   To "modify" a work means to copy from or adapt all or part of the work
+* in a fashion requiring copyright permission, other than the making of an
+* exact copy.  The resulting work is called a "modified version" of the
+* earlier work or a work "based on" the earlier work.
+*
+*   A "covered work" means either the unmodified Program or a work based
+* on the Program.
+*
+*   To "propagate" a work means to do anything with it that, without
+* permission, would make you directly or secondarily liable for
+* infringement under applicable copyright law, except executing it on a
+* computer or modifying a private copy.  Propagation includes copying,
+* distribution (with or without modification), making available to the
+* public, and in some countries other activities as well.
+*
+*   To "convey" a work means any kind of propagation that enables other
+* parties to make or receive copies.  Mere interaction with a user through
+* a computer network, with no transfer of a copy, is not conveying.
+*
+*   An interactive user interface displays "Appropriate Legal Notices"
+* to the extent that it includes a convenient and prominently visible
+* feature that (1) displays an appropriate copyright notice, and (2)
+* tells the user that there is no warranty for the work (except to the
+* extent that warranties are provided), that licensees may convey the
+* work under this License, and how to view a copy of this License.  If
+* the interface presents a list of user commands or options, such as a
+* menu, a prominent item in the list meets this criterion.
+*
+*   1. Source Code.
+*
+*   The "source code" for a work means the preferred form of the work
+* for making modifications to it.  "Object code" means any non-source
+* form of a work.
+*
+*   A "Standard Interface" means an interface that either is an official
+* standard defined by a recognized standards body, or, in the case of
+* interfaces specified for a particular programming language, one that
+* is widely used among developers working in that language.
+*
+*   The "System Libraries" of an executable work include anything, other
+* than the work as a whole, that (a) is included in the normal form of
+* packaging a Major Component, but which is not part of that Major
+* Component, and (b) serves only to enable use of the work with that
+* Major Component, or to implement a Standard Interface for which an
+* implementation is available to the public in source code form.  A
+* "Major Component", in this context, means a major essential component
+* (kernel, window system, and so on) of the specific operating system
+* (if any) on which the executable work runs, or a compiler used to
+* produce the work, or an object code interpreter used to run it.
+*
+*   The "Corresponding Source" for a work in object code form means all
+* the source code needed to generate, install, and (for an executable
+* work) run the object code and to modify the work, including scripts to
+* control those activities.  However, it does not include the work's
+* System Libraries, or general-purpose tools or generally available free
+* programs which are used unmodified in performing those activities but
+* which are not part of the work.  For example, Corresponding Source
+* includes interface definition files associated with source files for
+* the work, and the source code for shared libraries and dynamically
+* linked subprograms that the work is specifically designed to require,
+* such as by intimate data communication or control flow between those
+* subprograms and other parts of the work.
+*
+*   The Corresponding Source need not include anything that users
+* can regenerate automatically from other parts of the Corresponding
+* Source.
+*
+*   The Corresponding Source for a work in source code form is that
+* same work.
+*
+*   2. Basic Permissions.
+*
+*   All rights granted under this License are granted for the term of
+* copyright on the Program, and are irrevocable provided the stated
+* conditions are met.  This License explicitly affirms your unlimited
+* permission to run the unmodified Program.  The output from running a
+* covered work is covered by this License only if the output, given its
+* content, constitutes a covered work.  This License acknowledges your
+* rights of fair use or other equivalent, as provided by copyright law.
+*
+*   You may make, run and propagate covered works that you do not
+* convey, without conditions so long as your license otherwise remains
+* in force.  You may convey covered works to others for the sole purpose
+* of having them make modifications exclusively for you, or provide you
+* with facilities for running those works, provided that you comply with
+* the terms of this License in conveying all material for which you do
+* not control copyright.  Those thus making or running the covered works
+* for you must do so exclusively on your behalf, under your direction
+* and control, on terms that prohibit them from making any copies of
+* your copyrighted material outside their relationship with you.
+*
+*   Conveying under any other circumstances is permitted solely under
+* the conditions stated below.  Sublicensing is not allowed; section 10
+* makes it unnecessary.
+*
+*   3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+*
+*   No covered work shall be deemed part of an effective technological
+* measure under any applicable law fulfilling obligations under article
+* 11 of the WIPO copyright treaty adopted on 20 December 1996, or
+* similar laws prohibiting or restricting circumvention of such
+* measures.
+*
+*   When you convey a covered work, you waive any legal power to forbid
+* circumvention of technological measures to the extent such circumvention
+* is effected by exercising rights under this License with respect to
+* the covered work, and you disclaim any intention to limit operation or
+* modification of the work as a means of enforcing, against the work's
+* users, your or third parties' legal rights to forbid circumvention of
+* technological measures.
+*
+*   4. Conveying Verbatim Copies.
+*
+*   You may convey verbatim copies of the Program's source code as you
+* receive it, in any medium, provided that you conspicuously and
+* appropriately publish on each copy an appropriate copyright notice;
+* keep intact all notices stating that this License and any
+* non-permissive terms added in accord with section 7 apply to the code;
+* keep intact all notices of the absence of any warranty; and give all
+* recipients a copy of this License along with the Program.
+*
+*   You may charge any price or no price for each copy that you convey,
+* and you may offer support or warranty protection for a fee.
+*
+*   5. Conveying Modified Source Versions.
+*
+*   You may convey a work based on the Program, or the modifications to
+* produce it from the Program, in the form of source code under the
+* terms of section 4, provided that you also meet all of these conditions:
+*
+*     a) The work must carry prominent notices stating that you modified
+*     it, and giving a relevant date.
+*
+*     b) The work must carry prominent notices stating that it is
+*     released under this License and any conditions added under section
+*     7.  This requirement modifies the requirement in section 4 to
+*     "keep intact all notices".
+*
+*     c) You must license the entire work, as a whole, under this
+*     License to anyone who comes into possession of a copy.  This
+*     License will therefore apply, along with any applicable section 7
+*     additional terms, to the whole of the work, and all its parts,
+*     regardless of how they are packaged.  This License gives no
+*     permission to license the work in any other way, but it does not
+*     invalidate such permission if you have separately received it.
+*
+*     d) If the work has interactive user interfaces, each must display
+*     Appropriate Legal Notices; however, if the Program has interactive
+*     interfaces that do not display Appropriate Legal Notices, your
+*     work need not make them do so.
+*
+*   A compilation of a covered work with other separate and independent
+* works, which are not by their nature extensions of the covered work,
+* and which are not combined with it such as to form a larger program,
+* in or on a volume of a storage or distribution medium, is called an
+* "aggregate" if the compilation and its resulting copyright are not
+* used to limit the access or legal rights of the compilation's users
+* beyond what the individual works permit.  Inclusion of a covered work
+* in an aggregate does not cause this License to apply to the other
+* parts of the aggregate.
+*
+*   6. Conveying Non-Source Forms.
+*
+*   You may convey a covered work in object code form under the terms
+* of sections 4 and 5, provided that you also convey the
+* machine-readable Corresponding Source under the terms of this License,
+* in one of these ways:
+*
+*     a) Convey the object code in, or embodied in, a physical product
+*     (including a physical distribution medium), accompanied by the
+*     Corresponding Source fixed on a durable physical medium
+*     customarily used for software interchange.
+*
+*     b) Convey the object code in, or embodied in, a physical product
+*     (including a physical distribution medium), accompanied by a
+*     written offer, valid for at least three years and valid for as
+*     long as you offer spare parts or customer support for that product
+*     model, to give anyone who possesses the object code either (1) a
+*     copy of the Corresponding Source for all the software in the
+*     product that is covered by this License, on a durable physical
+*     medium customarily used for software interchange, for a price no
+*     more than your reasonable cost of physically performing this
+*     conveying of source, or (2) access to copy the
+*     Corresponding Source from a network server at no charge.
+*
+*     c) Convey individual copies of the object code with a copy of the
+*     written offer to provide the Corresponding Source.  This
+*     alternative is allowed only occasionally and noncommercially, and
+*     only if you received the object code with such an offer, in accord
+*     with subsection 6b.
+*
+*     d) Convey the object code by offering access from a designated
+*     place (gratis or for a charge), and offer equivalent access to the
+*     Corresponding Source in the same way through the same place at no
+*     further charge.  You need not require recipients to copy the
+*     Corresponding Source along with the object code.  If the place to
+*     copy the object code is a network server, the Corresponding Source
+*     may be on a different server (operated by you or a third party)
+*     that supports equivalent copying facilities, provided you maintain
+*     clear directions next to the object code saying where to find the
+*     Corresponding Source.  Regardless of what server hosts the
+*     Corresponding Source, you remain obligated to ensure that it is
+*     available for as long as needed to satisfy these requirements.
+*
+*     e) Convey the object code using peer-to-peer transmission, provided
+*     you inform other peers where the object code and Corresponding
+*     Source of the work are being offered to the general public at no
+*     charge under subsection 6d.
+*
+*   A separable portion of the object code, whose source code is excluded
+* from the Corresponding Source as a System Library, need not be
+* included in conveying the object code work.
+*
+*   A "User Product" is either (1) a "consumer product", which means any
+* tangible personal property which is normally used for personal, family,
+* or household purposes, or (2) anything designed or sold for incorporation
+* into a dwelling.  In determining whether a product is a consumer product,
+* doubtful cases shall be resolved in favor of coverage.  For a particular
+* product received by a particular user, "normally used" refers to a
+* typical or common use of that class of product, regardless of the status
+* of the particular user or of the way in which the particular user
+* actually uses, or expects or is expected to use, the product.  A product
+* is a consumer product regardless of whether the product has substantial
+* commercial, industrial or non-consumer uses, unless such uses represent
+* the only significant mode of use of the product.
+*
+*   "Installation Information" for a User Product means any methods,
+* procedures, authorization keys, or other information required to install
+* and execute modified versions of a covered work in that User Product from
+* a modified version of its Corresponding Source.  The information must
+* suffice to ensure that the continued functioning of the modified object
+* code is in no case prevented or interfered with solely because
+* modification has been made.
+*
+*   If you convey an object code work under this section in, or with, or
+* specifically for use in, a User Product, and the conveying occurs as
+* part of a transaction in which the right of possession and use of the
+* User Product is transferred to the recipient in perpetuity or for a
+* fixed term (regardless of how the transaction is characterized), the
+* Corresponding Source conveyed under this section must be accompanied
+* by the Installation Information.  But this requirement does not apply
+* if neither you nor any third party retains the ability to install
+* modified object code on the User Product (for example, the work has
+* been installed in ROM).
+*
+*   The requirement to provide Installation Information does not include a
+* requirement to continue to provide support service, warranty, or updates
+* for a work that has been modified or installed by the recipient, or for
+* the User Product in which it has been modified or installed.  Access to a
+* network may be denied when the modification itself materially and
+* adversely affects the operation of the network or violates the rules and
+* protocols for communication across the network.
+*
+*   Corresponding Source conveyed, and Installation Information provided,
+* in accord with this section must be in a format that is publicly
+* documented (and with an implementation available to the public in
+* source code form), and must require no special password or key for
+* unpacking, reading or copying.
+*
+*   7. Additional Terms.
+*
+*   "Additional permissions" are terms that supplement the terms of this
+* License by making exceptions from one or more of its conditions.
+* Additional permissions that are applicable to the entire Program shall
+* be treated as though they were included in this License, to the extent
+* that they are valid under applicable law.  If additional permissions
+* apply only to part of the Program, that part may be used separately
+* under those permissions, but the entire Program remains governed by
+* this License without regard to the additional permissions.
+*
+*   When you convey a copy of a covered work, you may at your option
+* remove any additional permissions from that copy, or from any part of
+* it.  (Additional permissions may be written to require their own
+* removal in certain cases when you modify the work.)  You may place
+* additional permissions on material, added by you to a covered work,
+* for which you have or can give appropriate copyright permission.
+*
+*   Notwithstanding any other provision of this License, for material you
+* add to a covered work, you may (if authorized by the copyright holders of
+* that material) supplement the terms of this License with terms:
+*
+*     a) Disclaiming warranty or limiting liability differently from the
+*     terms of sections 15 and 16 of this License; or
+*
+*     b) Requiring preservation of specified reasonable legal notices or
+*     author attributions in that material or in the Appropriate Legal
+*     Notices displayed by works containing it; or
+*
+*     c) Prohibiting misrepresentation of the origin of that material, or
+*     requiring that modified versions of such material be marked in
+*     reasonable ways as different from the original version; or
+*
+*     d) Limiting the use for publicity purposes of names of licensors or
+*     authors of the material; or
+*
+*     e) Declining to grant rights under trademark law for use of some
+*     trade names, trademarks, or service marks; or
+*
+*     f) Requiring indemnification of licensors and authors of that
+*     material by anyone who conveys the material (or modified versions of
+*     it) with contractual assumptions of liability to the recipient, for
+*     any liability that these contractual assumptions directly impose on
+*     those licensors and authors.
+*
+*   All other non-permissive additional terms are considered "further
+* restrictions" within the meaning of section 10.  If the Program as you
+* received it, or any part of it, contains a notice stating that it is
+* governed by this License along with a term that is a further
+* restriction, you may remove that term.  If a license document contains
+* a further restriction but permits relicensing or conveying under this
+* License, you may add to a covered work material governed by the terms
+* of that license document, provided that the further restriction does
+* not survive such relicensing or conveying.
+*
+*   If you add terms to a covered work in accord with this section, you
+* must place, in the relevant source files, a statement of the
+* additional terms that apply to those files, or a notice indicating
+* where to find the applicable terms.
+*
+*   Additional terms, permissive or non-permissive, may be stated in the
+* form of a separately written license, or stated as exceptions;
+* the above requirements apply either way.
+*
+*   8. Termination.
+*
+*   You may not propagate or modify a covered work except as expressly
+* provided under this License.  Any attempt otherwise to propagate or
+* modify it is void, and will automatically terminate your rights under
+* this License (including any patent licenses granted under the third
+* paragraph of section 11).
+*
+*   However, if you cease all violation of this License, then your
+* license from a particular copyright holder is reinstated (a)
+* provisionally, unless and until the copyright holder explicitly and
+* finally terminates your license, and (b) permanently, if the copyright
+* holder fails to notify you of the violation by some reasonable means
+* prior to 60 days after the cessation.
+*
+*   Moreover, your license from a particular copyright holder is
+* reinstated permanently if the copyright holder notifies you of the
+* violation by some reasonable means, this is the first time you have
+* received notice of violation of this License (for any work) from that
+* copyright holder, and you cure the violation prior to 30 days after
+* your receipt of the notice.
+*
+*   Termination of your rights under this section does not terminate the
+* licenses of parties who have received copies or rights from you under
+* this License.  If your rights have been terminated and not permanently
+* reinstated, you do not qualify to receive new licenses for the same
+* material under section 10.
+*
+*   9. Acceptance Not Required for Having Copies.
+*
+*   You are not required to accept this License in order to receive or
+* run a copy of the Program.  Ancillary propagation of a covered work
+* occurring solely as a consequence of using peer-to-peer transmission
+* to receive a copy likewise does not require acceptance.  However,
+* nothing other than this License grants you permission to propagate or
+* modify any covered work.  These actions infringe copyright if you do
+* not accept this License.  Therefore, by modifying or propagating a
+* covered work, you indicate your acceptance of this License to do so.
+*
+*   10. Automatic Licensing of Downstream Recipients.
+*
+*   Each time you convey a covered work, the recipient automatically
+* receives a license from the original licensors, to run, modify and
+* propagate that work, subject to this License.  You are not responsible
+* for enforcing compliance by third parties with this License.
+*
+*   An "entity transaction" is a transaction transferring control of an
+* organization, or substantially all assets of one, or subdividing an
+* organization, or merging organizations.  If propagation of a covered
+* work results from an entity transaction, each party to that
+* transaction who receives a copy of the work also receives whatever
+* licenses to the work the party's predecessor in interest had or could
+* give under the previous paragraph, plus a right to possession of the
+* Corresponding Source of the work from the predecessor in interest, if
+* the predecessor has it or can get it with reasonable efforts.
+*
+*   You may not impose any further restrictions on the exercise of the
+* rights granted or affirmed under this License.  For example, you may
+* not impose a license fee, royalty, or other charge for exercise of
+* rights granted under this License, and you may not initiate litigation
+* (including a cross-claim or counterclaim in a lawsuit) alleging that
+* any patent claim is infringed by making, using, selling, offering for
+* sale, or importing the Program or any portion of it.
+*
+*   11. Patents.
+*
+*   A "contributor" is a copyright holder who authorizes use under this
+* License of the Program or a work on which the Program is based.  The
+* work thus licensed is called the contributor's "contributor version".
+*
+*   A contributor's "essential patent claims" are all patent claims
+* owned or controlled by the contributor, whether already acquired or
+* hereafter acquired, that would be infringed by some manner, permitted
+* by this License, of making, using, or selling its contributor version,
+* but do not include claims that would be infringed only as a
+* consequence of further modification of the contributor version.  For
+* purposes of this definition, "control" includes the right to grant
+* patent sublicenses in a manner consistent with the requirements of
+* this License.
+*
+*   Each contributor grants you a non-exclusive, worldwide, royalty-free
+* patent license under the contributor's essential patent claims, to
+* make, use, sell, offer for sale, import and otherwise run, modify and
+* propagate the contents of its contributor version.
+*
+*   In the following three paragraphs, a "patent license" is any express
+* agreement or commitment, however denominated, not to enforce a patent
+* (such as an express permission to practice a patent or covenant not to
+* sue for patent infringement).  To "grant" such a patent license to a
+* party means to make such an agreement or commitment not to enforce a
+* patent against the party.
+*
+*   If you convey a covered work, knowingly relying on a patent license,
+* and the Corresponding Source of the work is not available for anyone
+* to copy, free of charge and under the terms of this License, through a
+* publicly available network server or other readily accessible means,
+* then you must either (1) cause the Corresponding Source to be so
+* available, or (2) arrange to deprive yourself of the benefit of the
+* patent license for this particular work, or (3) arrange, in a manner
+* consistent with the requirements of this License, to extend the patent
+* license to downstream recipients.  "Knowingly relying" means you have
+* actual knowledge that, but for the patent license, your conveying the
+* covered work in a country, or your recipient's use of the covered work
+* in a country, would infringe one or more identifiable patents in that
+* country that you have reason to believe are valid.
+*
+*   If, pursuant to or in connection with a single transaction or
+* arrangement, you convey, or propagate by procuring conveyance of, a
+* covered work, and grant a patent license to some of the parties
+* receiving the covered work authorizing them to use, propagate, modify
+* or convey a specific copy of the covered work, then the patent license
+* you grant is automatically extended to all recipients of the covered
+* work and works based on it.
+*
+*   A patent license is "discriminatory" if it does not include within
+* the scope of its coverage, prohibits the exercise of, or is
+* conditioned on the non-exercise of one or more of the rights that are
+* specifically granted under this License.  You may not convey a covered
+* work if you are a party to an arrangement with a third party that is
+* in the business of distributing software, under which you make payment
+* to the third party based on the extent of your activity of conveying
+* the work, and under which the third party grants, to any of the
+* parties who would receive the covered work from you, a discriminatory
+* patent license (a) in connection with copies of the covered work
+* conveyed by you (or copies made from those copies), or (b) primarily
+* for and in connection with specific products or compilations that
+* contain the covered work, unless you entered into that arrangement,
+* or that patent license was granted, prior to 28 March 2007.
+*
+*   Nothing in this License shall be construed as excluding or limiting
+* any implied license or other defenses to infringement that may
+* otherwise be available to you under applicable patent law.
+*
+*   12. No Surrender of Others' Freedom.
+*
+*   If conditions are imposed on you (whether by court order, agreement or
+* otherwise) that contradict the conditions of this License, they do not
+* excuse you from the conditions of this License.  If you cannot convey a
+* covered work so as to satisfy simultaneously your obligations under this
+* License and any other pertinent obligations, then as a consequence you may
+* not convey it at all.  For example, if you agree to terms that obligate you
+* to collect a royalty for further conveying from those to whom you convey
+* the Program, the only way you could satisfy both those terms and this
+* License would be to refrain entirely from conveying the Program.
+*
+*   13. Use with the GNU Affero General Public License.
+*
+*   Notwithstanding any other provision of this License, you have
+* permission to link or combine any covered work with a work licensed
+* under version 3 of the GNU Affero General Public License into a single
+* combined work, and to convey the resulting work.  The terms of this
+* License will continue to apply to the part which is the covered work,
+* but the special requirements of the GNU Affero General Public License,
+* section 13, concerning interaction through a network will apply to the
+* combination as such.
+*
+*   14. Revised Versions of this License.
+*
+*   The Free Software Foundation may publish revised and/or new versions of
+* the GNU General Public License from time to time.  Such new versions will
+* be similar in spirit to the present version, but may differ in detail to
+* address new problems or concerns.
+*
+*   Each version is given a distinguishing version number.  If the
+* Program specifies that a certain numbered version of the GNU General
+* Public License "or any later version" applies to it, you have the
+* option of following the terms and conditions either of that numbered
+* version or of any later version published by the Free Software
+* Foundation.  If the Program does not specify a version number of the
+* GNU General Public License, you may choose any version ever published
+* by the Free Software Foundation.
+*
+*   If the Program specifies that a proxy can decide which future
+* versions of the GNU General Public License can be used, that proxy's
+* public statement of acceptance of a version permanently authorizes you
+* to choose that version for the Program.
+*
+*   Later license versions may give you additional or different
+* permissions.  However, no additional obligations are imposed on any
+* author or copyright holder as a result of your choosing to follow a
+* later version.
+*
+*   15. Disclaimer of Warranty.
+*
+*   THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+* APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+* HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
+* OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+* THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+* PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+* IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+* ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+*
+*   16. Limitation of Liability.
+*
+*   IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+* WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+* THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+* GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+* USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+* DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+* PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+* EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+* SUCH DAMAGES.
+*
+*   17. Interpretation of Sections 15 and 16.
+*
+*   If the disclaimer of warranty and limitation of liability provided
+* above cannot be given local legal effect according to their terms,
+* reviewing courts shall apply local law that most closely approximates
+* an absolute waiver of all civil liability in connection with the
+* Program, unless a warranty or assumption of liability accompanies a
+* copy of the Program in return for a fee.
+*
+*                      END OF TERMS AND CONDITIONS
+*
+* JSZip is dual-licensed under the MIT license or the GPL version 3 (package.json: (MIT OR
+* GPL-3.0-or-later)). abap2UI5 custom-controls uses and distributes it under the terms of the MIT
+* license, the first of the two texts above. The browser build of JSZip has these packages built in,
+* each licensed under the MIT License - the same text as the first one above, with its own copyright
+* line: pako 1.0 (https://github.com/nodeca/pako), Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei
+* Tuputcyn; lie 3.3 (https://github.com/calvinmetcalf/lie), Copyright (c) 2014-2018 Calvin Metcalf,
+* Jordan Harband; immediate 3.0 (https://github.com/calvinmetcalf/immediate), Copyright (c) 2012
+* Barnesandnoble.com, llc, Donavon West, Domenic Denicola, Brian Cavalier; setimmediate 1.0
+* (https://github.com/YuzuJS/setImmediate), Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West,
+* and Domenic Denicola. pako is a port of zlib, and its package names the zlib licence beside the MIT
+* one (MIT AND Zlib): (C) 1995-2013 Jean-loup Gailly and Mark Adler; (C) 2014-2017 Vitaly Puzrin and
+* Andrei Tuputcyn. This software is provided 'as-is', without any express or implied warranty. In no
+* event will the authors be held liable for any damages arising from the use of this software.
+* Permission is granted to anyone to use this software for any purpose, including commercial
+* applications, and to alter it and redistribute it freely, subject to the following restrictions: 1.
+* The origin of this software must not be misrepresented; you must not claim that you wrote the
+* original software. If you use this software in a product, an acknowledgment in the product
+* documentation would be appreciated but is not required. 2. Altered source versions must be plainly
+* marked as such, and must not be misrepresented as being the original software. 3. This notice may
+* not be removed or altered from any source distribution.
+*
 * Generated by tools/app2abap.mjs. Change the sources and run
 * 'npm run build' to regenerate; CI fails any manual edit here.
 * =====================================================================
@@ -40,7 +721,14 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `!function(e){if("object"==typeof exports&&"undefined"!=typeof module)module.exports=e();else if("function"==typeof define&&define.amd)define([],e);else{("undefined"!=typeof window?window:"undefined"!=` &&
+    result = `/*! jszip 3.10.2 - (MIT OR GPL-3.0-or-later)` && |\n| &&
+             ` * Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, Ant\u00f3nio Afonso` && |\n| &&
+             ` * Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>` && |\n| &&
+             ` * copyright on the Program, and are irrevocable provided the stated` && |\n| &&
+             ` * copyright holder, and you cure the violation prior to 30 days after` && |\n| &&
+             ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
+             ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
+             `!function(e){if("object"==typeof exports&&"undefined"!=typeof module)module.exports=e();else if("function"==typeof define&&define.amd)define([],e);else{("undefined"!=typeof window?window:"undefined"!=` &&
              `typeof global?global:"undefined"!=typeof self?self:this).JSZip=e()}}(function(){return function s(a,o,h){function u(r,e){if(!o[r]){if(!a[r]){var t="function"==typeof require&&require;if(!e&&t)return t` &&
              `(r,!0);if(l)return l(r,!0);var n=new Error("Cannot find module '"+r+"'");throw n.code="MODULE_NOT_FOUND",n}var i=o[r]={exports:{}};a[r][0].call(i.exports,function(e){var t=a[r][1][e];return u(t||e)},i` &&
              `,i.exports,s,a,o,h)}return o[r].exports}for(var l="function"==typeof require&&require,e=0;e<h.length;e++)u(h[e]);return u}({1:[function(e,t,r){"use strict";var d=e("./utils"),c=e("./support"),p="ABCDE` &&
@@ -105,7 +793,8 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `ion(e,t,r){"use strict";var n=e("../utils"),i=e("../stream/GenericWorker");function s(e,t){i.call(this,"Nodejs stream input adapter for "+e),this._upstreamEnded=!1,this._bindStream(t)}n.inherits(s,i),` &&
              `s.prototype._bindStream=function(e){var t=this;(this._stream=e).pause(),e.on("data",function(e){t.push({data:e,meta:{percent:0}})}).on("error",function(e){t.isPaused?this.generatedError=e:t.error(e)})` &&
              `.on("end",function(){t.isPaused?t._upstreamEnded=!0:t.end()})},s.prototype.pause=function(){return!!i.prototype.pause.call(this)&&(this._stream.pause(),!0)},s.prototype.resume=function(){return!!i.pro` &&
-             `totype.resume.call(this)&&(this._upstreamEnded?this.end():this._stream.resume(),!0)},t.exports=s},{"../stream/GenericWorker":28,"../utils":32}],13:[function(e,t,r){"use strict";var i=e("readable-strea` &&
+             `totype.resume.call(this)&&(this._upstreamEnded?this.end():this._stream.resume(),!0)},t.exports=s},{"../stream/GenericWorker":28,"../utils":32}],13:[function(e,t,r){"use strict";var i=e("readable-strea`.
+    result = result &&
              `m").Readable;function n(e,t,r){i.call(this,t),this._helper=e;var n=this;e.on("data",function(e,t){n.push(e)||n._helper.pause(),r&&r(t)}).on("error",function(e){n.emit("error",e)}).on("end",function(){` &&
              `n.push(null)})}e("../utils").inherits(n,i),n.prototype._read=function(){this._helper.resume()},t.exports=n},{"../utils":32,"readable-stream":16}],14:[function(e,t,r){"use strict";t.exports={isNode:"un` &&
              `defined"!=typeof Buffer,newBufferFrom:function(e,t){if(Buffer.from&&Buffer.from!==Uint8Array.from)return Buffer.from(e,t);if("number"==typeof e)throw new Error('The "data" argument must not be a numbe` &&
@@ -119,8 +808,7 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `=e.substring(0,e.length-1));var t=e.lastIndexOf("/");return 0<t?e.substring(0,t):""},g=function(e){return"/"!==e.slice(-1)&&(e+="/"),e},b=function(e,t){return t=void 0!==t?t:f.createFolders,e=g(e),thi` &&
              `s.files[e]||s.call(this,e,null,{dir:!0,createFolders:t}),this.files[e]};function h(e){return"[object RegExp]"===Object.prototype.toString.call(e)}var n={load:function(){throw new Error("This method ha` &&
              `s been removed in JSZip 3.0, please check the upgrade guide.")},forEach:function(e){var t,r,n;for(t in this.files)n=this.files[t],(r=t.slice(this.root.length,t.length))&&t.slice(0,this.root.length)===` &&
-             `this.root&&e(r,n)},filter:function(r){var n=[];return this.forEach(function(e,t){r(e,t)&&n.push(t)}),n},file:function(e,t,r){if(1!==arguments.length)return e=this.root+e,s.call(this,e,t,r),this;if(h(e`.
-    result = result &&
+             `this.root&&e(r,n)},filter:function(r){var n=[];return this.forEach(function(e,t){r(e,t)&&n.push(t)}),n},file:function(e,t,r){if(1!==arguments.length)return e=this.root+e,s.call(this,e,t,r),this;if(h(e` &&
              `)){var n=e;return this.filter(function(e,t){return!t.dir&&n.test(e)})}var i=this.files[this.root+e];return i&&!i.dir?i:null},folder:function(r){if(!r)return this;if(h(r))return this.filter(function(e,` &&
              `t){return t.dir&&r.test(e)});var e=this.root+r,t=b.call(this,e),n=this.clone();return n.root=t.name,n},remove:function(r){r=this.root+r;var e=this.files[r];if(e||("/"!==r.slice(-1)&&(r+="/"),e=this.fi` &&
              `les[r]),e&&!e.dir)delete this.files[r];else for(var t=this.filter(function(e,t){return t.name.slice(0,r.length)===r}),n=0;n<t.length;n++)delete this.files[t[n].name];return this},generate:function(){t` &&
@@ -185,7 +873,8 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `jsStreamOutputAdapter":13,"../support":30,"../utils":32,"./ConvertWorker":24,"./GenericWorker":28}],30:[function(e,t,r){"use strict";if(r.base64=!0,r.array=!0,r.string=!0,r.arraybuffer="undefined"!=ty` &&
              `peof ArrayBuffer&&"undefined"!=typeof Uint8Array,r.nodebuffer="undefined"!=typeof Buffer,r.uint8array="undefined"!=typeof Uint8Array,"undefined"==typeof ArrayBuffer)r.blob=!1;else{var n=new ArrayBuffe` &&
              `r(0);try{r.blob=0===new Blob([n],{type:"application/zip"}).size}catch(e){try{var i=new(self.BlobBuilder||self.WebKitBlobBuilder||self.MozBlobBuilder||self.MSBlobBuilder);i.append(n),r.blob=0===i.getBl` &&
-             `ob("application/zip").size}catch(e){r.blob=!1}}}try{r.nodestream=!!e("readable-stream").Readable}catch(e){r.nodestream=!1}},{"readable-stream":16}],31:[function(e,t,s){"use strict";for(var o=e("./util` &&
+             `ob("application/zip").size}catch(e){r.blob=!1}}}try{r.nodestream=!!e("readable-stream").Readable}catch(e){r.nodestream=!1}},{"readable-stream":16}],31:[function(e,t,s){"use strict";for(var o=e("./util`.
+    result = result &&
              `s"),h=e("./support"),r=e("./nodejsUtils"),n=e("./stream/GenericWorker"),u=new Array(256),i=0;i<256;i++)u[i]=252<=i?6:248<=i?5:240<=i?4:224<=i?3:192<=i?2:1;u[254]=u[254]=1;function a(){n.call(this,"utf` &&
              `-8 decode"),this.leftOver=null}function l(){n.call(this,"utf-8 encode")}s.utf8encode=function(e){return h.nodebuffer?r.newBufferFrom(e,"utf-8"):function(e){var t,r,n,i,s,a=e.length,o=0;for(i=0;i<a;i++` &&
              `)55296==(64512&(r=e.charCodeAt(i)))&&i+1<a&&56320==(64512&(n=e.charCodeAt(i+1)))&&(r=65536+(r-55296<<10)+(n-56320),i++),o+=r<128?1:r<2048?2:r<65536?3:4;for(t=h.uint8array?new Uint8Array(o):new Array(o` &&
@@ -199,8 +888,7 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `eftOver=t.slice(n,t.length))),this.push({data:s.utf8decode(i),meta:e.meta})},a.prototype.flush=function(){this.leftOver&&this.leftOver.length&&(this.push({data:s.utf8decode(this.leftOver),meta:{}}),th` &&
              `is.leftOver=null)},s.Utf8DecodeWorker=a,o.inherits(l,n),l.prototype.processChunk=function(e){this.push({data:s.utf8encode(e.data),meta:e.meta})},s.Utf8EncodeWorker=l},{"./nodejsUtils":14,"./stream/Gen` &&
              `ericWorker":28,"./support":30,"./utils":32}],32:[function(e,t,a){"use strict";var o=e("./support"),h=e("./base64"),r=e("./nodejsUtils"),u=e("./external");function n(e){return e}function l(e,t){for(var` &&
-             ` r=0;r<e.length;++r)t[r]=255&e.charCodeAt(r);return t}e("setimmediate"),a.newBlob=function(t,r){a.checkSupport("blob");try{return new Blob([t],{type:r})}catch(e){try{var n=new(self.BlobBuilder||self.W`.
-    result = result &&
+             ` r=0;r<e.length;++r)t[r]=255&e.charCodeAt(r);return t}e("setimmediate"),a.newBlob=function(t,r){a.checkSupport("blob");try{return new Blob([t],{type:r})}catch(e){try{var n=new(self.BlobBuilder||self.W` &&
              `ebKitBlobBuilder||self.MozBlobBuilder||self.MSBlobBuilder);return n.append(t),n.getBlob(r)}catch(e){throw new Error("Bug : can't construct the Blob.")}}};var i={stringifyByChunk:function(e,t,r){var n=` &&
              `[],i=0,s=e.length;if(s<=r)return String.fromCharCode.apply(null,e);for(;i<s;)"array"===t||"nodebuffer"===t?n.push(String.fromCharCode.apply(null,e.slice(i,Math.min(i+r,s)))):n.push(String.fromCharCode` &&
              `.apply(null,e.subarray(i,Math.min(i+r,s)))),i+=r;return n.join("")},stringifyByChar:function(e){for(var t="",r=0;r<e.length;r++)t+=String.fromCharCode(e[r]);return t},applyCanBeUsed:{uint8array:functi` &&
@@ -265,7 +953,8 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `.fileName);this.fileNameStr=this.loadOptions.decodeFileName(r)}var n=this.findExtraFieldUnicodeComment();if(null!==n)this.fileCommentStr=n;else{var i=s.transformTo(e,this.fileComment);this.fileComment` &&
              `Str=this.loadOptions.decodeFileName(i)}}},findExtraFieldUnicodePath:function(){var e=this.extraFields[28789];if(e){var t=n(e.value);return 1!==t.readInt(1)?null:a(this.fileName)!==t.readInt(4)?null:o.` &&
              `utf8decode(t.readData(e.length-5))}return null},findExtraFieldUnicodeComment:function(){var e=this.extraFields[25461];if(e){var t=n(e.value);return 1!==t.readInt(1)?null:a(this.fileComment)!==t.readIn` &&
-             `t(4)?null:o.utf8decode(t.readData(e.length-5))}return null}},t.exports=l},{"./compressedObject":2,"./compressions":3,"./crc32":4,"./reader/readerFor":22,"./support":30,"./utf8":31,"./utils":32}],35:[f` &&
+             `t(4)?null:o.utf8decode(t.readData(e.length-5))}return null}},t.exports=l},{"./compressedObject":2,"./compressions":3,"./crc32":4,"./reader/readerFor":22,"./support":30,"./utf8":31,"./utils":32}],35:[f`.
+    result = result &&
              `unction(e,t,r){"use strict";function n(e,t,r){this.name=e,this.dir=r.dir,this.date=r.date,this.comment=r.comment,this.unixPermissions=r.unixPermissions,this.dosPermissions=r.dosPermissions,this._data=` &&
              `t,this._dataBinary=r.binary,this.options={compression:r.compression,compressionOptions:r.compressionOptions}}var s=e("./stream/StreamHelper"),i=e("./stream/DataWorker"),a=e("./utf8"),o=e("./compressed` &&
              `Object"),h=e("./stream/GenericWorker");n.prototype={internalStream:function(e){var t=null,r="string";try{if(!e)throw new Error("No output type specified.");var n="string"===(r=e.toLowerCase())||"text"` &&
@@ -279,8 +968,7 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              ` 0===t.MessageChannel)r="document"in t&&"onreadystatechange"in t.document.createElement("script")?function(){var e=t.document.createElement("script");e.onreadystatechange=function(){u(),e.onreadystate` &&
              `change=null,e.parentNode.removeChild(e),e=null},t.document.documentElement.appendChild(e)}:function(){setTimeout(u,0)};else{var o=new t.MessageChannel;o.port1.onmessage=u,r=function(){o.port2.postMess` &&
              `age(0)}}var h=[];function u(){var e,t;n=!0;for(var r=h.length;r;){for(t=h,h=[],e=-1;++e<r;)t[e]();r=h.length}n=!1}l.exports=function(e){1!==h.push(e)||n||r()}}).call(this,"undefined"!=typeof global?gl` &&
-             `obal:"undefined"!=typeof self?self:"undefined"!=typeof window?window:{})},{}],37:[function(e,t,r){"use strict";var i=e("immediate");function u(){}var l={},s=["REJECTED"],a=["FULFILLED"],n=["PENDING"];`.
-    result = result &&
+             `obal:"undefined"!=typeof self?self:"undefined"!=typeof window?window:{})},{}],37:[function(e,t,r){"use strict";var i=e("immediate");function u(){}var l={},s=["REJECTED"],a=["FULFILLED"],n=["PENDING"];` &&
              `function o(e){if("function"!=typeof e)throw new TypeError("resolver must be a function");this.state=n,this.queue=[],this.outcome=void 0,e!==u&&d(this,e)}function h(e,t,r){this.promise=e,"function"==ty` &&
              `peof t&&(this.onFulfilled=t,this.callFulfilled=this.otherCallFulfilled),"function"==typeof r&&(this.onRejected=r,this.callRejected=this.otherCallRejected)}function f(t,r,n){i(function(){var e;try{e=r(` &&
              `n)}catch(e){return l.reject(t,e)}e===t?l.reject(t,new TypeError("Cannot resolve promise with itself")):l.resolve(t,e)})}function c(e){var t=e&&e.then;if(e&&("object"==typeof e||"function"==typeof e)&&` &&
@@ -345,7 +1033,8 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `nction T(e){return(e<<1)-(4<e?9:0)}function D(e){for(var t=e.length;0<=--t;)e[t]=0}function F(e){var t=e.state,r=t.pending;r>e.avail_out&&(r=e.avail_out),0!==r&&(c.arraySet(e.output,t.pending_buf,t.pe` &&
              `nding_out,r,e.next_out),e.next_out+=r,t.pending_out+=r,e.total_out+=r,e.avail_out-=r,t.pending-=r,0===t.pending&&(t.pending_out=0))}function N(e,t){u._tr_flush_block(e,0<=e.block_start?e.block_start:-` &&
              `1,e.strstart-e.block_start,t),e.block_start=e.strstart,F(e.strm)}function U(e,t){e.pending_buf[e.pending++]=t}function P(e,t){e.pending_buf[e.pending++]=t>>>8&255,e.pending_buf[e.pending++]=255&t}func` &&
-             `tion L(e,t){var r,n,i=e.max_chain_length,s=e.strstart,a=e.prev_length,o=e.nice_match,h=e.strstart>e.w_size-z?e.strstart-(e.w_size-z):0,u=e.window,l=e.w_mask,f=e.prev,c=e.strstart+S,d=u[s+a-1],p=u[s+a]` &&
+             `tion L(e,t){var r,n,i=e.max_chain_length,s=e.strstart,a=e.prev_length,o=e.nice_match,h=e.strstart>e.w_size-z?e.strstart-(e.w_size-z):0,u=e.window,l=e.w_mask,f=e.prev,c=e.strstart+S,d=u[s+a-1],p=u[s+a]`.
+    result = result &&
              `;e.prev_length>=e.good_match&&(i>>=2),o>e.lookahead&&(o=e.lookahead);do{if(u[(r=t)+a]===p&&u[r+a-1]===d&&u[r]===u[s]&&u[++r]===u[s+1]){s+=2,r++;do{}while(u[++s]===u[++r]&&u[++s]===u[++r]&&u[++s]===u[+` &&
              `+r]&&u[++s]===u[++r]&&u[++s]===u[++r]&&u[++s]===u[++r]&&u[++s]===u[++r]&&u[++s]===u[++r]&&s<c);if(n=S-(c-s),s=c-S,a<n){if(e.match_start=t,o<=(a=n))break;d=u[s+a-1],p=u[s+a]}}}while((t=f[t&l])>h&&0!=--` &&
              `i);return a<=e.lookahead?a:e.lookahead}function j(e){var t,r,n,i,s,a,o,h,u,l,f=e.w_size;do{if(i=e.window_size-e.lookahead-e.strstart,e.strstart>=f+(f-z)){for(c.arraySet(e.window,e.window,f,f,0),e.matc` &&
@@ -359,8 +1048,7 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `e.prev[e.strstart&e.w_mask]=e.head[e.ins_h],e.head[e.ins_h]=e.strstart,0!=--e.match_length;);e.strstart++}else e.strstart+=e.match_length,e.match_length=0,e.ins_h=e.window[e.strstart],e.ins_h=(e.ins_h` &&
              `<<e.hash_shift^e.window[e.strstart+1])&e.hash_mask;else n=u._tr_tally(e,0,e.window[e.strstart]),e.lookahead--,e.strstart++;if(n&&(N(e,!1),0===e.strm.avail_out))return A}return e.insert=e.strstart<x-1?` &&
              `e.strstart:x-1,t===f?(N(e,!0),0===e.strm.avail_out?O:B):e.last_lit&&(N(e,!1),0===e.strm.avail_out)?A:I}function W(e,t){for(var r,n,i;;){if(e.lookahead<z){if(j(e),e.lookahead<z&&t===l)return A;if(0===e` &&
-             `.lookahead)break}if(r=0,e.lookahead>=x&&(e.ins_h=(e.ins_h<<e.hash_shift^e.window[e.strstart+x-1])&e.hash_mask,r=e.prev[e.strstart&e.w_mask]=e.head[e.ins_h],e.head[e.ins_h]=e.strstart),e.prev_length=e.`.
-    result = result &&
+             `.lookahead)break}if(r=0,e.lookahead>=x&&(e.ins_h=(e.ins_h<<e.hash_shift^e.window[e.strstart+x-1])&e.hash_mask,r=e.prev[e.strstart&e.w_mask]=e.head[e.ins_h],e.head[e.ins_h]=e.strstart),e.prev_length=e.` &&
              `match_length,e.prev_match=e.match_start,e.match_length=x-1,0!==r&&e.prev_length<e.max_lazy_match&&e.strstart-r<=e.w_size-z&&(e.match_length=L(e,r),e.match_length<=5&&(1===e.strategy||e.match_length===` &&
              `x&&4096<e.strstart-e.match_start)&&(e.match_length=x-1)),e.prev_length>=x&&e.match_length<=e.prev_length){for(i=e.strstart+e.lookahead-x,n=u._tr_tally(e,e.strstart-1-e.prev_match,e.prev_length-x),e.lo` &&
              `okahead-=e.prev_length-1,e.prev_length-=2;++e.strstart<=i&&(e.ins_h=(e.ins_h<<e.hash_shift^e.window[e.strstart+x-1])&e.hash_mask,r=e.prev[e.strstart&e.w_mask]=e.head[e.ins_h],e.head[e.ins_h]=e.strstar` &&
@@ -425,7 +1113,8 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `-=w=p>>3,d&=(1<<(p-=w<<3))-1,e.next_in=n,e.next_out=s,e.avail_in=n<i?i-n+5:5-(n-i),e.avail_out=s<o?o-s+257:257-(s-o),r.hold=d,r.bits=p}},{}],49:[function(e,t,r){"use strict";var I=e("../utils/common")` &&
              `,O=e("./adler32"),B=e("./crc32"),R=e("./inffast"),T=e("./inftrees"),D=1,F=2,N=0,U=-2,P=1,n=852,i=592;function L(e){return(e>>>24&255)+(e>>>8&65280)+((65280&e)<<8)+((255&e)<<24)}function s(){this.mode=` &&
              `0,this.last=!1,this.wrap=0,this.havedict=!1,this.flags=0,this.dmax=0,this.check=0,this.total=0,this.head=null,this.wbits=0,this.wsize=0,this.whave=0,this.wnext=0,this.window=null,this.hold=0,this.bits` &&
-             `=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new I.Buf16(3` &&
+             `=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new I.Buf16(3`.
+    result = result &&
              `20),this.work=new I.Buf16(288),this.lendyn=null,this.distdyn=null,this.sane=0,this.back=0,this.was=0}function a(e){var t;return e&&e.state?(t=e.state,e.total_in=e.total_out=t.total=0,e.msg="",t.wrap&&` &&
              `(e.adler=1&t.wrap),t.mode=P,t.last=0,t.havedict=0,t.dmax=32768,t.head=null,t.hold=0,t.bits=0,t.lencode=t.lendyn=new I.Buf32(n),t.distcode=t.distdyn=new I.Buf32(i),t.sane=1,t.back=-1,N):U}function o(e)` &&
              `{var t;return e&&e.state?((t=e.state).wsize=0,t.whave=0,t.wnext=0,a(e)):U}function h(e,t){var r,n;return e&&e.state?(n=e.state,t<0?(r=0,t=-t):(r=1+(t>>4),t<48&&(t&=15)),t&&(t<8||15<t)?U:(null!==n.wind` &&
@@ -439,8 +1128,7 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `tch(r.mode){case P:if(0===r.wrap){r.mode=13;break}for(;l<16;){if(0===o)break e;o--,u+=n[s++]<<l,l+=8}if(2&r.wrap&&35615===u){E[r.check=0]=255&u,E[1]=u>>>8&255,r.check=B(r.check,E,2,0),l=u=0,r.mode=2;b` &&
              `reak}if(r.flags=0,r.head&&(r.head.done=!1),!(1&r.wrap)||(((255&u)<<8)+(u>>8))%31){e.msg="incorrect header check",r.mode=30;break}if(8!=(15&u)){e.msg="unknown compression method",r.mode=30;break}if(l-=` &&
              `4,k=8+(15&(u>>>=4)),0===r.wbits)r.wbits=k;else if(k>r.wbits){e.msg="invalid window size",r.mode=30;break}r.dmax=1<<k,e.adler=r.check=1,r.mode=512&u?10:12,l=u=0;break;case 2:for(;l<16;){if(0===o)break ` &&
-             `e;o--,u+=n[s++]<<l,l+=8}if(r.flags=u,8!=(255&r.flags)){e.msg="unknown compression method",r.mode=30;break}if(57344&r.flags){e.msg="unknown header flags set",r.mode=30;break}r.head&&(r.head.text=u>>8&1`.
-    result = result &&
+             `e;o--,u+=n[s++]<<l,l+=8}if(r.flags=u,8!=(255&r.flags)){e.msg="unknown compression method",r.mode=30;break}if(57344&r.flags){e.msg="unknown header flags set",r.mode=30;break}r.head&&(r.head.text=u>>8&1` &&
              `),512&r.flags&&(E[0]=255&u,E[1]=u>>>8&255,r.check=B(r.check,E,2,0)),l=u=0,r.mode=3;case 3:for(;l<32;){if(0===o)break e;o--,u+=n[s++]<<l,l+=8}r.head&&(r.head.time=u),512&r.flags&&(E[0]=255&u,E[1]=u>>>8` &&
              `&255,E[2]=u>>>16&255,E[3]=u>>>24&255,r.check=B(r.check,E,4,0)),l=u=0,r.mode=4;case 4:for(;l<16;){if(0===o)break e;o--,u+=n[s++]<<l,l+=8}r.head&&(r.head.xflags=255&u,r.head.os=u>>8),512&r.flags&&(E[0]=` &&
              `255&u,E[1]=u>>>8&255,r.check=B(r.check,E,2,0)),l=u=0,r.mode=5;case 5:if(1024&r.flags){for(;l<16;){if(0===o)break e;o--,u+=n[s++]<<l,l+=8}r.length=u,r.head&&(r.head.extra_len=u),512&r.flags&&(E[0]=255&` &&
@@ -505,7 +1193,8 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `e=u,r=e.heap_len>>1;1<=r;r--)G(e,s,r);for(i=h;r=e.heap[1],e.heap[1]=e.heap[e.heap_len--],G(e,s,1),n=e.heap[1],e.heap[--e.heap_max]=r,e.heap[--e.heap_max]=n,s[2*i]=s[2*r]+s[2*n],e.depth[i]=(e.depth[r]>` &&
              `=e.depth[n]?e.depth[r]:e.depth[n])+1,s[2*r+1]=s[2*n+1]=i,e.heap[1]=i++,G(e,s,1),2<=e.heap_len;);e.heap[--e.heap_max]=e.heap[1],function(e,t){var r,n,i,s,a,o,h=t.dyn_tree,u=t.max_code,l=t.stat_desc.sta` &&
              `tic_tree,f=t.stat_desc.has_stree,c=t.stat_desc.extra_bits,d=t.stat_desc.extra_base,p=t.stat_desc.max_length,m=0;for(s=0;s<=g;s++)e.bl_count[s]=0;for(h[2*e.heap[e.heap_max]+1]=0,r=e.heap_max+1;r<_;r++)` &&
-             `p<(s=h[2*h[2*(n=e.heap[r])+1]+1]+1)&&(s=p,m++),h[2*n+1]=s,u<n||(e.bl_count[s]++,a=0,d<=n&&(a=c[n-d]),o=h[2*n],e.opt_len+=o*(s+a),f&&(e.static_len+=o*(l[2*n+1]+a)));if(0!==m){do{for(s=p-1;0===e.bl_coun` &&
+             `p<(s=h[2*h[2*(n=e.heap[r])+1]+1]+1)&&(s=p,m++),h[2*n+1]=s,u<n||(e.bl_count[s]++,a=0,d<=n&&(a=c[n-d]),o=h[2*n],e.opt_len+=o*(s+a),f&&(e.static_len+=o*(l[2*n+1]+a)));if(0!==m){do{for(s=p-1;0===e.bl_coun`.
+    result = result &&
              `t[s];)s--;e.bl_count[s]--,e.bl_count[s+1]+=2,e.bl_count[p]--,m-=2}while(0<m);for(s=p;0!==s;s--)for(n=e.bl_count[s];0!==n;)u<(i=e.heap[--r])||(h[2*i+1]!==s&&(e.opt_len+=(s-h[2*i+1])*h[2*i],h[2*i+1]=s),` &&
              `n--)}}(e,t),Z(s,u,e.bl_count)}function X(e,t,r){var n,i,s=-1,a=t[1],o=0,h=7,u=4;for(0===a&&(h=138,u=3),t[2*(r+1)+1]=65535,n=0;n<=r;n++)i=a,a=t[2*(n+1)+1],++o<h&&i===a||(o<u?e.bl_tree[2*i]+=o:0!==i?(i!` &&
              `==s&&e.bl_tree[2*i]++,e.bl_tree[2*b]++):o<=10?e.bl_tree[2*v]++:e.bl_tree[2*y]++,s=i,u=(o=0)===a?(h=138,3):i===a?(h=6,3):(h=7,4))}function V(e,t,r){var n,i,s=-1,a=t[1],o=0,h=7,u=4;for(0===a&&(h=138,u=3` &&
@@ -519,8 +1208,7 @@ CLASS z2ui5_cl_cci_lib_jszip IMPLEMENTATION.
              `[26])return h;for(t=32;t<u;t++)if(0!==e.dyn_ltree[2*t])return h;return o}(e)),Y(e,e.l_desc),Y(e,e.d_desc),a=function(e){var t;for(X(e,e.dyn_ltree,e.l_desc.max_code),X(e,e.dyn_dtree,e.d_desc.max_code),` &&
              `Y(e,e.bl_desc),t=c-1;3<=t&&0===e.bl_tree[2*S[t]+1];t--);return e.opt_len+=3*(t+1)+5+5+4,t}(e),i=e.opt_len+3+7>>>3,(s=e.static_len+3+7>>>3)<=i&&(i=s)):i=s=r+5,r+4<=i&&-1!==t?J(e,t,r,n):4===e.strategy||` &&
              `s===i?(P(e,2+(n?1:0),3),K(e,z,C)):(P(e,4+(n?1:0),3),function(e,t,r,n){var i;for(P(e,t-257,5),P(e,r-1,5),P(e,n-4,4),i=0;i<n;i++)P(e,e.bl_tree[2*S[i]+1],3);V(e,e.dyn_ltree,t-1),V(e,e.dyn_dtree,r-1)}(e,e` &&
-             `.l_desc.max_code+1,e.d_desc.max_code+1,a+1),K(e,e.dyn_ltree,e.dyn_dtree)),W(e),n&&M(e)},r._tr_tally=function(e,t,r){return e.pending_buf[e.d_buf+2*e.last_lit]=t>>>8&255,e.pending_buf[e.d_buf+2*e.last_`.
-    result = result &&
+             `.l_desc.max_code+1,e.d_desc.max_code+1,a+1),K(e,e.dyn_ltree,e.dyn_dtree)),W(e),n&&M(e)},r._tr_tally=function(e,t,r){return e.pending_buf[e.d_buf+2*e.last_lit]=t>>>8&255,e.pending_buf[e.d_buf+2*e.last_` &&
              `lit+1]=255&t,e.pending_buf[e.l_buf+e.last_lit]=255&r,e.last_lit++,0===t?e.dyn_ltree[2*r]++:(e.matches++,t--,e.dyn_ltree[2*(A[r]+u+1)]++,e.dyn_dtree[2*N(t)]++),e.last_lit===e.lit_bufsize-1},r._tr_align` &&
              `=function(e){P(e,2,3),L(e,m,z),function(e){16===e.bi_valid?(U(e,e.bi_buf),e.bi_buf=0,e.bi_valid=0):8<=e.bi_valid&&(e.pending_buf[e.pending++]=255&e.bi_buf,e.bi_buf>>=8,e.bi_valid-=8)}(e)}},{"../utils/` &&
              `common":41}],53:[function(e,t,r){"use strict";t.exports=function(){this.input=null,this.next_in=0,this.avail_in=0,this.total_in=0,this.output=null,this.next_out=0,this.avail_out=0,this.total_out=0,thi` &&

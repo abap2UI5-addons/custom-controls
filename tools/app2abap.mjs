@@ -615,6 +615,22 @@ export function headerLines(text, width = HEADER_WIDTH) {
   return lines;
 }
 
+// The licence texts as lines of a class header: 7-bit ASCII (the copyright
+// sign as "(c)", anything else as \uXXXX) and broken at blanks where a line of
+// the text is longer than a header line may be.
+export function licenceHeader(lines = []) {
+  return lines.flatMap((line) => {
+    const ascii = line
+      .replace(/\u00a9/g, "(c)")
+      .replace(/\t/g, "  ")
+      .replace(/[^\x20-\x7e]/gu, (ch) => `\\u${ch.codePointAt(0).toString(16).padStart(4, "0")}`)
+      .trimEnd();
+    if (ascii.length <= HEADER_WIDTH) return [ascii];
+    const indent = /^ */.exec(ascii)[0];
+    return headerLines(ascii.trim(), HEADER_WIDTH - indent.length).map((part) => indent + part);
+  });
+}
+
 const PACKAGE_XML = `﻿<?xml version="1.0" encoding="utf-8"?>
 <abapGit version="v1.0.0" serializer="LCL_OBJECT_DEVC" serializer_version="v1.0.0">
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
@@ -666,6 +682,10 @@ export function generate(bundle, taken = []) {
             ? headerLines(`Part ${i + 1} of ${classes.length}: ${FACADE} joins ${classes.map((c) => c.name).join(", ")}.`)
             : []),
           `Served as z2ui5-name=${lib.name}, hash ${lib.hash}.`,
+          // the copyright notices and licence texts travel with the code:
+          // abapGit installs src/ only, LICENSES-THIRD-PARTY.txt never
+          // reaches the system
+          ...(i === 0 ? ["", "The copyright notices and licence texts of what this file carries:", "", ...licenceHeader(lib.licence)] : []),
         ]),
         `abap2UI5 cci - ${lib.name}${of}`,
       );

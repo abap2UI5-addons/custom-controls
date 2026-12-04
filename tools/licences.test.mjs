@@ -34,3 +34,24 @@ test("licences: the font pdfme carries is named with its copyright and its licen
   // and the text of that licence is in the file
   assert.match(licences, /TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION/);
 });
+
+// abapGit installs src/ only: LICENSES-THIRD-PARTY.txt never reaches a
+// system. So the first class of every library carries the copyright notices
+// and licence texts of what it serves in its header, and the served file
+// starts with a notice that names the package, its licence and its authors.
+test("licences: every library class carries its licence texts, every served file a notice", async () => {
+  const { loadConfig } = await import("./vendor.mjs");
+  const { LIB_CLASS_PREFIX, licenceHeader } = await import("./app2abap.mjs");
+  const { licenseLines } = await import("./vendor.mjs");
+  const config = loadConfig();
+  for (const entry of config.entries) {
+    const abap = readFileSync(join(ROOT, "src", "01", `${LIB_CLASS_PREFIX}${entry.id}.clas.abap`), "utf8");
+    const header = abap.slice(0, abap.indexOf("CLASS "));
+    assert.ok(header.includes("The copyright notices and licence texts"), `${entry.key}: the header carries the texts`);
+    for (const line of licenceHeader(licenseLines(entry, config))) {
+      if (/copyright/i.test(line)) assert.ok(header.includes(line.trimEnd()), `${entry.key}: the header says '${line.trim()}'`);
+    }
+    const meta = JSON.parse(readFileSync(join(ROOT, "node_modules", entry.package, "package.json"), "utf8"));
+    assert.ok(abap.includes(`/*! ${entry.package} ${meta.version} - `), `${entry.key}: the served file starts with its notice`);
+  }
+});

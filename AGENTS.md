@@ -93,6 +93,14 @@ then `npm run app2abap`) and commit what it writes.
   script is printed like the others. Its licence block lists every package
   esbuild put into it. Bundling is why `npm run vendor` and the first test
   that reads the libraries take half a minute.
+- Licences travel with the code, because abapGit installs `src/` only and
+  `LICENSES-THIRD-PARTY.txt` never reaches a system: the header of the first
+  class of every library carries the copyright notices and licence texts of
+  what it serves (the package, what a bundle holds, the `notice` of its
+  `tools/libs.json` entry), and the served file starts with a `/*! */`
+  comment naming the package, its licence and its copyright lines.
+  `tools/licences.test.mjs` holds both. Code a published file has built in
+  under a licence of its own goes into the entry's `notice`.
 - `tools/app2abap.mjs` writes the classes. `tools/abap-text.mjs` is the port
   of the core's `tools/app2abap/trans2abap.js` (`abapTextClass`): literals of
   at most 200 characters, statements of at most 80 operands, `part_NN`

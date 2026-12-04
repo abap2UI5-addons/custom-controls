@@ -35,8 +35,9 @@ function collapse(code, label) {
  * change (ported from abap2UI5's tools/app2abap/trans2abap.js, minifyJs).
  *
  * Licence banners go with the other comments: the print is not what carries
- * the notice, LICENSES-THIRD-PARTY.txt and the header of every generated
- * library class are.
+ * the notice. tools/vendor.mjs puts one in front of the served file (the
+ * package, its licence, its copyright lines), and the header of the first
+ * generated class of a library and LICENSES-THIRD-PARTY.txt carry the texts.
  *
  * @param {string} source
  * @param {string} label names the file in an error
