@@ -9,7 +9,10 @@
 // bitmap), the RichTextEditor's code view against SunEditor from
 // node_modules (an edit there reaches the model) and the PdfDesigner against
 // pdfme as it is read back from the classes under src/01 (the canvas draws
-// the rows, and a move reaches them).
+// the rows, and a move reaches them), the DataGrid against Tabulator (an
+// edit, a paste of what Excel copies and a deletion reach the bound rows as
+// one change each) and the DocPreview against docx-preview, JSZip and
+// Viewer.js (a .docx is drawn, an SVG is never inline).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to

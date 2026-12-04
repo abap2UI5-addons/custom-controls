@@ -167,6 +167,8 @@ and events arrive in `on_event` like for any built-in control.
 | Gantt | bars on a time axis, several per row - production orders per work centre, trucks per dock door; dragged dates and progress go back into the table, with [Frappe Gantt](https://frappe.io/gantt) | `z2ui5_cl_cci_gantt` | `..._sample_33` |
 | ImageMarkup | arrows, ellipses, rectangles, freehand and text drawn on a photo, sent back as a PNG, with [Konva](https://konvajs.org) | `z2ui5_cl_cci_image_markup` | `..._sample_34` |
 | Hall3D | a warehouse hall in 3D - racks with a fill level, doors, forklifts, routes - with [three.js](https://threejs.org); a click reports the bay | `z2ui5_cl_cci_hall_3d` | `..._sample_35` |
+| DataGrid | cells to type into and paste into from Excel, like a spreadsheet - planning values, price lists; every edit goes back into the bound table, with [Tabulator](https://tabulator.info) | `z2ui5_cl_cci_data_grid` | `..._sample_42` |
+| DocPreview | an attachment shown without a download - a Word document with [docx-preview](https://github.com/VolodymyrBaydalka/docxjs), pictures with zoom and a gallery with [Viewer.js](https://fengyuanchen.github.io/viewerjs), a PDF, a text | `z2ui5_cl_cci_doc_preview` | `..._sample_43` |
 
 Sample classes are `z2ui5_cl_cci_sample_NN` — start any of them directly with
 `?app_start=…`, or browse them from `z2ui5_cl_cci_sample_00`, which lists one
@@ -1297,6 +1299,116 @@ hall of a few hundred boxes stays smooth, and the scene is drawn only when
 something changes. Where WebGL is not available - an old device, a browser
 with hardware acceleration off - the control says so instead of drawing.
 
+### DataGrid
+
+`columns` (bind of a `ty_t_column` table), `rows` (bind of the app's own
+table, two-way), `changes` (bind of a `ty_t_change` table), `groupby`,
+`selectionmode` (`cs_selection_mode`: None, Single, Multi), `selectedfield`,
+`editable`, `language`, `height`, `width` · events `change` (`/count`,
+`/fields`), `selectionchange` (`/rows`), `rowpress` (`/row`).
+
+A grid of cells for mass data entry where `sap.ui.table` is too rigid -
+planning values per month, a price list, quantities per plant. The rows are
+the app's own table; a `ty_t_column` row describes one of its components:
+`field` (upper case, as abap2UI5 sends it), `title`, `type` (`cs_type`:
+text, number, integer, date, boolean, select), `editable`, `width`,
+`min_width`, `frozen`, `align`, `decimals`, the `options` of a select (comma
+separated), a `calc` under the column (`cs_calc`: sum, avg, count, min, max -
+per group too with `groupby`), a `header_filter` and `sum_of`: the comma
+separated fields the column adds up per row, worked out in the browser on
+every edit.
+
+```abap
+z2ui5_cl_cci_data_grid=>render(
+    view    = page
+    columns = client->_bind( t_column )
+    rows    = client->_bind( t_plan )
+    changes = client->_bind( t_change )
+    groupby = `DEPT`
+    change  = client->_event( `CHANGED` ) ).
+```
+
+The user moves with the arrow keys, Tab and Enter, selects a range with the
+mouse or Shift and the arrows, starts editing by typing, Enter or a double
+click, empties a range with Delete, flips a flag with a click or Space and
+undoes with Ctrl+Z. Ctrl+C copies a range, Ctrl+V pastes a range copied from
+Excel into the editable cells from the selected one on - a range larger than
+the clipboard is filled by repeating it, a column that is not editable keeps
+its values, a value that does not fit its column keeps the old one, and
+nothing is added below the last row. A number may come with a decimal comma
+or a decimal point, groups of thousands, blanks or a minus at the end
+(`1.234,56-`); a date as `2026-12-04`, `4.12.2026` or in the order of the
+locale.
+
+Every edit, paste and deletion is written into the bound rows - a number as
+a number, a flag as `X` or `abap_true` the way it came, a date as ISO or as a
+DATS the way it came - and raises `change` once, with the cells it changed in
+`changes`: `row` (the line of the table, counted from 1 like `sy-tabix`),
+`field`, `old` and `new` as text. With `selectionmode` a column of check
+boxes writes `selectedfield` (default `SELECTED`, an `abap_bool`) of the rows
+and raises `selectionchange` with their lines; a click on the number of a
+row raises `rowpress`. Titles, group names and texts are written as text,
+never as HTML.
+
+Drawn with Tabulator 6 and its plain stylesheet, in the colours of the UI5
+theme. Tabulator needs nothing of the Content-Security-Policy beyond
+`'self'`; the theme colours come in a `<style>` element of the control's
+(like GridStack's), which needs `style-src 'unsafe-inline'` - without it the
+grid keeps Tabulator's plain colours.
+
+### DocPreview
+
+`value` (the file as a data: URL or as base64), `mimetype` (`cs_mime` or any
+MIME type), `filename`, `items` (bind of a `ty_t_item` table), `showheader`,
+`nodatatext`, `height`, `width` · events `loaded` (`/kind`: docx, image,
+gallery, pdf, text, other) and `error` (`/message`).
+
+An attachment shown on the page without a download - the base64 of the
+xstring an app read from GOS, a DMS or a table (`cl_web_http_utility=>encode_x_base64( )`
+on ABAP Cloud and S/4HANA, `cl_http_utility=>encode_x_base64( )` before).
+What it is comes from the MIME type, else from the data URL, else from the
+extension of `filename`:
+
+| Kind | Shown with |
+|---|---|
+| `.docx` | docx-preview and JSZip: pages of HTML with tables, pictures, headers and footers |
+| PNG, JPEG, GIF, WebP, BMP, SVG | Viewer.js: zoom, turn, one to one, full screen; `items` shows several as a gallery |
+| PDF | the browser's own viewer in an `<iframe>` of a `blob:` URL, as `sap.m.PDFViewer` does; where the browser has none (most phones) the download |
+| text, CSV, XML, JSON, HTML | preformatted text, JSON indented; HTML as its source, never rendered |
+| anything else | name, size and a download button |
+
+```abap
+z2ui5_cl_cci_doc_preview=>render(
+    view     = page
+    value    = client->_bind( attachment )      " base64
+    mimetype = client->_bind( mime_type )
+    filename = client->_bind( file_name )
+    error    = client->_event( val = `PREVIEW_ERROR`
+                               arg = `${$parameters>/message}` ) ).
+```
+
+A bar above the file names it, says its size and offers the download. An
+SVG is drawn as an `<img>` only, so a script in it never runs; a link in a
+.docx stays a link only to `http`, `https`, `mailto` or the document itself.
+The fonts embedded in a .docx are left out (the page's fonts are used), and
+so are its HTML parts (`altChunk`). A .doc, .xlsx or .pptx is a download.
+For PDFs on a phone, or a PDF the browser should not render, use the PDF
+popup of the ui-toolkit (`z2ui5_cl_utk_pop_pdf`).
+
+**Content-Security-Policy.** Nothing is fetched from another host, and no
+library needs `'unsafe-eval'` or a worker. What each kind needs beyond
+`default-src 'self'`:
+
+| Kind | Needs |
+|---|---|
+| picture, gallery | `img-src data:` - the picture and the icons of Viewer.js are data URLs |
+| `.docx` | `style-src 'unsafe-inline'` for the `<style>` elements docx-preview writes (without it the text shows, the page layout does not), `img-src data:` for its pictures |
+| PDF | `frame-src blob:` (or `child-src blob:`) |
+| text, other | nothing |
+
+A policy that blocks one of these blocks it silently; the control listens
+for the browser's report and raises `error` with the directive.
+
 ### Binding a configuration structure
 
 Five controls take a whole configuration as one property (Chart.js config,
@@ -1336,13 +1448,14 @@ abap_false` leaves a field editable). Pass an ABAP flag through
 
 ### Third-party libraries
 
-Sixteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
+Eighteen controls wrap a library that is not part of UI5 — Chart.js 4 (with
 its plugins, among them chartjs-chart-geo 4 and the world atlas of
 world-atlas 2), bwip-js 4, driver.js 1, Font Awesome 7, animate.css 4,
 marked 18 and SunEditor 3 (each together with DOMPurify 3), zxing-wasm 3,
 canvas-gauges 2, gridstack.js 14, pdfme 6, jsvectormap 1 (WorldMap),
 Cytoscape.js 3 with cytoscape-dagre 4 (DocFlow), Frappe Gantt 1,
-Konva 10 (ImageMarkup) and three.js (Hall3D).
+Konva 10 (ImageMarkup), three.js (Hall3D), Tabulator 6 (DataGrid) and
+docx-preview 0.4 with JSZip 3 and Viewer.js 1 (DocPreview).
 Each control loads its library on
 first use, cached per URL, so ten charts on a page fetch Chart.js once.
 
@@ -1352,10 +1465,11 @@ CodeEditor use libraries the UI5 distribution already carries, ImageMapster,
 FloorPlan, MicroChart and FillLevel draw their own SVG, and Heatmap plain HTML.
 
 **Everything ships with the repository.** Each library is generated into an
-ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 14 MB of
+ABAP class of its own under `src/01` (`z2ui5_cl_cci_lib_*`, about 14.5 MB of
 text in all - 7.3 MB of it pdfme, 1.25 MB the barcode reader's WebAssembly
 module, 1.1 MB bwip-js, 0.85 MB SunEditor, 0.58 MB three.js, 0.48 MB
-Cytoscape.js with dagre) and served by the abap2UI5
+Cytoscape.js with dagre, 0.47 MB Tabulator, 0.23 MB docx-preview with JSZip
+and Viewer.js) and served by the abap2UI5
 endpoint:
 
 ```

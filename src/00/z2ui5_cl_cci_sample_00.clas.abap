@@ -434,7 +434,17 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/Hall3D`
         description = `A warehouse hall in 3D - racks with a fill level, doors, forklifts and routes; a click reports the bay`
         library     = `three.js`
-        app         = |{ demo }35| ) ).
+        app         = |{ demo }35| )
+      ( name        = `DataGrid`
+        module      = `z2ui5_cci/cc/DataGrid`
+        description = `Cells to type and paste into like a spreadsheet - planning values, price lists; every edit goes back into the table`
+        library     = `Tabulator`
+        app         = |{ demo }42| )
+      ( name        = `DocPreview`
+        module      = `z2ui5_cci/cc/DocPreview`
+        description = `An attachment shown without a download - a Word document, pictures with zoom, a PDF, a text`
+        library     = `docx-preview, JSZip, Viewer.js`
+        app         = |{ demo }43| ) ).
 
   ENDMETHOD.
 
