@@ -18,6 +18,11 @@ a warehouse hall in 3D, a Kanban board, an org chart, a scheduler, a project
 plan, a data grid, a document preview, a 3D model viewer and more. Each one is
 a builder class with one `render( )` method.
 
+**Live demo: [abap2ui5-addons.github.io/custom-controls](https://abap2ui5-addons.github.io/custom-controls/)**
+— every control and its demo, click through them in your browser. abap2UI5
+and this addon are transpiled from ABAP to JavaScript and run inside the tab:
+no SAP system, no server ([web/](web/README.md)).
+
 > Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org).
 
 ## Why
