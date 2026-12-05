@@ -61,7 +61,7 @@ CLASS z2ui5_cl_cci_org_chart DEFINITION
         "! an assistant: dotted border, a dashed line to the manager
         assistant TYPE abap_bool,
       END OF ty_s_node.
-    TYPES ty_t_node TYPE STANDARD TABLE OF ty_s_node WITH EMPTY KEY.
+    TYPES ty_t_node TYPE STANDARD TABLE OF ty_s_node WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:OrgChart/&gt; into an existing view.
     "!
@@ -102,16 +102,35 @@ CLASS z2ui5_cl_cci_org_chart IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |nodes={ nodes }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |selectedKey={ selectedkey }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |collapsed={ collapsed }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |showControls={ showcontrols }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |width={ width }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |height={ height }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |nodePress={ nodepress }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |toggle={ toggle }|.
+    INSERT temp9 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `OrgChart`
-                                a    = VALUE #( ( |nodes={ nodes }| )
-                                                ( |selectedKey={ selectedkey }| )
-                                                ( |collapsed={ collapsed }| )
-                                                ( |showControls={ showcontrols }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |nodePress={ nodepress }| )
-                                                ( |toggle={ toggle }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

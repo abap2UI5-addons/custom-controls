@@ -80,9 +80,9 @@ CLASS z2ui5_cl_cci_floor_route DEFINITION
         x TYPE f,
         y TYPE f,
       END OF ty_s_xy.
-    TYPES ty_t_xy TYPE STANDARD TABLE OF ty_s_xy WITH EMPTY KEY.
-    TYPES ty_t_index TYPE STANDARD TABLE OF i WITH EMPTY KEY.
-    TYPES ty_t_flag TYPE STANDARD TABLE OF abap_bool WITH EMPTY KEY.
+    TYPES ty_t_xy TYPE STANDARD TABLE OF ty_s_xy WITH DEFAULT KEY.
+    TYPES ty_t_index TYPE STANDARD TABLE OF i WITH DEFAULT KEY.
+    TYPES ty_t_flag TYPE STANDARD TABLE OF abap_bool WITH DEFAULT KEY.
     TYPES:
       "! one end of the way
       BEGIN OF ty_s_end,
@@ -256,7 +256,12 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
 
     DATA lt_way TYPE ty_t_xy.
 
-    DATA(lo_route) = NEW z2ui5_cl_cci_floor_route( ).
+    DATA lo_route TYPE REF TO z2ui5_cl_cci_floor_route.
+    DATA ls_from TYPE z2ui5_cl_cci_floor_route=>ty_s_end.
+    DATA ls_to TYPE z2ui5_cl_cci_floor_route=>ty_s_end.
+    DATA lt_cells TYPE z2ui5_cl_cci_floor_route=>ty_t_index.
+    DATA lv_index LIKE LINE OF lt_cells.
+    CREATE OBJECT lo_route TYPE z2ui5_cl_cci_floor_route.
 
     IF lo_route->ground_measure( items      = items
                                  areas      = areas
@@ -267,23 +272,23 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
     lo_route->grid_build( items = items
                           cell  = cell ).
 
-    DATA(ls_from) = lo_route->end_of( items = items
+    ls_from = lo_route->end_of( items = items
                                       key   = from
                                       point = from_point ).
-    DATA(ls_to) = lo_route->end_of( items = items
+    ls_to = lo_route->end_of( items = items
                                     key   = to
                                     point = to_point ).
     IF ls_from-ok = abap_false OR ls_to-ok = abap_false.
       RETURN.
     ENDIF.
 
-    DATA(lt_cells) = lo_route->search( starts = ls_from-cells
+    lt_cells = lo_route->search( starts = ls_from-cells
                                        goals  = ls_to-cells ).
     IF lt_cells IS INITIAL.
       RETURN.
     ENDIF.
 
-    LOOP AT lt_cells INTO DATA(lv_index).
+    LOOP AT lt_cells INTO lv_index.
       INSERT lo_route->centre_of( lv_index ) INTO TABLE lt_way.
     ENDLOOP.
     lt_way = lo_route->straighten( lt_way ).
@@ -301,23 +306,33 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
     DATA lv_length TYPE f.
     DATA ls_last TYPE ty_s_xy.
 
-    LOOP AT way INTO DATA(ls_xy).
+    DATA ls_xy LIKE LINE OF way.
+      DATA temp32 TYPE z2ui5_cl_cci_floor_plan=>ty_s_point.
+      FIELD-SYMBOLS <temp33> LIKE LINE OF result-points.
+      DATA temp34 LIKE sy-tabix.
+    LOOP AT way INTO ls_xy.
       IF sy-tabix > 1.
         IF ls_xy = ls_last.
           CONTINUE.
         ENDIF.
         lv_length = lv_length + sqrt( ( ls_xy-x - ls_last-x ) ** 2 + ( ls_xy-y - ls_last-y ) ** 2 ).
       ENDIF.
-      INSERT VALUE #( x = round( val = ls_xy-x
-                                 dec = 3 )
-                      y = round( val = ls_xy-y
-                                 dec = 3 ) ) INTO TABLE result-points.
+      CLEAR temp32.
+      temp32-x = round( val = ls_xy-x dec = 3 ).
+      temp32-y = round( val = ls_xy-y dec = 3 ).
+      INSERT temp32 INTO TABLE result-points.
       ls_last = ls_xy.
     ENDLOOP.
 
     " both ends at the same place: still a line of two points
     IF lines( result-points ) = 1.
-      INSERT result-points[ 1 ] INTO TABLE result-points.
+      temp34 = sy-tabix.
+      READ TABLE result-points INDEX 1 ASSIGNING <temp33>.
+      sy-tabix = temp34.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      INSERT <temp33> INTO TABLE result-points.
     ENDIF.
 
     result-distance = round( val = lv_length
@@ -350,18 +365,42 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
 
   METHOD ground_measure.
 
-    LOOP AT items INTO DATA(ls_item) WHERE width > 0 AND height > 0.
-      ground_add( x      = CONV #( ls_item-x )
-                  y      = CONV #( ls_item-y )
-                  width  = CONV #( ls_item-width )
-                  height = CONV #( ls_item-height ) ).
+    DATA ls_item LIKE LINE OF items.
+      DATA temp35 TYPE f.
+      DATA temp9 TYPE f.
+      DATA temp8 TYPE f.
+      DATA temp1 TYPE f.
+    DATA ls_area LIKE LINE OF areas.
+      DATA temp36 TYPE f.
+      DATA temp10 TYPE f.
+      DATA temp13 TYPE f.
+      DATA temp2 TYPE f.
+    DATA temp37 TYPE i.
+      DATA temp38 TYPE f.
+      DATA temp11 TYPE f.
+      DATA temp39 TYPE f.
+      DATA temp12 TYPE f.
+    DATA temp3 TYPE xsdboolean.
+    LOOP AT items INTO ls_item WHERE width > 0 AND height > 0.
+      temp35 = ls_item-x.
+      temp9 = ls_item-y.
+      temp8 = ls_item-width.
+      temp1 = ls_item-height.
+      ground_add( x      = temp35
+                  y      = temp9
+                  width  = temp8
+                  height = temp1 ).
     ENDLOOP.
 
-    LOOP AT areas INTO DATA(ls_area) WHERE width > 0 AND height > 0.
-      ground_add( x      = CONV #( ls_area-x )
-                  y      = CONV #( ls_area-y )
-                  width  = CONV #( ls_area-width )
-                  height = CONV #( ls_area-height ) ).
+    LOOP AT areas INTO ls_area WHERE width > 0 AND height > 0.
+      temp36 = ls_area-x.
+      temp10 = ls_area-y.
+      temp13 = ls_area-width.
+      temp2 = ls_area-height.
+      ground_add( x      = temp36
+                  y      = temp10
+                  width  = temp13
+                  height = temp2 ).
     ENDLOOP.
 
     " points alone are no plan
@@ -371,23 +410,40 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
 
     " without areas nobody said where the ground ends: two cells around the
     " items, so that a way can pass the one that stands at the edge
-    mv_margin = COND #( WHEN areas IS INITIAL THEN 2 ELSE 0 ).
+    IF areas IS INITIAL.
+      temp37 = 2.
+    ELSE.
+      temp37 = 0.
+    ENDIF.
+    mv_margin = temp37.
 
     " a point somebody starts from lies on the ground as well
     IF from_point IS NOT INITIAL.
-      ground_add( x = CONV #( from_point-x )
-                  y = CONV #( from_point-y ) ).
+      temp38 = from_point-x.
+      temp11 = from_point-y.
+      ground_add( x = temp38
+                  y = temp11 ).
     ENDIF.
     IF to_point IS NOT INITIAL.
-      ground_add( x = CONV #( to_point-x )
-                  y = CONV #( to_point-y ) ).
+      temp39 = to_point-x.
+      temp12 = to_point-y.
+      ground_add( x = temp39
+                  y = temp12 ).
     ENDIF.
 
-    result = xsdbool( mv_x2 > mv_x1 OR mv_y2 > mv_y1 ).
+    temp3 = boolc( mv_x2 > mv_x1 OR mv_y2 > mv_y1 ).
+    result = temp3.
 
   ENDMETHOD.
 
   METHOD grid_build.
+    DATA ls_item LIKE LINE OF items.
+      DATA ls_span TYPE z2ui5_cl_cci_floor_route=>ty_s_span.
+      DATA lv_row LIKE ls_span-row1.
+        DATA lv_col LIKE ls_span-col1.
+          DATA lv_index TYPE i.
+            FIELD-SYMBOLS <temp40> LIKE LINE OF mt_blocked.
+            DATA temp41 LIKE sy-tabix.
 
     mv_cell = cell.
     IF mv_cell <= 0.
@@ -412,16 +468,22 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
       INSERT abap_false INTO TABLE mt_blocked.
     ENDDO.
 
-    LOOP AT items INTO DATA(ls_item) WHERE width > 0 AND height > 0.
-      DATA(ls_span) = span_of( ls_item ).
-      DATA(lv_row) = ls_span-row1.
+    LOOP AT items INTO ls_item WHERE width > 0 AND height > 0.
+      ls_span = span_of( ls_item ).
+      lv_row = ls_span-row1.
       WHILE lv_row <= ls_span-row2.
-        DATA(lv_col) = ls_span-col1.
+        lv_col = ls_span-col1.
         WHILE lv_col <= ls_span-col2.
-          DATA(lv_index) = index_of( col = lv_col
+          lv_index = index_of( col = lv_col
                                      row = lv_row ).
           IF lv_index > 0.
-            mt_blocked[ lv_index ] = abap_true.
+            temp41 = sy-tabix.
+            READ TABLE mt_blocked INDEX lv_index ASSIGNING <temp40>.
+            sy-tabix = temp41.
+            IF sy-subrc <> 0.
+              ASSERT 1 = 0.
+            ENDIF.
+            <temp40> = abap_true.
           ENDIF.
           lv_col = lv_col + 1.
         ENDWHILE.
@@ -442,13 +504,22 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD end_of.
+    DATA temp42 TYPE z2ui5_cl_cci_floor_plan=>ty_s_item.
+    DATA temp43 TYPE z2ui5_cl_cci_floor_plan=>ty_s_item.
+    DATA ls_item LIKE temp42.
+    DATA temp4 TYPE xsdboolean.
 
     IF key IS INITIAL.
       result = end_at_point( point ).
       RETURN.
     ENDIF.
 
-    DATA(ls_item) = VALUE #( items[ key = key ] OPTIONAL ).
+    CLEAR temp42.
+    READ TABLE items INTO temp43 WITH KEY key = key.
+    IF sy-subrc = 0.
+      temp42 = temp43.
+    ENDIF.
+    ls_item = temp42.
     IF ls_item-width <= 0 OR ls_item-height <= 0.
       " an unknown key, or an item without a size
       RETURN.
@@ -458,11 +529,17 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
     result-at-y  = ls_item-y + ls_item-height / 2.
     result-cells = ring_of( span_of( ls_item ) ).
     " walled in on every side: no way to it
-    result-ok    = xsdbool( result-cells IS NOT INITIAL ).
+    temp4 = boolc( result-cells IS NOT INITIAL ).
+    result-ok    = temp4.
 
   ENDMETHOD.
 
   METHOD end_at_point.
+    DATA temp44 TYPE i.
+    DATA lv_col LIKE temp44.
+    DATA temp45 TYPE i.
+    DATA lv_row LIKE temp45.
+    DATA lv_index TYPE i.
 
     IF point IS INITIAL.
       RETURN.
@@ -472,9 +549,11 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
     result-at-y = point-y.
 
     " a point inside an item starts at the cell it lies in all the same
-    DATA(lv_col) = CONV i( floor( ( result-at-x - mv_x0 ) / mv_cell ) ).
-    DATA(lv_row) = CONV i( floor( ( result-at-y - mv_y0 ) / mv_cell ) ).
-    DATA(lv_index) = index_of( col = lv_col
+    temp44 = floor( ( result-at-x - mv_x0 ) / mv_cell ).
+    lv_col = temp44.
+    temp45 = floor( ( result-at-y - mv_y0 ) / mv_cell ).
+    lv_row = temp45.
+    lv_index = index_of( col = lv_col
                                row = lv_row ).
     IF lv_index = 0.
       RETURN.
@@ -487,9 +566,12 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
 
   METHOD ring_of.
 
-    DATA(lv_row) = span-row1.
+    DATA lv_row LIKE span-row1.
+      DATA lv_index TYPE i.
+    DATA lv_col LIKE span-col1.
+    lv_row = span-row1.
     WHILE lv_row <= span-row2.
-      DATA(lv_index) = free_index_of( col = span-col1 - 1
+      lv_index = free_index_of( col = span-col1 - 1
                                 row = lv_row ).
       IF lv_index > 0.
         INSERT lv_index INTO TABLE result.
@@ -502,7 +584,7 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
       lv_row = lv_row + 1.
     ENDWHILE.
 
-    DATA(lv_col) = span-col1.
+    lv_col = span-col1.
     WHILE lv_col <= span-col2.
       lv_index = free_index_of( col = lv_col
                                 row = span-row1 - 1 ).
@@ -530,12 +612,22 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
 
   METHOD free_index_of.
 
-    DATA(lv_index) = index_of( col = col
+    DATA lv_index TYPE i.
+    DATA lv_blocked LIKE LINE OF mt_blocked.
+    FIELD-SYMBOLS <temp13> LIKE LINE OF mt_blocked.
+    DATA temp14 LIKE sy-tabix.
+    lv_index = index_of( col = col
                                row = row ).
     IF lv_index = 0.
       RETURN.
     ENDIF.
-    DATA(lv_blocked) = mt_blocked[ lv_index ].
+    temp14 = sy-tabix.
+    READ TABLE mt_blocked INDEX lv_index ASSIGNING <temp13>.
+    sy-tabix = temp14.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    lv_blocked = <temp13>.
     IF lv_blocked = abap_false.
       result = lv_index.
     ENDIF.
@@ -544,8 +636,10 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
 
   METHOD centre_of.
 
-    DATA(lv_row) = ( index - 1 ) DIV mv_cols.
-    DATA(lv_col) = ( index - 1 ) MOD mv_cols.
+    DATA lv_row TYPE i.
+    DATA lv_col TYPE i.
+    lv_row = ( index - 1 ) DIV mv_cols.
+    lv_col = ( index - 1 ) MOD mv_cols.
     result-x = mv_x0 + ( lv_col + '0.5' ) * mv_cell.
     result-y = mv_y0 + ( lv_row + '0.5' ) * mv_cell.
 
@@ -553,14 +647,39 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
 
   METHOD free_cell_at.
 
-    DATA(lv_col) = CONV i( floor( ( x - mv_x0 ) / mv_cell ) ).
-    DATA(lv_row) = CONV i( floor( ( y - mv_y0 ) / mv_cell ) ).
+    DATA temp46 TYPE i.
+    DATA lv_col LIKE temp46.
+    DATA temp47 TYPE i.
+    DATA lv_row LIKE temp47.
+    temp46 = floor( ( x - mv_x0 ) / mv_cell ).
+    lv_col = temp46.
+    temp47 = floor( ( y - mv_y0 ) / mv_cell ).
+    lv_row = temp47.
     result = free_index_of( col = lv_col
                             row = lv_row ).
 
   ENDMETHOD.
 
   METHOD search.
+    DATA lv_index LIKE LINE OF goals.
+      FIELD-SYMBOLS <temp48> LIKE LINE OF mt_goal.
+      DATA temp49 LIKE sy-tabix.
+      DATA lv_seen LIKE LINE OF mt_from.
+      FIELD-SYMBOLS <temp15> LIKE LINE OF mt_from.
+      DATA temp16 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp50> LIKE LINE OF mt_from.
+      DATA temp51 LIKE sy-tabix.
+    DATA lv_found TYPE i.
+    DATA lv_read TYPE i.
+      FIELD-SYMBOLS <temp52> LIKE LINE OF mt_queue.
+      DATA temp53 LIKE sy-tabix.
+      DATA lv_is_goal LIKE LINE OF mt_goal.
+      FIELD-SYMBOLS <temp17> LIKE LINE OF mt_goal.
+      DATA temp18 LIKE sy-tabix.
+      DATA lv_row TYPE i.
+      DATA lv_col TYPE i.
+      FIELD-SYMBOLS <temp54> LIKE LINE OF mt_from.
+      DATA temp55 LIKE sy-tabix.
 
     CLEAR mt_from.
     CLEAR mt_goal.
@@ -570,34 +689,64 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
       INSERT abap_false INTO TABLE mt_goal.
     ENDDO.
 
-    LOOP AT goals INTO DATA(lv_index).
-      mt_goal[ lv_index ] = abap_true.
+    LOOP AT goals INTO lv_index.
+      temp49 = sy-tabix.
+      READ TABLE mt_goal INDEX lv_index ASSIGNING <temp48>.
+      sy-tabix = temp49.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      <temp48> = abap_true.
     ENDLOOP.
 
     LOOP AT starts INTO lv_index.
-      DATA(lv_seen) = mt_from[ lv_index ].
+      temp16 = sy-tabix.
+      READ TABLE mt_from INDEX lv_index ASSIGNING <temp15>.
+      sy-tabix = temp16.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_seen = <temp15>.
       IF lv_seen <> 0.
         CONTINUE.
       ENDIF.
-      mt_from[ lv_index ] = -1.
+      temp51 = sy-tabix.
+      READ TABLE mt_from INDEX lv_index ASSIGNING <temp50>.
+      sy-tabix = temp51.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      <temp50> = -1.
       INSERT lv_index INTO TABLE mt_queue.
     ENDLOOP.
 
     " the queue grows while it is read
-    DATA(lv_found) = 0.
-    DATA(lv_read) = 1.
+    lv_found = 0.
+    lv_read = 1.
     WHILE lines( mt_queue ) >= lv_read.
-      lv_index = mt_queue[ lv_read ].
+      temp53 = sy-tabix.
+      READ TABLE mt_queue INDEX lv_read ASSIGNING <temp52>.
+      sy-tabix = temp53.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_index = <temp52>.
       lv_read = lv_read + 1.
 
-      DATA(lv_is_goal) = mt_goal[ lv_index ].
+      temp18 = sy-tabix.
+      READ TABLE mt_goal INDEX lv_index ASSIGNING <temp17>.
+      sy-tabix = temp18.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_is_goal = <temp17>.
       IF lv_is_goal = abap_true.
         lv_found = lv_index.
         EXIT.
       ENDIF.
 
-      DATA(lv_row) = ( lv_index - 1 ) DIV mv_cols.
-      DATA(lv_col) = ( lv_index - 1 ) MOD mv_cols.
+      lv_row = ( lv_index - 1 ) DIV mv_cols.
+      lv_col = ( lv_index - 1 ) MOD mv_cols.
       search_step( from = lv_index
                    col  = lv_col + 1
                    row  = lv_row ).
@@ -616,48 +765,103 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
     lv_index = lv_found.
     WHILE lv_index > 0.
       INSERT lv_index INTO result INDEX 1.
-      lv_index = mt_from[ lv_index ].
+      temp55 = sy-tabix.
+      READ TABLE mt_from INDEX lv_index ASSIGNING <temp54>.
+      sy-tabix = temp55.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_index = <temp54>.
     ENDWHILE.
 
   ENDMETHOD.
 
   METHOD search_step.
 
-    DATA(lv_next) = index_of( col = col
+    DATA lv_next TYPE i.
+    DATA lv_seen LIKE LINE OF mt_from.
+    FIELD-SYMBOLS <temp19> LIKE LINE OF mt_from.
+    DATA temp20 LIKE sy-tabix.
+    DATA lv_blocked LIKE LINE OF mt_blocked.
+    FIELD-SYMBOLS <temp21> LIKE LINE OF mt_blocked.
+    DATA temp22 LIKE sy-tabix.
+    DATA lv_is_goal LIKE LINE OF mt_goal.
+    FIELD-SYMBOLS <temp23> LIKE LINE OF mt_goal.
+    DATA temp24 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp56> LIKE LINE OF mt_from.
+    DATA temp57 LIKE sy-tabix.
+    lv_next = index_of( col = col
                               row = row ).
     IF lv_next = 0.
       RETURN.
     ENDIF.
 
-    DATA(lv_seen) = mt_from[ lv_next ].
+    temp20 = sy-tabix.
+    READ TABLE mt_from INDEX lv_next ASSIGNING <temp19>.
+    sy-tabix = temp20.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    lv_seen = <temp19>.
     IF lv_seen <> 0.
       RETURN.
     ENDIF.
 
     " a goal is entered even when an item covers it: the point of an end
     " may lie inside one
-    DATA(lv_blocked) = mt_blocked[ lv_next ].
-    DATA(lv_is_goal) = mt_goal[ lv_next ].
+    temp22 = sy-tabix.
+    READ TABLE mt_blocked INDEX lv_next ASSIGNING <temp21>.
+    sy-tabix = temp22.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    lv_blocked = <temp21>.
+    temp24 = sy-tabix.
+    READ TABLE mt_goal INDEX lv_next ASSIGNING <temp23>.
+    sy-tabix = temp24.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    lv_is_goal = <temp23>.
     IF lv_blocked = abap_true AND lv_is_goal = abap_false.
       RETURN.
     ENDIF.
 
-    mt_from[ lv_next ] = from.
+    temp57 = sy-tabix.
+    READ TABLE mt_from INDEX lv_next ASSIGNING <temp56>.
+    sy-tabix = temp57.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    <temp56> = from.
     INSERT lv_next INTO TABLE mt_queue.
 
   ENDMETHOD.
 
   METHOD is_clear.
 
-    DATA(lv_length) = sqrt( ( b-x - a-x ) ** 2 + ( b-y - a-y ) ** 2 ).
+    DATA lv_length TYPE f.
+    DATA temp58 TYPE i.
+    DATA lv_steps LIKE temp58.
+      DATA temp59 TYPE f.
+      DATA lv_share LIKE temp59.
+      DATA temp60 TYPE f.
+      DATA lv_x LIKE temp60.
+      DATA temp61 TYPE f.
+      DATA lv_y LIKE temp61.
+    lv_length = sqrt( ( b-x - a-x ) ** 2 + ( b-y - a-y ) ** 2 ).
     " a look every quarter of a cell: nothing a cell wide is stepped over
-    DATA(lv_steps) = CONV i( ceil( lv_length / ( mv_cell / 4 ) ) ).
+    temp58 = ceil( lv_length / ( mv_cell / 4 ) ).
+    lv_steps = temp58.
 
     result = abap_true.
     DO lv_steps TIMES.
-      DATA(lv_share) = CONV f( sy-index / lv_steps ).
-      DATA(lv_x) = CONV f( a-x + ( b-x - a-x ) * lv_share ).
-      DATA(lv_y) = CONV f( a-y + ( b-y - a-y ) * lv_share ).
+      temp59 = sy-index / lv_steps.
+      lv_share = temp59.
+      temp60 = a-x + ( b-x - a-x ) * lv_share.
+      lv_x = temp60.
+      temp61 = a-y + ( b-y - a-y ) * lv_share.
+      lv_y = temp61.
       IF free_cell_at( x = lv_x
                        y = lv_y ) = 0.
         result = abap_false.
@@ -669,28 +873,56 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
 
   METHOD straighten.
 
-    DATA(lv_count) = lines( points ).
+    DATA lv_count TYPE i.
+    DATA lv_at TYPE i.
+    DATA ls_at LIKE LINE OF points.
+    FIELD-SYMBOLS <temp25> LIKE LINE OF points.
+    DATA temp26 LIKE sy-tabix.
+      DATA lv_far LIKE lv_count.
+        FIELD-SYMBOLS <temp62> LIKE LINE OF points.
+        DATA temp63 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp64> LIKE LINE OF points.
+      DATA temp65 LIKE sy-tabix.
+    lv_count = lines( points ).
     IF lv_count <= 2.
       result = points.
       RETURN.
     ENDIF.
 
     " from each point straight to the farthest one that can be seen
-    DATA(lv_at) = 1.
-    DATA(ls_at) = points[ 1 ].
+    lv_at = 1.
+    temp26 = sy-tabix.
+    READ TABLE points INDEX 1 ASSIGNING <temp25>.
+    sy-tabix = temp26.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    ls_at = <temp25>.
     INSERT ls_at INTO TABLE result.
 
     WHILE lv_at < lv_count.
-      DATA(lv_far) = lv_count.
+      lv_far = lv_count.
       WHILE lv_at + 1 < lv_far.
+        temp63 = sy-tabix.
+        READ TABLE points INDEX lv_far ASSIGNING <temp62>.
+        sy-tabix = temp63.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
         IF is_clear( a = ls_at
-                     b = points[ lv_far ] ) = abap_true.
+                     b = <temp62> ) = abap_true.
           EXIT.
         ENDIF.
         lv_far = lv_far - 1.
       ENDWHILE.
       lv_at = lv_far.
-      ls_at = points[ lv_at ].
+      temp65 = sy-tabix.
+      READ TABLE points INDEX lv_at ASSIGNING <temp64>.
+      sy-tabix = temp65.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      ls_at = <temp64>.
       INSERT ls_at INTO TABLE result.
     ENDWHILE.
 

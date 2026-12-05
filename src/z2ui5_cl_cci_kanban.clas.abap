@@ -54,7 +54,7 @@ CLASS z2ui5_cl_cci_kanban DEFINITION
         "! the control writes it back
         collapsed TYPE abap_bool,
       END OF ty_s_column.
-    TYPES ty_t_column TYPE STANDARD TABLE OF ty_s_column WITH EMPTY KEY.
+    TYPES ty_t_column TYPE STANDARD TABLE OF ty_s_column WITH DEFAULT KEY.
 
     TYPES:
       "! One card. The cards of a column are shown in the order of their rows;
@@ -81,7 +81,7 @@ CLASS z2ui5_cl_cci_kanban DEFINITION
         "! stays where it is: cannot be dragged, still raises cardpress
         disabled TYPE abap_bool,
       END OF ty_s_card.
-    TYPES ty_t_card TYPE STANDARD TABLE OF ty_s_card WITH EMPTY KEY.
+    TYPES ty_t_card TYPE STANDARD TABLE OF ty_s_card WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Kanban/&gt; into an existing view.
     "!
@@ -120,16 +120,35 @@ CLASS z2ui5_cl_cci_kanban IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |columns={ columns }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |cards={ cards }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |editable={ editable }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |columnWidth={ columnwidth }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |width={ width }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |height={ height }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |cardMove={ cardmove }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |cardPress={ cardpress }|.
+    INSERT temp9 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Kanban`
-                                a    = VALUE #( ( |columns={ columns }| )
-                                                ( |cards={ cards }| )
-                                                ( |editable={ editable }| )
-                                                ( |columnWidth={ columnwidth }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |cardMove={ cardmove }| )
-                                                ( |cardPress={ cardpress }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
