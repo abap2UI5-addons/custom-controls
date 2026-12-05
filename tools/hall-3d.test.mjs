@@ -43,6 +43,7 @@ test("Hall3D: a box is centred on the middle of the hall, its fill cut to 0..1",
     key: "01-01",
     x: -27,
     z: -17.5,
+    y: 0,
     w: 2,
     d: 1,
     h: 6,
@@ -53,6 +54,21 @@ test("Hall3D: a box is centred on the middle of the hall, its fill cut to 0..1",
   assert.equal(M.box({ KEY: "A", X: 0, Y: 0, WIDTH: 1, DEPTH: 1, HEIGHT: 2, FILL: 7 }, hall).fillHeight, 2);
   assert.equal(M.box({ KEY: "A", WIDTH: 1, DEPTH: 1, HEIGHT: 0 }, hall), null);
   assert.equal(M.box({ KEY: "", WIDTH: 1, DEPTH: 1, HEIGHT: 1 }, hall), null);
+});
+
+test("Hall3D: a box floats at its elevation, never below the floor", () => {
+  const hall = { w: 10, d: 10 };
+  const shelf = M.box({ KEY: "01-02-03", X: 0, Y: 0, WIDTH: 2, DEPTH: 1, HEIGHT: "0.8", ELEVATION: "2.4", FILL: "0.25" }, hall);
+  assert.equal(shelf.y, 2.4);
+  assert.equal(shelf.fillHeight, 0.2);
+  assert.equal(M.box({ KEY: "A", WIDTH: 1, DEPTH: 1, HEIGHT: 1, ELEVATION: -3 }, hall).y, 0);
+  assert.equal(M.top([shelf, M.box({ KEY: "B", WIDTH: 1, DEPTH: 1, HEIGHT: 3 }, hall)]), 3.2);
+  assert.equal(M.top([]), 0);
+});
+
+test("Hall3D: the tooltip says how full a box is - or the info of the row instead", () => {
+  assert.deepEqual(M.tooltip({ KEY: "A", TITLE: "Lane A", TEXT: "P-100", FILL: "0.5" }), ["Lane A", "P-100", "50 % full"]);
+  assert.deepEqual(M.tooltip({ KEY: "A", TEXT: "", FILL: 1, INFO: "100 % belegt" }), ["A", "100 % belegt"]);
 });
 
 test("Hall3D: the first box of a key wins and keeps its row index", () => {

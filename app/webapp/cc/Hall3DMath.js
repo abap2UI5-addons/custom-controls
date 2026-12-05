@@ -4,7 +4,8 @@
 // The plan is the one of FloorPlan: x to the right, y downwards, in plan
 // units (metres, say). In the 3D scene the floor is the plane y = 0, a plan's
 // x is the scene's x and a plan's y the scene's z, both moved so that the
-// middle of the hall is the origin; HEIGHT goes up.
+// middle of the hall is the origin; HEIGHT goes up, from ELEVATION - a box
+// can stand on the floor (a lane) or float above it (a shelf of a rack).
 //
 // Pure: rows in, plain objects out. tools/hall-3d.test.mjs checks it without
 // a browser - or a graphics card.
@@ -39,9 +40,10 @@ sap.ui.define([], () => {
   }
 
   /**
-   * A box of the plan in the scene: its centre (x, z) and its size, and the
-   * filled part - from the floor up to FILL of the height. A box without a
-   * size, without a height or without a key is null.
+   * A box of the plan in the scene: its centre (x, z), its bottom y (the
+   * ELEVATION above the floor, at least 0) and its size, and the filled part -
+   * from its bottom up to FILL of the height. A box without a size, without a
+   * height or without a key is null.
    */
   function box(row, hall) {
     const key = text(row?.KEY);
@@ -54,6 +56,7 @@ sap.ui.define([], () => {
       key,
       x: num(row?.X) + w / 2 - hall.w / 2,
       z: num(row?.Y) + d / 2 - hall.d / 2,
+      y: Math.max(num(row?.ELEVATION), 0),
       w,
       d,
       h,
@@ -125,13 +128,21 @@ sap.ui.define([], () => {
     };
   }
 
-  /** The tooltip of a box: title, text and the share that is full. */
+  /**
+   * The tooltip of a box: title, text and the share that is full - or, when
+   * the row has an INFO, that instead (a line in the language of the app).
+   */
   function tooltip(row) {
     const lines = [text(row?.TITLE) || text(row?.KEY), text(row?.TEXT)];
+    const info = text(row?.INFO);
     const fill = num(row?.FILL, NaN);
-    if (Number.isFinite(fill)) lines.push(`${Math.round(Math.min(Math.max(fill, 0), 1) * 100)} % full`);
+    if (info) lines.push(info);
+    else if (Number.isFinite(fill)) lines.push(`${Math.round(Math.min(Math.max(fill, 0), 1) * 100)} % full`);
     return lines.filter(Boolean);
   }
 
-  return { boxes, box, floor, home, num, point, segments, tooltip };
+  /** The top of the highest box: its elevation and its height. */
+  const top = (list) => (Array.isArray(list) ? list : []).reduce((max, b) => Math.max(max, num(b?.y) + num(b?.h)), 0);
+
+  return { boxes, box, floor, home, num, point, segments, tooltip, top };
 });

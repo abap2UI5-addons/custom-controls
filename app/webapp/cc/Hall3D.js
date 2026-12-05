@@ -11,7 +11,8 @@
 // camera back.
 //
 // The plan is the one of FloorPlan: x to the right, y downwards, in plan
-// units; HEIGHT goes up (Hall3DMath).
+// units; HEIGHT goes up, from the ELEVATION of a box above the floor - the
+// shelves of a rack are boxes one above the other (Hall3DMath).
 //
 // Light on purpose. All boxes are two instanced meshes - the outline of every
 // box and its full part, one draw call each - and one set of line segments
@@ -46,7 +47,8 @@ sap.ui.define(
       metadata: {
         properties: {
           // [{ KEY, X, Y, WIDTH, DEPTH, HEIGHT, FILL, STATE, COLOR, TITLE,
-          //    TEXT, DISABLED }] - lanes, racks, places
+          //    TEXT, DISABLED, ELEVATION, INFO }] - lanes, racks, places,
+          //    shelves of a rack
           boxes: { type: "object[]", defaultValue: [] },
           // [{ KEY, X, Y, WIDTH, DEPTH, HEIGHT, STATE, COLOR, TITLE }]
           doors: { type: "object[]", defaultValue: [] },
@@ -227,13 +229,13 @@ sap.ui.define(
         const empty = this._colour(ThemeColor.base("border"));
         const edges = [];
         list.forEach((b, i) => {
-          m.makeScale(b.w, b.h, b.d).setPosition(b.x, 0, b.z);
+          m.makeScale(b.w, b.h, b.d).setPosition(b.x, b.y, b.z);
           outer.setMatrixAt(i, m);
           outer.setColorAt(i, empty);
           // the full part a hair smaller, so that its faces do not fight
           // with the outline's
           const inset = Math.min(b.w, b.d) * 0.02;
-          if (b.fillHeight > 0) m.makeScale(b.w - inset, b.fillHeight, b.d - inset).setPosition(b.x, 0, b.z);
+          if (b.fillHeight > 0) m.makeScale(b.w - inset, b.fillHeight, b.d - inset).setPosition(b.x, b.y, b.z);
           else m.makeScale(0, 0, 0);
           full.setMatrixAt(i, m);
           full.setColorAt(i, this._colour(ThemeColor.ofRow(rows[b.index])));
@@ -242,7 +244,8 @@ sap.ui.define(
           const x1 = b.x + b.w / 2;
           const z0 = b.z - b.d / 2;
           const z1 = b.z + b.d / 2;
-          const h = b.h;
+          const y0 = b.y;
+          const y1 = b.y + b.h;
           const corner = [
             [x0, z0],
             [x1, z0],
@@ -252,7 +255,7 @@ sap.ui.define(
           for (let k = 0; k < 4; k += 1) {
             const [ax, az] = corner[k];
             const [bx, bz] = corner[(k + 1) % 4];
-            edges.push(ax, 0, az, bx, 0, bz, ax, h, az, bx, h, bz, ax, 0, az, ax, h, az);
+            edges.push(ax, y0, az, bx, y0, bz, ax, y1, az, bx, y1, bz, ax, y0, az, ax, y1, az);
           }
         });
         outer.instanceMatrix.needsUpdate = true;
@@ -379,7 +382,7 @@ sap.ui.define(
         if (!this._camera || !this._hall) return;
         const stage = this._stage();
         const aspect = stage && stage.clientHeight ? stage.clientWidth / stage.clientHeight : 1.6;
-        const tallest = (this._boxes || []).reduce((max, b) => Math.max(max, b.h), 0);
+        const tallest = H.top(this._boxes);
         const at = H.home(this._hall, tallest, FOV, aspect);
         this._camera.position.set(at.x, at.y, at.z);
         this._camera.near = Math.max(at.distance / 1000, 0.01);
@@ -471,7 +474,7 @@ sap.ui.define(
         if (b) {
           const edges = new T.EdgesGeometry(new T.BoxGeometry(b.w * 1.04, b.h * 1.04, b.d * 1.04));
           const frame = new T.LineSegments(edges, new T.LineBasicMaterial({ color: this._colour(ThemeColor.base("selected")), depthTest: false }));
-          frame.position.set(b.x, b.h / 2, b.z);
+          frame.position.set(b.x, b.y + b.h / 2, b.z);
           frame.renderOrder = 5;
           this._selection = frame;
           this._content.add(frame);
