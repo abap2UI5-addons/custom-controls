@@ -309,6 +309,14 @@ Keeps the screen of the device on while the view is shown - wall screens, forkli
 
 The browser reads a bound text aloud, and writes what it understood back.
 
+> **Listening leaves the system.** Speech recognition is the browser's Web
+> Speech API: Chrome and Edge send the audio to a service of their vendor
+> (Google, Microsoft) to recognise it - it needs internet access, and what is
+> said leaves the building. This happens inside the browser, not in a request
+> of the control, so no Content-Security-Policy stops it. Check it with your
+> data protection rules before you switch `listen` on; reading aloud uses the
+> voices of the device and stays local.
+
 - **Class:** [`z2ui5_cl_cci_speech`](src/z2ui5_cl_cci_speech.clas.abap)
 - **JS library:** none
 - **Demo app:** Speech - [`z2ui5_cl_cci_sample_21`](src/00/z2ui5_cl_cci_sample_21.clas.abap)

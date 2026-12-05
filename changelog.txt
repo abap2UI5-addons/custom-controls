@@ -10,6 +10,7 @@ Legend
 
 
 unreleased
+! README: the Speech entry says that listening sends the audio to the browser vendor (Chrome: Google, Edge: Microsoft) - outside any Content-Security-Policy; reading aloud stays local
 ! the licence texts travel with the libraries: abapGit installs src/ only, so LICENSES-THIRD-PARTY.txt never reached a system and the reprint had dropped the banners. The header of the first class of every library under src/01 now carries the copyright notices and licence texts of what it serves, and every served file starts with a /*! */ comment naming the package, its licence and its copyright lines. tools/licences.test.mjs checks both
 * licences: the notice of EventCalendar names the Svelte runtime its build has built in, the one of JSZip lie, immediate, setimmediate and pako with the zlib licence beside the MIT one
 * ChartJs: min and max of a scale arrive as numbers - a "100" from ABAP was drawn as the tick label 100.000000000000. A date stays text
