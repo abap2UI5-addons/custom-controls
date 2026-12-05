@@ -20,6 +20,7 @@ and CI gates every change. It is installed with abapGit and depends on the
 | `app/webapp/cc/` | The JavaScript sources of the controls; `LibUrls.js` and `FontAwesomeIcons.js` are generated |
 | `tools/` | `vendor` (third-party libraries), `app2abap` (→ `src/01/`) and their tests |
 | `LICENSES-THIRD-PARTY.txt` | **Generated**: the licence texts of the libraries |
+| `web/` | The demos as a static site on GitHub Pages: abap2UI5 and `src/` transpiled to JavaScript and bundled, run in the browser - its own `package.json`, see `web/README.md` |
 
 ## How the browser gets the JavaScript
 
@@ -179,6 +180,10 @@ JavaScript checks are this repository's own jobs in the same workflow:
 * `ci-702` - on every push to `main` `npm run auto_downport` (against
   `.github/abaplint/abap_702.jsonc`), a force-push to the branch `702`, then
   abaplint on that branch. Never commit to `702` by hand.
+* `pages` - on every pull request and push to `main`: `web/` builds the
+  site (`npm run build` there: transpile with `@abap2ui5/node-runtime`,
+  webpack) and opens the overview and every demo of `src/00` in Chromium
+  (`npm test` there); only `main` deploys to GitHub Pages
 * `bump-deps` (monthly; the template pin moves only with the
   `DEPS_TOKEN` secret)
 

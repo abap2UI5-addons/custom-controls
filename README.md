@@ -18,6 +18,11 @@ a warehouse hall in 3D, a Kanban board, an org chart, a scheduler, a project
 plan, a data grid, a document preview, a 3D model viewer and more. Each one is
 a builder class with one `render( )` method.
 
+**Live demo: [abap2ui5-addons.github.io/custom-controls](https://abap2ui5-addons.github.io/custom-controls/)**
+— every control and its demo, click through them in your browser. abap2UI5
+and this addon are transpiled from ABAP to JavaScript and run inside the tab:
+no SAP system, no server ([web/](web/README.md)).
+
 > Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org).
 
 ## Why
@@ -303,6 +308,14 @@ Keeps the screen of the device on while the view is shown - wall screens, forkli
 ### Speech
 
 The browser reads a bound text aloud, and writes what it understood back.
+
+> **Listening leaves the system.** Speech recognition is the browser's Web
+> Speech API: Chrome and Edge send the audio to a service of their vendor
+> (Google, Microsoft) to recognise it - it needs internet access, and what is
+> said leaves the building. This happens inside the browser, not in a request
+> of the control, so no Content-Security-Policy stops it. Check it with your
+> data protection rules before you switch `listen` on; reading aloud uses the
+> voices of the device and stays local.
 
 - **Class:** [`z2ui5_cl_cci_speech`](src/z2ui5_cl_cci_speech.clas.abap)
 - **JS library:** none
