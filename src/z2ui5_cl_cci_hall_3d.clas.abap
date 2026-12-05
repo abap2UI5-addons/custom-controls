@@ -5,7 +5,8 @@
 "!
 "! A warehouse hall in 3D: the floor, the lanes and racks on it as boxes with
 "! a height and a share that is full - the full part in the colour of its
-"! state - the doors, the forklifts as small markers with a label, and routes
+"! state; a box with an elevation floats above the floor, so a rack is its
+"! shelves one above the other - the doors, the forklifts as small markers with a label, and routes
 "! as lines on the floor. The user turns, zooms and pans the hall with the
 "! mouse or two fingers; hovering a box shows its title, its text and how
 "! full it is, a click raises a normal abap2UI5 event with its key.
@@ -40,30 +41,37 @@ CLASS z2ui5_cl_cci_hall_3d DEFINITION
     TYPES ty_number TYPE p LENGTH 9 DECIMALS 3.
 
     TYPES:
-      "! A lane, a rack, a place: a box on the floor.
+      "! A lane, a rack, a place: a box on the floor - or, with an elevation,
+      "! above it: a shelf of a rack.
       BEGIN OF ty_s_box,
         "! unique in the table; what boxpress and selectedkey name it by
-        key      TYPE string,
+        key       TYPE string,
         "! left edge
-        x        TYPE ty_number,
+        x         TYPE ty_number,
         "! back edge
-        y        TYPE ty_number,
-        width    TYPE ty_number,
-        depth    TYPE ty_number,
-        height   TYPE ty_number,
-        "! the share that is full, 0 to 1 - drawn from the floor up in the
-        "! colour of the state
-        fill     TYPE ty_number,
+        y         TYPE ty_number,
+        width     TYPE ty_number,
+        depth     TYPE ty_number,
+        height    TYPE ty_number,
+        "! the share that is full, 0 to 1 - drawn from the bottom of the box
+        "! up in the colour of the state
+        fill      TYPE ty_number,
         "! a value of cs_state
-        state    TYPE string,
+        state     TYPE string,
         "! any CSS colour; overrides the colour of the state
-        color    TYPE string,
+        color     TYPE string,
         "! first line of the tooltip
-        title    TYPE string,
+        title     TYPE string,
         "! second line of the tooltip
-        text     TYPE string,
+        text      TYPE string,
         "! takes no click
-        disabled TYPE abap_bool,
+        disabled  TYPE abap_bool,
+        "! how high the bottom of the box is above the floor - a shelf of a
+        "! rack, a level of a stack; initial: it stands on the floor
+        elevation TYPE ty_number,
+        "! third line of the tooltip, instead of the share that is full in
+        "! English - say it in the language of the app
+        info      TYPE string,
       END OF ty_s_box.
     TYPES ty_t_box TYPE STANDARD TABLE OF ty_s_box WITH EMPTY KEY.
 
