@@ -342,7 +342,7 @@
     "prefix_is_current_class": {
       "omitMeInstanceCalls": true,
       "exclude": [],
-      "severity": "Warning"
+      "severity": "Error"
     },
     "reduce_procedural_code": true,
     "reduce_string_templates": true,
@@ -362,7 +362,7 @@
     "sequential_blank": {
       "lines": 4,
       "exclude": [],
-      "severity": "Warning"
+      "severity": "Error"
     },
     "sicf_consistency": true,
     "slow_parameter_passing": true,
@@ -423,23 +423,23 @@
       ]
     },
     "inline_packed_computation": true,
-    "is_assigned_in_loop": true,
+    "is_assigned_in_loop": {
+      "severity": "Error"
+    },
     "no_mandt_in_database_operations": true,
     "range_row_values": true,
     "redundant_cast": true,
     "smim_consistency": true,
     "sort_empty_key": true,
-    "subrc_after_assign": true,
+    "subrc_after_assign": {
+      "severity": "Error"
+    },
     // added 2026-11 with their findings fixed. Exceptions: the BSP pages keep
     // their bytes (final_newline), imagemapster marks single optional parameters
     // ##NEEDED inside the METHODS statement (pragma_style), and three PUBLIC
     // constant groups are API for apps, not variables (unused_variables)
     "short_case": true,
-    "final_newline": {
-      "exclude": [
-        "\\.wapa\\."
-      ]
-    },
+    "final_newline": true,
     "pragma_style": {
       "style": "upper",
       "exclude": [
@@ -482,7 +482,11 @@
       "derivationFunction": "Z2UI5_",
       "abstractEntity": "Z2UI5_"
     },
-    "character_field_literal_blanks": true,
+    "character_field_literal_blanks": {
+      "severity": "Error",
+      "searchPattern": true,
+      "concatenation": true
+    },
     "commented_code": true,
     "copy_chain": true,
     "definitions_top": true,
@@ -568,7 +572,8 @@
       "exportImport": true,
       "exclude": [
         "z2ui5_cl_cci_sample_00\\.clas\\."
-      ]
+      ],
+      "assignOldVariantCloud": true
     },
     "prefer_corresponding": true,
     "prefer_inline": true,
@@ -576,13 +581,24 @@
     "prefer_insert_into_table": true,
     "prefer_raise_message": true,
     "selection_screen_texts_missing": true,
-    "sequential_read_sorted": true,
-    "sort_required": true,
+    "sequential_read_sorted": {
+      "severity": "Error"
+    },
+    "sort_required": {
+      "severity": "Error",
+      "binarySearch": true,
+      "adjacentDuplicates": true
+    },
     "space_before_colon": true,
     "space_before_dot": true,
-    "stale_subrc": true,
+    "stale_subrc": {
+      "severity": "Error"
+    },
     "start_at_tab": true,
-    "suspicious_loop": true,
+    "suspicious_loop": {
+      "severity": "Error",
+      "unchangedCondition": true
+    },
     "sy_read_restriction": true,
     "try_cast_empty_catch": true,
     "types_naming": {
@@ -594,7 +610,11 @@
       "missingErrorMessage": true,
       "allowLiteralArguments": true
     },
-    "unit_test_assertions": true,
+    "unit_test_assertions": {
+      "severity": "Error",
+      "cannotFail": true,
+      "assertStatement": true
+    },
     "unnecessary_copy": true,
     // --- OFF on purpose ---
     // Naming conventions this repository does not follow - it names variables,
@@ -628,6 +648,10 @@
     // LOOP AT ... INTO DATA( ) is the house style; hoisting every loop target
     // to the top of the method is a rewrite of every LOOP, not a fix. Off in
     // abap2UI5 and its app rule set too
-    "no_inline_in_optional_branches": false
+    "no_inline_in_optional_branches": false,
+    // Correctness rules abap2UI5 runs on its own code, added 2026-12 where they
+    // report nothing here (abaplint 2.120.125: 0 findings). The ones whose default
+    // severity is Warning are written as errors: a Warning never fails the run
+    "dynamic_where_empty": true
   }
 }
