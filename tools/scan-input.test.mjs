@@ -138,6 +138,7 @@ test("ScanInput: the setters the renderer draws nothing from do not re-render", 
     getDomRef: () => null,
     _applyMode() {},
     _applyToggleState() {},
+    _applyCameraState() {},
   };
   for (const [setter, name] of [
     ["setKeepFocus", "keepFocus"],
@@ -149,6 +150,8 @@ test("ScanInput: the setters the renderer draws nothing from do not re-render", 
     ["setInputMode", "inputMode"],
     ["setKeyboardToggleTooltip", "keyboardToggleTooltip"],
     ["setUpperCase", "upperCase"],
+    ["setCameraFor", "cameraFor"],
+    ["setCameraTooltip", "cameraTooltip"],
   ]) {
     calls.length = 0;
     assert.equal(ScanInput[setter].call(self, true), self, setter);
@@ -266,4 +269,55 @@ test("ScanInput: a mousedown on the keyboard icon does not move the focus", () =
   // no icon: nothing to guard
   field._toggle = null;
   assert.equal(fire("inside"), false);
+});
+
+test("ScanInput: a mousedown on the camera icon does not move the focus either", () => {
+  const listeners = [];
+  const iconDom = { contains: (target) => target === "camera" };
+  const root = { addEventListener: (type, fn) => listeners.push(fn) };
+  const field = { _toggle: null, _camera: { getDomRef: () => iconDom }, getDomRef: () => root };
+  ScanInput._guardToggle.call(field);
+  let prevented = false;
+  listeners[0]({ target: "camera", preventDefault: () => (prevented = true) });
+  assert.equal(prevented, true);
+});
+
+test("ScanInput: cameraFor is looked up in the nearest view that has the id", () => {
+  const scanner = { open() {} };
+  const view = { byId: (id) => (id === "cam" ? scanner : null), getParent: () => null };
+  const dialog = { getParent: () => view };
+  const box = { getParent: () => dialog };
+  const field = { getParent: () => box };
+  assert.equal(ScanInput.findInView(field, "cam"), scanner);
+  assert.equal(ScanInput.findInView(field, "other"), null);
+  // something without open( ) is no scanner
+  const label = {};
+  const view2 = { byId: () => label, getParent: () => null };
+  assert.equal(ScanInput.findInView({ getParent: () => view2 }, "x"), null);
+  assert.equal(ScanInput.findInView(null, "x"), null);
+});
+
+test("ScanInput: the camera icon fires cameraPress and opens the scanner", () => {
+  const calls = [];
+  const scanner = { open: () => calls.push("open") };
+  const view = { byId: () => scanner, getParent: () => null };
+  const field = {
+    getEnabled: () => true,
+    getEditable: () => true,
+    fireCameraPress: () => calls.push("event"),
+    getCameraFor: () => "cam",
+    getParent: () => view,
+  };
+  ScanInput._onCamera.call(field);
+  assert.deepEqual(calls, ["event", "open"]);
+
+  calls.length = 0;
+  field.getCameraFor = () => "";
+  ScanInput._onCamera.call(field);
+  assert.deepEqual(calls, ["event"]);
+
+  calls.length = 0;
+  field.getEnabled = () => false;
+  ScanInput._onCamera.call(field);
+  assert.deepEqual(calls, []);
 });
