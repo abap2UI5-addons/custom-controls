@@ -657,6 +657,11 @@ The controls turn ABAP field names into camelCase (`border_width` →
 to `cs_flag-false`. Boolean parameters of `render( )` are text (`true`,
 `false`); pass an ABAP flag through `z2ui5_cl_cci=>bool( )`.
 
+The other way round, a boolean parameter of an event (`collapsed` of
+OrgChart's `toggle`, `selected` of FloorPlan's `itemPress`, `allDay` of
+Scheduler's `select`) reaches `client->get_event_arg( )` as an ABAP flag:
+compare it with `abap_true`, not with the text `true`.
+
 ## Third-party libraries
 
 Every library ships with the repository: it is generated into an ABAP class
