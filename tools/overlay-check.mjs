@@ -25,7 +25,8 @@
 // src/01 (the rows are drawn, a drag with the mouse reaches them, two charts
 // on one page), and the Formula against KaTeX read back from src/01 in a
 // frame whose policy allows fonts as data: URLs and no request (the fonts
-// come out of the stylesheet, a hostile TeX reaches no link or picture).
+// come out of the stylesheet, a hostile TeX reaches no link or picture), and
+// the DiffView against diff2html and jsdiff the same way, without eval.
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -116,6 +117,9 @@ servedLibrary("dhtmlxGanttCss", "dhtmlx_gantt.css");
 // ...and KaTeX with the stylesheet that carries its fonts, for the Formula
 servedLibrary("katex", "katex.js");
 servedLibrary("katexCss", "katex.css");
+// ...and diff2html with jsdiff, for the DiffView
+servedLibrary("diff2html", "diff2html.js");
+servedLibrary("diff2htmlCss", "diff2html.css");
 
 // ...and lib/three.js the same way, for ModelViewer, with the models it is
 // checked with: the pump of its demo, and a GLB and a .gltf whose triangle

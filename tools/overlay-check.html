@@ -13,7 +13,8 @@
   (a .docx, an SVG, a gallery, a JSON, a PDF), the Scheduler and the
   ProjectGantt (against EventCalendar and dhtmlxGantt as generated into
   src/01), the Formula (KaTeX as generated into src/01, under a
-  Content-Security-Policy in a frame) - and the script the
+  Content-Security-Policy in a frame), the DiffView (diff2html and jsdiff the
+  same way, under a policy without eval) - and the script the
   abap2UI5 core serves for a control list, loaded by a script tag the way the
   frontend loads it (servedScript below).
 
@@ -534,6 +535,83 @@ async function formula() {
     strict.frame.remove();
   }
   void eoq; void evil;
+}
+
+// DiffView: diff2html and jsdiff as generated into src/01, in a frame whose
+// policy allows no request and no eval - Hogan.js, which diff2html draws
+// with, would compile a template with new Function( ); the precompiled ones
+// it ships need none. Two texts are compared, a hostile line stays text, the
+// counts are written back, a bound diff of two files is drawn, and the two
+// halves of side by side scroll together.
+async function diffView() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, purify, math, control] = await Promise.all([
+    text("../build/check/diff2html.js"),
+    text("../build/check/diff2html.css"),
+    text("../node_modules/dompurify/dist/purify.min.js"),
+    text("../app/webapp/cc/DiffViewMath.js"),
+    text("../app/webapp/cc/DiffView.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host'></div>",
+    scripts: [lib, purify, math, "captured.M = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.z2ui5CciDiff2Html.html === "function" && typeof win.z2ui5CciDiff2Html.createTwoFilesPatch === "function",
+    "DiffView: lib/diff2html.js as generated into src/01 carries diff2html and jsdiff and runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, purify: (html) => win.DOMPurify.sanitize(String(html ?? ""), Util.PURIFY), loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve() },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/DiffViewMath": win.captured.M,
+  });
+  const doc = win.document;
+  const make = (id, values) => {
+    const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+    Object.assign(props, values);
+    const c = Object.create(def);
+    Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+    Object.assign(c, { props, getId: () => id, getProperty: (n) => props[n], setProperty: (n, v) => { props[n] = v; } });
+    const div = doc.createElement("div");
+    div.innerHTML = renderHtml(def, c);
+    doc.getElementById("host").appendChild(div);
+    c._host = () => doc.getElementById(id + "-host");
+    def.onAfterRendering.call(c);
+    return c;
+  };
+  const long = (n) => "x".repeat(n);
+  const before = "Payment terms: 30 days net.\nDelivery: ex works.\nWarranty: 12 months. " + long(300) + "\n";
+  const after = "Payment terms: 14 days 2% discount, 30 days net.\nDelivery: ex works.\nWarranty: 24 months. " + long(300) + "\n<img src=x onerror=alert(1)>\n";
+  const side = make("d1", { oldValue: before, newValue: after, oldName: "Version 3", newName: "Version 4" });
+  await later(100);
+  const d1 = doc.getElementById("d1-host");
+  assert(d1.querySelectorAll(".d2h-file-side-diff").length === 2 && d1.querySelectorAll(".d2h-del").length >= 2 && d1.querySelectorAll(".d2h-ins").length >= 3,
+    "DiffView: two texts side by side - deleted and inserted lines (" + d1.querySelectorAll(".d2h-del").length + " / " + d1.querySelectorAll(".d2h-ins").length + ")");
+  assert(!!d1.querySelector("ins, del") && /Version 4/.test(d1.textContent), "DiffView: the words that changed inside a line are marked, the names are in the header");
+  const tag = d1.querySelector(".d2h-tag");
+  assert(!tag || win.getComputedStyle(tag).display === "none", "DiffView: two texts under two names are not tagged as a renamed file");
+  assert(!d1.querySelector("img, [onerror]") && /<img src=x onerror/.test(d1.textContent), "DiffView: a line of the texts is text, not markup");
+  assert(side.props.added === 3 && side.props.deleted === 2, "DiffView: added and deleted written back (" + side.props.added + " / " + side.props.deleted + ")");
+  assert(!d1.querySelector("[style]"), "DiffView: diff2html writes no style attribute - no 'unsafe-inline' for it");
+  const [left, right] = d1.querySelectorAll(".d2h-file-side-diff");
+  left.scrollLeft = 120;
+  await later(100);
+  assert(left.scrollLeft > 0 && right.scrollLeft === left.scrollLeft, "DiffView: the two halves scroll sideways together (" + left.scrollLeft + " / " + right.scrollLeft + ")");
+
+  const patch = "--- a/one.abap\n+++ b/one.abap\n@@ -1,2 +1,3 @@\n a\n+b\n c\n--- a/two.abap\n+++ b/two.abap\n@@ -1,2 +1 @@\n-d\n e\n";
+  const two = make("d2", { diff: patch, oldValue: "ignored", newValue: "too", layout: "Inline" });
+  await later(100);
+  const d2 = doc.getElementById("d2-host");
+  assert(d2.querySelectorAll(".d2h-file-wrapper").length === 2 && !d2.querySelector(".d2h-file-side-diff") && two.props.added === 1 && two.props.deleted === 1,
+    "DiffView: a bound unified diff of two files, inline (" + d2.querySelectorAll(".d2h-file-wrapper").length + " files)");
+  const same = make("d3", { oldValue: "same\n", newValue: "same\n" });
+  await later(50);
+  assert(/No differences/.test(doc.getElementById("d3-host").textContent) && same.props.added === 0, "DiffView: the same texts say so");
+  def.setNewValue.call(same, "same\nmore\n");
+  assert([...doc.getElementById("d3-host").querySelectorAll(".d2h-ins")].some((n) => /more/.test(n.textContent)) && same.props.added === 1,
+    "DiffView: a new text from the server is drawn without a rendering (" + same.props.added + ")");
+  assert(win.violations.length === 0, "DiffView: and nothing violates a policy without eval and requests (" + win.violations.join(", ") + ")");
+  frame.remove();
 }
 
 // A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
@@ -1807,6 +1885,7 @@ async function servedScript() {
   await scheduler();
   await projectGantt();
   await formula();
+  await diffView();
   await servedScript();
 
   out.textContent = lines.join("\n");

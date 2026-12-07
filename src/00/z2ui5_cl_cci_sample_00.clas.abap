@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _45.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _46.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -484,7 +484,12 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/Formula`
         description = `A formula written in TeX - an order quantity, a price rule - drawn in the theme's colours`
         library     = `KaTeX`
-        app         = |{ demo }45| ) ).
+        app         = |{ demo }45| )
+      ( name        = `DiffView`
+        module      = `z2ui5_cci/cc/DiffView`
+        description = `What changed between two texts or in a unified diff, side by side or inline`
+        library     = `diff2html, jsdiff`
+        app         = |{ demo }46| ) ).
 
   ENDMETHOD.
 

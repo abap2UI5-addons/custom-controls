@@ -88,6 +88,8 @@ sap.ui.define([], () => {
     viewerJsCss: "lib/viewer.css",
     katex: "lib/katex.js",
     katexCss: "lib/katex.css",
+    diff2html: "lib/diff2html.js",
+    diff2htmlCss: "lib/diff2html.css",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -169,6 +171,8 @@ sap.ui.define([], () => {
       "lib/viewer.css": "8632d04e1ef12a96",
       "lib/katex.js": "436012635a3fbc1a",
       "lib/katex.css": "9a1d399dd9b66b6c",
+      "lib/diff2html.js": "82f95d6aebc13ccc",
+      "lib/diff2html.css": "81f05e60a76bb8b7",
     },
   };
 });

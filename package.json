@@ -65,6 +65,7 @@
     "cytoscape": "3.35.0",
     "cytoscape-dagre": "4.1.0",
     "dhtmlx-gantt": "10.1.1",
+    "diff2html": "3.8.1",
     "docx-preview": "0.4.1",
     "dompurify": "3.4.17",
     "driver.js": "1.10.2",

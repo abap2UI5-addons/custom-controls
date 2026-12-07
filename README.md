@@ -561,6 +561,16 @@ A formula written in TeX - an order quantity, a price rule, a tolerance - drawn 
 
 <img width="1248" height="728" alt="The Formula sample" src="img/formula.png" />
 
+### DiffView
+
+What changed between two texts - versions of a contract, a long text, a source - or in a unified diff, side by side or inline; the lines added and deleted go back into ABAP.
+
+- **Class:** [`z2ui5_cl_cci_diff_view`](src/z2ui5_cl_cci_diff_view.clas.abap)
+- **JS library:** diff2html (MIT), jsdiff (BSD-3-Clause), Hogan.js (Apache-2.0), DOMPurify (MPL-2.0 or Apache-2.0)
+- **Demo app:** DiffView - [`z2ui5_cl_cci_sample_46`](src/00/z2ui5_cl_cci_sample_46.clas.abap)
+
+<img width="1248" height="519" alt="The DiffView sample" src="img/diff-view.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
