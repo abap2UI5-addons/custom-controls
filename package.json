@@ -101,6 +101,7 @@
     }
   },
   "dependencies": {
+    "mermaid": "12.4.1",
     "survey-core": "3.3.0",
     "survey-js-ui": "3.3.0"
   }

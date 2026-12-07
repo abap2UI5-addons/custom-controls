@@ -36,7 +36,8 @@
 //          makes one script of an entry file of this repository ('entry'),
 //          which sets one global ('global'), and that script is printed like
 //          every other .js. The licence texts of every package esbuild put
-//          into it go into LICENSES-THIRD-PARTY.txt.
+//          into it go into LICENSES-THIRD-PARTY.txt. 'alias' replaces a
+//          package by a file of this repository (mermaid's KaTeX).
 //
 // A stylesheet that would request anything - a relative url( ), an @import -
 // is refused: served by the endpoint, a relative URL would resolve against
@@ -318,6 +319,9 @@ function bundleOf(entry) {
       // Node's own modules are named by code paths a browser never takes
       external: ["node:*"],
       define: entry.define ?? {},
+      // a package replaced by a file of this repository (a smaller
+      // stand-in), as package name -> path relative to the repository
+      alias: entry.alias ?? {},
       logLevel: "silent",
     });
   } catch (e) {

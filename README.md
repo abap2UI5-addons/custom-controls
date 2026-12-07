@@ -631,6 +631,16 @@ A questionnaire written as SurveyJS JSON in ABAP - a supplier self-assessment, a
 
 <img width="1248" height="900" alt="The Survey sample" src="img/survey.png" />
 
+### Diagram
+
+A diagram written as mermaid text in ABAP - the order-to-cash process, the states of a document, the EDI messages with a customer, a project plan, a pie: drawn in the colours and the font of the UI5 theme. A press on a node of a flowchart, a class, a state or an entity raises nodePress with its key; a text that is no diagram is shown with its message and raises error. Labels are text (securityLevel strict), a click directive is not run, a picture of another host is not loaded, and the text cannot change the theme or the security settings. Laid out by dagre: mermaid's ELK layout is not shipped.
+
+- **Class:** [`z2ui5_cl_cci_diagram`](src/z2ui5_cl_cci_diagram.clas.abap)
+- **JS library:** mermaid (MIT) with d3 (ISC), chevrotain (Apache-2.0), d3-sankey and d3 1.x/2.x parts (BSD-3-Clause), DOMPurify (MPL-2.0 or Apache-2.0) and other MIT packages - all listed in [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt); $$ math $$ in a label with the KaTeX of Formula
+- **Demo app:** Diagram - [`z2ui5_cl_cci_sample_53`](src/00/z2ui5_cl_cci_sample_53.clas.abap)
+
+<img width="1248" height="551" alt="The Diagram sample" src="img/diagram.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
@@ -668,6 +678,9 @@ it back the same way (`img-src blob:`). Panorama decodes its photo itself
 and hands it to WebGL: it needs no exception, not even for pictures.
 Survey needs none either, unless a form has a signature pad or a file
 question: they show their picture as a `data:` URL (`img-src data:`).
+Diagram needs none: mermaid sets style attributes while it draws, which
+the control sets through the CSSOM instead, and its stylesheet goes into the
+page as a constructed stylesheet - no `style-src 'unsafe-inline'`.
 
 UI5 itself is not part of this: a system without internet access points
 abap2UI5's `cs_config-src` at a local UI5 (see `z2ui5_cl_ui5_user_exit`).

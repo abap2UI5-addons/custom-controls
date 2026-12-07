@@ -1311,6 +1311,124 @@ async function survey() {
   frame.remove();
 }
 
+// Diagram: mermaid as generated into src/01, in a frame whose policy allows
+// no request and no style attribute (style-src-attr 'none') - only style
+// elements. Flowcharts, a sequence and a pie are drawn in the colours of
+// the theme, a pressed node (mouse or Enter) raises nodePress, a label with
+// math is drawn with the KaTeX of src/01, hostile text runs and loads
+// nothing, and a text that is no diagram is said so.
+async function diagram() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, katex, math, theme, control] = await Promise.all([
+    text("../build/check/mermaid.js"),
+    text("../build/check/katex.js"),
+    text("../app/webapp/cc/DiagramMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/Diagram.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src-elem 'unsafe-inline'; style-src-attr 'none'", {
+    styles: ["#host{width:800px}"],
+    body: "<div id='host'></div>",
+    scripts: [lib, katex, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.z2ui5CciMermaid?.default?.render === "function", "Diagram: lib/mermaid.js as generated into src/01 runs under the policy");
+  if (!win) return;
+  const logged = [];
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false, logError: (m) => logged.push(m) },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/DiagramMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  props.source = "flowchart LR\n  A[Order received] --> B{Credit check}\n  B -->|ok| C[Delivery]\n  B -->|blocked| D[Call the customer]";
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  Object.assign(c, {
+    props,
+    getId: () => "dg",
+    getDomRef: () => doc.getElementById("dg"),
+    setProperty: (n, v) => { props[n] = v; },
+    hasListeners: () => true,
+    fireNodePress: (p) => events.push(["press", p.key]),
+    fireError: (p) => events.push(["error", p.message]),
+  });
+  def.init.call(c);
+  // UI5 sets the control's own styles through the CSSOM; here, written as
+  // HTML, they would be style attributes the policy blocks
+  doc.getElementById("host").innerHTML = renderHtml(def, c).replace(/ style="[^"]*"/g, "");
+  def.onAfterRendering.call(c);
+  const host = doc.getElementById("dg-host");
+  const drawn = async (test) => { await until(() => test(), 10000); await later(50); };
+  await drawn(() => !!host.querySelector("svg g.node"));
+  const nodes = [...host.querySelectorAll("g.z2ui5CciDiagramNode")];
+  assert(JSON.stringify(nodes.map((n) => n.getAttribute("data-key"))) === '["A","B","C","D"]' && nodes[0].getAttribute("tabindex") === "0" && /Order received/.test(nodes[0].getAttribute("aria-label")),
+    "Diagram: a flowchart is drawn, its nodes reachable with Tab and named (" + nodes.map((n) => n.getAttribute("data-key")) + ")");
+  const shape = host.querySelector("g.node rect, g.node path, g.node polygon");
+  const fill = shape && win.getComputedStyle(shape).fill;
+  assert(fill === "rgb(245, 250, 255)", "Diagram: the nodes in the colour of the theme (" + fill + ")");
+  assert(doc.adoptedStyleSheets.length === 1 && !host.querySelector("style"), "Diagram: the SVG's stylesheet is a constructed one, not a style element");
+  def.onclick.call(c, { target: nodes[1].querySelector("*") || nodes[1] });
+  def.onkeydown.call(c, { key: "Enter", target: nodes[2], preventDefault() {} });
+  assert(JSON.stringify(events) === '[["press","B"],["press","C"]]', "Diagram: a click on a node and Enter on it raise nodePress with its key (" + JSON.stringify(events) + ")");
+
+  // other kinds of diagram
+  for (const [name, source, sel] of [
+    ["a sequence", "sequenceDiagram\n  Buyer->>ERP: Purchase order\n  ERP-->>Supplier: EDI 850\n  Supplier-->>ERP: Confirmation", "text"],
+    ["a pie", "pie title Open items\n  \"Overdue\" : 12\n  \"Due this week\" : 30\n  \"Later\" : 58", "path"],
+    ["a state machine", "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Released\n  Released --> [*]", "g"],
+  ]) {
+    def.setSource.call(c, source);
+    await drawn(() => (host.querySelector("svg")?.getAttribute("aria-roledescription") || "") !== "flowchart-v2" && !!host.querySelector("svg " + sel));
+    assert(!!host.querySelector("svg") && !host.querySelector("[role=alert]"), "Diagram: " + name + " is drawn");
+  }
+  await drawn(() => /state/i.test(host.querySelector("svg")?.getAttribute("aria-roledescription") || "") && !!host.querySelector("g.z2ui5CciDiagramNode"));
+  const states = [...host.querySelectorAll("g.z2ui5CciDiagramNode")].map((n) => n.getAttribute("data-key")).sort().join();
+  assert(states === "Draft,Released", "Diagram: the states can be pressed, not the start and end marks (" + states + ")");
+  assert(doc.adoptedStyleSheets.length === 1, "Diagram: drawn again, the old stylesheet goes");
+  // ELK is not shipped (EPL-2.0 or GPL-3.0): a diagram that asks for it is
+  // laid out by dagre
+  def.setSource.call(c, "---\nconfig:\n  layout: elk\n  state:\n    layout: elk\n---\nstateDiagram-v2\n  [*] --> Open\n  Open --> Paid");
+  await drawn(() => !!host.querySelector('g.z2ui5CciDiagramNode[data-key="Paid"]') || !!host.querySelector("[role=alert]"));
+  assert(!!host.querySelector('g.z2ui5CciDiagramNode[data-key="Paid"]') && !host.querySelector("[role=alert]"), "Diagram: a diagram that asks for the ELK layout is laid out by dagre (" + host.textContent.replace(/\s+/g, " ").slice(0, 80) + ")");
+
+  // math, with the KaTeX of src/01, as MathML
+  def.setSource.call(c, 'flowchart LR\n  A["$$E = mc^2$$"] --> B[Energy]');
+  await drawn(() => !!host.querySelector("svg math"));
+  assert(!!host.querySelector("svg math"), "Diagram: $$ math $$ in a label is drawn by KaTeX as MathML");
+
+  // hostile text: HTML with a picture of another host in a label, a click
+  // directive
+  win.hacked = undefined;
+  def.setSource.call(c, [
+    "flowchart LR",
+    '  A["<img src=https://x.example/a.png onerror=window.hacked=1>Bad"] --> B',
+    '  click A "javascript:window.hacked=2"',
+  ].join("\n"));
+  await drawn(() => !!host.querySelector("svg") && /Bad/.test(host.textContent));
+  await later(300);
+  assert(!host.querySelector("[role=alert]") && win.hacked === undefined && !host.querySelector("img, image"), "Diagram: hostile text runs nothing and shows no picture of another host");
+  events.length = 0;
+  // the image shape with a picture of another host: not loaded, said so
+  def.setSource.call(c, 'flowchart LR\n  C@{ img: "https://x.example/i.png", label: "Picture", pos: "t", h: 60 }');
+  await drawn(() => !!host.querySelector("[role=alert]"));
+  assert(/another host/.test(host.textContent) && events.some((e) => e[0] === "error"), "Diagram: an image shape with a picture of another host is not drawn, and said so");
+  events.length = 0;
+
+  // not a diagram
+  def.setSource.call(c, "flowchart LR\n  A --> ");
+  await drawn(() => !!host.querySelector("[role=alert]"));
+  await later(50);
+  assert(!!host.querySelector("[role=alert]") && events.some((e) => e[0] === "error") && !doc.querySelector("body > div[id^='dz2ui5CciDiagram']"),
+    "Diagram: a text that is no diagram is said so, and raised (" + String((events.find((e) => e[0] === "error") || [])[1]).replace(/\s+/g, " ").slice(0, 80) + ")");
+  assert(win.violations.length === 0, "Diagram: and nothing violates a policy without requests and without style attributes (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  assert(doc.adoptedStyleSheets.length === 0, "Diagram: its stylesheet goes with it");
+  frame.remove();
+}
+
 function renderHtml(def, control) {
   const parts = [];
   let open = null;
@@ -2589,6 +2707,7 @@ async function servedScript() {
   await terminal();
   await panorama();
   await survey();
+  await diagram();
   await servedScript();
 
   out.textContent = lines.join("\n");

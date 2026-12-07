@@ -103,6 +103,7 @@ sap.ui.define([], () => {
     surveyCore: "lib/survey_core.js",
     surveyJsUi: "lib/survey_js_ui.js",
     surveyCss: "lib/survey_core.css",
+    mermaid: "lib/mermaid.js",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -199,6 +200,7 @@ sap.ui.define([], () => {
       "lib/survey_core.js": "f2e3f0acd4a16ac6",
       "lib/survey_js_ui.js": "79142efac1a729e9",
       "lib/survey_core.css": "4fcbc2b57d9be021",
+      "lib/mermaid.js": "c44d83061c7ce293",
     },
   };
 });

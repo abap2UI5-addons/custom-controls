@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _52.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _53.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -519,7 +519,12 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/Survey`
         description = `A questionnaire from SurveyJS JSON - a supplier self-assessment; the answers back as rows`
         library     = `SurveyJS Form Library`
-        app         = |{ demo }52| ) ).
+        app         = |{ demo }52| )
+      ( name        = `Diagram`
+        module      = `z2ui5_cci/cc/Diagram`
+        description = `A diagram from mermaid text - the order-to-cash process, document states, a plan; nodes pressed`
+        library     = `mermaid`
+        app         = |{ demo }53| ) ).
 
   ENDMETHOD.
 

@@ -39,7 +39,8 @@
 // and no picture URL, hot spots as text, a click on them raised), and the
 // Survey against the SurveyJS Form Library (a form filled in reaches the
 // answers, nothing of another host in a form is requested, its HTML runs
-// nothing).
+// nothing), and the Diagram against mermaid (diagrams drawn under a policy
+// without style attributes, a node pressed, hostile text runs nothing).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -152,6 +153,8 @@ servedLibrary("pannellumCss", "pannellum.css");
 servedLibrary("surveyCore", "survey_core.js");
 servedLibrary("surveyJsUi", "survey_js_ui.js");
 servedLibrary("surveyCss", "survey_core.css");
+// ...and mermaid, for the Diagram
+servedLibrary("mermaid", "mermaid.js");
 
 // ...and lib/three.js the same way, for ModelViewer, with the models it is
 // checked with: the pump of its demo, and a GLB and a .gltf whose triangle

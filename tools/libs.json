@@ -936,6 +936,19 @@
       "file": "survey-core.min.css",
       "target": "survey_core.css",
       "kind": "css"
+    },
+    {
+      "key": "mermaid",
+      "id": "mermai",
+      "_comment": [
+        "mermaid for the control Diagram, bundled by esbuild from tools/mermaid-entry.mjs: the package loads each kind of diagram as an ES module chunk, which a script tag cannot. Sets z2ui5CciMermaid. KaTeX is replaced by tools/mermaid-shims/katex.mjs ('alias'): it ships as lib/katex.js already. elkjs is replaced by tools/mermaid-shims/elkjs.mjs: it is licensed EPL-2.0 or GPL-3.0, which this repository does not ship; Diagram sets the layout to dagre (MIT), mermaid 12's default being ELK, and a diagram may not choose another. Diagram draws with securityLevel strict and moves the style attributes of the SVG into the CSSOM, so a page needs no style-src 'unsafe-inline'."
+      ],
+      "package": "mermaid",
+      "entry": "tools/mermaid-entry.mjs",
+      "global": "z2ui5CciMermaid",
+      "target": "mermaid.js",
+      "kind": "bundle",
+      "alias": { "katex": "./tools/mermaid-shims/katex.mjs", "elkjs/lib/elk.bundled.js": "./tools/mermaid-shims/elkjs.mjs" }
     }
   ],
   "fontAwesome": {
