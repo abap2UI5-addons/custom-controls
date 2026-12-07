@@ -4,7 +4,7 @@
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/compressor.js, hash 47cf6ac06e79016d.
+* Served as z2ui5-name=lib/compressor.js, hash 5aaf53c9ab21ac98.
 *
 * The copyright notices and licence texts of what this file carries:
 *
@@ -120,7 +120,6 @@ CLASS z2ui5_cl_cci_lib_compress IMPLEMENTATION.
     result = `/*! compressorjs 1.2.1 - MIT` && |\n| &&
              ` * Copyright 2018-present Chen Fengyuan` && |\n| &&
              ` * Copyright (c) 2012 Sebastian Tschan, https://blueimp.net` && |\n| &&
-             ` * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER` && |\n| &&
              ` * Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&

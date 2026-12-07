@@ -4,7 +4,7 @@
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * An esbuild bundle of that file and what it imports, as a terser print.
-* Served as z2ui5-name=lib/diff2html.js, hash 82f95d6aebc13ccc.
+* Served as z2ui5-name=lib/diff2html.js, hash 7f9c792c45c30dd0.
 *
 * The copyright notices and licence texts of what this file carries:
 *
@@ -291,10 +291,6 @@ CLASS z2ui5_cl_cci_lib_difhtml IMPLEMENTATION.
 
     result = `/*! diff2html 3.8.1 - MIT` && |\n| &&
              ` * Copyright 2014-2016 Rodrigo Fernandes https://rtfpessoa.github.io/` && |\n| &&
-             ` * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR` && |\n| &&
-             ` * copyright notice that is included in or attached to the work` && |\n| &&
-             ` * copyright license to reproduce, prepare Derivative Works of,` && |\n| &&
-             ` * (c) You must retain, in the Source form of any Derivative Works` && |\n| &&
              ` * Copyright (c) 2009-2015, Kevin Decker <kpdecker@gmail.com>` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
@@ -359,8 +355,7 @@ CLASS z2ui5_cl_cci_lib_difhtml IMPLEMENTATION.
              `old mode (\d{6})/,w=/^new mode (\d{6})/,P=/^deleted file mode (\d{6})/,g=/^new file mode (\d{6})/,C=/^copy from (.+)/,T=/^copy to (.+)/,E=/^rename from (.+)/,V=/^rename to (.+)/,u=/^similarity index (` &&
              `\d+)%/,p=/^dissimilarity index (\d+)%/,x=/^index ([\da-z]+)\.\.([\da-z]+)\s*(\d{6})?/,S=/^GIT binary patch/,U=/^index ([\da-z]+),([\da-z]+)\.\.([\da-z]+)/,_=/^mode (\d{6}),(\d{6})\.\.(\d{6})/,te=/^new` &&
              ` file mode (\d{6})/,D=/^deleted file mode (\d{6}),(\d{6})/,Q=qt(i),A=Q.map(y=>y.replace(Xt,"")),G=wt.test(A[0]),W=!1;function X(){r!==null&&e!==null&&(e.blocks.push(r),r=null)}function H(){e!==null&&(` &&
-             `!e.oldName&&h!==null&&(e.oldName=h),!e.newName&&v!==null&&(e.newName=v),e.newName&&(t.push(e),e=null)),h=null,v=null}function ne(){X(),H(),e={blocks:[],deletedLines:0,addedLines:0}}function z(y){X();l`.
-    result = result &&
+             `!e.oldName&&h!==null&&(e.oldName=h),!e.newName&&v!==null&&(e.newName=v),e.newName&&(t.push(e),e=null)),h=null,v=null}function ne(){X(),H(),e={blocks:[],deletedLines:0,addedLines:0}}function z(y){X();l` &&
              `et L;e!==null&&(a=null,f=null,(L=/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@.*/.exec(y))?(e.isCombined=!1,l=parseInt(L[1],10),o=parseInt(L[3],10),G&&(a=L[2]===void 0?1:parseInt(L[2],10),f=L[4]===void` &&
              ` 0?1:parseInt(L[4],10))):(L=/^@@@ -(\d+)(?:,\d+)? -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@@.*/.exec(y))?(e.isCombined=!0,l=parseInt(L[1],10),s=parseInt(L[2],10),o=parseInt(L[3],10)):(y.startsWith(m)&&conso` &&
              `le.error("Failed to parse lines, starting in 0!"),l=0,o=0,e.isCombined=!1)),r={lines:[],oldStartLine:l,oldStartLine2:s,newStartLine:o,header:y}}function q(y){if(e===null||r===null||l===null||o===null)` &&
@@ -368,7 +363,8 @@ CLASS z2ui5_cl_cci_lib_difhtml IMPLEMENTATION.
              `Number=void 0,L.newNumber=o++):R?(e.deletedLines++,L.type=F.DELETE,L.oldNumber=l++,L.newNumber=void 0):(L.type=F.CONTEXT,L.oldNumber=l++,L.newNumber=o++),r.lines.push(L)}function ie(y){let L=y+1;for(;` &&
              `L<A.length-3;){if(vt(A[L]))return!1;if(A[L].startsWith(d)&&A[L+1].startsWith(c)&&A[L+2].startsWith(m))return!0;L++}return!1}return A.forEach((y,L)=>{if(G&&wt.test(y)){X(),H(),W=!1;return}if(W)return;i` &&
              `f(G&&y==="-- "&&e?.isGitDiff&&(!r||a===0&&f===0)){W=!0;return}if(y.startsWith("\\ ")){let B=r?.lines,re=B?.[B.length-1];re&&re.content===Q[L-1]&&(re.noNewline=y);return}if(!y||y.startsWith("*"))return` &&
-             `;let N,j=A[L-1],k=A[L+1],R=A[L+2];if(vt(y)){if(ne(),(N=zt.exec(y))&&(h=Z(N[1],n.srcPrefix),v=Z(N[2],n.dstPrefix)),e===null)throw new Error("Where is my file !!!");e.isGitDiff=!0;return}if(y.startsWith` &&
+             `;let N,j=A[L-1],k=A[L+1],R=A[L+2];if(vt(y)){if(ne(),(N=zt.exec(y))&&(h=Z(N[1],n.srcPrefix),v=Z(N[2],n.dstPrefix)),e===null)throw new Error("Where is my file !!!");e.isGitDiff=!0;return}if(y.startsWith`.
+    result = result &&
              `("Binary files")&&!e?.isGitDiff){if(ne(),(N=Gt.exec(y))?(h=Z(N[1],n.srcPrefix),v=Z(N[2],n.dstPrefix)):(N=Jt(y))&&(h=Z(N[0],n.srcPrefix),v=Z(N[1],n.dstPrefix)),e===null)throw new Error("Where is my fil` &&
              `e !!!");e.isBinary=!0,z("Binary file");return}if((!e||!e.isGitDiff&&e&&y.startsWith(d)&&k.startsWith(c)&&R.startsWith(m))&&ne(),!e?.isTooBig){if(e&&(typeof n.diffMaxChanges=="number"&&e.addedLines+e.d` &&
              `eletedLines>n.diffMaxChanges||typeof n.diffMaxLineLength=="number"&&y.length>n.diffMaxLineLength)){e.isTooBig=!0,e.addedLines=0,e.deletedLines=0,e.blocks=[],r=null;let B=typeof n.diffTooBigMessage=="f` &&
@@ -439,8 +435,7 @@ CLASS z2ui5_cl_cci_lib_difhtml IMPLEMENTATION.
              `.headerOptions):void 0}}function sn(i){let n=i.endsWith(``\n``),t=i.split(``\n``).map(e=>e+``\n``);return n?t.pop():t.push(t.pop().slice(0,-1)),t}var an=["-","[","]","/","{","}","(",")","*","+","?",".` &&
              `","\\","^","$","|"],Vn=RegExp("["+an.join("\\")+"]","g");function Ke(i){return i&&i.replace(/\\/g,"/")}function Et(i){let n,t,e,r=0;for(n=0,e=i.length;n<e;n++)t=i.charCodeAt(n),r=(r<<5)-r+t,r|=0;retur` &&
              `n r}function He(i){let n=i.length,t=-1/0;for(let e=0;e<n;e++)t=Math.max(t,i[e]);return t}function on(i,n){if(i.length===0)return n.length;if(n.length===0)return i.length;let t=[],e;for(e=0;e<=n.length` &&
-             `;e++)t[e]=[e];let r;for(r=0;r<=i.length;r++)t[0][r]=r;for(e=1;e<=n.length;e++)for(r=1;r<=i.length;r++)n.charAt(e-1)===i.charAt(r-1)?t[e][r]=t[e-1][r-1]:t[e][r]=Math.min(t[e-1][r-1]+1,Math.min(t[e][r-1`.
-    result = result &&
+             `;e++)t[e]=[e];let r;for(r=0;r<=i.length;r++)t[0][r]=r;for(e=1;e<=n.length;e++)for(r=1;r<=i.length;r++)n.charAt(e-1)===i.charAt(r-1)?t[e][r]=t[e-1][r-1]:t[e][r]=Math.min(t[e-1][r-1]+1,Math.min(t[e][r-1` &&
              `]+1,t[e-1][r]+1));return t[n.length][i.length]}function ce(i){return(n,t)=>{let e=i(n).trim(),r=i(t).trim();return on(e,r)/(e.length+r.length)}}function ue(i){function n(e,r,l=new Map){let s=1/0,o;for` &&
              `(let a=0;a<e.length;++a)for(let f=0;f<r.length;++f){let h=JSON.stringify([e[a],r[f]]),v;l.has(h)&&(v=l.get(h))||(v=i(e[a],r[f]),l.set(h,v)),v<s&&(s=v,o={indexA:a,indexB:f,score:s})}return o}function t` &&
              `(e,r,l=0,s=new Map){let o=n(e,r,s);if(!o||e.length+r.length<3)return[[e,r]];let a=e.slice(0,o.indexA),f=r.slice(0,o.indexB),h=[e[o.indexA]],v=[r[o.indexB]],d=o.indexA+1,c=o.indexB+1,m=e.slice(d),b=r.s` &&
@@ -448,7 +443,8 @@ CLASS z2ui5_cl_cci_lib_difhtml IMPLEMENTATION.
              `,CONTEXT:"d2h-cntx",INFO:"d2h-info",INSERT_CHANGES:"d2h-ins d2h-change",DELETE_CHANGES:"d2h-del d2h-change"},ae={matching:ht.NONE,matchWordsThreshold:.25,maxLineLengthHighlight:1e4,diffStyle:pt.WORD,c` &&
              `olorScheme:se.LIGHT,wrapLines:!1,showInvisibles:!1},Y="/",Pt=ce(i=>i.value),fn=ue(Pt);function tt(i){return i.indexOf("dev/null")!==-1}function dn(i){return i.replace(/(<ins[^>]*>((.|\n)*?)<\/ins>)/g,` &&
              `"")}function cn(i){return i.replace(/(<del[^>]*>((.|\n)*?)<\/del>)/g,"")}function he(i){switch(i){case F.CONTEXT:return M.CONTEXT;case F.INSERT:return M.INSERTS;case F.DELETE:return M.DELETES}}functio` &&
-             `n pe(i){switch(i){case se.DARK:return"d2h-dark-color-scheme";case se.AUTO:return"d2h-auto-color-scheme";case se.LIGHT:default:return"d2h-light-color-scheme"}}function un(i){return i?2:1}function ee(i)` &&
+             `n pe(i){switch(i){case se.DARK:return"d2h-dark-color-scheme";case se.AUTO:return"d2h-auto-color-scheme";case se.LIGHT:default:return"d2h-light-color-scheme"}}function un(i){return i?2:1}function ee(i)`.
+    result = result &&
              `{return i.slice(0).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#x27;").replace(/\//g,"&#x2F;")}var hn=/[\u0000-\u0008\u000a-\u001f\u007f]/g,pn` &&
              `=9216,mn="\u2421";function bn(i){return i.replace(hn,n=>{let t=n.charCodeAt(0);return``<span class="d2h-invisible">${t===127?mn:String.fromCharCode(pn+t)}</span>``})}function Oe(i,n){return n?bn(i):i.` &&
              `replace(/\r/g,"")}function we(i){return Object.assign(Object.assign({},$(i,!1)),{type:M.CONTEXT})}function $(i,n,t=!0){let e=un(n);return{prefix:i.substring(0,e),content:t?ee(i.substring(e)):i.substri` &&
@@ -519,8 +515,7 @@ CLASS z2ui5_cl_cci_lib_difhtml IMPLEMENTATION.
              `.f("files",i,n,0))),e.b(``\n``+t),e.b("    </ol>"),e.b(``\n``+t),e.b("</div>"),e.fl()},partials:{},subs:{}});I["generic-block-header"]=new O.default.Template({code:function(i,n,t){var e=this;return e.` &&
              `b(t=t||""),e.b("<tr>"),e.b(``\n``+t),e.b('    <td class="'),e.b(e.v(e.f("lineClass",i,n,0))),e.b(" "),e.b(e.v(e.d("CSSLineClass.INFO",i,n,0))),e.b('"></td>'),e.b(``\n``+t),e.b('    <td class="'),e.b(e` &&
              `.v(e.d("CSSLineClass.INFO",i,n,0))),e.b('">'),e.b(``\n``+t),e.b('        <div class="'),e.b(e.v(e.f("contentClass",i,n,0))),e.b('">'),e.s(e.f("blockHeader",i,n,1),i,n,0,156,173,"{{ }}")&&(e.rs(i,n,fun` &&
-             `ction(r,l,s){s.b(s.t(s.f("blockHeader",r,l,0)))}),i.pop()),e.s(e.f("blockHeader",i,n,1),i,n,1,0,0,"")||e.b("&nbsp;"),e.b("</div>"),e.b(``\n``+t),e.b("    </td>"),e.b(``\n``+t),e.b("</tr>"),e.fl()},par`.
-    result = result &&
+             `ction(r,l,s){s.b(s.t(s.f("blockHeader",r,l,0)))}),i.pop()),e.s(e.f("blockHeader",i,n,1),i,n,1,0,0,"")||e.b("&nbsp;"),e.b("</div>"),e.b(``\n``+t),e.b("    </td>"),e.b(``\n``+t),e.b("</tr>"),e.fl()},par` &&
              `tials:{},subs:{}});I["generic-empty-diff"]=new O.default.Template({code:function(i,n,t){var e=this;return e.b(t=t||""),e.b("<tr>"),e.b(``\n``+t),e.b('    <td class="'),e.b(e.v(e.d("CSSLineClass.INFO",` &&
              `i,n,0))),e.b('">'),e.b(``\n``+t),e.b('        <div class="'),e.b(e.v(e.f("contentClass",i,n,0))),e.b('">'),e.b(``\n``+t),e.b("            File without changes"),e.b(``\n``+t),e.b("        </div>"),e.b` &&
              `(``\n``+t),e.b("    </td>"),e.b(``\n``+t),e.b("</tr>"),e.fl()},partials:{},subs:{}});I["generic-file-path"]=new O.default.Template({code:function(i,n,t){var e=this;return e.b(t=t||""),e.b('<span class` &&
@@ -528,7 +523,8 @@ CLASS z2ui5_cl_cci_lib_difhtml IMPLEMENTATION.
              `1",i,n,"    ")),e.b("</span>"),e.b(``\n``+t),e.b('<label class="d2h-file-collapse">'),e.b(``\n``+t),e.b('    <input class="d2h-file-collapse-input" type="checkbox" name="viewed" value="viewed">'),e.b(` &&
              ```\n``+t),e.b("    Viewed"),e.b(``\n``+t),e.b("</label>"),e.fl()},partials:{"<fileIcon0":{name:"fileIcon",partials:{},subs:{}},"<fileTag1":{name:"fileTag",partials:{},subs:{}}},subs:{}});I["generic-li` &&
              `ne"]=new O.default.Template({code:function(i,n,t){var e=this;return e.b(t=t||""),e.b("<tr>"),e.b(``\n``+t),e.b('    <td class="'),e.b(e.v(e.f("lineClass",i,n,0))),e.b(" "),e.b(e.v(e.f("type",i,n,0))),` &&
-             `e.b('">'),e.b(``\n``+t),e.b("      "),e.b(e.t(e.f("lineNumber",i,n,0))),e.b(``\n``+t),e.b("    </td>"),e.b(``\n``+t),e.b('    <td class="'),e.b(e.v(e.f("type",i,n,0))),e.b('">'),e.b(``\n``+t),e.b('   ` &&
+             `e.b('">'),e.b(``\n``+t),e.b("      "),e.b(e.t(e.f("lineNumber",i,n,0))),e.b(``\n``+t),e.b("    </td>"),e.b(``\n``+t),e.b('    <td class="'),e.b(e.v(e.f("type",i,n,0))),e.b('">'),e.b(``\n``+t),e.b('   `.
+    result = result &&
              `     <div class="'),e.b(e.v(e.f("contentClass",i,n,0))),e.b('">'),e.b(``\n``+t),e.s(e.f("prefix",i,n,1),i,n,0,162,238,"{{ }}")&&(e.rs(i,n,function(r,l,s){s.b('            <span class="d2h-code-line-pr` &&
              `efix">'),s.b(s.t(s.f("prefix",r,l,0))),s.b("</span>"),s.b(``\n``+t)}),i.pop()),e.s(e.f("prefix",i,n,1),i,n,1,0,0,"")||(e.b('            <span class="d2h-code-line-prefix">&nbsp;</span>'),e.b(``\n``+t)` &&
              `),e.s(e.f("content",i,n,1),i,n,0,371,445,"{{ }}")&&(e.rs(i,n,function(r,l,s){s.b('            <span class="d2h-code-line-ctn">'),s.b(s.t(s.f("content",r,l,0))),s.b("</span>"),s.b(``\n``+t)}),i.pop()),` &&

@@ -273,6 +273,41 @@ Object.defineProperty(HTMLScriptElement.prototype, "src", {
   },
 });
 
+// ---- worker override: Ocr's Web Worker ----
+// The Ocr control starts a Web Worker from a library file
+// (?z2ui5-bundle=cci&z2ui5-name=lib/tesseract_worker.js) and hands it the
+// URLs of the engine and the language data, of the same kind, as JSON in
+// the URL's fragment. A worker is neither a <script> nor a fetch( ): its
+// URL and the ones in its fragment are sent next to the page the same way.
+const staticLibraryUrl = (value) => {
+  const target = bundleTarget(String(value));
+  return target === null ? null : libraryFile(target);
+};
+const withStaticUrls = (value) =>
+  typeof value === "string" ? staticLibraryUrl(value) ?? value
+    : value && typeof value === "object"
+      ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, withStaticUrls(inner)]))
+      : value;
+const NativeWorker = window.Worker;
+window.Worker = class extends NativeWorker {
+  constructor(url, options) {
+    const text = String(url);
+    const hash = text.indexOf("#");
+    const file = staticLibraryUrl(hash < 0 ? text : text.slice(0, hash));
+    if (file === null) {
+      super(url, options);
+      return;
+    }
+    let fragment = hash < 0 ? "" : text.slice(hash + 1);
+    try {
+      fragment = encodeURIComponent(JSON.stringify(withStaticUrls(JSON.parse(decodeURIComponent(fragment)))));
+    } catch {
+      // not JSON - passed on as it is
+    }
+    super(fragment ? `${file}#${fragment}` : file, options);
+  }
+};
+
 // ---- boot: GET the frontend from the transpiled backend, replace the document ----
 try {
   console.log("abap2UI5: backend initialized, booting frontend");
