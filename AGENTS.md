@@ -84,16 +84,17 @@ then `npm run app2abap`) and commit what it writes.
   tesseract.js) the same way on `window.z2ui5_cci_binary`, a data
   file (kind `json`, the world atlas of chartjs-chart-geo) as a script that
   registers it under `window.z2ui5_cci_data` (`tools/embed-json.mjs`), Font
-  Awesome's woff2 inline as data URIs. A stylesheet that would request
-  anything (a relative `url( )`, an `@import`) is refused; the `@font-face`
-  rules of a web font it would load from another host are dropped by name
-  (`dropFontFaces` of the entry - dhtmlx-gantt's Inter). A package without a
-  licence file (`@event-calendar/build`) carries its licence as the `notice`
-  of its entry. Licence texts of what a published file has compiled in (the
-  nine libraries inside tesseract.js-core's WebAssembly) are kept under
-  `tools/notices/` and named in `noticeFiles`; `license` replaces a licence
-  a `package.json` states wrongly (`@tesseract.js-data/*`: MIT there, the
-  data are Apache-2.0).
+  Awesome's woff2 inline as data URIs, and so the woff2 a stylesheet names
+  beside itself (`inlineFonts` of the entry - KaTeX's). A stylesheet that
+  would request anything (a relative `url( )`, an `@import`) is refused; the
+  `@font-face` rules of a web font it would load from another host are
+  dropped by name (`dropFontFaces` of the entry - dhtmlx-gantt's Inter). A
+  package without a licence file (`@event-calendar/build`) carries its
+  licence as the `notice` of its entry. Licence texts of what a published file
+  has compiled in (the nine libraries inside tesseract.js-core's WebAssembly)
+  are kept under `tools/notices/` and named in `noticeFiles`; `license`
+  replaces a licence a `package.json` states wrongly (`@tesseract.js-data/*`:
+  MIT there, the data are Apache-2.0).
   A library that is published as ES modules and not as one file (pdfme) is an
   entry of kind `bundle`: esbuild makes one minified script of an entry file
   under `tools/` and everything it imports, which sets one global, and that

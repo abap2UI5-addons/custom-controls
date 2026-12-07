@@ -38,13 +38,15 @@
 //          makes one script of an entry file of this repository ('entry'),
 //          which sets one global ('global'), and that script is printed like
 //          every other .js. The licence texts of every package esbuild put
-//          into it go into LICENSES-THIRD-PARTY.txt.
+//          into it go into LICENSES-THIRD-PARTY.txt. 'alias' replaces a
+//          package by a file of this repository (mermaid's KaTeX).
 //
 // A stylesheet that would request anything - a relative url( ), an @import -
 // is refused: served by the endpoint, a relative URL would resolve against
 // the endpoint. A web font from another host is dropped by name
 // ('dropFontFaces', dhtmlx-gantt's Inter); data URIs the published file
-// carries stay.
+// carries stay. Fonts a stylesheet loads from files beside it are put into
+// it as data URIs ('inlineFonts', KaTeX's).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -163,6 +165,35 @@ export function dropFontFaces(source, families, target = "", log = () => {}) {
   const missing = families.filter((family) => !found.has(family));
   if (missing.length) throw new Error(`${target}: no @font-face rule of ${missing.join(", ")} to drop`);
   log(`  ${target}: dropped ${dropped} @font-face rule(s) of ${families.join(", ")}`);
+  return out;
+}
+
+// Puts the woff2 files a stylesheet names next to itself into it as data URIs
+// ('inlineFonts' of an entry in tools/libs.json: the folder, relative to the
+// package, that the stylesheet's relative url( )s point into).
+//
+// For a stylesheet that ships its web fonts as files beside it (KaTeX's
+// fonts/*.woff2). Served by the abap2UI5 endpoint a relative URL would
+// resolve against the endpoint, and the core serves text - so the font
+// travels as base64 inside the stylesheet, as Font Awesome's does. Every
+// @font-face has to have a woff2 source; its other sources (woff, truetype)
+// go, every browser that runs UI5 reads woff2. The bytes are the published
+// ones, not converted or subset.
+export function inlineFonts(source, dir, target = "", log = () => {}) {
+  let count = 0;
+  let bytes = 0;
+  const out = source.replace(/@font-face\s*\{[^}]*\}/g, (block) => {
+    if (!/url\(/.test(block)) return block;
+    const woff2 = /url\((["']?)([^)"']+\.woff2)\1\)/.exec(block)?.[2];
+    if (!woff2 || /^(?:[a-z]+:|\/)/i.test(woff2)) throw new Error(`${target}: an @font-face without a relative woff2 source - ${block.slice(0, 120)}`);
+    const file = join(dir, woff2);
+    const data = readFileSync(file);
+    count += 1;
+    bytes += data.length;
+    return block.replace(/src:[^};]*/, `src:url("data:font/woff2;base64,${data.toString("base64")}") format("woff2")`);
+  });
+  if (!count) throw new Error(`${target}: inlineFonts, but no @font-face with a url( ) to inline`);
+  log(`  ${target}: inlined ${count} woff2 font(s), ${(bytes / 1024).toFixed(0)} kB`);
   return out;
 }
 
@@ -290,6 +321,9 @@ function bundleOf(entry) {
       // Node's own modules are named by code paths a browser never takes
       external: ["node:*"],
       define: entry.define ?? {},
+      // a package replaced by a file of this repository (a smaller
+      // stand-in), as package name -> path relative to the repository
+      alias: entry.alias ?? {},
       logLevel: "silent",
     });
   } catch (e) {
@@ -344,6 +378,7 @@ function vendor(entry, config, log) {
         content = inlineFontAwesome(content, entry.package, config.fontAwesome.families, log);
       }
       if (entry.dropFontFaces) content = dropFontFaces(content, entry.dropFontFaces, entry.target, log);
+      if (entry.inlineFonts) content = inlineFonts(content, join(NODE_MODULES, entry.package, entry.inlineFonts), entry.target, log);
       text = asciiCss(stripSourceMap(content).replace(/\r\n?/g, "\n"));
       const external = externalCssUrls(text);
       if (external.length) {

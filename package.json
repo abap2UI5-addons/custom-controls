@@ -49,6 +49,8 @@
     "@sgratzl/chartjs-chart-boxplot": "4.4.5",
     "@tesseract.js-data/deu": "1.0.0",
     "@tesseract.js-data/eng": "1.0.0",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
     "acorn": "^8.19.0",
     "animate.css": "4.1.1",
     "buffer": "6.0.3",
@@ -66,19 +68,26 @@
     "chartjs-plugin-autocolors": "0.5.1",
     "chartjs-plugin-datalabels": "2.2.0",
     "chartjs-plugin-deferred": "2.0.0",
+    "compressorjs": "1.2.1",
+    "cropperjs": "2.3.1",
     "cytoscape": "3.35.0",
     "cytoscape-dagre": "4.1.0",
     "dhtmlx-gantt": "10.1.1",
+    "diff2html": "3.8.1",
     "docx-preview": "0.4.1",
     "dompurify": "3.4.17",
+    "drawflow": "0.0.60",
     "driver.js": "1.10.2",
     "esbuild": "0.28.2",
     "frappe-gantt": "1.2.2",
     "gridstack": "14.1.1",
     "jsvectormap": "1.7.0",
     "jszip": "3.10.2",
+    "katex": "0.19.1",
     "konva": "10.12.0",
     "marked": "18.0.13",
+    "mind-elixir": "6.0.3",
+    "pannellum": "2.5.7",
     "sortablejs": "1.15.7",
     "suneditor": "3.4.1",
     "tabulator-tables": "6.7.1",
@@ -96,5 +105,10 @@
       "z2ui5_cl_cci_markdown=>render(": "a code example the Markdown demo shows, not a lookup",
       "z2ui5_cl_cci_rich_text=>cs_toolbar-basic.": "a text the RichTextEditor demo shows, not a lookup"
     }
+  },
+  "dependencies": {
+    "mermaid": "12.4.1",
+    "survey-core": "3.3.0",
+    "survey-js-ui": "3.3.0"
   }
 }

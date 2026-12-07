@@ -23,7 +23,24 @@
 // Viewer.js (a .docx is drawn, an SVG is never inline), and the Scheduler and
 // the ProjectGantt against EventCalendar and dhtmlxGantt as read back from
 // src/01 (the rows are drawn, a drag with the mouse reaches them, two charts
-// on one page).
+// on one page), and the Formula against KaTeX read back from src/01 in a
+// frame whose policy allows fonts as data: URLs and no request (the fonts
+// come out of the stylesheet, a hostile TeX reaches no link or picture), and
+// the DiffView against diff2html and jsdiff the same way, without eval, and
+// the ImageCrop against Cropper.js and Compressor.js with pictures as blob:
+// URLs only (a photo cut, turned and made smaller than its byte limit), and
+// the FlowEditor against Drawflow (steps moved, linked and removed with the
+// keyboard and the mouse reach the bound rows, a title is text), and the
+// MindMap against Mind Elixir (topics added, renamed and removed with the
+// keyboard reach the rows, no picture of its stylesheet is requested), and
+// the Terminal against xterm.js (a command typed reaches the event, the
+// answer is written under it, a link in it is not opened), and the
+// Panorama against Pannellum (a photo from a data URL shown with no request
+// and no picture URL, hot spots as text, a click on them raised), and the
+// Survey against the SurveyJS Form Library (a form filled in reaches the
+// answers, nothing of another host in a form is requested, its HTML runs
+// nothing), and the Diagram against mermaid (diagrams drawn under a policy
+// without style attributes, a node pressed, hostile text runs nothing).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -111,6 +128,33 @@ servedLibrary("eventCalendar", "event_calendar.js");
 servedLibrary("eventCalendarCss", "event_calendar.css");
 servedLibrary("dhtmlxGantt", "dhtmlx_gantt.js");
 servedLibrary("dhtmlxGanttCss", "dhtmlx_gantt.css");
+// ...and KaTeX with the stylesheet that carries its fonts, for the Formula
+servedLibrary("katex", "katex.js");
+servedLibrary("katexCss", "katex.css");
+// ...and diff2html with jsdiff, for the DiffView
+servedLibrary("diff2html", "diff2html.js");
+servedLibrary("diff2htmlCss", "diff2html.css");
+// ...and Cropper.js and Compressor.js, for the ImageCrop
+servedLibrary("cropper", "cropper.js");
+servedLibrary("compressor", "compressor.js");
+// ...and Drawflow, for the FlowEditor
+servedLibrary("drawflow", "drawflow.js");
+servedLibrary("drawflowCss", "drawflow.css");
+// ...and Mind Elixir, for the MindMap
+servedLibrary("mindElixir", "mind_elixir.js");
+servedLibrary("mindElixirCss", "mind_elixir.css");
+// ...and xterm.js, for the Terminal
+servedLibrary("xterm", "xterm.js");
+servedLibrary("xtermCss", "xterm.css");
+// ...and Pannellum, for the Panorama
+servedLibrary("pannellum", "pannellum.js");
+servedLibrary("pannellumCss", "pannellum.css");
+// ...and the SurveyJS Form Library, for the Survey
+servedLibrary("surveyCore", "survey_core.js");
+servedLibrary("surveyJsUi", "survey_js_ui.js");
+servedLibrary("surveyCss", "survey_core.css");
+// ...and mermaid, for the Diagram
+servedLibrary("mermaid", "mermaid.js");
 
 // ...and lib/three.js the same way, for ModelViewer, with the models it is
 // checked with: the pump of its demo, and a GLB and a .gltf whose triangle

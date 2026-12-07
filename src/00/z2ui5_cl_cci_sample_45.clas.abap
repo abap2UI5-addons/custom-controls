@@ -1,21 +1,17 @@
-"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - demo Ocr</p>
+"! <p class="shorttext synchronized" lang="en">abap2UI5 custom controls - Formula demo</p>
 "!
 "! Start with: <em>?app_start=z2ui5_cl_cci_sample_45</em>
 "!
-"! Reads the printed text of a photo into an ABAP string. On a phone the
-"! button opens the back camera; on a desktop it opens the file dialog. The
-"! panels at the bottom are something to read: a type plate and a delivery
-"! note - open the demo on a second screen and photograph them, or take a
-"! screenshot and pick that.
+"! Material planning for one material: the economic order quantity, the
+"! safety stock and the reorder point, each as the formula and with the
+"! numbers of the material put in - computed in ABAP, drawn by KaTeX. Change
+"! the annual demand, the cost of an order, the cost of holding a piece or
+"! the service level and the formulas follow.
 "!
-"! The text arrives in mv_text, bound to the control and to the text area
-"! below it; on the event RECOGNIZED the backend looks for a number and a
-"! date in it, the way an app would fill its fields from a delivery note.
+"! Below, a TeX of your own: what KaTeX cannot read comes back as the event
+"! texerror with its message. The macro \EUR is defined in ABAP.
 "!
-"! The text is recognised in the browser - no picture is sent to the server.
-"! The engine needs 'wasm-unsafe-eval' in the script-src of the
-"! Content-Security-Policy; the first picture loads about 8 MB, German adds
-"! 1.8 MB.
+"! The material and its numbers are made up.
 CLASS z2ui5_cl_cci_sample_45 DEFINITION
   PUBLIC
   FINAL
@@ -25,19 +21,36 @@ CLASS z2ui5_cl_cci_sample_45 DEFINITION
     INTERFACES z2ui5_if_app.
 
     " ONLY bound data here - PUBLIC attributes are serialized every roundtrip
-    DATA mv_text   TYPE string.
-    DATA mv_lang   TYPE string.
-    DATA mv_info   TYPE string.
-    DATA mv_number TYPE string.
-    DATA mv_date   TYPE string.
+    "! annual demand in pieces
+    DATA demand      TYPE i.
+    "! cost of one order in EUR
+    DATA order_cost  TYPE i.
+    "! cost of holding one piece for a year, in cents
+    DATA holding     TYPE i.
+    "! the service level in per cent: 90, 95, 98 or 99
+    DATA service     TYPE string.
+    "! the formulas with the numbers put in
+    DATA tex_eoq     TYPE string.
+    DATA tex_safety  TYPE string.
+    DATA tex_reorder TYPE string.
+    DATA eoq_text    TYPE string.
+    DATA own         TYPE string.
+    DATA own_info    TYPE string.
+    DATA t_macro     TYPE z2ui5_cl_cci_formula=>ty_t_macro.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
 
     METHODS view_display.
     METHODS on_event.
-    METHODS model_init.
-    METHODS fields_from_text.
+    "! the three formulas from the numbers
+    METHODS formulas_build.
+    "! a number with a thin space between thousands, as TeX writes it
+    METHODS tex_number
+      IMPORTING
+        val           TYPE i
+      RETURNING
+        VALUE(result) TYPE string.
 
   PRIVATE SECTION.
 ENDCLASS.
@@ -48,195 +61,22 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
+
     IF client->check_on_init( ).
-      model_init( ).
+      demand     = 12000.
+      order_cost = 85.
+      holding    = 420.
+      service    = `95`.
+      own        = `\text{Margin} = \frac{\text{Revenue} - \text{COGS}}{\text{Revenue}} \cdot 100\,\%`.
+      t_macro    = VALUE #( ( name = `\EUR` definition = `\,\text{EUR}` )
+                            ( name = `\pcs` definition = `\,\text{pcs}` ) ).
+      formulas_build( ).
+      view_display( ).
+    ELSEIF client->check_on_navigated( ).
       view_display( ).
     ELSEIF client->check_on_event( ).
       on_event( ).
-    ELSEIF client->check_on_navigated( ).
-      view_display( ).
     ENDIF.
-
-  ENDMETHOD.
-
-  METHOD view_display.
-
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
-
-    DATA(page) = view->ele( n  = `View`
-                            ns = `mvc`
-        )->a( n = `xmlns`
-              v = `sap.m`
-        )->a( n = `xmlns:mvc`
-              v = `sap.ui.core.mvc`
-        )->a( n = |xmlns:{ z2ui5_cl_cci=>c_ns }|
-              v = z2ui5_cl_cci=>c_ns_uri
-        )->a( n = `displayBlock`
-              v = `true`
-        )->a( n = `height`
-              v = `100%`
-
-        )->ele( `Page`
-            )->a( n = `title`
-                  v = `abap2UI5 - Ocr` ).
-
-    DATA(box) = page->ele( `VBox`
-                    )->a( n = `class`
-                          v = `sapUiMediumMargin` ).
-
-    box->tag( `Label`
-           )->a( n = `text`
-                 v = `lang - the language of the text`
-       )->ele( `SegmentedButton`
-           )->a( n = `selectedKey`
-                 v = client->_bind( mv_lang )
-           )->a( n = `width`
-                 v = `20rem`
-           )->ele( `items`
-               )->tag( `SegmentedButtonItem`
-                   )->a( n = `key`
-                         v = z2ui5_cl_cci_ocr=>cs_lang-english
-                   )->a( n = `text`
-                         v = `English`
-               )->tag( `SegmentedButtonItem`
-                   )->a( n = `key`
-                         v = z2ui5_cl_cci_ocr=>cs_lang-german
-                   )->a( n = `text`
-                         v = `German`
-               )->tag( `SegmentedButtonItem`
-                   )->a( n = `key`
-                         v = z2ui5_cl_cci_ocr=>cs_lang-english_german
-                   )->a( n = `text`
-                         v = `both` ).
-
-    DATA(take) = box->ele( `HBox`
-                     )->a( n = `class`
-                           v = `sapUiSmallMarginTop` ).
-
-    z2ui5_cl_cci_ocr=>render(
-        view       = take
-        value      = client->_bind( mv_text )
-        lang       = client->_bind( mv_lang )
-        capture    = z2ui5_cl_cci_ocr=>cs_capture-back_camera
-        text       = `Take a photo`
-        type       = `Emphasized`
-        recognized = client->_event( val = `RECOGNIZED`
-                                     arg = `${$parameters>/confidence}` )
-        error      = client->_event( val = `ERROR`
-                                     arg = `${$parameters>/message}` ) ).
-
-    box->tag( `Text`
-           )->a( n = `text`
-                 v = client->_bind( mv_info )
-           )->a( n = `class`
-                 v = `sapUiSmallMarginTop`
-
-       )->tag( `Label`
-           )->a( n = `text`
-                 v = `The text read - mv_text`
-           )->a( n = `class`
-                 v = `sapUiSmallMarginTop`
-       )->tag( `TextArea`
-           )->a( n = `value`
-                 v = client->_bind( mv_text )
-           )->a( n = `rows`
-                 v = `10`
-           )->a( n = `width`
-                 v = `100%`
-           )->a( n = `placeholder`
-                 v = `Nothing read yet`
-
-       )->tag( `Label`
-           )->a( n = `text`
-                 v = `Found in it by the backend - the first number after No. or Nr., and the first date`
-           )->a( n = `class`
-                 v = `sapUiSmallMarginTop`
-       )->tag( `Input`
-           )->a( n = `value`
-                 v = client->_bind( mv_number )
-           )->a( n = `description`
-                 v = `number`
-           )->a( n = `width`
-                 v = `24rem`
-       )->tag( `Input`
-           )->a( n = `value`
-                 v = client->_bind( mv_date )
-           )->a( n = `description`
-                 v = `date`
-           )->a( n = `width`
-                 v = `24rem` ).
-
-    " Something to read: a type plate and a delivery note, as large plain
-    " text - photograph them from a second screen.
-    DATA(sheets) = box->ele( `HBox`
-                       )->a( n = `wrap`
-                             v = `Wrap`
-                       )->a( n = `class`
-                             v = `sapUiMediumMarginTop` ).
-
-    DATA(plate) = sheets->ele( `Panel`
-                        )->a( n = `headerText`
-                              v = `Type plate - photograph it from a second screen`
-                        )->a( n = `width`
-                              v = `30rem`
-                        )->a( n = `class`
-                              v = `sapUiSmallMarginEnd sapUiSmallMarginBottom`
-                        )->ele( `content`
-                            )->ele( `VBox` ).
-
-    plate->tag( `Title`
-             )->a( n = `text`
-                   v = `ACME DRIVES`
-             )->a( n = `level`
-                   v = `H2`
-         )->tag( `Text`
-             )->a( n = `text`
-                   v = `Type: ASM 132 M-4    No. 2026-118842`
-         )->tag( `Text`
-             )->a( n = `text`
-                   v = `3~ Motor   400 V   50 Hz   7.5 kW`
-         )->tag( `Text`
-             )->a( n = `text`
-                   v = `15.2 A   1455 rpm   cos phi 0.83`
-         )->tag( `Text`
-             )->a( n = `text`
-                   v = `IP55   Isol.Kl. F   S1   IEC 60034`
-         )->tag( `Text`
-             )->a( n = `text`
-                   v = `Built: 07.12.2026` ).
-
-    DATA(note) = sheets->ele( `Panel`
-                       )->a( n = `headerText`
-                             v = `Delivery note - German, for the language deu`
-                       )->a( n = `width`
-                             v = `30rem`
-                       )->a( n = `class`
-                             v = `sapUiSmallMarginBottom`
-                       )->ele( `content`
-                           )->ele( `VBox` ).
-
-    note->tag( `Title`
-            )->a( n = `text`
-                  v = `LIEFERSCHEIN`
-            )->a( n = `level`
-                  v = `H2`
-        )->tag( `Text`
-            )->a( n = `text`
-                  v = `Lieferschein-Nr. 80012346    Datum: 07.12.2026`
-        )->tag( `Text`
-            )->a( n = `text`
-                  v = `10   MAT-4711   Sechskantschraube M12 x 60   250 ST`
-        )->tag( `Text`
-            )->a( n = `text`
-                  v = `20   MAT-0815   Unterlegscheibe DIN 125   500 ST`
-        )->tag( `Text`
-            )->a( n = `text`
-                  v = `30   MAT-2201   Lagerbock Grauguss   4 ST`
-        )->tag( `Text`
-            )->a( n = `text`
-                  v = `Bruttogewicht: 48,6 kg    Anzahl Pakete: 3` ).
-
-    client->view_display( view->stringify( ) ).
 
   ENDMETHOD.
 
@@ -244,40 +84,288 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
 
     CASE client->get( )-event.
 
-      WHEN `RECOGNIZED`.
-        " mv_text already holds the text here - bound data is written back
-        " into the attribute before the event handler runs
-        fields_from_text( ).
-        mv_info = |Read with a confidence of { client->get_event_arg( ) } %. Correct the text below if needed.|.
+      WHEN `RECALC`.
+        formulas_build( ).
 
-      WHEN `ERROR`.
-        mv_info = client->get_event_arg( ).
-        client->message_box_display( text = mv_info
-                                     type = `error` ).
+      WHEN `OWN`.
+        own_info = `Drawn.`.
+
+      WHEN `TEX_ERROR`.
+        own_info = |KaTeX cannot read it: { client->get_event_arg( ) }|.
 
     ENDCASE.
 
   ENDMETHOD.
 
-  METHOD fields_from_text.
+  METHOD tex_number.
 
-    " What an app would do with the text: take the fields it knows out of it.
-    " The number after No. or Nr. - a serial or a document number - and the
-    " first date, written as on the sheets above.
-    DATA(number) = match( val   = mv_text
-                          regex = `[Nn][OoRr]\.? *:? *[0-9][0-9A-Z-]*` ).
-    mv_number = replace( val   = number
-                         regex = `^[Nn][OoRr]\.? *:? *`
-                         with  = `` ).
-    mv_date = match( val   = mv_text
-                     regex = `[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2}` ).
+    DATA(lv_digits) = |{ abs( val ) }|.
+    WHILE strlen( lv_digits ) > 3.
+      DATA(lv_len) = strlen( lv_digits ) - 3.
+      result = |\\,{ substring( val = lv_digits
+                                off = lv_len ) }{ result }|.
+      lv_digits = substring( val = lv_digits
+                             len = lv_len ).
+    ENDWHILE.
+    result = lv_digits && result.
+    IF val < 0.
+      result = `-` && result.
+    ENDIF.
 
   ENDMETHOD.
 
-  METHOD model_init.
+  METHOD formulas_build.
 
-    mv_lang = z2ui5_cl_cci_ocr=>cs_lang-english.
-    mv_info = `Press Take a photo and point the camera at the type plate below, or pick a picture of it.`.
+    IF service <> `90` AND service <> `98` AND service <> `99`.
+      service = `95`.
+    ENDIF.
+    " the z value of the normal distribution for the service level
+    DATA(lv_z) = SWITCH string( service
+                                WHEN `90` THEN `1.28`
+                                WHEN `98` THEN `2.05`
+                                WHEN `99` THEN `2.33`
+                                ELSE `1.65` ).
+
+    IF demand <= 0.
+      demand = 1.
+    ENDIF.
+    IF order_cost <= 0.
+      order_cost = 1.
+    ENDIF.
+    IF holding <= 0.
+      holding = 1.
+    ENDIF.
+
+    " EOQ = sqrt( 2 D S / H ), H in cents
+    DATA(lv_radicand) = CONV f( demand ) * 200 * order_cost / holding.
+    DATA(lv_eoq) = CONV i( sqrt( lv_radicand ) ).
+    DATA(lv_cents) = holding MOD 100.
+    DATA(lv_h) = |{ holding DIV 100 }.{ lv_cents WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.
+
+    " safety stock = z * sigma * sqrt( L ): 40 pcs a week, 4 weeks
+    DATA(lv_sigma) = 40.
+    DATA(lv_lead) = 4.
+    DATA(lv_safety) = CONV i( CONV f( lv_z ) * lv_sigma * sqrt( CONV f( lv_lead ) ) ).
+
+    " reorder point = mean weekly demand * L + safety stock
+    DATA(lv_week) = CONV i( demand / 52 ).
+    DATA(lv_reorder) = lv_week * lv_lead + lv_safety.
+
+    tex_eoq = |Q^* = \\sqrt\{\\frac\{2DS\}\{H\}\} = \\sqrt\{\\frac\{2 \\cdot { tex_number( demand ) }\\pcs \\cdot |
+           && |{ order_cost }\\EUR\}\{{ lv_h }\\EUR\}\} \\approx \\mathbf\{{ tex_number( lv_eoq ) }\}\\pcs|.
+
+    tex_safety = |SS = z_\{{ service }\\%\} \\cdot \\sigma_d \\cdot \\sqrt\{L\} = { lv_z } \\cdot { lv_sigma }\\pcs |
+              && |\\cdot \\sqrt\{{ lv_lead }\} \\approx \\mathbf\{{ tex_number( lv_safety ) }\}\\pcs|.
+
+    tex_reorder = |s = \\bar\{d\} \\cdot L + SS = { tex_number( lv_week ) } \\cdot { lv_lead } + { tex_number( lv_safety ) } |
+               && |= \\mathbf\{{ tex_number( lv_reorder ) }\}\\pcs|.
+
+    eoq_text = |Order { lv_eoq } pieces at a time - about { demand DIV nmax( val1 = lv_eoq
+                                                                              val2 = 1 ) } orders a year.|.
+
+  ENDMETHOD.
+
+  METHOD view_display.
+
+    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+
+    DATA(root) = view->ele( n  = `View`
+                            ns = `mvc`
+        )->a( n = `xmlns`
+              v = `sap.m`
+        )->a( n = `xmlns:mvc`
+              v = `sap.ui.core.mvc` ).
+
+    z2ui5_cl_cci=>xmlns( root ).
+
+    DATA(page) = root->a( n = `displayBlock`
+                          v = `true`
+        )->a( n = `height`
+              v = `100%`
+
+        )->ele( `Page`
+            )->a( n = `title`
+                  v = `abap2UI5 - Formula` ).
+
+    DATA(box) = page->ele( `VBox`
+        )->a( n = `class`
+              v = `sapUiSmallMargin` ).
+
+    box->tag( `Title`
+        )->a( n = `text`
+              v = `Material M-4711, hex bolt M12 - planning`
+        )->a( n = `class`
+              v = `sapUiSmallMarginBottom` ).
+
+    DATA(inputs) = box->ele( `HBox`
+        )->a( n = `wrap`
+              v = `Wrap`
+        )->a( n = `alignItems`
+              v = `End` ).
+
+    DATA(cell) = inputs->ele( `VBox`
+        )->a( n = `class`
+              v = `sapUiSmallMarginEnd` ).
+    cell->tag( `Label`
+        )->a( n = `text`
+              v = `Annual demand D (pcs)` ).
+    cell->tag( `StepInput`
+        )->a( n = `value`
+              v = client->_bind( demand )
+        )->a( n = `min`
+              v = `100`
+        )->a( n = `step`
+              v = `500`
+        )->a( n = `width`
+              v = `11rem`
+        )->a( n = `change`
+              v = client->_event( `RECALC` ) ).
+
+    cell = inputs->ele( `VBox`
+        )->a( n = `class`
+              v = `sapUiSmallMarginEnd` ).
+    cell->tag( `Label`
+        )->a( n = `text`
+              v = `Cost of an order S (EUR)` ).
+    cell->tag( `StepInput`
+        )->a( n = `value`
+              v = client->_bind( order_cost )
+        )->a( n = `min`
+              v = `1`
+        )->a( n = `step`
+              v = `5`
+        )->a( n = `width`
+              v = `11rem`
+        )->a( n = `change`
+              v = client->_event( `RECALC` ) ).
+
+    cell = inputs->ele( `VBox`
+        )->a( n = `class`
+              v = `sapUiSmallMarginEnd` ).
+    cell->tag( `Label`
+        )->a( n = `text`
+              v = `Holding a piece a year H (cents)` ).
+    cell->tag( `StepInput`
+        )->a( n = `value`
+              v = client->_bind( holding )
+        )->a( n = `min`
+              v = `1`
+        )->a( n = `step`
+              v = `10`
+        )->a( n = `width`
+              v = `11rem`
+        )->a( n = `change`
+              v = client->_event( `RECALC` ) ).
+
+    cell = inputs->ele( `VBox` ).
+    cell->tag( `Label`
+        )->a( n = `text`
+              v = `Service level` ).
+    DATA(segments) = cell->ele( `SegmentedButton`
+        )->a( n = `width`
+              v = `16rem`
+        )->a( n = `selectedKey`
+              v = client->_bind( service )
+        )->a( n = `selectionChange`
+              v = client->_event( `RECALC` )
+        )->ele( `items` ).
+    segments->tag( `SegmentedButtonItem`
+        )->a( n = `key`
+              v = `90`
+        )->a( n = `text`
+              v = `90 %` ).
+    segments->tag( `SegmentedButtonItem`
+        )->a( n = `key`
+              v = `95`
+        )->a( n = `text`
+              v = `95 %` ).
+    segments->tag( `SegmentedButtonItem`
+        )->a( n = `key`
+              v = `98`
+        )->a( n = `text`
+              v = `98 %` ).
+    segments->tag( `SegmentedButtonItem`
+        )->a( n = `key`
+              v = `99`
+        )->a( n = `text`
+              v = `99 %` ).
+
+    box->tag( `Label`
+        )->a( n = `text`
+              v = `Economic order quantity`
+        )->a( n = `class`
+              v = `sapUiMediumMarginTop` ).
+    z2ui5_cl_cci_formula=>render( view   = box
+                                  value  = client->_bind( tex_eoq )
+                                  macros = client->_bind( t_macro )
+                                  size   = `1.3rem` ).
+    box->tag( `Text`
+        )->a( n = `text`
+              v = client->_bind( eoq_text ) ).
+
+    box->tag( `Label`
+        )->a( n = `text`
+              v = `Safety stock - a standard deviation of 40 pieces a week, 4 weeks lead time`
+        )->a( n = `class`
+              v = `sapUiMediumMarginTop` ).
+    z2ui5_cl_cci_formula=>render( view   = box
+                                  value  = client->_bind( tex_safety )
+                                  macros = client->_bind( t_macro )
+                                  size   = `1.3rem` ).
+
+    box->tag( `Label`
+        )->a( n = `text`
+              v = `Reorder point`
+        )->a( n = `class`
+              v = `sapUiMediumMarginTop` ).
+    z2ui5_cl_cci_formula=>render( view   = box
+                                  value  = client->_bind( tex_reorder )
+                                  macros = client->_bind( t_macro )
+                                  size   = `1.3rem` ).
+
+    DATA(line) = box->ele( `HBox`
+        )->a( n = `alignItems`
+              v = `Center`
+        )->a( n = `class`
+              v = `sapUiSmallMarginTop` ).
+    line->tag( `Text`
+        )->a( n = `text`
+              v = `Inside a line of text: the order cycle is`
+        )->a( n = `class`
+              v = `sapUiTinyMarginEnd` ).
+    z2ui5_cl_cci_formula=>render( view    = line
+                                  value   = z2ui5_cl_ui5_view_builder=>escape_literal( `T = \frac{Q^*}{D}` )
+                                  display = `false` ).
+    line->tag( `Text`
+        )->a( n = `text`
+              v = `of a year.`
+        )->a( n = `class`
+              v = `sapUiTinyMarginBegin` ).
+
+    box->tag( `Title`
+        )->a( n = `text`
+              v = `A formula of your own`
+        )->a( n = `class`
+              v = `sapUiMediumMarginTop sapUiSmallMarginBottom` ).
+    box->tag( `TextArea`
+        )->a( n = `value`
+              v = client->_bind( own )
+        )->a( n = `rows`
+              v = `2`
+        )->a( n = `width`
+              v = `100%`
+        )->a( n = `change`
+              v = client->_event( `OWN` ) ).
+    z2ui5_cl_cci_formula=>render( view     = box
+                                  value    = client->_bind( own )
+                                  macros   = client->_bind( t_macro )
+                                  texerror = client->_event( val = `TEX_ERROR`
+                                                             arg = `${$parameters>/message}` ) ).
+    box->tag( `Text`
+        )->a( n = `text`
+              v = client->_bind( own_info ) ).
+
+    client->view_display( view->stringify( ) ).
 
   ENDMETHOD.
 

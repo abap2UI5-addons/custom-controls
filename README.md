@@ -551,6 +551,96 @@ A 3D model of a product or a spare part - glTF, STL or OBJ - turned, parts colou
 
 <img width="1248" height="616" alt="The ModelViewer sample" src="img/model-viewer.png" />
 
+### Formula
+
+A formula written in TeX - an order quantity, a price rule, a tolerance - drawn in the theme's text colour; a TeX that cannot be read is shown with its message and reported.
+
+- **Class:** [`z2ui5_cl_cci_formula`](src/z2ui5_cl_cci_formula.clas.abap)
+- **JS library:** KaTeX (MIT; its fonts SIL OFL 1.1), DOMPurify (MPL-2.0 or Apache-2.0)
+- **Demo app:** Formula - [`z2ui5_cl_cci_sample_45`](src/00/z2ui5_cl_cci_sample_45.clas.abap)
+
+<img width="1248" height="728" alt="The Formula sample" src="img/formula.png" />
+
+### DiffView
+
+What changed between two texts - versions of a contract, a long text, a source - or in a unified diff, side by side or inline; the lines added and deleted go back into ABAP.
+
+- **Class:** [`z2ui5_cl_cci_diff_view`](src/z2ui5_cl_cci_diff_view.clas.abap)
+- **JS library:** diff2html (MIT), jsdiff (BSD-3-Clause), Hogan.js (Apache-2.0), DOMPurify (MPL-2.0 or Apache-2.0)
+- **Demo app:** DiffView - [`z2ui5_cl_cci_sample_46`](src/00/z2ui5_cl_cci_sample_46.clas.abap)
+
+<img width="1248" height="519" alt="The DiffView sample" src="img/diff-view.png" />
+
+### ImageCrop
+
+A photo picked or taken with the camera of a phone, cut to a frame of a fixed or free aspect ratio, turned if needed and made at most so many pixels and bytes - written back as a data URL, for a damage report, a badge, a meter reading.
+
+- **Class:** [`z2ui5_cl_cci_image_crop`](src/z2ui5_cl_cci_image_crop.clas.abap)
+- **JS library:** Cropper.js (MIT), Compressor.js (MIT)
+- **Demo app:** ImageCrop - [`z2ui5_cl_cci_sample_47`](src/00/z2ui5_cl_cci_sample_47.clas.abap)
+
+<img width="1248" height="887" alt="The ImageCrop sample" src="img/image-crop.png" />
+
+### FlowEditor
+
+Steps and the links between them, moved and linked by the user - an approval workflow, the operations of a routing, an onboarding process; the steps and links go back into ABAP after every change.
+
+- **Class:** [`z2ui5_cl_cci_flow_editor`](src/z2ui5_cl_cci_flow_editor.clas.abap)
+- **JS library:** Drawflow (MIT), DOMPurify (MPL-2.0 or Apache-2.0)
+- **Demo app:** FlowEditor - [`z2ui5_cl_cci_sample_48`](src/00/z2ui5_cl_cci_sample_48.clas.abap)
+
+<img width="1248" height="900" alt="The FlowEditor sample" src="img/flow-editor.png" />
+
+### MindMap
+
+A mind map of topics bound as flat rows - the causes of a quality problem, the work of a kick-off; topics added, renamed, moved, folded and removed with the mouse or the keyboard go back into ABAP.
+
+- **Class:** [`z2ui5_cl_cci_mind_map`](src/z2ui5_cl_cci_mind_map.clas.abap)
+- **JS library:** Mind Elixir (MIT)
+- **Demo app:** MindMap - [`z2ui5_cl_cci_sample_49`](src/00/z2ui5_cl_cci_sample_49.clas.abap)
+
+<img width="1248" height="649" alt="The MindMap sample" src="img/mind-map.png" />
+
+### Terminal
+
+A command line whose commands ABAP answers - a support console, a scanner dialogue: the user types a command, ABAP adds the text of its answer in the same roundtrip, coloured by a value state.
+
+- **Class:** [`z2ui5_cl_cci_terminal`](src/z2ui5_cl_cci_terminal.clas.abap)
+- **JS library:** xterm.js with its FitAddon (MIT)
+- **Demo app:** Terminal - [`z2ui5_cl_cci_sample_50`](src/00/z2ui5_cl_cci_sample_50.clas.abap)
+
+<img width="1248" height="520" alt="The Terminal sample" src="img/terminal.png" />
+
+### Panorama
+
+A 360-degree photo turned and zoomed with the mouse, a finger or the keyboard - a rack inspection, a site walk, a room before a handover - with hot spots from a table that mark findings; pressing one or clicking the photo goes back into ABAP. It needs WebGL and says so where there is none.
+
+- **Class:** [`z2ui5_cl_cci_panorama`](src/z2ui5_cl_cci_panorama.clas.abap)
+- **JS library:** Pannellum (MIT)
+- **Demo app:** Panorama - [`z2ui5_cl_cci_sample_51`](src/00/z2ui5_cl_cci_sample_51.clas.abap)
+
+<img width="1248" height="900" alt="The Panorama sample" src="img/panorama.png" />
+
+### Survey
+
+A questionnaire written as SurveyJS JSON in ABAP - a supplier self-assessment, a customer survey, a checklist: pages, questions of every kind, validation, questions shown only when they apply; the answers go back into ABAP as JSON and as rows. Only the free Form Library: no Survey Creator.
+
+- **Class:** [`z2ui5_cl_cci_survey`](src/z2ui5_cl_cci_survey.clas.abap)
+- **JS library:** SurveyJS Form Library - survey-core with Signature Pad, survey-js-ui with Preact (MIT), DOMPurify (MPL-2.0 or Apache-2.0)
+- **Demo app:** Survey - [`z2ui5_cl_cci_sample_52`](src/00/z2ui5_cl_cci_sample_52.clas.abap)
+
+<img width="1248" height="900" alt="The Survey sample" src="img/survey.png" />
+
+### Diagram
+
+A diagram written as mermaid text in ABAP - the order-to-cash process, the states of a document, the EDI messages with a customer, a project plan, a pie: drawn in the colours and the font of the UI5 theme. A press on a node of a flowchart, a class, a state or an entity raises nodePress with its key; a text that is no diagram is shown with its message and raises error. Labels are text (securityLevel strict), a click directive is not run, a picture of another host is not loaded, and the text cannot change the theme or the security settings. Laid out by dagre: mermaid's ELK layout is not shipped.
+
+- **Class:** [`z2ui5_cl_cci_diagram`](src/z2ui5_cl_cci_diagram.clas.abap)
+- **JS library:** mermaid (MIT) with d3 (ISC), chevrotain (Apache-2.0), d3-sankey and d3 1.x/2.x parts (BSD-3-Clause), DOMPurify (MPL-2.0 or Apache-2.0) and other MIT packages - all listed in [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt); $$ math $$ in a label with the KaTeX of Formula
+- **Demo app:** Diagram - [`z2ui5_cl_cci_sample_53`](src/00/z2ui5_cl_cci_sample_53.clas.abap)
+
+<img width="1248" height="551" alt="The Diagram sample" src="img/diagram.png" />
+
 ### Ocr
 
 Reads the printed text of a photo - a type plate, a delivery note, a label - into a bound string. On a phone the button opens the camera.
@@ -564,7 +654,7 @@ Reads the printed text of a photo - a type plate, a delivery note, a label - int
 
 - **Class:** [`z2ui5_cl_cci_ocr`](src/z2ui5_cl_cci_ocr.clas.abap)
 - **JS library:** tesseract.js (Apache-2.0) with Tesseract, Leptonica and the image libraries it is built with; the language data of tessdata_best (Apache-2.0). This software is based in part on the work of the Independent JPEG Group.
-- **Demo app:** Ocr - [`z2ui5_cl_cci_sample_45`](src/00/z2ui5_cl_cci_sample_45.clas.abap)
+- **Demo app:** Ocr - [`z2ui5_cl_cci_sample_54`](src/00/z2ui5_cl_cci_sample_54.clas.abap)
 
 <img width="1250" height="900" alt="The Ocr sample" src="img/ocr.png" />
 
@@ -600,7 +690,15 @@ since its worker is loaded from there; it needs no `blob:` and no `data:`); DocP
 (`style-src 'unsafe-inline'`), pictures as `data:` URLs (`img-src data:`) and
 a PDF in a frame of a `blob:` URL (`frame-src blob:`); ProjectGantt's
 stylesheet carries its icon font as a `data:` URL (`font-src data:`), as
-Font Awesome does.
+Font Awesome does, and so does Formula's: KaTeX's fonts. ImageCrop shows the
+picture through `blob:` URLs, never as a `data:` URL, and Compressor.js reads
+it back the same way (`img-src blob:`). Panorama decodes its photo itself
+and hands it to WebGL: it needs no exception, not even for pictures.
+Survey needs none either, unless a form has a signature pad or a file
+question: they show their picture as a `data:` URL (`img-src data:`).
+Diagram needs none: mermaid sets style attributes while it draws, which
+the control sets through the CSSOM instead, and its stylesheet goes into the
+page as a constructed stylesheet - no `style-src 'unsafe-inline'`.
 
 UI5 itself is not part of this: a system without internet access points
 abap2UI5's `cs_config-src` at a local UI5 (see `z2ui5_cl_ui5_user_exit`).

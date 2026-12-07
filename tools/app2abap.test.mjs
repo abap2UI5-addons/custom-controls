@@ -13,7 +13,8 @@
 //   - a class name that is too long or taken is refused
 //
 // Run: npm test
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -45,7 +46,7 @@ import {
   serve,
 } from "./app2abap.mjs";
 import { asciiCss, externalCssUrls, hashOf, printJs } from "./print.mjs";
-import { LICENSES, ROOT, dropFontFaces, libUrlsSource, licenseText } from "./vendor.mjs";
+import { LICENSES, ROOT, dropFontFaces, inlineFonts, libUrlsSource, licenseText } from "./vendor.mjs";
 
 const SRC01 = join(ROOT, "src", "01");
 const abap = (name) => readFileSync(join(SRC01, `${name}.clas.abap`), "utf8");
@@ -175,6 +176,27 @@ test("the web font of another host is dropped by name, the rest of the styleshee
   assert.equal(out, "@font-face{font-family:icons;src:url(data:font/woff;base64,AAAA)}.a{font-family:Inter,Arial}");
   assert.deepEqual(externalCssUrls(out), []);
   assert.throws(() => dropFontFaces(css, ["Roboto"], "x.css"), /x\.css: no @font-face rule of Roboto/);
+});
+
+test("the woff2 a stylesheet names beside itself goes into it, its other sources go", () => {
+  const dir = mkdtempSync(join(tmpdir(), "inline-fonts-"));
+  try {
+    mkdirSync(join(dir, "fonts"));
+    writeFileSync(join(dir, "fonts", "A.woff2"), Buffer.from([1, 2, 3]));
+    const css =
+      '@font-face{font-family:A;src:url(fonts/A.woff2) format("woff2"),url(fonts/A.woff) format("woff"),url(fonts/A.ttf) format("truetype")}' +
+      "@font-face{font-family:B;src:local(B)}.x{font-family:A}";
+    const out = inlineFonts(css, dir);
+    assert.equal(
+      out,
+      '@font-face{font-family:A;src:url("data:font/woff2;base64,AQID") format("woff2")}@font-face{font-family:B;src:local(B)}.x{font-family:A}',
+    );
+    assert.deepEqual(externalCssUrls(out), []);
+    assert.throws(() => inlineFonts("@font-face{font-family:C;src:url(fonts/C.woff)}", dir, "c.css"), /c\.css: an @font-face without a relative woff2/);
+    assert.throws(() => inlineFonts(".x{color:red}", dir, "d.css"), /d\.css: inlineFonts, but no @font-face/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("no shipped stylesheet requests anything, and every library is ASCII", () => {
