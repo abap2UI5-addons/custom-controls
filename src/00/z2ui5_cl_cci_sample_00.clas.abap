@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _49.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _50.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -504,7 +504,12 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/MindMap`
         description = `A mind map of topics as flat rows - the causes of a quality problem, a kick-off; added, renamed, moved`
         library     = `Mind Elixir`
-        app         = |{ demo }49| ) ).
+        app         = |{ demo }49| )
+      ( name        = `Terminal`
+        module      = `z2ui5_cci/cc/Terminal`
+        description = `A command line whose commands ABAP answers - a support console, a scanner dialogue`
+        library     = `xterm.js`
+        app         = |{ demo }50| ) ).
 
   ENDMETHOD.
 

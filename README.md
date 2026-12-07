@@ -601,6 +601,16 @@ A mind map of topics bound as flat rows - the causes of a quality problem, the w
 
 <img width="1248" height="649" alt="The MindMap sample" src="img/mind-map.png" />
 
+### Terminal
+
+A command line whose commands ABAP answers - a support console, a scanner dialogue: the user types a command, ABAP adds the text of its answer in the same roundtrip, coloured by a value state.
+
+- **Class:** [`z2ui5_cl_cci_terminal`](src/z2ui5_cl_cci_terminal.clas.abap)
+- **JS library:** xterm.js with its FitAddon (MIT)
+- **Demo app:** Terminal - [`z2ui5_cl_cci_sample_50`](src/00/z2ui5_cl_cci_sample_50.clas.abap)
+
+<img width="1248" height="520" alt="The Terminal sample" src="img/terminal.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole

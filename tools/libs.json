@@ -856,6 +856,29 @@
       "file": "dist/MindElixir.css",
       "target": "mind_elixir.css",
       "kind": "css"
+    },
+    {
+      "key": "xterm",
+      "id": "xterm",
+      "_comment": [
+        "xterm.js and its FitAddon for the control Terminal, bundled by esbuild from tools/xterm-entry.mjs. Sets z2ui5CciXterm. It draws the text in the DOM (no WebGL, no worker) and keeps its own sizes in a <style> it writes, as the controls do."
+      ],
+      "package": "@xterm/xterm",
+      "entry": "tools/xterm-entry.mjs",
+      "global": "z2ui5CciXterm",
+      "target": "xterm.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "xtermCss",
+      "id": "xtermcss",
+      "_comment": [
+        "The stylesheet of xterm.js. No url( ) in it."
+      ],
+      "package": "@xterm/xterm",
+      "file": "css/xterm.css",
+      "target": "xterm.css",
+      "kind": "css"
     }
   ],
   "fontAwesome": {

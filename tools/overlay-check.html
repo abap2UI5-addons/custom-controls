@@ -957,6 +957,110 @@ async function mindMap() {
   frame.remove();
 }
 
+// Terminal: xterm.js as generated into src/01, in a frame whose policy
+// allows no request. A command typed and Enter raise the event and wait;
+// the answer is written under it in the colour of its state, then the
+// prompt; the history comes back with the arrow key; a link in the answer
+// is not opened; the terminal keeps what it shows when drawn again.
+async function terminal() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, math, theme, control] = await Promise.all([
+    text("../build/check/xterm.js"),
+    text("../build/check/xterm.css"),
+    text("../app/webapp/cc/TerminalMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/Terminal.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host' style='width:700px'></div>",
+    scripts: [lib, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.z2ui5CciXterm?.Terminal === "function" && typeof win.z2ui5CciXterm?.FitAddon === "function",
+    "Terminal: lib/xterm.js as generated into src/01 carries the Terminal and the FitAddon and runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/TerminalMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, { height: "300px", prompt: "WH01> ", output: "Warehouse WH01\nType help.", outputId: 1 });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  const render = () => { host.innerHTML = renderHtml(def, c); def.onAfterRendering.call(c); };
+  Object.assign(c, {
+    props,
+    getId: () => "tm",
+    getDomRef: () => doc.getElementById("tm"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireCommand: (p) => events.push(p),
+  });
+  def.init.call(c);
+  render();
+  await until(() => !!c._term, 3000);
+  await later(100);
+  const lines = () => {
+    const buf = c._term.buffer.active;
+    const out = [];
+    for (let i = 0; i < buf.length; i += 1) out.push(buf.getLine(i).translateToString(true));
+    return out.filter((l, i, all) => l || all.slice(i).some(Boolean));
+  };
+  assert(lines()[0] === "Warehouse WH01" && lines()[2] === "WH01> ", "Terminal: what ABAP set first, then the prompt (" + JSON.stringify(lines().slice(0, 3)) + ")");
+  const type = (data) => c._term.input(data, true);
+  ["s", "t", "o", "c", "k", " ", "M", "-", "4", "7", "1", "1"].forEach(type);
+  type("\r");
+  assert(events.length === 1 && events[0].command === "stock M-4711", "Terminal: Enter raises command with the line (" + JSON.stringify(events) + ")");
+  type("x");
+  assert(lines().at(-1) === "WH01> stock M-4711" || lines().at(-1) === "", "Terminal: while the answer is out, nothing is typed");
+  def.setOutput.call(c, "02-03-1  480 PC\n05-01-2  120 PC\n");
+  def.setOutputId.call(c, 2);
+  await later(50);
+  const after = lines();
+  assert(after.includes("02-03-1  480 PC") && after.at(-1) === "WH01> ", "Terminal: the answer under the command, then the prompt (" + JSON.stringify(after) + ")");
+  ["f", "o", "o", "\r"].forEach(type);
+  props.outputState = "Error";
+  def.setOutput.call(c, "foo: command not found");
+  def.setOutputId.call(c, 3);
+  await later(50);
+  const row = c._term.buffer.active.getLine(lines().indexOf("foo: command not found"));
+  const cell = row && row.getCell(0);
+  assert(!!cell && cell.isFgPalette() && cell.getFgColor() === 1, "Terminal: an answer of state Error is red (" + (cell && cell.getFgColor()) + ")");
+  // the same text again, counted up: written again
+  ["f", "o", "o", "\r"].forEach(type);
+  def.setOutputId.call(c, 4);
+  await later(50);
+  assert(lines().filter((l) => l === "foo: command not found").length === 2, "Terminal: the same answer again is written again when outputId counts up");
+  type("\x1b[A");
+  assert(lines().at(-1) === "WH01> foo", "Terminal: the arrow up brings the last command back (" + lines().at(-1) + ")");
+  type("\x15");
+  // a link in an answer (OSC 8) is shown, not opened
+  const opened = [];
+  win.open = (...a) => { opened.push(a); return null; };
+  ["l", "\r"].forEach(type);
+  props.outputState = "None";
+  def.setOutput.call(c, "\x1b]8;;https://example.com/\x07click me\x1b]8;;\x07");
+  def.setOutputId.call(c, 5);
+  await later(50);
+  const link = c._term.options.linkHandler;
+  link.activate(new win.MouseEvent("click"), "https://example.com/", {});
+  assert(opened.length === 0 && lines().includes("click me"), "Terminal: a link in the answer is shown, not opened");
+  // drawn again: the terminal keeps its lines
+  const term = c._term;
+  def.onBeforeRendering.call(c);
+  render();
+  await later(50);
+  assert(c._term === term && lines().includes("click me") && doc.getElementById("tm-host").contains(term.element), "Terminal: drawn again, it keeps what it shows");
+  assert(!!doc.querySelector("#tm-host .xterm-accessibility, #tm-host [role='document'], #tm-host .xterm-accessibility-tree"), "Terminal: the lines for a screen reader are there");
+  assert(win.violations.length === 0, "Terminal: and nothing violates a policy without requests (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  frame.remove();
+}
+
 // A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
 // the HTML it would write, as a string.
 function renderHtml(def, control) {
@@ -2234,6 +2338,7 @@ async function servedScript() {
   await imageCrop();
   await flowEditor();
   await mindMap();
+  await terminal();
   await servedScript();
 
   out.textContent = lines.join("\n");
