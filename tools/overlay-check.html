@@ -12,7 +12,8 @@
   Tabulator in node_modules), the DocPreview
   (a .docx, an SVG, a gallery, a JSON, a PDF), the Scheduler and the
   ProjectGantt (against EventCalendar and dhtmlxGantt as generated into
-  src/01) - and the script the
+  src/01), the Formula (KaTeX as generated into src/01, under a
+  Content-Security-Policy in a frame) - and the script the
   abap2UI5 core serves for a control list, loaded by a script tag the way the
   frontend loads it (servedScript below).
 
@@ -406,6 +407,133 @@ async function pdfDesigner() {
   const draftNode = control._designer.getTemplate().schemas[0].find((schema) => schema.name === "Draft");
   assert(!!draftNode && draftNode.rotate === 330 && draftNode.opacity === 0.3, "PdfDesigner: turned and see-through");
   def.exit.call(control);
+}
+
+// A frame with its own Content-Security-Policy and the scripts and
+// stylesheets given, each inline: what a control does to a page that allows
+// no request. Resolves { win, violations } once the scripts ran; every
+// violation of the policy is recorded as "<directive> <scheme>".
+async function cspFrame(policy, { scripts = [], styles = [], body = "" } = {}) {
+  const inline = (code) => "<script>" + code.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>";
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "width:900px;height:500px;border:0";
+  const key = "z2ui5CciFrame" + Math.random().toString(36).slice(2);
+  const ready = new Promise((resolve) => { window[key] = resolve; });
+  frame.srcdoc =
+    "<!doctype html><meta http-equiv='Content-Security-Policy' content=\"" + policy + "\">" +
+    inline("window.violations = []; document.addEventListener('securitypolicyviolation', (e) => violations.push(e.violatedDirective + ' ' + String(e.blockedURI).split(':')[0]));" +
+      "window.captured = {}; window.sap = { ui: { define(deps, factory) { captured.last = { deps, factory }; } } };") +
+    styles.map((css) => "<style>" + css.replace(/<\/(style)/gi, "<\\/$1") + "</style>").join("") +
+    "<body>" + body + scripts.map(inline).join("") + inline("parent." + key + "(window);") + "</body>";
+  document.body.appendChild(frame);
+  const win = await Promise.race([ready, later(20000).then(() => null)]);
+  delete window[key];
+  return { frame, win };
+}
+
+// The control a module defined inside a frame of cspFrame, with its
+// dependencies from `deps` (module id -> value) - the last module the frame
+// ran.
+function frameModule(win, deps) {
+  const last = win.captured.last;
+  return last.factory(...last.deps.map((d) => (d in deps ? deps[d] : { extend: (n, def) => def })));
+}
+
+// Formula: KaTeX as generated into src/01, in a frame whose policy allows no
+// request and fonts only as data: URLs. A formula is drawn with KaTeX's
+// fonts out of the stylesheet, no link or picture of the TeX reaches the
+// page, an error is shown as text and raised once - and without
+// font-src data: the fonts are what the policy stops.
+async function formula() {
+  const text = async (path) => (await fetch(path)).text();
+  const [katexJs, katexCss, purify, math, theme, control] = await Promise.all([
+    text("../build/check/katex.js"),
+    text("../build/check/katex.css"),
+    text("../node_modules/dompurify/dist/purify.min.js"),
+    text("../app/webapp/cc/FormulaMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/Formula.js"),
+  ]);
+  const policy = (fonts) => "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src " + fonts;
+  const open = (fonts) => cspFrame(policy(fonts), {
+    styles: [katexCss],
+    body: "<div id='host'></div>",
+    scripts: [katexJs, purify, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  const { frame, win } = await open("data:");
+  assert(!!win && typeof win.katex === "object" && typeof win.DOMPurify === "function",
+    "Formula: lib/katex.js as generated into src/01 runs in a frame that allows no request");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve() },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/FormulaMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const errorsSeen = [];
+  const make = (id, value, extra = {}) => {
+    const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+    Object.assign(props, { value, cssUrl: "", ...extra });
+    const c = Object.create(def);
+    Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+    Object.assign(c, {
+      props,
+      getId: () => id,
+      setProperty: (n, v) => { props[n] = v; },
+      fireTexError: (p) => errorsSeen.push([id, p]),
+    });
+    const div = doc.createElement("div");
+    div.innerHTML = renderHtml(def, c);
+    doc.getElementById("host").appendChild(div);
+    // the control reads its node by id from the page it runs in
+    c._host = () => doc.getElementById(id + "-host");
+    def.onAfterRendering.call(c);
+    return c;
+  };
+  const eoq = make("f1", "Q^* = \\sqrt{\\frac{2DS}{H}} = 697\\pcs", { macros: [{ NAME: "pcs", DEFINITION: "\\,\\text{pcs}" }] });
+  const evil = make("f2", "\\href{javascript:alert(1)}{x} \\includegraphics{https://example.com/a.png} \\text{<img src=x onerror=alert(1)>} \\htmlData{onclick=alert(1)}{y}");
+  const bad = make("f3", "\\frac{1}{");
+  await later(100);
+  await doc.fonts.ready;
+  await later(300);
+  const f1 = doc.getElementById("f1-host");
+  const sqrt = f1.querySelector(".katex-html .sqrt");
+  const strut = f1.querySelector(".katex-html .katex-strut");
+  assert(!!f1.querySelector(".katex-display") && !!sqrt && /pcs/.test(f1.textContent) && strut && strut.style.height !== "",
+    "Formula: a display formula is drawn, a macro of the table used, the sizes KaTeX sets on its nodes kept (" + (strut ? strut.getAttribute("style") : "no strut") + ")");
+  const fonts = [...doc.fonts].filter((f) => /^"?KaTeX_/.test(f.family) && f.status === "loaded").map((f) => f.family.replace(/"/g, ""));
+  assert(fonts.includes("KaTeX_Main") && fonts.includes("KaTeX_Math"),
+    "Formula: KaTeX's fonts load out of the stylesheet, as data: URLs (" + [...new Set(fonts)].join(", ") + ")");
+  const annotation = f1.querySelector("math semantics annotation[encoding='application/x-tex']");
+  assert(!!annotation && !/\\sqrt/.test(f1.querySelector("math").textContent.replace(annotation.textContent, "")),
+    "Formula: the MathML for a screen reader is there, the TeX in its annotation and not loose in the text");
+  const f2 = doc.getElementById("f2-host");
+  assert(!f2.querySelector("a, img, [onclick], [data-onclick], [href], [src]") && /<img src=x/.test(f2.textContent),
+    "Formula: no link, picture or handler of the TeX reaches the page, text stays text");
+  const f3 = doc.getElementById("f3-host");
+  // the event follows on the next task
+  await later(50);
+  assert(f3.querySelector("[role=alert]") && /\\frac\{1\}\{/.test(f3.textContent) && !f3.querySelector(".katex"),
+    "Formula: a TeX KaTeX cannot read is shown as text with the message (" + f3.textContent.slice(0, 60) + ")");
+  assert(errorsSeen.length === 1 && errorsSeen[0][0] === "f3" && errorsSeen[0][1].message !== "",
+    "Formula: texError once, for the wrong TeX only (" + JSON.stringify(errorsSeen) + ")");
+  def.onAfterRendering.call(bad);
+  await later(100);
+  assert(errorsSeen.length === 1, "Formula: drawing the same wrong TeX again raises nothing more");
+  def.setValue.call(bad, "\\frac{1}{2}");
+  assert(!!f3.querySelector(".katex") && !f3.querySelector("[role=alert]"), "Formula: a new value from the server is drawn without a rendering");
+  assert(win.violations.length === 0, "Formula: and nothing violates a policy of font-src data: alone (" + win.violations.join(", ") + ")");
+  frame.remove();
+
+  const strict = await open("'none'");
+  if (strict.win) {
+    await later(300);
+    assert(strict.win.violations.some((v) => /^font-src data/.test(v)),
+      "Formula: without font-src data: the fonts are what the policy stops (" + strict.win.violations.join(", ") + ")");
+    strict.frame.remove();
+  }
+  void eoq; void evil;
 }
 
 // A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
@@ -1678,6 +1806,7 @@ async function servedScript() {
   await docPreview();
   await scheduler();
   await projectGantt();
+  await formula();
   await servedScript();
 
   out.textContent = lines.join("\n");

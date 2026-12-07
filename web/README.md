@@ -32,7 +32,7 @@ node scripts/smoke.mjs 03 17    # only these demos
 | `app/web.mjs` | boots the transpiled backend, routes the frontend's `fetch` and its bundle `<script>`/`<link>` loads into it, one request at a time, and `document.write`s the page the backend serves |
 | `app/*-shim.*` | `crypto`, `zlib` and `process` for the browser |
 | `pins.json` | the app the page opens on, and the UI5 release it boots (never the CDN's newest) |
-| `scripts/smoke.mjs` | the gate before a deploy: a page renders, no script error, no failed request, no abap2UI5 error popup; screenshots in `./build-smoke` |
+| `scripts/smoke.mjs` | the gate before a deploy: a page renders, no script error, no failed request, no request to a host but the site's and UI5's, no abap2UI5 error popup; screenshots in `./build-smoke` |
 
 Nothing here is generated into `src/` and nothing of `src/` changes for it:
 a new demo in `src/00` is on the site with the next push to `main`. The

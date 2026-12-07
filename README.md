@@ -551,6 +551,16 @@ A 3D model of a product or a spare part - glTF, STL or OBJ - turned, parts colou
 
 <img width="1248" height="616" alt="The ModelViewer sample" src="img/model-viewer.png" />
 
+### Formula
+
+A formula written in TeX - an order quantity, a price rule, a tolerance - drawn in the theme's text colour; a TeX that cannot be read is shown with its message and reported.
+
+- **Class:** [`z2ui5_cl_cci_formula`](src/z2ui5_cl_cci_formula.clas.abap)
+- **JS library:** KaTeX (MIT; its fonts SIL OFL 1.1), DOMPurify (MPL-2.0 or Apache-2.0)
+- **Demo app:** Formula - [`z2ui5_cl_cci_sample_45`](src/00/z2ui5_cl_cci_sample_45.clas.abap)
+
+<img width="1248" height="728" alt="The Formula sample" src="img/formula.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
@@ -582,7 +592,7 @@ exceptions: BarcodeScanner compiles WebAssembly (`script-src
 (`style-src 'unsafe-inline'`), pictures as `data:` URLs (`img-src data:`) and
 a PDF in a frame of a `blob:` URL (`frame-src blob:`); ProjectGantt's
 stylesheet carries its icon font as a `data:` URL (`font-src data:`), as
-Font Awesome does.
+Font Awesome does, and so does Formula's: KaTeX's fonts.
 
 UI5 itself is not part of this: a system without internet access points
 abap2UI5's `cs_config-src` at a local UI5 (see `z2ui5_cl_ui5_user_exit`).

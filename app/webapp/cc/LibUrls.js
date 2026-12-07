@@ -86,6 +86,8 @@ sap.ui.define([], () => {
     docxPreview: "lib/docx_preview.js",
     viewerJs: "lib/viewer.js",
     viewerJsCss: "lib/viewer.css",
+    katex: "lib/katex.js",
+    katexCss: "lib/katex.css",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -165,6 +167,8 @@ sap.ui.define([], () => {
       "lib/docx_preview.js": "65152ab1dfc60f31",
       "lib/viewer.js": "060c6abf04ddf17d",
       "lib/viewer.css": "8632d04e1ef12a96",
+      "lib/katex.js": "436012635a3fbc1a",
+      "lib/katex.css": "9a1d399dd9b66b6c",
     },
   };
 });

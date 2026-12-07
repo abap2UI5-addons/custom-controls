@@ -10,6 +10,7 @@ Legend
 
 
 unreleased
++ Formula (z2ui5_cl_cci_formula, sample 45): a formula written in TeX, bound as a string and drawn by KaTeX 0.19.1 (z2ui5_cl_cci_lib_katex, _katexcss) in a block or inside a line, in the text colour of the theme; macros from an ABAP table. KaTeX's trust stays off and DOMPurify cleans the nodes it built, so the TeX cannot link, load a picture or run script; a TeX it cannot read is shown with KaTeX's message and raises texError once. The KaTeX fonts (SIL Open Font License 1.1) travel inside the stylesheet as data: URLs - font-src data:
 + Hall3D: a box has an elevation (z2ui5_cl_cci_hall_3d=>ty_s_box-elevation) - its bottom above the floor, so the shelves of a rack stand one above the other; the camera takes the top of the highest box into account. An info (ty_s_box-info) replaces the English line with the share that is full in the tooltip, in the language of the app
 ! README: the Speech entry says that listening sends the audio to the browser vendor (Chrome: Google, Edge: Microsoft) - outside any Content-Security-Policy; reading aloud stays local
 ! the licence texts travel with the libraries: abapGit installs src/ only, so LICENSES-THIRD-PARTY.txt never reached a system and the reprint had dropped the banners. The header of the first class of every library under src/01 now carries the copyright notices and licence texts of what it serves, and every served file starts with a /*! */ comment naming the package, its licence and its copyright lines. tools/licences.test.mjs checks both
