@@ -15,7 +15,7 @@
 form validation, product tours, Font Awesome, Markdown, a rich text editor, a
 gauge, a floor plan, a world map, a document flow, a Gantt chart, photo markup,
 a warehouse hall in 3D, a Kanban board, an org chart, a scheduler, a project
-plan, a data grid, a document preview, a 3D model viewer and more. Each one is
+plan, a data grid, a document preview, a 3D model viewer, text recognition (OCR) and more. Each one is
 a builder class with one `render( )` method.
 
 **Live demo: [abap2ui5-addons.github.io/custom-controls](https://abap2ui5-addons.github.io/custom-controls/)**
@@ -641,6 +641,23 @@ A diagram written as mermaid text in ABAP - the order-to-cash process, the state
 
 <img width="1248" height="551" alt="The Diagram sample" src="img/diagram.png" />
 
+### Ocr
+
+Reads the printed text of a photo - a type plate, a delivery note, a label - into a bound string. On a phone the button opens the camera.
+
+> **Recognised in the browser.** tesseract.js runs Tesseract OCR as
+> WebAssembly in a Web Worker; no picture is sent anywhere. Engine and
+> language data ship with this library and come from the abap2UI5 endpoint:
+> the first picture loads about 8 MB for English (4.5 MB compressed), German
+> adds 1.8 MB - the browser keeps them. A picture takes about half a second
+> on a desktop, more on a phone. Printed text only: handwriting is not read.
+
+- **Class:** [`z2ui5_cl_cci_ocr`](src/z2ui5_cl_cci_ocr.clas.abap)
+- **JS library:** tesseract.js (Apache-2.0) with Tesseract, Leptonica and the image libraries it is built with; the language data of tessdata_best (Apache-2.0). This software is based in part on the work of the Independent JPEG Group.
+- **Demo app:** Ocr - [`z2ui5_cl_cci_sample_54`](src/00/z2ui5_cl_cci_sample_54.clas.abap)
+
+<img width="1250" height="900" alt="The Ocr sample" src="img/ocr.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
@@ -672,8 +689,9 @@ first use. `liburl` / `cssurl` load a library from another URL instead. The
 licences are in [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt).
 
 Most controls need nothing beyond a Content-Security-Policy of `'self'`. The
-exceptions: BarcodeScanner compiles WebAssembly (`script-src
-'wasm-unsafe-eval'`); DocPreview draws a Word file with inline styles
+exceptions: BarcodeScanner and Ocr compile WebAssembly (`script-src
+'wasm-unsafe-eval'` - for Ocr in the policy the endpoint's answers carry,
+since its worker is loaded from there; it needs no `blob:` and no `data:`); DocPreview draws a Word file with inline styles
 (`style-src 'unsafe-inline'`), pictures as `data:` URLs (`img-src data:`) and
 a PDF in a frame of a `blob:` URL (`frame-src blob:`); ProjectGantt's
 stylesheet carries its icon font as a `data:` URL (`font-src data:`), as

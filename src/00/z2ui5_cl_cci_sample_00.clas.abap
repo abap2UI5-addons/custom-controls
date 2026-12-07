@@ -524,7 +524,12 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/Diagram`
         description = `A diagram from mermaid text - the order-to-cash process, document states, a plan; nodes pressed`
         library     = `mermaid`
-        app         = |{ demo }53| ) ).
+        app         = |{ demo }53| )
+      ( name        = `Ocr`
+        module      = `z2ui5_cci/cc/Ocr`
+        description = `Reads the printed text of a photo - a type plate, a delivery note - into a string, in the browser`
+        library     = `tesseract.js`
+        app         = |{ demo }54| ) ).
 
   ENDMETHOD.
 

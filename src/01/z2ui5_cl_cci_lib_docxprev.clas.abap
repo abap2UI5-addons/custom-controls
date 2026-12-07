@@ -4,7 +4,7 @@
 * Licence: Apache-2.0 - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/docx_preview.js, hash 65152ab1dfc60f31.
+* Served as z2ui5-name=lib/docx_preview.js, hash e4c7236f3d9d6479.
 *
 * The copyright notices and licence texts of what this file carries:
 *
@@ -251,9 +251,6 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
   METHOD part_01.
 
     result = `/*! docx-preview 0.4.1 - Apache-2.0` && |\n| &&
-             ` * copyright notice that is included in or attached to the work` && |\n| &&
-             ` * copyright license to reproduce, prepare Derivative Works of,` && |\n| &&
-             ` * (c) You must retain, in the Source form of any Derivative Works` && |\n| &&
              ` * Copyright (c) 2016-2023 Volodymyr Baydalka` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
@@ -322,14 +319,14 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `ol",e.BookmarkStart="bookmarkStart",e.BookmarkEnd="bookmarkEnd",e.Footer="footer",e.Header="header",e.FootnoteReference="footnoteReference",e.EndnoteReference="endnoteReference",e.Footnote="footnote",` &&
              `e.Endnote="endnote",e.SimpleField="simpleField",e.ComplexField="complexField",e.Instruction="instruction",e.VmlPicture="vmlPicture",e.MmlMath="mmlMath",e.MmlMathParagraph="mmlMathParagraph",e.MmlFract` &&
              `ion="mmlFraction",e.MmlFunction="mmlFunction",e.MmlFunctionName="mmlFunctionName",e.MmlNumerator="mmlNumerator",e.MmlDenominator="mmlDenominator",e.MmlRadical="mmlRadical",e.MmlBase="mmlBase",e.MmlDeg` &&
-             `ree="mmlDegree",e.MmlSuperscript="mmlSuperscript",e.MmlSubscript="mmlSubscript",e.MmlPreSubSuper="mmlPreSubSuper",e.MmlSubArgument="mmlSubArgument",e.MmlSuperArgument="mmlSuperArgument",e.MmlNary="mml`.
-    result = result &&
+             `ree="mmlDegree",e.MmlSuperscript="mmlSuperscript",e.MmlSubscript="mmlSubscript",e.MmlPreSubSuper="mmlPreSubSuper",e.MmlSubArgument="mmlSubArgument",e.MmlSuperArgument="mmlSuperArgument",e.MmlNary="mml` &&
              `Nary",e.MmlDelimiter="mmlDelimiter",e.MmlRun="mmlRun",e.MmlEquationArray="mmlEquationArray",e.MmlLimit="mmlLimit",e.MmlLimitLower="mmlLimitLower",e.MmlMatrix="mmlMatrix",e.MmlMatrixRow="mmlMatrixRow",` &&
              `e.MmlBox="mmlBox",e.MmlBar="mmlBar",e.MmlGroupChar="mmlGroupChar",e.VmlElement="vmlElement",e.Inserted="inserted",e.Deleted="deleted",e.DeletedText="deletedText",e.Comment="comment",e.CommentReference` &&
              `="commentReference",e.CommentRangeStart="commentRangeStart",e.CommentRangeEnd="commentRangeEnd",e.AltChunk="altChunk"}(B||(B={}));class q{constructor(){this.children=[],this.cssStyle={}}}class J exten` &&
              `ds q{constructor(){super(...arguments),this.type=B.Header}}class Z extends q{constructor(){super(...arguments),this.type=B.Footer}}class Y extends P{constructor(e,t,r){super(e,t),this._documentParser=` &&
              `r}parseXml(e){this.rootElement=this.createRootElement(),this.rootElement.children=this._documentParser.parseBodyElements(e)}}class K extends Y{createRootElement(){return new J}}class Q extends Y{creat` &&
-             `eRootElement(){return new Z}}function ee(e){if(void 0!==e)return parseInt(e)}class te extends P{parseXml(e){this.props=function(e,t){const r={};for(let a of t.elements(e))switch(a.localName){case"Temp` &&
+             `eRootElement(){return new Z}}function ee(e){if(void 0!==e)return parseInt(e)}class te extends P{parseXml(e){this.props=function(e,t){const r={};for(let a of t.elements(e))switch(a.localName){case"Temp`.
+    result = result &&
              `late":r.template=a.textContent;break;case"Pages":r.pages=ee(a.textContent);break;case"Words":r.words=ee(a.textContent);break;case"Characters":r.characters=ee(a.textContent);break;case"Application":r.a` &&
              `pplication=a.textContent;break;case"Lines":r.lines=ee(a.textContent);break;case"Paragraphs":r.paragraphs=ee(a.textContent);break;case"Company":r.company=a.textContent;break;case"AppVersion":r.appVersi` &&
              `on=a.textContent}return r}(e,this._package.xmlParser)}}class re extends P{parseXml(e){this.props=function(e,t){const r={};for(let a of t.elements(e))switch(a.localName){case"title":r.title=a.textConte` &&
@@ -402,14 +399,14 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `,"shape"),a=r&&w.element(r,"imagedata");return a?{id:w.intAttr(e,"numPicBulletId"),src:w.attr(a,"id"),style:w.attr(r,"style")}:null}parseAbstractNumbering(e,t){var r=[],a=w.attr(e,"abstractNumId");for` &&
              `(const s of w.elements(e))if("lvl"===s.localName)r.push(this.parseNumberingLevel(a,s,t));return r}parseNumberingLevel(e,t,r){var a={id:e,level:w.intAttr(t,"ilvl"),start:1,pStyleName:void 0,pStyle:{},r` &&
              `Style:{},suff:"tab"};for(const e of w.elements(t))switch(e.localName){case"start":a.start=w.intAttr(e,"val");break;case"pPr":this.parseDefaultProperties(e,a.pStyle);break;case"rPr":this.parseDefaultPr` &&
-             `operties(e,a.rStyle);break;case"lvlPicBulletId":var s=w.intAttr(e,"val");a.bullet=r.find(e=>e?.id==s);break;case"lvlText":a.levelText=w.attr(e,"val");break;case"pStyle":a.pStyleName=w.attr(e,"val");br`.
-    result = result &&
+             `operties(e,a.rStyle);break;case"lvlPicBulletId":var s=w.intAttr(e,"val");a.bullet=r.find(e=>e?.id==s);break;case"lvlText":a.levelText=w.attr(e,"val");break;case"pStyle":a.pStyleName=w.attr(e,"val");br` &&
              `eak;case"numFmt":a.format=w.attr(e,"val");break;case"suff":a.suff=w.attr(e,"val")}return a}parseSdt(e,t){const r=w.element(e,"sdtContent");return r?t(r):[]}parseChange(e,t,r){return{type:e,children:r(` &&
              `t)?.children??[],id:w.attr(t,"id"),author:w.attr(t,"author"),date:w.attr(t,"date")}}parseAltChunk(e){return{type:B.AltChunk,children:[],id:w.attr(e,"id")}}parseParagraph(e){var t={type:B.Paragraph,chi` &&
              `ldren:[]};for(let r of w.elements(e))switch(r.localName){case"pPr":this.parseParagraphProperties(r,t);break;case"r":t.children.push(this.parseRun(r,t));break;case"hyperlink":t.children.push(this.parse` &&
              `Hyperlink(r,t));break;case"smartTag":t.children.push(this.parseSmartTag(r,t));break;case"bookmarkStart":t.children.push(Pe(r,w));break;case"bookmarkEnd":t.children.push(Se(r,w));break;case"commentRang` &&
              `eStart":t.children.push(new Re(w.attr(r,"id")));break;case"commentRangeEnd":t.children.push(new Be(w.attr(r,"id")));break;case"oMath":case"oMathPara":t.children.push(this.parseMathElement(r));break;ca` &&
-             `se"sdt":t.children.push(...this.parseSdt(r,e=>this.parseParagraph(e).children));break;case"ins":t.children.push(this.parseChange(B.Inserted,r,e=>this.parseParagraph(e)));break;case"del":t.children.pus` &&
+             `se"sdt":t.children.push(...this.parseSdt(r,e=>this.parseParagraph(e).children));break;case"ins":t.children.push(this.parseChange(B.Inserted,r,e=>this.parseParagraph(e)));break;case"del":t.children.pus`.
+    result = result &&
              `h(this.parseChange(B.Deleted,r,e=>this.parseParagraph(e)))}return t}parseParagraphProperties(e,t){this.parseDefaultProperties(e,t.cssStyle={},null,e=>{if(_(e,t,w))return!0;switch(e.localName){case"pSt` &&
              `yle":t.styleName=w.attr(e,"val");break;case"cnfStyle":t.className=ze.classNameOfCnfStyle(e);break;case"framePr":this.parseFrame(e,t);break;case"rPr":break;default:return!1}return!0})}parseFrame(e,t){"` &&
              `drop"==w.attr(e,"dropCap")&&(t.cssStyle.float="left")}parseHyperlink(e,t){var r={type:B.Hyperlink,parent:t,children:[]};r.anchor=w.attr(e,"anchor"),r.id=w.attr(e,"id");for(const t of w.elements(e))if(` &&
@@ -482,14 +479,14 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `alueOfBorder(r)}}}const _e=["black","blue","cyan","darkBlue","darkCyan","darkGray","darkGreen","darkMagenta","darkRed","darkYellow","green","lightGray","magenta","none","red","white","yellow"];class j` &&
              `e{static colorAttr(e,t,r=null,a="black"){var s=w.attr(e,t);if(s)return"auto"==s?a:_e.includes(s)?s:``#${s}``;var n=w.attr(e,"themeColor");return n?``var(--docx-${n}-color)``:r}}class ze{static themeVa` &&
              `lue(e,t){var r=w.attr(e,t);return r?``var(--docx-${r}-font)``:null}static valueOfSize(e,t){var r=u;switch(w.attr(e,"type")){case"dxa":break;case"pct":r=b;break;case"auto":return"auto"}return w.lengthA` &&
-             `ttr(e,t,r)}static valueOfMargin(e){return w.lengthAttr(e,"w")}static valueOfBorder(e){var t=ze.parseBorderType(w.attr(e,"val"));if("none"==t)return"none";var r=je.colorAttr(e,"color");return``${w.leng`.
-    result = result &&
+             `ttr(e,t,r)}static valueOfMargin(e){return w.lengthAttr(e,"w")}static valueOfBorder(e){var t=ze.parseBorderType(w.attr(e,"val"));if("none"==t)return"none";var r=je.colorAttr(e,"color");return``${w.leng` &&
              `thAttr(e,"sz",g)} ${t} ${"auto"==r?$e:r}``}static parseBorderType(e){switch(e){case"single":case"dashDotStroked":case"thick":case"thickThinLargeGap":case"thickThinMediumGap":case"thickThinSmallGap":ca` &&
              `se"thinThickLargeGap":case"thinThickMediumGap":case"thinThickSmallGap":case"thinThickThinLargeGap":case"thinThickThinMediumGap":case"thinThickThinSmallGap":case"threeDEmboss":case"threeDEngrave":case"` &&
              `wave":return"solid";case"dashed":case"dashSmallGap":return"dashed";case"dotDash":case"dotDotDash":case"dotted":return"dotted";case"double":case"doubleWave":case"triple":return"double";case"inset":retu` &&
              `rn"inset";case"nil":case"none":return"none";case"outset":return"outset"}return"solid"}static valueOfTblLayout(e){return"fixed"==w.attr(e,"val")?"fixed":"auto"}static classNameOfCnfStyle(e){const t=w.a` &&
              `ttr(e,"val"),r=["first-row","last-row","first-col","last-col","odd-col","even-col","odd-row","even-row","ne-cell","nw-cell","se-cell","sw-cell"];if(t)return r.filter((e,r)=>"1"==t[r]).join(" ");const ` &&
-             `a=["firstRow","lastRow","firstColumn","lastColumn","oddVBand","evenVBand","oddHBand","evenHBand","firstRowLastColumn","firstRowFirstColumn","lastRowLastColumn","lastRowFirstColumn"];return r.filter((t` &&
+             `a=["firstRow","lastRow","firstColumn","lastColumn","oddVBand","evenVBand","oddHBand","evenHBand","firstRowLastColumn","firstRowFirstColumn","lastRowLastColumn","lastRowFirstColumn"];return r.filter((t`.
+    result = result &&
              `,r)=>w.boolAttr(e,a[r])).join(" ")}static valueOfJc(e){var t=w.attr(e,"val");switch(t){case"start":case"left":return"left";case"center":return"center";case"end":case"right":return"right";case"both":re` &&
              `turn"justify"}return t}static valueOfVertAlign(e,t=!1){var r=w.attr(e,"val");switch(r){case"subscript":return"sub";case"superscript":return t?"sup":"super"}return t?null:r}static valueOfTextAlignment(` &&
              `e){var t=w.attr(e,"val");switch(t){case"auto":case"baseline":return"baseline";case"top":return"top";case"center":return"middle";case"bottom":return"bottom"}return t}static addSize(e,t){return null==e?` &&
@@ -562,14 +559,14 @@ CLASS z2ui5_cl_cci_lib_docxprev IMPLEMENTATION.
              `renderStyles(e){var t="";const r=this.styleMap,a=l(e.filter(e=>e.isDefault),e=>e.target);for(const l of e){var s=l.styles;if(l.linked){var n=l.linked&&r[l.linked];n?s=s.concat(n.styles):this.options.d` &&
              `ebug&&console.warn(``Can't find linked style ${l.linked}``)}for(const e of s){var o=``${l.target??""}.${l.cssName}``;l.target!=e.target&&(o+=`` ${e.target}``),a[l.target]==l&&(o=``.${this.className} $` &&
              `{l.target}, ``+o),t+=this.styleToString(o,e.values)}}return[this.h({tagName:"#comment",children:["docxjs document styles"]}),this.h({tagName:"style",children:[t]})]}renderNotes(e,t){var r=e.map(e=>t[e` &&
-             `]).filter(e=>e);if(r.length>0)return this.h({tagName:"ol",children:this.renderElements(r)})}renderElement(e){switch(e.type){case B.Paragraph:return this.renderParagraph(e);case B.BookmarkStart:return `.
-    result = result &&
+             `]).filter(e=>e);if(r.length>0)return this.h({tagName:"ol",children:this.renderElements(r)})}renderElement(e){switch(e.type){case B.Paragraph:return this.renderParagraph(e);case B.BookmarkStart:return ` &&
              `this.renderBookmarkStart(e);case B.BookmarkEnd:return null;case B.Run:return this.renderRun(e);case B.Table:return this.renderTable(e);case B.Row:return this.renderTableRow(e);case B.Cell:return this.` &&
              `renderTableCell(e);case B.Hyperlink:return this.renderHyperlink(e);case B.SmartTag:return this.renderSmartTag(e);case B.Drawing:return this.renderDrawing(e);case B.Image:return this.renderImage(e);cas` &&
              `e B.Text:case B.Text:return this.renderText(e);case B.DeletedText:return this.renderDeletedText(e);case B.Tab:return this.renderTab(e);case B.Symbol:return this.renderSymbol(e);case B.Break:return thi` &&
              `s.renderBreak(e);case B.Footer:return this.renderContainer(e,"footer");case B.Header:return this.renderContainer(e,"header");case B.Footnote:case B.Endnote:return this.renderContainer(e,"li");case B.F` &&
              `ootnoteReference:return this.renderFootnoteReference(e);case B.EndnoteReference:return this.renderEndnoteReference(e);case B.NoBreakHyphen:return this.h({tagName:"wbr"});case B.VmlPicture:return this.` &&
-             `renderVmlPicture(e);case B.VmlElement:return this.renderVmlElement(e);case B.MmlMath:return this.renderContainerNS(e,Ge.mathML,"math",{xmlns:Ge.mathML});case B.MmlMathParagraph:return this.renderConta` &&
+             `renderVmlPicture(e);case B.VmlElement:return this.renderVmlElement(e);case B.MmlMath:return this.renderContainerNS(e,Ge.mathML,"math",{xmlns:Ge.mathML});case B.MmlMathParagraph:return this.renderConta`.
+    result = result &&
              `iner(e,"span");case B.MmlFraction:return this.renderContainerNS(e,Ge.mathML,"mfrac");case B.MmlBase:return this.renderContainerNS(e,Ge.mathML,e.parent.type==B.MmlMatrixRow?"mtd":"mrow");case B.MmlNume` &&
              `rator:case B.MmlDenominator:case B.MmlFunction:case B.MmlLimit:case B.MmlBox:return this.renderContainerNS(e,Ge.mathML,"mrow");case B.MmlGroupChar:return this.renderMmlGroupChar(e);case B.MmlLimitLowe` &&
              `r:return this.renderContainerNS(e,Ge.mathML,"munder");case B.MmlMatrix:return this.renderContainerNS(e,Ge.mathML,"mtable");case B.MmlMatrixRow:return this.renderContainerNS(e,Ge.mathML,"mtr");case B.M` &&

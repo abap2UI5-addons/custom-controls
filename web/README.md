@@ -29,7 +29,7 @@ node scripts/smoke.mjs 03 17    # only these demos
 | File | What it does |
 | --- | --- |
 | `scripts/transpile.mjs` | copies `../src` (without the unit tests), replaces the library classes `z2ui5_cl_cci_lib_*` by empty ones and writes their text next to the page as `cci/lib/<file>` instead - 17 MB the bundle does not carry twice - then transpiles framework and addon into `./output` |
-| `app/web.mjs` | boots the transpiled backend, routes the frontend's `fetch` and its bundle `<script>`/`<link>` loads into it, one request at a time, and `document.write`s the page the backend serves |
+| `app/web.mjs` | boots the transpiled backend, routes the frontend's `fetch` and its bundle `<script>`/`<link>` loads into it, one request at a time, sends a library file and the worker Ocr starts (with the URLs in its fragment) to `cci/lib/`, and `document.write`s the page the backend serves |
 | `app/*-shim.*` | `crypto`, `zlib` and `process` for the browser |
 | `pins.json` | the app the page opens on, and the UI5 release it boots (never the CDN's newest) |
 | `scripts/smoke.mjs` | the gate before a deploy: a page renders, no script error, no failed request, no request to a host but the site's and UI5's, no abap2UI5 error popup; screenshots in `./build-smoke` |

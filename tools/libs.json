@@ -26,6 +26,8 @@
     "",
     "'kind' is js, css, wasm, json or bundle. A wasm entry is a WebAssembly module,",
     "shipped as a script that holds it as base64 (tools/embed-wasm.mjs).",
+    "A binary entry is any other binary file (not a WebAssembly module), shipped",
+    "the same way, registered under its file name on window.z2ui5_cci_binary.",
     "A json entry is a data file, shipped as a script that registers it under",
     "its file name on window.z2ui5_cci_data (tools/embed-json.mjs).",
     "",
@@ -41,6 +43,9 @@
     "'inlineFonts' (a css entry) is the folder of the package its relative",
     "url( )s point into: every woff2 there becomes a data URI in the stylesheet.",
     "'notice' is printed into LICENSES-THIRD-PARTY.txt with the package: what",
+    "'noticeFiles' lists licence texts kept under tools/notices/ ({ title, file }),",
+    "printed after the notice - the libraries a published file has compiled in.",
+    "'license' replaces the licence package.json states, where that is wrong.",
     "its licence file does not say, or its licence when it ships no file."
   ],
   "resourceRoot": "z2ui5_cci",
@@ -646,7 +651,9 @@
       "file": "codebase/dhtmlxgantt.css",
       "target": "dhtmlx_gantt.css",
       "kind": "css",
-      "dropFontFaces": ["Inter"]
+      "dropFontFaces": [
+        "Inter"
+      ]
     },
     {
       "key": "three",
@@ -949,6 +956,129 @@
       "target": "mermaid.js",
       "kind": "bundle",
       "alias": { "katex": "./tools/mermaid-shims/katex.mjs", "elkjs/lib/elk.bundled.js": "./tools/mermaid-shims/elkjs.mjs" }
+    },
+    {
+      "key": "tesseract",
+      "id": "tess",
+      "_comment": [
+        "tesseract.js, the main thread of the control Ocr: createWorker and the job queue.",
+        "Bundled from its sources rather than taken as dist/tesseract.min.js, so that the licence file lists every package it holds."
+      ],
+      "package": "tesseract.js",
+      "entry": "tools/tesseract-entry.mjs",
+      "global": "z2ui5CciTesseract",
+      "define": {
+        "global": "globalThis"
+      },
+      "target": "tesseract.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "tesseractWorker",
+      "id": "tessw",
+      "_comment": [
+        "The Web Worker of the control Ocr: tesseract.js's worker script and tools/tesseract-worker-entry.mjs,",
+        "which loads the core and the language data by the URLs Ocr.js hands it."
+      ],
+      "package": "tesseract.js",
+      "entry": "tools/tesseract-worker-entry.mjs",
+      "global": "z2ui5CciTesseractWorker",
+      "define": {
+        "global": "self"
+      },
+      "target": "tesseract_worker.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "tesseractCore",
+      "id": "tcore",
+      "_comment": [
+        "The OCR engine: Tesseract compiled to WebAssembly, with the module inside as base64.",
+        "One build only - SIMD, LSTM only: every browser since 2023 runs it (Safari 16.4), the plain build is three times slower,",
+        "the relaxed-SIMD build five per cent faster. Its licence file is the Apache template; the libraries it has compiled in",
+        "are named in noticeFiles, their texts as of the commits tesseract.js-core v7.0.0 pins under third_party."
+      ],
+      "package": "tesseract.js-core",
+      "file": "tesseract-core-simd-lstm.wasm.js",
+      "target": "tesseract_core.js",
+      "kind": "js",
+      "notice": "tesseract.js-core is Tesseract and the image libraries it reads with, compiled to WebAssembly with Emscripten. Tesseract OCR 5.3.0 (https://github.com/tesseract-ocr/tesseract, as forked in https://github.com/Balearica/tesseract) is licensed under the Apache License 2.0, the text printed above; its authors are listed in its AUTHORS file. The other libraries and their licences follow. This software is based in part on the work of the Independent JPEG Group.",
+      "noticeFiles": [
+        {
+          "title": "Leptonica 1.83.0 - BSD-2-Clause - https://github.com/DanBloomberg/leptonica\nCopyright (C) 2001-2020 Leptonica.",
+          "file": "tools/notices/leptonica.txt"
+        },
+        {
+          "title": "libjpeg 9a (Independent JPEG Group) - IJG licence - https://ijg.org\nCopyright (C) 1991-2014, Thomas G. Lane, Guido Vollbeding.\nThis software is based in part on the work of the Independent JPEG Group.",
+          "file": "tools/notices/libjpeg.txt"
+        },
+        {
+          "title": "libpng 1.6.38 - libpng License - http://www.libpng.org/pub/png/libpng.html\nCopyright (c) 1995-2020 The PNG Reference Library Authors.",
+          "file": "tools/notices/libpng.txt"
+        },
+        {
+          "title": "zlib 1.2.12 - zlib License - https://zlib.net\nCopyright (C) 1995-2022 Jean-loup Gailly and Mark Adler",
+          "file": "tools/notices/zlib.txt"
+        },
+        {
+          "title": "LibTIFF 4.3.0 - libtiff License - https://libtiff.gitlab.io/libtiff/",
+          "file": "tools/notices/libtiff.txt"
+        },
+        {
+          "title": "libwebp 1.2.2 - BSD-3-Clause - https://chromium.googlesource.com/webm/libwebp",
+          "file": "tools/notices/libwebp.txt"
+        },
+        {
+          "title": "libwebp - Additional IP Rights Grant (Patents)",
+          "file": "tools/notices/libwebp-patents.txt"
+        },
+        {
+          "title": "GIFLIB 5.1 - MIT - https://giflib.sourceforge.net\nCopyright (c) 1997 Eric S. Raymond",
+          "file": "tools/notices/giflib.txt"
+        },
+        {
+          "title": "OpenLibm 0.8.0 - MIT, BSD, ISC (see the text; its LGPL test files are not built in) - https://github.com/JuliaMath/openlibm\nCopyright (c) 2011-14 The Julia Project.",
+          "file": "tools/notices/openlibm.txt"
+        }
+      ]
+    },
+    {
+      "key": "tesseractEng",
+      "id": "teng",
+      "_comment": [
+        "English for the control Ocr: tessdata_best, integerized (LSTM only), gzip, as base64."
+      ],
+      "package": "@tesseract.js-data/eng",
+      "file": "4.0.0_best_int/eng.traineddata.gz",
+      "target": "tesseract_eng.js",
+      "kind": "binary",
+      "license": "Apache-2.0",
+      "notice": "The traineddata are the integerized tessdata_best models of the Tesseract project (https://github.com/tesseract-ocr/tessdata_best), published for tesseract.js from https://github.com/naptha/tessdata (4.0.0_best_int). Both repositories license them under the Apache License 2.0 - the text follows. The package.json of the npm package states MIT; what it carries is under Apache-2.0, and that is the licence given here.",
+      "noticeFiles": [
+        {
+          "title": "tessdata_best - Apache License 2.0 - https://github.com/tesseract-ocr/tessdata_best",
+          "file": "tools/notices/tessdata-best.txt"
+        }
+      ]
+    },
+    {
+      "key": "tesseractDeu",
+      "id": "tdeu",
+      "_comment": [
+        "German for the control Ocr, as tesseractEng."
+      ],
+      "package": "@tesseract.js-data/deu",
+      "file": "4.0.0_best_int/deu.traineddata.gz",
+      "target": "tesseract_deu.js",
+      "kind": "binary",
+      "license": "Apache-2.0",
+      "notice": "The traineddata are the integerized tessdata_best models of the Tesseract project (https://github.com/tesseract-ocr/tessdata_best), published for tesseract.js from https://github.com/naptha/tessdata (4.0.0_best_int). Both repositories license them under the Apache License 2.0 - the text follows. The package.json of the npm package states MIT; what it carries is under Apache-2.0, and that is the licence given here.",
+      "noticeFiles": [
+        {
+          "title": "tessdata_best - Apache License 2.0 - https://github.com/tesseract-ocr/tessdata_best",
+          "file": "tools/notices/tessdata-best.txt"
+        }
+      ]
     }
   ],
   "fontAwesome": {
