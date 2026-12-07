@@ -77,7 +77,8 @@ CLASS z2ui5_cl_cci_org_chart DEFINITION
     "! @parameter nodepress    | client->_event( ... ) fired on a click on a
     "!                           node; parameter key
     "! @parameter toggle       | client->_event( ... ) fired on a click on a
-    "!                           badge; parameters key, collapsed
+    "!                           badge; parameters key, collapsed (a flag:
+    "!                           abap_true when the team was folded)
     "! @parameter result       | the unchanged view builder, for chaining
     CLASS-METHODS render
       IMPORTING

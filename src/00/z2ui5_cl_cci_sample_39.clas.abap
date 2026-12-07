@@ -75,7 +75,8 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
         details_show( ).
 
       WHEN `TOGGLE`.
-        info = |{ COND #( WHEN client->get_event_arg( 2 ) = `true` THEN `Folded` ELSE `Opened` ) } { client->get_event_arg( ) } - folded now: { collapsed }|.
+        " a boolean event parameter arrives as an ABAP flag, not as the text true
+        info = |{ COND #( WHEN client->get_event_arg( 2 ) = abap_true THEN `Folded` ELSE `Opened` ) } { client->get_event_arg( ) } - folded now: { collapsed }|.
 
       WHEN `FIND`.
         CLEAR info.
