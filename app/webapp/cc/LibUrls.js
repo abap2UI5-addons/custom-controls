@@ -94,6 +94,8 @@ sap.ui.define([], () => {
     compressor: "lib/compressor.js",
     drawflow: "lib/drawflow.js",
     drawflowCss: "lib/drawflow.css",
+    mindElixir: "lib/mind_elixir.js",
+    mindElixirCss: "lib/mind_elixir.css",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -181,6 +183,8 @@ sap.ui.define([], () => {
       "lib/compressor.js": "47cf6ac06e79016d",
       "lib/drawflow.js": "d5b5bbc4c5926fbc",
       "lib/drawflow.css": "1c6bf158d50e28a9",
+      "lib/mind_elixir.js": "ebc39200d5ab8ac7",
+      "lib/mind_elixir.css": "f4dbc551a0e99496",
     },
   };
 });

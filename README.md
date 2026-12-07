@@ -591,6 +591,16 @@ Steps and the links between them, moved and linked by the user - an approval wor
 
 <img width="1248" height="900" alt="The FlowEditor sample" src="img/flow-editor.png" />
 
+### MindMap
+
+A mind map of topics bound as flat rows - the causes of a quality problem, the work of a kick-off; topics added, renamed, moved, folded and removed with the mouse or the keyboard go back into ABAP.
+
+- **Class:** [`z2ui5_cl_cci_mind_map`](src/z2ui5_cl_cci_mind_map.clas.abap)
+- **JS library:** Mind Elixir (MIT)
+- **Demo app:** MindMap - [`z2ui5_cl_cci_sample_49`](src/00/z2ui5_cl_cci_sample_49.clas.abap)
+
+<img width="1248" height="649" alt="The MindMap sample" src="img/mind-map.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole

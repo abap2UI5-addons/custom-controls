@@ -833,6 +833,29 @@
       "file": "dist/drawflow.min.css",
       "target": "drawflow.css",
       "kind": "css"
+    },
+    {
+      "key": "mindElixir",
+      "id": "mindelx",
+      "_comment": [
+        "Mind Elixir for the control MindMap, bundled by esbuild from tools/mind-elixir-entry.mjs: the package is published as ES modules only. Sets z2ui5CciMindElixir. A topic is set as textContent (MindMap passes no markdown parser and no dangerouslySetInnerHTML, picture or link); positions and the theme are set with the CSSOM."
+      ],
+      "package": "mind-elixir",
+      "entry": "tools/mind-elixir-entry.mjs",
+      "global": "z2ui5CciMindElixir",
+      "target": "mind_elixir.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "mindElixirCss",
+      "id": "mindcss",
+      "_comment": [
+        "The stylesheet of Mind Elixir. It draws the button that folds a topic as an SVG in a data: URL; MindMap replaces it with a sign of its own, so no img-src data: is needed."
+      ],
+      "package": "mind-elixir",
+      "file": "dist/MindElixir.css",
+      "target": "mind_elixir.css",
+      "kind": "css"
     }
   ],
   "fontAwesome": {

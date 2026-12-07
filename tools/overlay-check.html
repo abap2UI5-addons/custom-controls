@@ -848,6 +848,115 @@ async function flowEditor() {
   frame.remove();
 }
 
+// MindMap: Mind Elixir as generated into src/01, in a frame whose policy
+// allows no request - not even the data: pictures its stylesheet has for
+// the fold buttons, which MindMap replaces. The tree is drawn from the
+// rows, a topic is text, and a topic added, renamed, folded and removed
+// with the keyboard comes back as the rows with the event.
+async function mindMap() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, math, theme, control] = await Promise.all([
+    text("../build/check/mind_elixir.js"),
+    text("../build/check/mind_elixir.css"),
+    text("../app/webapp/cc/MindMapMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/MindMap.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host' style='width:860px'></div>",
+    scripts: [lib, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.z2ui5CciMindElixir?.default === "function", "MindMap: lib/mind_elixir.js as generated into src/01 runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/MindMapMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, {
+    height: "420px",
+    rows: [
+      { KEY: "ROOT", TOPIC: "Valve V-300 leaks" },
+      { KEY: "MAC", PARENT: "ROOT", TOPIC: "Machine" },
+      { KEY: "MAC1", PARENT: "MAC", TOPIC: "Torque wrench", STATE: "Error", TAGS: "confirmed" },
+      { KEY: "MAT", PARENT: "ROOT", TOPIC: "<img src=x onerror=alert(1)>" },
+      { KEY: "MIL", PARENT: "ROOT", TOPIC: "Milieu", COLLAPSED: true },
+      { KEY: "MIL1", PARENT: "MIL", TOPIC: "Cold" },
+    ],
+  });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  Object.assign(c, {
+    props,
+    getId: () => "mm",
+    getDomRef: () => doc.getElementById("mm"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireChange: (p) => events.push(["change", p]),
+    fireSelect: (p) => events.push(["select", p]),
+  });
+  def.init.call(c);
+  host.innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  await until(() => doc.querySelectorAll("#mm-map .me-tpc").length >= 5, 3000);
+  const map = doc.getElementById("mm-map");
+  const tpc = (key) => map.querySelector(".me-tpc[data-nodeid='me" + key + "']");
+  assert(!!tpc("ROOT") && !!tpc("MAC1") && !tpc("MIL1"), "MindMap: the tree drawn from the rows, a collapsed topic folded (" + map.querySelectorAll(".me-tpc").length + " topics)");
+  assert(!map.querySelector("img, [onerror]") && /<img src=x/.test(tpc("MAT").textContent), "MindMap: a topic is text, not markup");
+  assert(/confirmed/.test(tpc("MAC1").textContent) && win.getComputedStyle(tpc("MAC1")).color !== win.getComputedStyle(tpc("MAC")).color,
+    "MindMap: tags shown, a state colours the topic");
+  const epd = map.querySelector(".me-epd");
+  assert(!!epd && win.getComputedStyle(epd).backgroundImage === "none" && win.getComputedStyle(epd, "::before").content !== "none",
+    "MindMap: the fold button is a sign, not the data: picture of the stylesheet");
+
+  c._mind.selectNode(tpc("MAC"));
+  await later(50);
+  assert(events.some((e) => e[0] === "select" && e[1].key === "MAC"), "MindMap: selecting a topic raises select");
+  const key = (k, extra = {}) => map.querySelector(".map-container").dispatchEvent(new win.KeyboardEvent("keydown", { key: k, code: k, bubbles: true, cancelable: true, ...extra }));
+  c._mind.map.focus();
+  key("Tab");
+  await later(100);
+  const newRow = props.rows.find((r) => r.PARENT === "MAC" && r.KEY !== "MAC1");
+  assert(!!newRow && !events.some((e) => e[1].kind === "add"), "MindMap: Tab adds a child into the rows, the event waits for its text (" + JSON.stringify(newRow) + ")");
+  const input = map.querySelector("#input-box");
+  if (input) {
+    input.focus();
+    input.textContent = "Press P-12 worn";
+    input.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true, cancelable: true }));
+    await later(100);
+  }
+  const renamed = newRow && props.rows.find((r) => r.KEY === newRow.KEY);
+  await later(50);
+  assert(!!renamed && renamed.TOPIC === "Press P-12 worn" && events.at(-1)[1].kind === "add" && events.at(-1)[1].key === newRow.KEY,
+    "MindMap: the new topic typed and Enter - add raised once, with the text in the rows (" + (renamed && renamed.TOPIC) + ")");
+
+  c._mind.selectNode(tpc("MAT"));
+  c._mind.map.focus();
+  key("Delete");
+  await later(100);
+  assert(!props.rows.some((r) => r.KEY === "MAT") && events.at(-1)[1].kind === "remove" && events.at(-1)[1].key === "MAT", "MindMap: Delete removes a topic from the rows");
+
+  map.querySelector(".me-epd").dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  await later(300);
+  const folds = events.filter((e) => e[1].kind === "fold");
+  assert(folds.length >= 1, "MindMap: folding a topic comes back (" + JSON.stringify(folds.map((e) => e[1])) + ")");
+
+  const mind = c._mind;
+  def.setRows.call(c, props.rows.map((r) => ({ ...r })));
+  assert(c._mind === mind, "MindMap: the same rows back from the server draw nothing again");
+  def.setRows.call(c, props.rows.map((r) => (r.KEY === "MAC" ? { ...r, TOPIC: "Machines" } : r)));
+  await later(50);
+  assert(/Machines/.test(tpc("MAC").textContent), "MindMap: a topic renamed on the server is drawn");
+  assert(win.violations.length === 0, "MindMap: and nothing violates a policy without requests (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  frame.remove();
+}
+
 // A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
 // the HTML it would write, as a string.
 function renderHtml(def, control) {
@@ -2124,6 +2233,7 @@ async function servedScript() {
   await diffView();
   await imageCrop();
   await flowEditor();
+  await mindMap();
   await servedScript();
 
   out.textContent = lines.join("\n");

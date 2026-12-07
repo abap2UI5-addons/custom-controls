@@ -30,7 +30,9 @@
 // the ImageCrop against Cropper.js and Compressor.js with pictures as blob:
 // URLs only (a photo cut, turned and made smaller than its byte limit), and
 // the FlowEditor against Drawflow (steps moved, linked and removed with the
-// keyboard and the mouse reach the bound rows, a title is text).
+// keyboard and the mouse reach the bound rows, a title is text), and the
+// MindMap against Mind Elixir (topics added, renamed and removed with the
+// keyboard reach the rows, no picture of its stylesheet is requested).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -130,6 +132,9 @@ servedLibrary("compressor", "compressor.js");
 // ...and Drawflow, for the FlowEditor
 servedLibrary("drawflow", "drawflow.js");
 servedLibrary("drawflowCss", "drawflow.css");
+// ...and Mind Elixir, for the MindMap
+servedLibrary("mindElixir", "mind_elixir.js");
+servedLibrary("mindElixirCss", "mind_elixir.css");
 
 // ...and lib/three.js the same way, for ModelViewer, with the models it is
 // checked with: the pump of its demo, and a GLB and a .gltf whose triangle
