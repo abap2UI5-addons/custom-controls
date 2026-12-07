@@ -57,8 +57,8 @@ CLASS ltcl_cfg IMPLEMENTATION.
 
     DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>stacked_bar(
         labels = labels( )
-        series = VALUE #( ( label = `New` color = `#107e3e` values = VALUE #( ( 8 ) ( 9 ) ) )
-                          ( label = `Old` values = VALUE #( ( 4 ) ( '5.5' ) ) ) )
+        series = VALUE #( ( label = `New` color = `#107e3e` values = VALUE #( ( CONV #( 8 ) ) ( CONV #( 9 ) ) ) )
+                          ( label = `Old` values = VALUE #( ( CONV #( 4 ) ) ( '5.5' ) ) ) )
         title  = `Tasks` ).
 
     cl_abap_unit_assert=>assert_equals( exp = `bar`
@@ -83,8 +83,8 @@ CLASS ltcl_cfg IMPLEMENTATION.
 
     DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>bar_line(
         labels     = labels( )
-        bars       = VALUE #( ( label = `Receipt` values = VALUE #( ( 120 ) ( 140 ) ) ) )
-        lines      = VALUE #( ( label = `Stock` color = `#0a6ed1` values = VALUE #( ( 720 ) ( 780 ) ) ) )
+        bars       = VALUE #( ( label = `Receipt` values = VALUE #( ( CONV #( 120 ) ) ( CONV #( 140 ) ) ) ) )
+        lines      = VALUE #( ( label = `Stock` color = `#0a6ed1` values = VALUE #( ( CONV #( 720 ) ) ( CONV #( 780 ) ) ) ) )
         thresholds = VALUE #( ( value = 900 label = `Capacity` color = `#bb0000` ) ) ).
 
     cl_abap_unit_assert=>assert_equals( exp = `line`
@@ -289,7 +289,7 @@ CLASS ltcl_cfg IMPLEMENTATION.
   METHOD control_limits_computed.
 
     " mean 10, sample standard deviation 2 (squares 4 + 4 + 0 + 4 + 4 over 4)
-    DATA(ls_limits) = z2ui5_cl_cci_chartjs_cfg=>control_limits( VALUE #( ( 8 ) ( 12 ) ( 10 ) ( 8 ) ( 12 ) ) ).
+    DATA(ls_limits) = z2ui5_cl_cci_chartjs_cfg=>control_limits( VALUE #( ( CONV #( 8 ) ) ( CONV #( 12 ) ) ( CONV #( 10 ) ) ( CONV #( 8 ) ) ( CONV #( 12 ) ) ) ).
 
     cl_abap_unit_assert=>assert_equals( exp = 10
                                         act = ls_limits-center ).
@@ -307,7 +307,7 @@ CLASS ltcl_cfg IMPLEMENTATION.
 
     DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>control_chart(
         labels = VALUE #( ( `1` ) ( `2` ) ( `3` ) ( `4` ) ( `5` ) )
-        values = VALUE #( ( 8 ) ( 12 ) ( 10 ) ( 8 ) ( 12 ) )
+        values = VALUE #( ( CONV #( 8 ) ) ( CONV #( 12 ) ) ( CONV #( 10 ) ) ( CONV #( 8 ) ) ( CONV #( 12 ) ) )
         limits = VALUE #( ucl = 11 lcl = 9 )
         label  = `Weight` ).
 
@@ -344,7 +344,7 @@ CLASS ltcl_cfg IMPLEMENTATION.
 
     " no limits given: mean +- 3 sigma, nothing outside
     DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>control_chart( labels = labels( )
-                                                              values = VALUE #( ( 9 ) ( 11 ) ) ).
+                                                              values = VALUE #( ( CONV #( 9 ) ) ( CONV #( 11 ) ) ) ).
 
     cl_abap_unit_assert=>assert_equals( exp = `10`
                                         act = ls_chart-options-plugins-annotation-annotations-shape1-y_min ).
@@ -352,7 +352,7 @@ CLASS ltcl_cfg IMPLEMENTATION.
                                         act = ls_chart-data-datasets[ 1 ]-point_background_color_t ).
     " given ones with a centre of their own
     ls_chart = z2ui5_cl_cci_chartjs_cfg=>control_chart( labels = labels( )
-                                                        values = VALUE #( ( 9 ) ( 11 ) )
+                                                        values = VALUE #( ( CONV #( 9 ) ) ( CONV #( 11 ) ) )
                                                         limits = VALUE #( center = '10.5' ucl = 12 lcl = 9 ) ).
     cl_abap_unit_assert=>assert_equals( exp = `10.5`
                                         act = ls_chart-options-plugins-annotation-annotations-shape1-y_min ).
@@ -428,8 +428,8 @@ CLASS ltcl_cfg IMPLEMENTATION.
         labels = labels( )
         series = VALUE #( ( label = `Batch`
                             color = `#0a6ed1`
-                            lists = VALUE #( ( VALUE #( ( '499.5' ) ( 501 ) ( 500 ) ) )
-                                             ( VALUE #( ( 498 ) ( 502 ) ) ) ) ) ) ).
+                            lists = VALUE #( ( VALUE #( ( '499.5' ) ( CONV #( 501 ) ) ( CONV #( 500 ) ) ) )
+                                             ( VALUE #( ( CONV #( 498 ) ) ( CONV #( 502 ) ) ) ) ) ) ) ).
 
     DATA(ls_dataset) = ls_chart-data-datasets[ 1 ].
     cl_abap_unit_assert=>assert_equals( exp = `boxplot`
