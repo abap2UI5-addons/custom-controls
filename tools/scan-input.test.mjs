@@ -321,3 +321,25 @@ test("ScanInput: the camera icon fires cameraPress and opens the scanner", () =>
   ScanInput._onCamera.call(field);
   assert.deepEqual(calls, []);
 });
+
+test("ScanInput: the camera icon needs a camera the browser reports", async () => {
+  const nav = (list) => ({ mediaDevices: { enumerateDevices: () => Promise.resolve(list) } });
+  assert.equal(await ScanInput.cameraProbe(nav([{ kind: "videoinput" }])), true);
+  assert.equal(await ScanInput.cameraProbe(nav([{ kind: "audioinput" }, { kind: "audiooutput" }])), false);
+  assert.equal(await ScanInput.cameraProbe(nav([])), false);
+  // no https: no mediaDevices at all
+  assert.equal(await ScanInput.cameraProbe({}), false);
+  assert.equal(await ScanInput.cameraProbe(null), false);
+  // a browser that refuses or throws
+  assert.equal(await ScanInput.cameraProbe({ mediaDevices: { enumerateDevices: () => Promise.reject(new Error("x")) } }), false);
+  assert.equal(
+    await ScanInput.cameraProbe({
+      mediaDevices: {
+        enumerateDevices() {
+          throw new Error("x");
+        },
+      },
+    }),
+    false,
+  );
+});
