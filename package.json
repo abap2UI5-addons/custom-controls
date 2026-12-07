@@ -99,5 +99,9 @@
       "z2ui5_cl_cci_markdown=>render(": "a code example the Markdown demo shows, not a lookup",
       "z2ui5_cl_cci_rich_text=>cs_toolbar-basic.": "a text the RichTextEditor demo shows, not a lookup"
     }
+  },
+  "dependencies": {
+    "survey-core": "3.3.0",
+    "survey-js-ui": "3.3.0"
   }
 }

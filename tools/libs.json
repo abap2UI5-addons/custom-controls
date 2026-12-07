@@ -901,6 +901,41 @@
       "file": "build/pannellum.css",
       "target": "pannellum.css",
       "kind": "css"
+    },
+    {
+      "key": "surveyCore",
+      "id": "survey",
+      "_comment": [
+        "The SurveyJS Form Library, its model (survey-core): questions, validation, conditions, pages. The build sets Survey. Survey drops from a form what would ask another host (choices by URL, a page to go to, pictures of another host) before SurveyJS sees it. Only the Form Library: no Creator, Dashboard or PDF Generator, which are commercial."
+      ],
+      "package": "survey-core",
+      "file": "survey.core.min.js",
+      "target": "survey_core.js",
+      "kind": "js",
+      "notice": "The published build of survey-core has the code of Signature Pad 4.2.0 (Copyright (c) 2024 Szymon Nowak, https://github.com/szimek/signature_pad) built in, licensed under the MIT License (https://opensource.org/license/mit)."
+    },
+    {
+      "key": "surveyJsUi",
+      "id": "survui",
+      "_comment": [
+        "The SurveyJS Form Library, its renderer without React, Angular or Vue (survey-js-ui). The build sets SurveyUI and needs Survey of survey-core."
+      ],
+      "package": "survey-js-ui",
+      "file": "survey-js-ui.min.js",
+      "target": "survey_js_ui.js",
+      "kind": "js",
+      "notice": "The published build of survey-js-ui has Preact (Copyright (c) 2015-present Jason Miller, https://preactjs.com) built in, licensed under the MIT License (https://opensource.org/license/mit)."
+    },
+    {
+      "key": "surveyCss",
+      "id": "survcss",
+      "_comment": [
+        "The stylesheet of the SurveyJS Form Library. It loads no font and no picture; Survey sets its colours from the UI5 theme."
+      ],
+      "package": "survey-core",
+      "file": "survey-core.min.css",
+      "target": "survey_core.css",
+      "kind": "css"
     }
   ],
   "fontAwesome": {

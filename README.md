@@ -621,6 +621,16 @@ A 360-degree photo turned and zoomed with the mouse, a finger or the keyboard - 
 
 <img width="1248" height="900" alt="The Panorama sample" src="img/panorama.png" />
 
+### Survey
+
+A questionnaire written as SurveyJS JSON in ABAP - a supplier self-assessment, a customer survey, a checklist: pages, questions of every kind, validation, questions shown only when they apply; the answers go back into ABAP as JSON and as rows. Only the free Form Library: no Survey Creator.
+
+- **Class:** [`z2ui5_cl_cci_survey`](src/z2ui5_cl_cci_survey.clas.abap)
+- **JS library:** SurveyJS Form Library - survey-core with Signature Pad, survey-js-ui with Preact (MIT), DOMPurify (MPL-2.0 or Apache-2.0)
+- **Demo app:** Survey - [`z2ui5_cl_cci_sample_52`](src/00/z2ui5_cl_cci_sample_52.clas.abap)
+
+<img width="1248" height="900" alt="The Survey sample" src="img/survey.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
@@ -656,6 +666,8 @@ Font Awesome does, and so does Formula's: KaTeX's fonts. ImageCrop shows the
 picture through `blob:` URLs, never as a `data:` URL, and Compressor.js reads
 it back the same way (`img-src blob:`). Panorama decodes its photo itself
 and hands it to WebGL: it needs no exception, not even for pictures.
+Survey needs none either, unless a form has a signature pad or a file
+question: they show their picture as a `data:` URL (`img-src data:`).
 
 UI5 itself is not part of this: a system without internet access points
 abap2UI5's `cs_config-src` at a local UI5 (see `z2ui5_cl_ui5_user_exit`).

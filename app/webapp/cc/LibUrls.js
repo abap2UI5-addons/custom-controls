@@ -100,6 +100,9 @@ sap.ui.define([], () => {
     xtermCss: "lib/xterm.css",
     pannellum: "lib/pannellum.js",
     pannellumCss: "lib/pannellum.css",
+    surveyCore: "lib/survey_core.js",
+    surveyJsUi: "lib/survey_js_ui.js",
+    surveyCss: "lib/survey_core.css",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -193,6 +196,9 @@ sap.ui.define([], () => {
       "lib/xterm.css": "30b67df2f3f1a1aa",
       "lib/pannellum.js": "5812c0d131a82a2f",
       "lib/pannellum.css": "67ec3173c323bf7c",
+      "lib/survey_core.js": "f2e3f0acd4a16ac6",
+      "lib/survey_js_ui.js": "79142efac1a729e9",
+      "lib/survey_core.css": "4fcbc2b57d9be021",
     },
   };
 });

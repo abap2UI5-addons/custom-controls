@@ -3948,3 +3948,22 @@ https://pannellum.org/
 (no licence file in the package)
 
 
+============================================================================
+survey-core 3.3.0  -  MIT
+https://surveyjs.io/
+============================================================================
+
+(no licence file in the package)
+
+The published build of survey-core has the code of Signature Pad 4.2.0 (Copyright (c) 2024 Szymon Nowak, https://github.com/szimek/signature_pad) built in, licensed under the MIT License (https://opensource.org/license/mit).
+
+============================================================================
+survey-js-ui 3.3.0  -  MIT
+https://surveyjs.io/
+============================================================================
+
+(no licence file in the package)
+
+The published build of survey-js-ui has Preact (Copyright (c) 2015-present Jason Miller, https://preactjs.com) built in, licensed under the MIT License (https://opensource.org/license/mit).
+
+

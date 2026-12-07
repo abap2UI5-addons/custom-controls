@@ -1185,6 +1185,132 @@ async function panorama() {
   frame.remove();
 }
 
+// Survey: the SurveyJS Form Library (survey-core and survey-js-ui) as
+// generated into src/01, in a frame whose policy allows no request at all.
+// A form with a required question, choices, a rating and an html question
+// is filled in with the mouse and the keyboard; the answers come back as
+// JSON and as rows, complete is raised once. What a form would request from
+// another host (choices by URL, a picture, a page to go to) is left out;
+// hostile HTML in it runs nothing and shows no picture.
+async function survey() {
+  const text = async (path) => (await fetch(path)).text();
+  const [core, ui, css, purify, math, control] = await Promise.all([
+    text("../build/check/survey_core.js"),
+    text("../build/check/survey_js_ui.js"),
+    text("../build/check/survey_core.css"),
+    text("../node_modules/dompurify/dist/purify.min.js"),
+    text("../app/webapp/cc/SurveyMath.js"),
+    text("../app/webapp/cc/Survey.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host' style='width:800px'></div>",
+    scripts: [core, ui, purify, math, "captured.M = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.Survey?.Model === "function" && typeof win.SurveyUI?.renderSurvey === "function",
+    "Survey: lib/survey_core.js and lib/survey_js_ui.js as generated into src/01 run under the policy");
+  if (!win) return;
+  const logged = [];
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false, logError: (m) => logged.push(m) },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/SurveyMath": win.captured.M,
+  });
+  const doc = win.document;
+  const form = {
+    title: "Supplier self-assessment",
+    completedHtml: "<h3>Thank you</h3><img src='https://tracker.example/t.gif'><script>window.hacked=1<\/script>",
+    navigateToUrl: "https://elsewhere.example/",
+    elements: [
+      { type: "text", name: "company", title: "Company", isRequired: true },
+      { type: "radiogroup", name: "iso", title: "ISO 9001 certified?", choices: [{ value: "yes", text: "Yes" }, { value: "no", text: "No" }] },
+      { type: "rating", name: "reliability", title: "Delivery reliability", rateMax: 5 },
+      { type: "dropdown", name: "country", title: "Country", choicesByUrl: { url: "https://countries.example/all" } },
+      { type: "image", name: "logo", imageLink: "https://cdn.example/logo.png" },
+      { type: "html", name: "note", html: "<b>Bold</b><img src=x onerror='window.hacked=2'><a href='javascript:window.hacked=3'>x</a><style>body{display:none}</style>" },
+    ],
+  };
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, { definition: JSON.stringify(form), data: JSON.stringify({ reliability: 3 }) });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  Object.assign(c, {
+    props,
+    getId: () => "sv",
+    getDomRef: () => doc.getElementById("sv"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireComplete: () => events.push(["complete"]),
+    fireChange: (p) => events.push(["change", p.name]),
+    fireError: (p) => events.push(["error", p.message]),
+  });
+  def.init.call(c);
+  doc.getElementById("host").innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  await until(() => !!doc.querySelector("#sv-host .sd-root-modern, #sv-host .sv-root-modern, #sv-host input"), 5000);
+  await later(200);
+  const root = doc.querySelector("#sv-host [class*='root-modern']");
+  // SurveyJS 3 turns the --sjs-* variables into its own --sjs2-* ones
+  assert(!!root && /var\(--sapButton_Emphasized_Background/.test(root.getAttribute("style")),
+    "Survey: the form is drawn, its colours from the UI5 theme");
+  assert(logged.some((m) => /choicesByUrl/.test(m) && /imageLink/.test(m) && /navigateToUrl/.test(m)),
+    "Survey: what would ask another host is left out of the form, and logged (" + logged.join("; ") + ")");
+  const note = doc.querySelector("#sv-host .sd-html, #sv-host [data-name='note']");
+  assert(!!note && /Bold/.test(note.textContent) && !note.querySelector("img, style") && !/javascript:/.test(note.innerHTML),
+    "Survey: the HTML of an html question is cleaned (" + (note && note.innerHTML.slice(0, 200)) + ")");
+  assert(/"reliability":3/.test(props.data), "Survey: the answers ABAP set are shown and kept (" + props.data + ")");
+
+  // the required question left empty: Complete does not complete
+  const complete = () => [...doc.querySelectorAll("#sv-host input[type=button], #sv-host button")].find((b) => /Complete/i.test(b.value || b.textContent));
+  complete().click();
+  await later(100);
+  assert(!events.some((e) => e[0] === "complete") && !!doc.querySelector("#sv-host [role=alert], #sv-host .sd-question__erbox"),
+    "Survey: a required question left empty stops Complete with an error");
+
+  const input = doc.querySelector("#sv-host input[type=text]");
+  input.focus();
+  input.value = "Kranich Verpackungen GmbH";
+  input.dispatchEvent(new win.Event("input", { bubbles: true }));
+  input.dispatchEvent(new win.Event("change", { bubbles: true }));
+  input.blur();
+  const yes = [...doc.querySelectorAll("#sv-host input[type=radio]")].find((r) => r.value === "yes");
+  yes.click();
+  await later(100);
+  assert(/"company":"Kranich Verpackungen GmbH"/.test(props.data) && /"iso":"yes"/.test(props.data),
+    "Survey: answers typed and clicked are written back as JSON (" + props.data + ")");
+  assert(events.some((e) => e[0] === "change" && e[1] === "iso"), "Survey: change is raised with the name of the question");
+  const row = props.answers.find((r) => r.NAME === "iso");
+  assert(!!row && row.TITLE === "ISO 9001 certified?" && row.VALUE === "yes" && row.TEXT === "Yes",
+    "Survey: the answers as rows with title, value and the text shown (" + JSON.stringify(props.answers) + ")");
+
+  complete().click();
+  await later(150);
+  assert(events.filter((e) => e[0] === "complete").length === 1 && props.completed === true,
+    "Survey: Complete raises complete once and sets completed");
+  const done = doc.querySelector("#sv-host .sd-completedpage, #sv-host [class*='completedpage']");
+  assert(!!done && /Thank you/.test(done.textContent) && !done.querySelector("img"), "Survey: the text when done is cleaned HTML");
+  assert(win.hacked === undefined, "Survey: no HTML of the form ran script");
+
+  // the same answers back from ABAP: not set again; new ones: shown
+  const model = c._survey;
+  def.setData.call(c, props.data);
+  assert(c._survey === model, "Survey: the answers written back come back without a new form");
+  def.setCompleted.call(c, false);
+  await later(100);
+  assert(model.state === "running" && model.data.company === "Kranich Verpackungen GmbH", "Survey: completed set back to false shows the form again, with its answers");
+  props.mode = "Display";
+  def.setMode.call(c, "Display");
+  await later(50);
+  assert(model.mode === "display", "Survey: in Display the answers are shown, not changed");
+
+  def.setDefinition.call(c, "{nope");
+  await later(50);
+  assert(!!doc.querySelector("#sv-host [role=alert]") && events.some((e) => e[0] === "error"), "Survey: a form that is no JSON is said so");
+  assert(win.violations.length === 0, "Survey: and nothing violates a policy without requests (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  frame.remove();
+}
+
 function renderHtml(def, control) {
   const parts = [];
   let open = null;
@@ -2462,6 +2588,7 @@ async function servedScript() {
   await mindMap();
   await terminal();
   await panorama();
+  await survey();
   await servedScript();
 
   out.textContent = lines.join("\n");
