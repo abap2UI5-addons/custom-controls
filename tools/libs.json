@@ -644,7 +644,9 @@
       "file": "codebase/dhtmlxgantt.css",
       "target": "dhtmlx_gantt.css",
       "kind": "css",
-      "dropFontFaces": ["Inter"]
+      "dropFontFaces": [
+        "Inter"
+      ]
     },
     {
       "key": "three",
@@ -736,6 +738,71 @@
       "file": "dist/viewer.min.css",
       "target": "viewer.css",
       "kind": "css"
+    },
+    {
+      "key": "tesseract",
+      "id": "tess",
+      "_comment": [
+        "SPIKE: tesseract.js, main thread (createWorker). Bundled from its sources."
+      ],
+      "package": "tesseract.js",
+      "entry": "tools/tesseract-entry.mjs",
+      "global": "z2ui5CciTesseract",
+      "define": {
+        "global": "globalThis"
+      },
+      "target": "tesseract.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "tesseractWorker",
+      "id": "tessw",
+      "_comment": [
+        "SPIKE: the Web Worker - tesseract.js's worker script and tools/tesseract-worker-entry.mjs."
+      ],
+      "package": "tesseract.js",
+      "entry": "tools/tesseract-worker-entry.mjs",
+      "global": "z2ui5CciTesseractWorker",
+      "define": {
+        "global": "self"
+      },
+      "target": "tesseract_worker.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "tesseractCore",
+      "id": "tcore",
+      "_comment": [
+        "SPIKE: the WebAssembly core, SIMD and LSTM only - the module is already inside as base64."
+      ],
+      "package": "tesseract.js-core",
+      "file": "tesseract-core-simd-lstm.wasm.js",
+      "target": "tesseract_core.js",
+      "kind": "js"
+    },
+    {
+      "key": "tesseractEng",
+      "id": "teng",
+      "_comment": [
+        "SPIKE: English, LSTM only (best_int), gzip, as base64 (tools/embed-wasm.mjs)."
+      ],
+      "package": "@tesseract.js-data/eng",
+      "file": "4.0.0_best_int/eng.traineddata.gz",
+      "target": "tesseract_eng.js",
+      "kind": "wasm",
+      "notice": "SPIKE: notice to be written - the package states MIT; the data are tessdata_best of tesseract-ocr (Apache-2.0)."
+    },
+    {
+      "key": "tesseractDeu",
+      "id": "tdeu",
+      "_comment": [
+        "SPIKE: German, as tesseractEng."
+      ],
+      "package": "@tesseract.js-data/deu",
+      "file": "4.0.0_best_int/deu.traineddata.gz",
+      "target": "tesseract_deu.js",
+      "kind": "wasm",
+      "notice": "SPIKE: notice to be written - the package states MIT; the data are tessdata_best of tesseract-ocr (Apache-2.0)."
     }
   ],
   "fontAwesome": {

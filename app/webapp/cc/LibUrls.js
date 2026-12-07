@@ -86,6 +86,11 @@ sap.ui.define([], () => {
     docxPreview: "lib/docx_preview.js",
     viewerJs: "lib/viewer.js",
     viewerJsCss: "lib/viewer.css",
+    tesseract: "lib/tesseract.js",
+    tesseractWorker: "lib/tesseract_worker.js",
+    tesseractCore: "lib/tesseract_core.js",
+    tesseractEng: "lib/tesseract_eng.js",
+    tesseractDeu: "lib/tesseract_deu.js",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -165,6 +170,11 @@ sap.ui.define([], () => {
       "lib/docx_preview.js": "65152ab1dfc60f31",
       "lib/viewer.js": "060c6abf04ddf17d",
       "lib/viewer.css": "8632d04e1ef12a96",
+      "lib/tesseract.js": "ab246dc228f684e2",
+      "lib/tesseract_worker.js": "60e231f471f766e6",
+      "lib/tesseract_core.js": "0273d315e1414665",
+      "lib/tesseract_eng.js": "4ff765c011160e7f",
+      "lib/tesseract_deu.js": "5e3d79195a872f94",
     },
   };
 });
