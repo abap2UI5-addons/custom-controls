@@ -70,6 +70,7 @@
     "diff2html": "3.8.1",
     "docx-preview": "0.4.1",
     "dompurify": "3.4.17",
+    "drawflow": "0.0.60",
     "driver.js": "1.10.2",
     "esbuild": "0.28.2",
     "frappe-gantt": "1.2.2",

@@ -92,6 +92,8 @@ sap.ui.define([], () => {
     diff2htmlCss: "lib/diff2html.css",
     cropper: "lib/cropper.js",
     compressor: "lib/compressor.js",
+    drawflow: "lib/drawflow.js",
+    drawflowCss: "lib/drawflow.css",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -177,6 +179,8 @@ sap.ui.define([], () => {
       "lib/diff2html.css": "81f05e60a76bb8b7",
       "lib/cropper.js": "8544df3f82d2adbc",
       "lib/compressor.js": "47cf6ac06e79016d",
+      "lib/drawflow.js": "d5b5bbc4c5926fbc",
+      "lib/drawflow.css": "1c6bf158d50e28a9",
     },
   };
 });

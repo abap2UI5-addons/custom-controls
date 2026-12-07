@@ -731,6 +731,123 @@ async function imageCrop() {
   frame.remove();
 }
 
+// FlowEditor: Drawflow as generated into src/01, in a frame whose policy
+// allows no request. The steps and links are drawn from the rows, a title
+// is text, and what the user does with the keyboard and the mouse - move,
+// link, unlink, remove - comes back as the rows with the event.
+async function flowEditor() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, purify, math, control] = await Promise.all([
+    text("../build/check/drawflow.js"),
+    text("../build/check/drawflow.css"),
+    text("../node_modules/dompurify/dist/purify.min.js"),
+    text("../app/webapp/cc/FlowEditorMath.js"),
+    text("../app/webapp/cc/FlowEditor.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host'></div>",
+    scripts: [lib, purify, math, "captured.M = captured.last.factory();", control],
+  });
+  assert(!!win && !!win.Drawflow, "FlowEditor: lib/drawflow.js as generated into src/01 runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, purify: (html) => win.DOMPurify.sanitize(String(html ?? ""), Util.PURIFY), loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/FlowEditorMath": win.captured.M,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, {
+    height: "360px",
+    nodes: [
+      { KEY: "REQ", TITLE: "Requisition", START: true, X: 20, Y: 40 },
+      { KEY: "BUD", TITLE: "Check budget", TEXT: "<img src=x onerror=alert(1)>", STATE: "Information", OUTPUTS: 2, X: 260, Y: 40 },
+      { KEY: "HOD", TITLE: "Approve", STATE: "Warning", X: 500, Y: 20 },
+      { KEY: "REJ", TITLE: "Reject", STATE: "Error", FINISH: true, X: 500, Y: 200 },
+    ],
+    links: [
+      { FROM: "REQ", OUTPUT: 1, TO: "BUD", INPUT: 1 },
+      { FROM: "BUD", OUTPUT: 1, TO: "HOD", INPUT: 1 },
+    ],
+  });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  Object.assign(c, {
+    props,
+    getId: () => "fe",
+    getDomRef: () => doc.getElementById("fe"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireChange: (p) => events.push(["change", p]),
+    fireStepPress: (p) => events.push(["press", p]),
+  });
+  def.init.call(c);
+  host.innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  await until(() => doc.querySelectorAll("#fe-flow .drawflow-node").length === 4, 3000);
+  const flow = doc.getElementById("fe-flow");
+  const node = (key) => flow.querySelector(".drawflow-node[data-key='" + key + "']");
+  assert(flow.querySelectorAll(".drawflow-node").length === 4 && flow.querySelectorAll(".connection").length === 2,
+    "FlowEditor: four steps and two links drawn from the rows (" + flow.querySelectorAll(".connection").length + " links)");
+  assert(node("BUD").classList.contains("z2ui5CciFlowState-information") && node("BUD").querySelectorAll(".output").length === 2 && node("REQ").querySelectorAll(".input").length === 0,
+    "FlowEditor: a state is a class, ports as many as the rows say, none into a start");
+  assert(!flow.querySelector("img, [onerror]") && /<img src=x/.test(node("BUD").textContent), "FlowEditor: the text of a step is text, not markup");
+  assert(node("HOD").getAttribute("tabindex") === "0" && node("HOD").getAttribute("aria-label") === "Approve", "FlowEditor: the steps are reachable with Tab and named");
+
+  const key = (el, k, extra = {}) => el.dispatchEvent(new win.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...extra }));
+  node("HOD").focus();
+  key(node("HOD"), "ArrowRight");
+  key(node("HOD"), "ArrowDown", { shiftKey: true });
+  const hod = props.nodes.find((r) => r.KEY === "HOD");
+  assert(hod.X === 520 && hod.Y === 120 && events.length === 2 && events[1][1].kind === "move" && events[1][1].key === "HOD",
+    "FlowEditor: the arrow keys move a step, the rows and the event follow (" + hod.X + ", " + hod.Y + ")");
+  assert(node("HOD").style.left === "520px", "FlowEditor: ... and the drawing");
+
+  key(node("BUD"), "Enter");
+  key(node("REJ"), "Enter");
+  assert(props.links.some((l) => l.FROM === "BUD" && l.TO === "REJ" && l.OUTPUT === 1) && events.at(-1)[1].kind === "link" && events.at(-1)[1].key === "BUD",
+    "FlowEditor: Enter on one step and on another links them (" + JSON.stringify(props.links) + ")");
+
+  // with the mouse: from output 2 of BUD to the input of REJ - the way Drawflow listens
+  const out2 = node("BUD").querySelector(".output_2");
+  const inRej = node("REJ").querySelector(".input_1");
+  const at = (el) => { const r = el.getBoundingClientRect(); return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; };
+  const mouse = (type, el, pos) => el.dispatchEvent(new win.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, ...pos }));
+  mouse("mousedown", out2, at(out2));
+  mouse("mousemove", flow, at(inRej));
+  mouse("mouseup", inRej, at(inRej));
+  assert(props.links.some((l) => l.FROM === "BUD" && l.OUTPUT === 2 && l.TO === "REJ"), "FlowEditor: a link drawn with the mouse from output 2 comes back");
+
+  // a step dragged with the mouse
+  const title = node("REQ").querySelector(".z2ui5CciFlowTitle");
+  const p0 = at(title);
+  mouse("mousedown", title, p0);
+  mouse("mousemove", flow, { clientX: p0.clientX + 30, clientY: p0.clientY + 40 });
+  mouse("mouseup", flow, { clientX: p0.clientX + 30, clientY: p0.clientY + 40 });
+  const req = props.nodes.find((r) => r.KEY === "REQ");
+  assert(req.X > 20 && req.Y > 40 && req.X + "px" === node("REQ").style.left && req.Y + "px" === node("REQ").style.top && events.at(-1)[1].kind === "move",
+    "FlowEditor: a step dragged with the mouse comes back where it is drawn (" + req.X + ", " + req.Y + " / " + node("REQ").style.left + " " + node("REQ").style.top + ")");
+
+  const before = events.length;
+  node("REJ").focus();
+  key(node("REJ"), "Delete");
+  assert(!props.nodes.some((r) => r.KEY === "REJ") && !props.links.some((l) => l.TO === "REJ") && events.slice(before).some((e) => e[1].kind === "remove" && e[1].key === "REJ"),
+    "FlowEditor: Delete on a step removes it and its links from the rows");
+
+  const editor = c._editor;
+  def.setNodes.call(c, props.nodes.map((r) => ({ ...r })));
+  assert(c._editor === editor && flow.querySelectorAll(".drawflow-node").length === 3, "FlowEditor: the same rows back from the server draw nothing again");
+  def.setNodes.call(c, [...props.nodes, { KEY: "NEW", TITLE: "Check supplier", X: 20, Y: 260 }]);
+  assert(!!node("NEW") && flow.querySelectorAll(".connection").length === props.links.length, "FlowEditor: a row added on the server is drawn, the links stay");
+  const pressed = events.length;
+  key(node("NEW"), " ");
+  assert(events.length === pressed + 1 && events.at(-1)[0] === "press" && events.at(-1)[1].key === "NEW", "FlowEditor: Space presses a step");
+  assert(win.violations.length === 0, "FlowEditor: and nothing violates a policy without requests (" + win.violations.join(", ") + ")");
+  frame.remove();
+}
+
 // A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
 // the HTML it would write, as a string.
 function renderHtml(def, control) {
@@ -2006,6 +2123,7 @@ async function servedScript() {
   await formula();
   await diffView();
   await imageCrop();
+  await flowEditor();
   await servedScript();
 
   out.textContent = lines.join("\n");

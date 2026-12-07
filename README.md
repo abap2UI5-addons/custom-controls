@@ -581,6 +581,16 @@ A photo picked or taken with the camera of a phone, cut to a frame of a fixed or
 
 <img width="1248" height="887" alt="The ImageCrop sample" src="img/image-crop.png" />
 
+### FlowEditor
+
+Steps and the links between them, moved and linked by the user - an approval workflow, the operations of a routing, an onboarding process; the steps and links go back into ABAP after every change.
+
+- **Class:** [`z2ui5_cl_cci_flow_editor`](src/z2ui5_cl_cci_flow_editor.clas.abap)
+- **JS library:** Drawflow (MIT), DOMPurify (MPL-2.0 or Apache-2.0)
+- **Demo app:** FlowEditor - [`z2ui5_cl_cci_sample_48`](src/00/z2ui5_cl_cci_sample_48.clas.abap)
+
+<img width="1248" height="900" alt="The FlowEditor sample" src="img/flow-editor.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
