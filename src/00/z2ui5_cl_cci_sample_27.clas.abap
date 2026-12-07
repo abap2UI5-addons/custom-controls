@@ -78,25 +78,25 @@ CLASS z2ui5_cl_cci_sample_27 IMPLEMENTATION.
         labels = VALUE #( ( `Inbound` ) ( `Picking` ) ( `Replenishment` ) )
         series = VALUE #( ( label  = `under 15 min`
                             color  = `#107e3e`
-                            values = VALUE #( ( 8 + lv_run ) ( 9 ) ( 10 - lv_run ) ) )
+                            values = VALUE #( ( 8 + lv_run ) ( CONV #( 9 ) ) ( 10 - lv_run ) ) )
                           ( label  = `15 to 60 min`
                             color  = `#e9730c`
-                            values = VALUE #( ( 6 ) ( 7 + lv_run ) ( 8 ) ) )
+                            values = VALUE #( ( CONV #( 6 ) ) ( 7 + lv_run ) ( CONV #( 8 ) ) ) )
                           ( label  = `over 60 min`
                             color  = `#bb0000`
-                            values = VALUE #( ( 4 ) ( 5 ) ( 6 + lv_run ) ) ) ) ).
+                            values = VALUE #( ( CONV #( 4 ) ) ( CONV #( 5 ) ) ( 6 + lv_run ) ) ) ) ).
 
     s_stock = z2ui5_cl_cci_chartjs_cfg=>bar_line(
         labels     = VALUE #( ( `Mon` ) ( `Tue` ) ( `Wed` ) ( `Thu` ) ( `Fri` ) ( `Sat` ) )
         lines      = VALUE #( ( label  = `Stock`
                                 color  = `#0a6ed1`
-                                values = VALUE #( ( 720 ) ( 780 ) ( 850 + lv_run * 20 ) ( 910 ) ( 940 - lv_run * 30 ) ( 880 ) ) ) )
+                                values = VALUE #( ( CONV #( 720 ) ) ( CONV #( 780 ) ) ( 850 + lv_run * 20 ) ( CONV #( 910 ) ) ( 940 - lv_run * 30 ) ( CONV #( 880 ) ) ) ) )
         bars       = VALUE #( ( label  = `Goods receipt`
                                 color  = `#107e3e`
-                                values = VALUE #( ( 120 ) ( 140 ) ( 150 ) ( 130 + lv_run * 10 ) ( 90 ) ( 20 ) ) )
+                                values = VALUE #( ( CONV #( 120 ) ) ( CONV #( 140 ) ) ( CONV #( 150 ) ) ( 130 + lv_run * 10 ) ( CONV #( 90 ) ) ( CONV #( 20 ) ) ) )
                               ( label  = `Goods issue`
                                 color  = `#6a6d70`
-                                values = VALUE #( ( 60 ) ( 70 ) ( 90 ) ( 100 ) ( 150 - lv_run * 10 ) ( 80 ) ) ) )
+                                values = VALUE #( ( CONV #( 60 ) ) ( CONV #( 70 ) ) ( CONV #( 90 ) ) ( CONV #( 100 ) ) ( 150 - lv_run * 10 ) ( CONV #( 80 ) ) ) ) )
         thresholds = VALUE #( ( value = 900
                                 label = `Capacity 900`
                                 color = `#bb0000` ) ) ).
