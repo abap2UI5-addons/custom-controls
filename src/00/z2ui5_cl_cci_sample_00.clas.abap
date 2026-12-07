@@ -479,7 +479,12 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/ModelViewer`
         description = `A 3D model of a product or a spare part - glTF, STL or OBJ - turned, coloured by state; a click reports the part`
         library     = `three.js`
-        app         = |{ demo }44| ) ).
+        app         = |{ demo }44| )
+      ( name        = `Ocr`
+        module      = `z2ui5_cci/cc/Ocr`
+        description = `Reads the printed text of a photo - a type plate, a delivery note - into a string, in the browser`
+        library     = `tesseract.js`
+        app         = |{ demo }45| ) ).
 
   ENDMETHOD.
 

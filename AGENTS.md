@@ -79,7 +79,9 @@ then `npm run app2abap`) and commit what it writes.
   into the text the system serves: JavaScript as a terser print (no compress,
   no mangle, no comments, 7-bit ASCII - proven the same program by a second
   parse), a stylesheet as published with non-ASCII as CSS escapes, the one
-  WebAssembly module as base64 in a script (`tools/embed-wasm.mjs`), a data
+  WebAssembly module as base64 in a script (`tools/embed-wasm.mjs`), any
+  other binary file (kind `binary`, the gzipped language data of
+  tesseract.js) the same way on `window.z2ui5_cci_binary`, a data
   file (kind `json`, the world atlas of chartjs-chart-geo) as a script that
   registers it under `window.z2ui5_cci_data` (`tools/embed-json.mjs`), Font
   Awesome's woff2 inline as data URIs. A stylesheet that would request
@@ -87,7 +89,11 @@ then `npm run app2abap`) and commit what it writes.
   rules of a web font it would load from another host are dropped by name
   (`dropFontFaces` of the entry - dhtmlx-gantt's Inter). A package without a
   licence file (`@event-calendar/build`) carries its licence as the `notice`
-  of its entry.
+  of its entry. Licence texts of what a published file has compiled in (the
+  nine libraries inside tesseract.js-core's WebAssembly) are kept under
+  `tools/notices/` and named in `noticeFiles`; `license` replaces a licence
+  a `package.json` states wrongly (`@tesseract.js-data/*`: MIT there, the
+  data are Apache-2.0).
   A library that is published as ES modules and not as one file (pdfme) is an
   entry of kind `bundle`: esbuild makes one minified script of an entry file
   under `tools/` and everything it imports, which sets one global, and that
@@ -154,6 +160,12 @@ Kanban and the OrgChart in a real OpenUI5 with Playwright, and needs both
 installed without recording them in `package.json` (see
 `tools/ui5-check.mjs`) - it is skipped without them. Run it after a change
 to how a control renders or handles input.
+
+`npm run check:ocr` is not part of `check` either: it runs the Ocr control
+against tesseract.js as read back from `src/01`, behind the endpoint's URL
+shape, with a Content-Security-Policy and every other host unreachable, in
+Chromium with Playwright (`tools/ocr-check.mjs`, skipped without it). Run it
+after a change to `Ocr.js`, the tesseract entries or their versions.
 
 ## CI
 

@@ -171,7 +171,7 @@ sap.ui.define([], () => {
       "lib/viewer.js": "060c6abf04ddf17d",
       "lib/viewer.css": "8632d04e1ef12a96",
       "lib/tesseract.js": "2778b130f556b695",
-      "lib/tesseract_worker.js": "ae712b9b7a6a8573",
+      "lib/tesseract_worker.js": "1c7b111c9b0684e6",
       "lib/tesseract_core.js": "13a05e344a0025b4",
       "lib/tesseract_eng.js": "a19fbd0b7bce82a8",
       "lib/tesseract_deu.js": "4142111f0843005c",
