@@ -62,6 +62,8 @@
     "chartjs-plugin-autocolors": "0.5.1",
     "chartjs-plugin-datalabels": "2.2.0",
     "chartjs-plugin-deferred": "2.0.0",
+    "compressorjs": "1.2.1",
+    "cropperjs": "2.3.1",
     "cytoscape": "3.35.0",
     "cytoscape-dagre": "4.1.0",
     "dhtmlx-gantt": "10.1.1",

@@ -614,6 +614,123 @@ async function diffView() {
   frame.remove();
 }
 
+// ImageCrop: Cropper.js and Compressor.js as generated into src/01, in a
+// frame whose policy allows no request and pictures only as blob: URLs. A
+// photo is picked, the frame starts centred in the ratio asked for and stays
+// on the picture, the picture turns, the cut-out is made under maxBytes and
+// written back as a data URL, and a bound http URL is never requested. And
+// Cropper.js on its own under style-src 'none': its styles live in
+// constructable stylesheets, which no policy needs to allow.
+async function imageCrop() {
+  const text = async (path) => (await fetch(path)).text();
+  const [cropper, compressor, math, theme, control] = await Promise.all([
+    text("../build/check/cropper.js"),
+    text("../build/check/compressor.js"),
+    text("../app/webapp/cc/ImageCropMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/ImageCrop.js"),
+  ]);
+
+  const bare = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'none'", {
+    body: "<cropper-canvas style='width:400px;height:300px'><cropper-selection initial-coverage='0.5'></cropper-selection></cropper-canvas>",
+    scripts: [cropper],
+  });
+  if (bare.win) {
+    const canvasEl = bare.win.document.querySelector("cropper-canvas");
+    const sel = bare.win.document.querySelector("cropper-selection");
+    await later(100);
+    assert(!!canvasEl.shadowRoot && bare.win.getComputedStyle(sel).position === "absolute" && bare.win.getComputedStyle(canvasEl).overflow === "hidden",
+      "ImageCrop: Cropper.js styles its elements under style-src 'none' (" + bare.win.getComputedStyle(sel).position + ")");
+    assert(bare.win.violations.every((v) => /^style-src/.test(v) && !/blob|data|http/.test(v)), "ImageCrop: Cropper.js alone requests nothing (" + bare.win.violations.join(", ") + ")");
+  }
+  bare.frame.remove();
+
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:", {
+    body: "<div id='host' style='width:640px'></div>",
+    scripts: [cropper, compressor, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  assert(!!win && !!win.Cropper && typeof win.Compressor === "function" && !!win.customElements.get("cropper-selection"),
+    "ImageCrop: lib/cropper.js and lib/compressor.js as generated into src/01 run under the policy");
+  if (!win) return;
+  const logged = [];
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadScript: () => Promise.resolve(), isDestroyed: () => false, logError: (m) => logged.push(m) },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/ImageCropMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, { aspectRatio: "4:3", maxWidth: 1600, maxHeight: 1200, maxBytes: 30000, height: "360px" });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  Object.assign(c, {
+    props,
+    getId: () => "ic",
+    getDomRef: () => doc.getElementById("ic"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireChange: (p) => events.push(p),
+    invalidate: () => setTimeout(() => { host.innerHTML = renderHtml(def, c); def.onAfterRendering.call(c); }),
+  });
+  def.init.call(c);
+  host.innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  assert(/No picture yet/.test(host.textContent) && !!doc.querySelector("#ic-file[accept='image/*']"), "ImageCrop: empty, it offers to choose or take a picture");
+
+  def.setValue.call(c, "https://example.com/photo.jpg");
+  await later(100);
+  assert(!doc.querySelector("#ic-stage img") && logged.length === 1, "ImageCrop: a bound http URL is not shown and not requested");
+
+  // a photo of 2400 x 1800 pixels, with noise so that it does not compress to nothing
+  const paint = doc.createElement("canvas");
+  paint.width = 2400;
+  paint.height = 1800;
+  const g = paint.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 2400, 1800);
+  grad.addColorStop(0, "#8a6d3b");
+  grad.addColorStop(1, "#d9c27e");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 2400, 1800);
+  for (let i = 0; i < 6000; i += 1) {
+    g.fillStyle = "hsl(" + (i * 37) % 360 + ",50%," + (20 + (i * 13) % 60) + "%)";
+    g.fillRect((i * 7919) % 2400, (i * 104729) % 1800, 12, 12);
+  }
+  const blob = await new Promise((resolve) => paint.toBlob(resolve, "image/jpeg", 0.95));
+  const file = new win.File([blob], "pallet.jpg", { type: "image/jpeg" });
+  def._onFile.call(c, { target: { files: [file], value: "x" } });
+  await until(() => c._image && c._image.$image && c._image.$image.naturalWidth > 0, 5000);
+  await later(300);
+  const bounds = def._bounds.call(c);
+  const sel = c._selection;
+  assert(!!bounds && Math.abs(sel.width / sel.height - 4 / 3) < 0.02 && win.captured.M.inside(sel, bounds),
+    "ImageCrop: the frame starts in 4:3 on the picture (" + Math.round(sel.width) + " x " + Math.round(sel.height) + ")");
+  assert(doc.querySelectorAll("#ic button").length === 5 && !!doc.querySelector("#ic button[data-action='apply']"), "ImageCrop: while cutting: turn, reset, cancel, apply");
+  const x0 = sel.x;
+  sel.$change(bounds.x - 50, sel.y, sel.width, sel.height);
+  assert(sel.x === x0 && bounds.x >= 0 && bounds.x + bounds.width <= 641, "ImageCrop: the picture is fitted into the stage, the frame does not leave it (" + Math.round(bounds.x) + ", " + Math.round(sel.x) + ")");
+  def._rotate.call(c, 90);
+  await later(100);
+  const turned = def._bounds.call(c);
+  assert(turned.height > turned.width && win.captured.M.inside(sel, turned), "ImageCrop: turned, the picture stands upright and the frame is on it");
+  await def._apply.call(c);
+  await until(() => events.length === 1, 5000);
+  const made = win.captured.M.picture(props.value);
+  const ev = events[0] || {};
+  assert(!!made && made.type === "image/jpeg" && ev.size > 0 && ev.size <= 30000 && ev.size === win.captured.M.bytesOf(made.base64),
+    "ImageCrop: the cut-out is written back as a JPEG data URL under maxBytes (" + ev.size + " bytes)");
+  assert(ev.width <= 1600 && ev.height <= 1200 && Math.abs(ev.width / ev.height - 4 / 3) < 0.01, "ImageCrop: at most 1600 x 1200, in 4:3 (" + ev.width + " x " + ev.height + ")");
+  await later(100);
+  const shownImg = doc.querySelector("#ic-stage img");
+  assert(!!shownImg && /^blob:/.test(shownImg.src) && !doc.querySelector("cropper-canvas"), "ImageCrop: the result is shown through a blob: URL");
+  def._remove.call(c);
+  assert(props.value === "" && events.length === 2 && events[1].size === 0, "ImageCrop: removed, the value is empty and change is raised");
+  assert(win.violations.length === 0, "ImageCrop: and nothing violates a policy of img-src blob: (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  frame.remove();
+}
+
 // A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
 // the HTML it would write, as a string.
 function renderHtml(def, control) {
@@ -637,6 +754,8 @@ function renderHtml(def, control) {
       parts.push("<" + open.tag + attrs + cls + style + ">");
       return rm;
     },
+    voidStart(tag, id) { return rm.openStart(tag, id); },
+    voidEnd() { return rm.openEnd(); },
     text(value) { parts.push(esc(value)); return rm; },
     close(tag) { parts.push("</" + tag + ">"); return rm; },
   };
@@ -1886,6 +2005,7 @@ async function servedScript() {
   await projectGantt();
   await formula();
   await diffView();
+  await imageCrop();
   await servedScript();
 
   out.textContent = lines.join("\n");

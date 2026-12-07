@@ -571,6 +571,16 @@ What changed between two texts - versions of a contract, a long text, a source -
 
 <img width="1248" height="519" alt="The DiffView sample" src="img/diff-view.png" />
 
+### ImageCrop
+
+A photo picked or taken with the camera of a phone, cut to a frame of a fixed or free aspect ratio, turned if needed and made at most so many pixels and bytes - written back as a data URL, for a damage report, a badge, a meter reading.
+
+- **Class:** [`z2ui5_cl_cci_image_crop`](src/z2ui5_cl_cci_image_crop.clas.abap)
+- **JS library:** Cropper.js (MIT), Compressor.js (MIT)
+- **Demo app:** ImageCrop - [`z2ui5_cl_cci_sample_47`](src/00/z2ui5_cl_cci_sample_47.clas.abap)
+
+<img width="1248" height="887" alt="The ImageCrop sample" src="img/image-crop.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
@@ -602,7 +612,9 @@ exceptions: BarcodeScanner compiles WebAssembly (`script-src
 (`style-src 'unsafe-inline'`), pictures as `data:` URLs (`img-src data:`) and
 a PDF in a frame of a `blob:` URL (`frame-src blob:`); ProjectGantt's
 stylesheet carries its icon font as a `data:` URL (`font-src data:`), as
-Font Awesome does, and so does Formula's: KaTeX's fonts.
+Font Awesome does, and so does Formula's: KaTeX's fonts. ImageCrop shows the
+picture through `blob:` URLs, never as a `data:` URL, and Compressor.js reads
+it back the same way (`img-src blob:`).
 
 UI5 itself is not part of this: a system without internet access points
 abap2UI5's `cs_config-src` at a local UI5 (see `z2ui5_cl_ui5_user_exit`).

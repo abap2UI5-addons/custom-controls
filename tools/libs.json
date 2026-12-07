@@ -786,6 +786,31 @@
       "file": "bundles/css/diff2html.min.css",
       "target": "diff2html.css",
       "kind": "css"
+    },
+    {
+      "key": "cropper",
+      "id": "cropper",
+      "_comment": [
+        "Cropper.js 2 for the control ImageCrop: web components (cropper-canvas, cropper-image, cropper-selection, ...) that the UMD build defines on load and parks the API of as Cropper. The styles live in the shadow roots as constructable stylesheets - there is no stylesheet to ship.",
+        "Version 2, not 1: 1 is in maintenance (1.6.3 fixes bugs only), needs a stylesheet whose background is a data: picture and reads the orientation of a JPEG with an XMLHttpRequest of the picture; 2 is maintained, moves and resizes the selection with the keyboard and keeps its styles out of the page."
+      ],
+      "package": "cropperjs",
+      "file": "dist/cropper.min.js",
+      "target": "cropper.js",
+      "kind": "js",
+      "notice": "The published build dist/cropper.min.js has the packages it is made of built in, all by the same author and under the same licence (MIT, Copyright 2015-present Chen Fengyuan): @cropper/utils, @cropper/element, @cropper/element-canvas, @cropper/element-crosshair, @cropper/element-grid, @cropper/element-handle, @cropper/element-image, @cropper/element-selection, @cropper/element-shade, @cropper/element-viewer and @cropper/elements, version 2.3.1 each."
+    },
+    {
+      "key": "compressor",
+      "id": "compress",
+      "_comment": [
+        "Compressor.js for the control ImageCrop: a picture made smaller - at most so wide and high, in a given quality and type - on a canvas. The UMD build sets Compressor. It draws the picture from a blob: URL, so ImageCrop needs img-src blob:."
+      ],
+      "package": "compressorjs",
+      "file": "dist/compressor.min.js",
+      "target": "compressor.js",
+      "kind": "js",
+      "notice": "The published build dist/compressor.min.js has code of two packages built in, each under the MIT License:\n\nblueimp-canvas-to-blob 3.29.0 (https://github.com/blueimp/JavaScript-Canvas-to-Blob):\n\nMIT License\n\nCopyright © 2012 Sebastian Tschan, https://blueimp.net\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software is furnished to do so,\nsubject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS\nFOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR\nCOPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER\nIN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN\nCONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nis-blob 3.0.0 (https://github.com/sindresorhus/is-blob):\n\nMIT License\n\nCopyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
     }
   ],
   "fontAwesome": {

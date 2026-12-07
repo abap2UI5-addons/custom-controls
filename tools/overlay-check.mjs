@@ -26,7 +26,9 @@
 // on one page), and the Formula against KaTeX read back from src/01 in a
 // frame whose policy allows fonts as data: URLs and no request (the fonts
 // come out of the stylesheet, a hostile TeX reaches no link or picture), and
-// the DiffView against diff2html and jsdiff the same way, without eval.
+// the DiffView against diff2html and jsdiff the same way, without eval, and
+// the ImageCrop against Cropper.js and Compressor.js with pictures as blob:
+// URLs only (a photo cut, turned and made smaller than its byte limit).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -120,6 +122,9 @@ servedLibrary("katexCss", "katex.css");
 // ...and diff2html with jsdiff, for the DiffView
 servedLibrary("diff2html", "diff2html.js");
 servedLibrary("diff2htmlCss", "diff2html.css");
+// ...and Cropper.js and Compressor.js, for the ImageCrop
+servedLibrary("cropper", "cropper.js");
+servedLibrary("compressor", "compressor.js");
 
 // ...and lib/three.js the same way, for ModelViewer, with the models it is
 // checked with: the pump of its demo, and a GLB and a .gltf whose triangle
