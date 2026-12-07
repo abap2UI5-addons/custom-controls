@@ -34,7 +34,9 @@
 // MindMap against Mind Elixir (topics added, renamed and removed with the
 // keyboard reach the rows, no picture of its stylesheet is requested), and
 // the Terminal against xterm.js (a command typed reaches the event, the
-// answer is written under it, a link in it is not opened).
+// answer is written under it, a link in it is not opened), and the
+// Panorama against Pannellum (a photo from a data URL shown with no request
+// and no picture URL, hot spots as text, a click on them raised).
 //
 // And it loads the script the abap2UI5 core serves for a control list - the
 // generator's reference of z2ui5_cl_cci_bundle=>get( `Util` ), written to
@@ -140,6 +142,9 @@ servedLibrary("mindElixirCss", "mind_elixir.css");
 // ...and xterm.js, for the Terminal
 servedLibrary("xterm", "xterm.js");
 servedLibrary("xtermCss", "xterm.css");
+// ...and Pannellum, for the Panorama
+servedLibrary("pannellum", "pannellum.js");
+servedLibrary("pannellumCss", "pannellum.css");
 
 // ...and lib/three.js the same way, for ModelViewer, with the models it is
 // checked with: the pump of its demo, and a GLB and a .gltf whose triangle

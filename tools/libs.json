@@ -879,6 +879,28 @@
       "file": "css/xterm.css",
       "target": "xterm.css",
       "kind": "css"
+    },
+    {
+      "key": "pannellum",
+      "id": "pannell",
+      "_comment": [
+        "Pannellum for the control Panorama: a 360-degree photo turned and zoomed with WebGL. The build sets pannellum. Panorama hands it the picture already decoded (its 'dynamic' mode), so it never loads anything itself: no XMLHttpRequest, no img-src for the picture."
+      ],
+      "package": "pannellum",
+      "file": "build/pannellum.js",
+      "target": "pannellum.js",
+      "kind": "js"
+    },
+    {
+      "key": "pannellumCss",
+      "id": "panncss",
+      "_comment": [
+        "The stylesheet of Pannellum. Its buttons, compass and grab cursors are data: pictures; Panorama hides Pannellum's controls and draws its own, and sets the cursors, so no img-src data: is needed."
+      ],
+      "package": "pannellum",
+      "file": "build/pannellum.css",
+      "target": "pannellum.css",
+      "kind": "css"
     }
   ],
   "fontAwesome": {

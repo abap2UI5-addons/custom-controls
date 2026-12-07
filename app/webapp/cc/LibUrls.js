@@ -98,6 +98,8 @@ sap.ui.define([], () => {
     mindElixirCss: "lib/mind_elixir.css",
     xterm: "lib/xterm.js",
     xtermCss: "lib/xterm.css",
+    pannellum: "lib/pannellum.js",
+    pannellumCss: "lib/pannellum.css",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -189,6 +191,8 @@ sap.ui.define([], () => {
       "lib/mind_elixir.css": "f4dbc551a0e99496",
       "lib/xterm.js": "4b281e94d959e945",
       "lib/xterm.css": "30b67df2f3f1a1aa",
+      "lib/pannellum.js": "5812c0d131a82a2f",
+      "lib/pannellum.css": "67ec3173c323bf7c",
     },
   };
 });

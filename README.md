@@ -611,6 +611,16 @@ A command line whose commands ABAP answers - a support console, a scanner dialog
 
 <img width="1248" height="520" alt="The Terminal sample" src="img/terminal.png" />
 
+### Panorama
+
+A 360-degree photo turned and zoomed with the mouse, a finger or the keyboard - a rack inspection, a site walk, a room before a handover - with hot spots from a table that mark findings; pressing one or clicking the photo goes back into ABAP. It needs WebGL and says so where there is none.
+
+- **Class:** [`z2ui5_cl_cci_panorama`](src/z2ui5_cl_cci_panorama.clas.abap)
+- **JS library:** Pannellum (MIT)
+- **Demo app:** Panorama - [`z2ui5_cl_cci_sample_51`](src/00/z2ui5_cl_cci_sample_51.clas.abap)
+
+<img width="1248" height="900" alt="The Panorama sample" src="img/panorama.png" />
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole
@@ -644,7 +654,8 @@ a PDF in a frame of a `blob:` URL (`frame-src blob:`); ProjectGantt's
 stylesheet carries its icon font as a `data:` URL (`font-src data:`), as
 Font Awesome does, and so does Formula's: KaTeX's fonts. ImageCrop shows the
 picture through `blob:` URLs, never as a `data:` URL, and Compressor.js reads
-it back the same way (`img-src blob:`).
+it back the same way (`img-src blob:`). Panorama decodes its photo itself
+and hands it to WebGL: it needs no exception, not even for pictures.
 
 UI5 itself is not part of this: a system without internet access points
 abap2UI5's `cs_config-src` at a local UI5 (see `z2ui5_cl_ui5_user_exit`).

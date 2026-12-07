@@ -1063,6 +1063,128 @@ async function terminal() {
 
 // A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
 // the HTML it would write, as a string.
+// Panorama: Pannellum as generated into src/01, in a frame whose policy
+// allows no request at all - not even pictures as data: or blob: URLs. The
+// photo, a data URL, is decoded by the control and handed over; Pannellum's
+// buttons and cursors (data: pictures in its stylesheet) are not used; a
+// hot spot's text is text; a click on a hot spot and Enter on it raise
+// hotSpotPress, a click on the photo pick. Where this Chromium offers no
+// WebGL the control says so instead.
+async function panorama() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, math, control] = await Promise.all([
+    text("../build/check/pannellum.js"),
+    text("../build/check/pannellum.css"),
+    text("../app/webapp/cc/PanoramaMath.js"),
+    text("../app/webapp/cc/Panorama.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host' style='width:800px'></div>",
+    scripts: [lib, math, "captured.M = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.pannellum?.viewer === "function", "Panorama: lib/pannellum.js as generated into src/01 runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false, logError: () => {} },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/PanoramaMath": win.captured.M,
+  });
+  const doc = win.document;
+  // a made-up 360-degree photo: sky, floor, a red post
+  const canvas = doc.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#9cc3e6"; g.fillRect(0, 0, 512, 128);
+  g.fillStyle = "#8a8070"; g.fillRect(0, 128, 512, 128);
+  g.fillStyle = "#c00"; g.fillRect(250, 60, 12, 120);
+  const photo = canvas.toDataURL("image/jpeg", 0.8);
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, {
+    height: "360px",
+    src: photo,
+    hotSpots: [
+      { KEY: "F1", PITCH: -5, YAW: 10, TEXT: "<img src=x onerror=alert(1)>Bent upright", STATE: "Error" },
+      { KEY: "F2", PITCH: 0, YAW: 400, TEXT: "Sign", STATE: "Success" },
+    ],
+  });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  Object.assign(c, {
+    props,
+    getId: () => "pn",
+    getDomRef: () => doc.getElementById("pn"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireHotSpotPress: (p) => events.push(["press", p]),
+    firePick: (p) => events.push(["pick", p]),
+    fireError: (p) => events.push(["error", p]),
+  });
+  const errs = [];
+  win.addEventListener("error", (e) => errs.push(e.message));
+  win.addEventListener("unhandledrejection", (e) => errs.push(String(e.reason && e.reason.stack || e.reason)));
+  def.init.call(c);
+  host.innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  const view = doc.getElementById("pn-view");
+  await until(() => (c._viewer && c._viewer.isLoaded()) || !!view.querySelector("[role=alert]"), 8000);
+  const alert = view.querySelector("[role=alert]");
+  if (alert) {
+    assert(/WebGL/.test(alert.textContent) && events.some((e) => e[0] === "error"),
+      "Panorama: without WebGL (this Chromium has none) the control says so (" + alert.textContent + ")");
+  } else {
+    const v = c._viewer;
+    assert(v.isLoaded(), "Panorama: the photo from a data URL is shown without a request");
+    if (!v.isLoaded()) return;
+    const spots = [...view.querySelectorAll(".z2ui5CciPanoSpot")];
+    assert(spots.length === 2 && spots[0].classList.contains("z2ui5CciPanoSpot-error") && spots[1].classList.contains("z2ui5CciPanoSpot-success"),
+      "Panorama: the hot spots of the rows, in the colour of their state");
+    assert(!view.querySelector("img") && /<img/.test(spots[0].textContent), "Panorama: a hot spot's text is text");
+    assert(spots[0].getAttribute("tabindex") === "0" && spots[0].getAttribute("aria-label") === props.hotSpots[0].TEXT,
+      "Panorama: a hot spot is reachable with Tab and named");
+    spots[0].dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+    def.onkeydown.call(c, { key: "Enter", target: spots[1], preventDefault() {} });
+    assert(JSON.stringify(events.filter((e) => e[0] === "press").map((e) => e[1].key)) === '["F1","F2"]',
+      "Panorama: a click on a hot spot and Enter on it raise hotSpotPress (" + JSON.stringify(events) + ")");
+    const box = view.getBoundingClientRect();
+    const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, bubbles: true, button: 0, buttons: 1, pointerType: "mouse", isPrimary: true, pointerId: 1 };
+    view.querySelector(".pnlm-dragfix").dispatchEvent(new win.MouseEvent("mousedown", at));
+    doc.dispatchEvent(new win.MouseEvent("mouseup", at));
+    await later(50);
+    const pick = events.find((e) => e[0] === "pick");
+    assert(!!pick && Math.abs(pick[1].pitch) < 2 && Math.abs(pick[1].yaw) < 2, "Panorama: a click on the photo raises pick where it is (" + JSON.stringify(pick) + ")");
+    def.setYaw.call(c, 90);
+    await later(50);
+    assert(Math.abs(v.getYaw() - 90) < 1, "Panorama: a view set by ABAP is turned to (" + v.getYaw() + ")");
+    def.onclick.call(c, { target: doc.querySelector("button[data-action=in]") });
+    await later(1300);
+    assert(props.hfov < 100, "Panorama: the zoom button zooms in and the view is written back (" + props.hfov + ")");
+    def.setHotSpots.call(c, [props.hotSpots[1]]);
+    assert(view.querySelectorAll(".z2ui5CciPanoSpot").length === 1, "Panorama: hot spots set again replace those shown");
+    const shown = (sel) => { const el = doc.querySelector(sel); return el && win.getComputedStyle(el).display !== "none"; };
+    assert(!shown(".pnlm-about-msg") && !shown(".pnlm-controls-container"), "Panorama: Pannellum's own buttons and its link are hidden");
+  }
+  def.exit.call(c);
+  // a browser without WebGL: the control says so, Pannellum is not started
+  const gl = win.WebGLRenderingContext;
+  win.WebGLRenderingContext = undefined;
+  const d = Object.create(c);
+  Object.assign(d, { getId: () => "pn2", getDomRef: () => doc.getElementById("pn2") });
+  def.init.call(d);
+  host.innerHTML = renderHtml(def, d);
+  def.onAfterRendering.call(d);
+  await later(50);
+  const note = doc.querySelector("#pn2-view [role=alert]");
+  win.WebGLRenderingContext = gl;
+  assert(!!note && /needs WebGL/.test(note.textContent) && !d._viewer && events.some((e) => e[0] === "error"),
+    "Panorama: without WebGL the control says so (" + (note && note.textContent) + ")");
+  assert(errs.length === 0, "Panorama: no error on the page (" + errs.join("; ") + ")");
+  assert(win.violations.length === 0, "Panorama: and nothing violates a policy without requests or pictures (" + win.violations.join(", ") + ")");
+  frame.remove();
+}
+
 function renderHtml(def, control) {
   const parts = [];
   let open = null;
@@ -2339,6 +2461,7 @@ async function servedScript() {
   await flowEditor();
   await mindMap();
   await terminal();
+  await panorama();
   await servedScript();
 
   out.textContent = lines.join("\n");
