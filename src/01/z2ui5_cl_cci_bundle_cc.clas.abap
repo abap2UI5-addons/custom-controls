@@ -2412,19 +2412,19 @@ CLASS z2ui5_cl_cci_bundle_cc IMPLEMENTATION.
              `tjs_chart_wordcloud.js":"7ac9fc7eae847a13","lib/chartjs_chart_geo.js":"f6d8bf752827f2d2","lib/world_atlas_countries_110m.js":"90d1bf525bfcce45","lib/chartjs_chart_sankey.js":"7b4bdf18cc40892c","lib/ch` &&
              `artjs_chart_treemap.js":"70c6e66e1a0d1951","lib/chartjs_chart_matrix.js":"29fe986a4ef22f72","lib/chartjs_chart_boxplot.js":"d5e117665ebba09d","lib/chartjs_chart_funnel.js":"dafee359ba2386f6","lib/bwip` &&
              `_js.js":"2f363de305754b1b","lib/zxing_reader.js":"7efb72d3f8329c0b","lib/zxing_reader_wasm.js":"fd674256a6f4e1a5","lib/driver.js":"6a61b4e5766a6ef1","lib/driver.css":"8b63d93efaebcefc","lib/animate.cs` &&
-             `s":"9a35da5bc6d056d0","lib/marked.js":"276ee3efdd2bc937","lib/purify.js":"5419ca293c3aac40","lib/suneditor.js":"68f83daeaa54d957","lib/suneditor.css":"d35464a7c258015f","lib/suneditor_lang_ckb.js":"28` &&
+             `s":"9a35da5bc6d056d0","lib/marked.js":"276ee3efdd2bc937","lib/purify.js":"c4d9de63cd25412e","lib/suneditor.js":"68f83daeaa54d957","lib/suneditor.css":"d35464a7c258015f","lib/suneditor_lang_ckb.js":"28` &&
              `dff0e2757bab63","lib/suneditor_lang_cs.js":"be937b9f0d70e776","lib/suneditor_lang_da.js":"038f797b58da7c23","lib/suneditor_lang_de.js":"9046455cd0a05bb6","lib/suneditor_lang_es.js":"9e8cd2e6c40f823f",` &&
              `"lib/suneditor_lang_fa.js":"3a02ea3c08510cc5","lib/suneditor_lang_fr.js":"7da7a5249d29bd87","lib/suneditor_lang_he.js":"797f4c290cc04d96","lib/suneditor_lang_hu.js":"4becd746f0702c18","lib/suneditor_l` &&
              `ang_it.js":"458bfbe5875a6c82","lib/suneditor_lang_ja.js":"2c3bfcc203fb8a93","lib/suneditor_lang_km.js":"822f4f5d50cd9792","lib/suneditor_lang_ko.js":"0016de7e198b21b0","lib/suneditor_lang_lv.js":"8b82` &&
              `198c8e61d969","lib/suneditor_lang_nl.js":"8ec2981b86aef2c2","lib/suneditor_lang_pl.js":"99340294068d0c1e","lib/suneditor_lang_pt_br.js":"e4e432e124f750ff","lib/suneditor_lang_ro.js":"489eed38c82d5538"` &&
              `,"lib/suneditor_lang_ru.js":"6206f62dcd1e210d","lib/suneditor_lang_se.js":"f1f6b880ff6b5903","lib/suneditor_lang_tr.js":"d3860a34947e8b25","lib/suneditor_lang_uk.js":"dbe6e2520cec265c","lib/suneditor_` &&
              `lang_ur.js":"971cecdfc55711cd","lib/suneditor_lang_zh_cn.js":"9c4d0da3c7d02aaf","lib/canvas_gauges.js":"61db4adf88b5d4a8","lib/gridstack_all.js":"720a3c18164c6589","lib/gridstack.css":"6f035964be42989` &&
-             `b","lib/jsvectormap.js":"5a61e8e48fe9376f","lib/jsvectormap.css":"c6f89085948b8ab6","lib/jsvectormap_world.js":"f2bbbbbdd75871ec","lib/jsvectormap_world_merc.js":"0716cdd8734e838f","lib/pdfme.js":"4fd` &&
-             `5f0606005a876","lib/fontawesome.css":"964d0b161b8c00af","lib/cytoscape.js":"49248f9bf349a625","lib/cytoscape_dagre.js":"85eae3f7c3bc2237","lib/frappe_gantt.js":"97c8cec183f84224","lib/frappe_gantt.css` &&
+             `b","lib/jsvectormap.js":"5a61e8e48fe9376f","lib/jsvectormap.css":"c6f89085948b8ab6","lib/jsvectormap_world.js":"f2bbbbbdd75871ec","lib/jsvectormap_world_merc.js":"0716cdd8734e838f","lib/pdfme.js":"414` &&
+             `5bc7c0fd53dbb","lib/fontawesome.css":"c61c98c30f265774","lib/cytoscape.js":"49248f9bf349a625","lib/cytoscape_dagre.js":"85eae3f7c3bc2237","lib/frappe_gantt.js":"97c8cec183f84224","lib/frappe_gantt.css` &&
              `":"ba9968233a8aafd6","lib/konva.js":"70248e4d4f0d1c24","lib/event_calendar.js":"7ba76ca8b8c15dd0","lib/event_calendar.css":"069ada75aa9bcc47","lib/dhtmlx_gantt.js":"ade865cf62872977","lib/dhtmlx_gantt` &&
              `.css":"8963c506c8d49ba8","lib/three.js":"b7e52e9267247769","lib/sortable.js":"79f9c81b7523ecf5","lib/tabulator.js":"e0428c91c0bc1951","lib/tabulator.css":"2dbf76108fe105da","lib/jszip.js":"43910f353b6` &&
-             `5e136","lib/docx_preview.js":"65152ab1dfc60f31","lib/viewer.js":"060c6abf04ddf17d","lib/viewer.css":"8632d04e1ef12a96","lib/tesseract.js":"ab246dc228f684e2","lib/tesseract_worker.js":"60e231f471f766e6` &&
-             `","lib/tesseract_core.js":"0273d315e1414665","lib/tesseract_eng.js":"4ff765c011160e7f","lib/tesseract_deu.js":"5e3d79195a872f94"}}});`.
+             `5e136","lib/docx_preview.js":"e4c7236f3d9d6479","lib/viewer.js":"060c6abf04ddf17d","lib/viewer.css":"8632d04e1ef12a96","lib/tesseract.js":"2778b130f556b695","lib/tesseract_worker.js":"ae712b9b7a6a8573` &&
+             `","lib/tesseract_core.js":"13a05e344a0025b4","lib/tesseract_eng.js":"a19fbd0b7bce82a8","lib/tesseract_deu.js":"4142111f0843005c"}}});`.
 
   ENDMETHOD.
 

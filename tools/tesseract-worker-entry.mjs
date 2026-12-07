@@ -12,7 +12,7 @@
 // The fragment never reaches the server; the worker reads it off its own
 // location. It loads the core with importScripts, which defines
 // TesseractCore, so tesseract's getCore never builds a core URL. The language
-// data travels as base64 scripts (tools/embed-wasm.mjs, kind "wasm"); the
+// data travels as base64 scripts (tools/embed-wasm.mjs, kind "binary"); the
 // worker's fetch answers tesseract's request for
 // <langPath>/<lang>.traineddata.gz from them, loaded on first use.
 import { Buffer } from "buffer";
@@ -24,7 +24,7 @@ import "tesseract.js/src/worker-script/browser/index.js";
 self.Buffer = Buffer;
 
 const cfg = JSON.parse(decodeURIComponent(self.location.hash.slice(1) || "{}"));
-// the data scripts register on window.z2ui5_cci_wasm - a worker has no window
+// the data scripts register on window.z2ui5_cci_binary - a worker has no window
 self.window = self;
 if (cfg.core) importScripts(cfg.core);
 
@@ -36,9 +36,9 @@ self.fetch = (input, init) => {
   const lang = (/\/([a-z_]+)\.traineddata\.gz$/.exec(url) || [])[1];
   if (!lang || !cfg.langs || !cfg.langs[lang]) return Promise.resolve(new Response(null, { status: 404 }));
   const key = `${lang}.traineddata.gz`;
-  if (!(self.z2ui5_cci_wasm && self.z2ui5_cci_wasm[key])) importScripts(cfg.langs[lang]);
-  const bin = atob(self.z2ui5_cci_wasm[key]);
-  delete self.z2ui5_cci_wasm[key];
+  if (!(self.z2ui5_cci_binary && self.z2ui5_cci_binary[key])) importScripts(cfg.langs[lang]);
+  const bin = atob(self.z2ui5_cci_binary[key]);
+  delete self.z2ui5_cci_binary[key];
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
   return Promise.resolve(new Response(bytes, { status: 200 }));

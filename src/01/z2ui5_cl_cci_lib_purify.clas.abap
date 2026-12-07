@@ -4,7 +4,7 @@
 * Licence: (MPL-2.0 OR Apache-2.0) - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/purify.js, hash 5419ca293c3aac40.
+* Served as z2ui5-name=lib/purify.js, hash c4d9de63cd25412e.
 *
 * The copyright notices and licence texts of what this file carries:
 *
@@ -252,10 +252,6 @@ CLASS z2ui5_cl_cci_lib_purify IMPLEMENTATION.
   METHOD part_01.
 
     result = `/*! dompurify 3.4.17 - (MPL-2.0 OR Apache-2.0)` && |\n| &&
-             ` * copyright notice that is included in or attached to the work` && |\n| &&
-             ` * copyright license to reproduce, prepare Derivative Works of,` && |\n| &&
-             ` * (c) You must retain, in the Source form of any Derivative Works` && |\n| &&
-             ` * Copyright [yyyy] [name of copyright owner]` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
              `(function(e,t){typeof exports==``object``&&typeof module<``u``?module.exports=t():typeof define==``function``&&define.amd?define([],t):(e=typeof globalThis<``u``?globalThis:e||self,e.DOMPurify=t())})(` &&
@@ -323,8 +319,7 @@ CLASS z2ui5_cl_cci_lib_purify IMPLEMENTATION.
              `void 0&&(e.NamedNodeMap||e.MozNamedAttrMap),e.HTMLFormElement;let u=e.DOMParser,d=e.trustedTypes,f=s.prototype,ee=A(f,``cloneNode``),g=A(f,``remove``),te=A(f,``removeAttributeNode``),he=A(f,``nextSibl` &&
              `ing``),b=A(f,``childNodes``),x=A(f,``parentNode``),ge=A(f,``shadowRoot``),C=A(f,``attributes``),E=o&&o.prototype?A(o.prototype,``nodeType``):null,D=o&&o.prototype?A(o.prototype,``nodeName``):null,_e=o` &&
              `&&o.prototype?A(o.prototype,``ownerDocument``):null,N=function(e){return E?E(e):e.nodeType},Qe=function(e){return D?D(e):e.nodeName},$e=ye(f,``namespaceURI``),et=function(e){return $e?$e(e):e.namespac` &&
-             `eURI};if(typeof a==``function``){let e=n.createElement(``template``);e.content&&e.content.ownerDocument&&(n=e.content.ownerDocument)}let P,F=````,tt,nt=!1,rt=0,it=function(){if(rt>0)throw T(``A config`.
-    result = result &&
+             `eURI};if(typeof a==``function``){let e=n.createElement(``template``);e.content&&e.content.ownerDocument&&(n=e.content.ownerDocument)}let P,F=````,tt,nt=!1,rt=0,it=function(){if(rt>0)throw T(``A config` &&
              `ured TRUSTED_TYPES_POLICY callback (createHTML or createScriptURL) must not call DOMPurify.sanitize, as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_T` &&
              `YPES_POLICY; see the "DOMPurify and Trusted Types" section of the README.``)},at=function(e){it(),rt++;try{return P.createHTML(e)}finally{rt--}},ot=function(e){it(),rt++;try{return P.createScriptURL(e` &&
              `)}finally{rt--}},st=function(){return nt||(tt=Je(d,i),nt=!0),tt},ct=n,lt=ct.implementation,ut=ct.createNodeIterator,dt=ct.createDocumentFragment,ft=ct.getElementsByTagName,pt=r.importNode,I=Ye();t.isS` &&
@@ -332,7 +327,8 @@ CLASS z2ui5_cl_cci_lib_purify IMPLEMENTATION.
              `null,wt=O({},[...Oe,...ke,...Ae,...je]),z=Object.seal(h(null,{tagNameCheck:{writable:!0,configurable:!1,enumerable:!0,value:null},attributeNameCheck:{writable:!0,configurable:!1,enumerable:!0,value:nu` &&
              `ll},allowCustomizedBuiltInElements:{writable:!0,configurable:!1,enumerable:!0,value:!1}})),Tt=null,Et=null,B=Object.seal(h(null,{tagCheck:{writable:!0,configurable:!1,enumerable:!0,value:null},attribu` &&
              `teCheck:{writable:!0,configurable:!1,enumerable:!0,value:null}})),Dt=!0,Ot=!0,kt=!1,At=!0,V=!1,H=!0,U=!1,jt=!1,Mt=null,Nt=null,Pt=!1,W=!1,Ft=!1,It=!1,Lt=!0,Rt=!1,zt=``user-content-``,Bt=!0,Vt=!1,G=nul` &&
-             `l,K={},q=null,Ht=O({},``annotation-xml.audio.colgroup.desc.foreignobject.head.iframe.math.mi.mn.mo.ms.mtext.noembed.noframes.noscript.plaintext.script.selectedcontent.style.svg.template.thead.title.vi` &&
+             `l,K={},q=null,Ht=O({},``annotation-xml.audio.colgroup.desc.foreignobject.head.iframe.math.mi.mn.mo.ms.mtext.noembed.noframes.noscript.plaintext.script.selectedcontent.style.svg.template.thead.title.vi`.
+    result = result &&
              `deo.xmp``.split(``.``)),Ut=null,Wt=O({},[``audio``,``video``,``img``,``source``,``image``,``track``]),Gt=null,Kt=O({},[``alt``,``class``,``for``,``id``,``label``,``name``,``pattern``,``placeholder``,` &&
              ```role``,``summary``,``title``,``value``,``style``,``xmlns``]),qt=``http://www.w3.org/1998/Math/MathML``,Jt=``http://www.w3.org/2000/svg``,J=``http://www.w3.org/1999/xhtml``,Yt=J,Xt=!1,Zt=null,Qt=O({}` &&
              `,[qt,Jt,J],ue),$t=p([``mi``,``mo``,``mn``,``ms``,``mtext``]),en=O({},$t),tn=p([``annotation-xml``]),nn=O({},tn),rn=O({},[``title``,``style``,``font``,``a``,``script``]),an=null,on=[``application/xhtml` &&
@@ -403,8 +399,7 @@ CLASS z2ui5_cl_cci_lib_purify IMPLEMENTATION.
              ```string``){let n=Y(t);if(!L[n]||Tt[n])throw vn(e),T(``root node is forbidden and cannot be sanitized in-place``)}if(In(e))throw vn(e),T(``root node is clobbered and cannot be sanitized in-place``);l=` &&
              `Cn(e),G=se()}else if(Ln(e))i=jn(``\x3c!----\x3e``),a=i.ownerDocument.importNode(e,!0),a.nodeType===j.element&&a.nodeName===``BODY``||a.nodeName===``HTML``?i=a:i.appendChild(a),Zn(i);else{if(!W&&!V&&!U` &&
              `&&e.indexOf(``<``)===-1)return P&&It?at(e):e;if(i=jn(e),!i)return W?null:It?F:````}i&&Pt&&X(i.firstChild);let d=c?e:i;try{c&&Zn(e);let t=Mn(d);for(;o=t.nextNode();)Hn(o,d),Yn(o,d),Z(o.content)&&Xn(o.c` &&
-             `ontent);c&&En(e,l)}catch(t){throw c&&(vn(e),Tn(e,l)),t}finally{G=u}if(c){if(Tn(e,l))throw T(``a node selected for removal could not be safely returned; refusing to sanitize in place``);return V&&Pn(e)`.
-    result = result &&
+             `ontent);c&&En(e,l)}catch(t){throw c&&(vn(e),Tn(e,l)),t}finally{G=u}if(c){if(Tn(e,l))throw T(``a node selected for removal could not be safely returned; refusing to sanitize in place``);return V&&Pn(e)` &&
              `,e}if(W){if(V&&Pn(i),Ft)for(s=dt.call(i.ownerDocument);i.firstChild;)s.appendChild(i.firstChild);else s=i;return(R.shadowroot||R.shadowrootmode)&&(s=pt.call(r,s,!0)),s}let f=U?i.outerHTML:i.innerHTML;` &&
              `return U&&L[``!doctype``]&&i.ownerDocument&&i.ownerDocument.doctype&&i.ownerDocument.doctype.name&&w(Be,i.ownerDocument.doctype.name)&&(f=``<!DOCTYPE ``+i.ownerDocument.doctype.name+``>\n``+f),V&&(f=N` &&
              `n(f)),P&&It?at(f):f},t.setConfig=function(){let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:{};un(e),jt=!0,Mt=L,Nt=R},t.clearConfig=function(){sn=null,jt=!1,Mt=null,Nt=null,P=tt,F=````},t` &&

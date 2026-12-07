@@ -41,7 +41,7 @@ CLASS z2ui5_cl_cci_bundle DEFINITION
   PROTECTED SECTION.
   PRIVATE SECTION.
 
-    CONSTANTS c_controls_hash TYPE string VALUE `28dc96400a225657`.
+    CONSTANTS c_controls_hash TYPE string VALUE `8edfbc02eda2902c`.
 
     CLASS-METHODS controls
       IMPORTING
@@ -240,7 +240,7 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/marked.js`.
         result = `276ee3efdd2bc937`.
       WHEN `lib/purify.js`.
-        result = `5419ca293c3aac40`.
+        result = `c4d9de63cd25412e`.
       WHEN `lib/suneditor.js`.
         result = `68f83daeaa54d957`.
       WHEN `lib/suneditor.css`.
@@ -317,9 +317,9 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/jsvectormap_world_merc.js`.
         result = `0716cdd8734e838f`.
       WHEN `lib/pdfme.js`.
-        result = `4fd5f0606005a876`.
+        result = `4145bc7c0fd53dbb`.
       WHEN `lib/fontawesome.css`.
-        result = `964d0b161b8c00af`.
+        result = `c61c98c30f265774`.
       WHEN `lib/cytoscape.js`.
         result = `49248f9bf349a625`.
       WHEN `lib/cytoscape_dagre.js`.
@@ -358,21 +358,21 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/jszip.js`.
         result = `43910f353b65e136`.
       WHEN `lib/docx_preview.js`.
-        result = `65152ab1dfc60f31`.
+        result = `e4c7236f3d9d6479`.
       WHEN `lib/viewer.js`.
         result = `060c6abf04ddf17d`.
       WHEN `lib/viewer.css`.
         result = `8632d04e1ef12a96`.
       WHEN `lib/tesseract.js`.
-        result = `ab246dc228f684e2`.
+        result = `2778b130f556b695`.
       WHEN `lib/tesseract_worker.js`.
-        result = `60e231f471f766e6`.
+        result = `ae712b9b7a6a8573`.
       WHEN `lib/tesseract_core.js`.
-        result = `0273d315e1414665`.
+        result = `13a05e344a0025b4`.
       WHEN `lib/tesseract_eng.js`.
-        result = `4ff765c011160e7f`.
+        result = `a19fbd0b7bce82a8`.
       WHEN `lib/tesseract_deu.js`.
-        result = `5e3d79195a872f94`.
+        result = `4142111f0843005c`.
       WHEN OTHERS.
         result = ``.
     ENDCASE.

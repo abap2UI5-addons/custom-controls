@@ -28,6 +28,8 @@
 //          Awesome's stylesheet carries its webfonts inline (below).
 //   wasm   a WebAssembly module, shipped as a script that holds it as base64
 //          (tools/embed-wasm.mjs) - an ABAP class holds text.
+//   binary any other binary file a library reads (the gzipped language data
+//          of tesseract.js), shipped the same way on a global of its own.
 //   json   a data file a library reads, shipped as a script that registers
 //          it (tools/embed-json.mjs) - the core serves scripts and
 //          stylesheets.
@@ -48,7 +50,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildSync } from "esbuild";
 import { embedJson } from "./embed-json.mjs";
-import { embedWasm } from "./embed-wasm.mjs";
+import { BINARY_GLOBAL, embedWasm } from "./embed-wasm.mjs";
 import { firstUnsupported } from "./abap-text.mjs";
 import { asciiCss, externalCssUrls, hashOf, printJs } from "./print.mjs";
 
@@ -315,7 +317,7 @@ function vendor(entry, config, log) {
   const meta = packageJson(entry.package);
   const file = entry.kind === "bundle" ? entry.entry : entry.file;
   const origin = `${entry.package}@${meta.version} ${file}`;
-  const kinds = { js: ".js", wasm: ".js", json: ".js", css: ".css", bundle: ".js" };
+  const kinds = { js: ".js", wasm: ".js", binary: ".js", json: ".js", css: ".css", bundle: ".js" };
   if (!kinds[entry.kind]) throw new Error(`${entry.key}: unknown kind '${entry.kind}'`);
   if (!/^[A-Za-z0-9_.]+$/.test(entry.target) || !entry.target.endsWith(kinds[entry.kind])) {
     throw new Error(
@@ -329,6 +331,9 @@ function vendor(entry, config, log) {
   } else if (entry.kind === "wasm") {
     const bytes = readFileSync(join(NODE_MODULES, entry.package, entry.file));
     text = `${printJs(embedWasm(bytes, basename(entry.file), origin), origin)}\n`;
+  } else if (entry.kind === "binary") {
+    const bytes = readFileSync(join(NODE_MODULES, entry.package, entry.file));
+    text = `${printJs(embedWasm(bytes, basename(entry.file), origin, BINARY_GLOBAL), origin)}\n`;
   } else if (entry.kind === "json") {
     const json = readFileSync(join(NODE_MODULES, entry.package, entry.file), "utf8");
     text = `${printJs(embedJson(json, basename(entry.file), origin), origin)}\n`;
@@ -364,7 +369,7 @@ function vendor(entry, config, log) {
   // the licence texts go into the header of the class; the served file
   // names its authors and where the texts are
   const licence = licenseLines(entry, config);
-  const license = meta.license ?? "see LICENSES-THIRD-PARTY.txt";
+  const license = entry.license ?? meta.license ?? "see LICENSES-THIRD-PARTY.txt";
   text = `${servedNotice(licence, { package: entry.package, version: meta.version, license })}${text}`;
 
   log(`  ${origin} -> ${LIB_PREFIX}${entry.target} (${(text.length / 1024).toFixed(0)} kB)`);
@@ -453,13 +458,13 @@ export function licenseLines(entry, config, seen = new Set()) {
   const blocks = [];
   // One package: its name, version and licence, and the licence file it
   // ships. A package of another version is another package.
-  const block = (name, dir, notices = []) => {
+  const block = (name, dir, notices = [], licenseOverride = undefined) => {
     const meta = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     const id = `${name}@${meta.version}`;
     if (seen.has(id)) return;
     seen.add(id);
     const file = readdirSync(dir).sort().find((candidate) => /^licen[cs]e/i.test(candidate));
-    const license = typeof meta.license === "string" ? meta.license : "see below";
+    const license = licenseOverride ?? (typeof meta.license === "string" ? meta.license : "see below");
     const homepage = typeof meta.homepage === "string" ? meta.homepage : "";
     blocks.push(
       "=".repeat(76),
@@ -477,10 +482,12 @@ export function licenseLines(entry, config, seen = new Set()) {
 
   // what the package's own licence file does not say - code it bundles
   // under another licence, for instance
+  const sameNotice = (a, b) => JSON.stringify([a.notice, a.noticeFiles]) === JSON.stringify([b.notice, b.noticeFiles]);
   const notices = config.entries
-    .filter((other) => other.package === entry.package && other.notice)
-    .map((other) => other.notice);
-  block(entry.package, join(NODE_MODULES, entry.package), notices);
+    .filter((other) => other.package === entry.package)
+    .filter((other, index, all) => all.findIndex((first) => sameNotice(first, other)) === index)
+    .flatMap((other) => [...(other.notice ? [other.notice] : []), ...noticeFileTexts(other)]);
+  block(entry.package, join(NODE_MODULES, entry.package), notices, entry.license);
 
   if (entry.kind === "bundle") {
     // a bundle is every package esbuild put into it, and what was bundled
@@ -504,6 +511,31 @@ export function licenseLines(entry, config, seen = new Set()) {
 }
 
 /**
+ * The texts an entry's `noticeFiles` name: licence texts of what a published
+ * file has built in, kept under tools/notices/ as their authors wrote them,
+ * each after a title that says what it is, where it is from and whose it is.
+ *
+ * @param {object} entry an entry of tools/libs.json
+ * @returns {string[]} one text per file
+ */
+function noticeFileTexts(entry) {
+  return (entry.noticeFiles ?? []).map(({ title, file }) => {
+    if (!title || !file || !existsSync(join(ROOT, file))) {
+      throw new Error(`${entry.key}: every noticeFiles item needs a 'title' and a 'file' of this repository`);
+    }
+    const text = readFileSync(join(ROOT, file), "utf8").replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").trimEnd();
+    return [title.trimEnd(), "-".repeat(76), "", text].join("\n");
+  });
+}
+
+// Lines of a licence text that begin with "copyright" or "(c)" but name
+// nobody: the definitions of the Apache License 2.0 and the template of its
+// appendix ({yyyy} or [yyyy]), the SIL Open Font License's "copyright
+// statement(s)", the disclaimer of the MIT License broken before "COPYRIGHT
+// HOLDERS BE LIABLE", and headings such as "COPYRIGHT NOTICE, DISCLAIMER, ...".
+const LICENCE_TEMPLATE_LINE = /^(?:copyright (?:notice|license|statement|holders\b)|\(c\) you must retain\b|copyright [[{]yyyy[\]}])/i;
+
+/**
  * The comment in front of a served file: whose it is, under which licence,
  * and where the texts are - the copyright lines of the licence texts
  * themselves, so that the file a browser gets names its authors.
@@ -513,7 +545,7 @@ export function licenseLines(entry, config, seen = new Set()) {
  * @returns {string} one comment and a line break
  */
 export function servedNotice(lines, lib) {
-  const owners = [...new Set(lines.map((line) => line.trim()).filter((line) => /^(?:\(c\)\s|copyright\b)/i.test(line)))];
+  const owners = [...new Set(lines.map((line) => line.trim()).filter((line) => /^(?:\(c\)\s|copyright\b)/i.test(line) && !LICENCE_TEMPLATE_LINE.test(line)))];
   const text = [
     `${lib.package} ${lib.version} - ${lib.license}`,
     ...owners,

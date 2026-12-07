@@ -4,7 +4,7 @@
 * Licence: Apache-2.0 - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * An esbuild bundle of that file and what it imports, as a terser print.
-* Served as z2ui5-name=lib/tesseract_worker.js, hash 60e231f471f766e6.
+* Served as z2ui5-name=lib/tesseract_worker.js, hash ae712b9b7a6a8573.
 *
 * The copyright notices and licence texts of what this file carries:
 *
@@ -694,10 +694,6 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
   METHOD part_01.
 
     result = `/*! tesseract.js 7.0.0 - Apache-2.0` && |\n| &&
-             ` * copyright notice that is included in or attached to the work` && |\n| &&
-             ` * copyright license to reproduce, prepare Derivative Works of,` && |\n| &&
-             ` * (c) You must retain, in the Source form of any Derivative Works` && |\n| &&
-             ` * Copyright {yyyy} {name of copyright owner}` && |\n| &&
              ` * Copyright (c) 2014 Jameson Little` && |\n| &&
              ` * Copyright (c) 2014 @\u4e1d\u5200\u53e3` && |\n| &&
              ` * Copyright (c) Feross Aboukhadijeh, and other contributors.` && |\n| &&
@@ -758,8 +754,7 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `ase"ucs2":case"ucs-2":case"utf16le":case"utf-16le":return mn(this,t,e);default:if(i)throw new TypeError("Unknown encoding: "+r);r=(r+"").toLowerCase(),i=!0}}d.prototype._isBuffer=!0;function Wt(r,t,e)` &&
              `{let i=r[t];r[t]=r[e],r[e]=i}d.prototype.swap16=function(){let t=this.length;if(t%2!==0)throw new RangeError("Buffer size must be a multiple of 16-bits");for(let e=0;e<t;e+=2)Wt(this,e,e+1);return thi` &&
              `s};d.prototype.swap32=function(){let t=this.length;if(t%4!==0)throw new RangeError("Buffer size must be a multiple of 32-bits");for(let e=0;e<t;e+=4)Wt(this,e,e+3),Wt(this,e+1,e+2);return this};d.prot` &&
-             `otype.swap64=function(){let t=this.length;if(t%8!==0)throw new RangeError("Buffer size must be a multiple of 64-bits");for(let e=0;e<t;e+=8)Wt(this,e,e+7),Wt(this,e+1,e+6),Wt(this,e+2,e+5),Wt(this,e+3`.
-    result = result &&
+             `otype.swap64=function(){let t=this.length;if(t%8!==0)throw new RangeError("Buffer size must be a multiple of 64-bits");for(let e=0;e<t;e+=8)Wt(this,e,e+7),Wt(this,e+1,e+6),Wt(this,e+2,e+5),Wt(this,e+3` &&
              `,e+4);return this};d.prototype.toString=function(){let t=this.length;return t===0?"":arguments.length===0?Fr(this,0,t):an.apply(this,arguments)};d.prototype.toLocaleString=d.prototype.toString;d.proto` &&
              `type.equals=function(t){if(!d.isBuffer(t))throw new TypeError("Argument must be a Buffer");return this===t?!0:d.compare(this,t)===0};d.prototype.inspect=function(){let t="",e=Jt.INSPECT_MAX_BYTES;retu` &&
              `rn t=this.toString("hex",0,e).replace(/(.{2})/g,"$1 ").trim(),this.length>e&&(t+=" ... "),"<Buffer "+t+">"};vr&&(d.prototype[vr]=d.prototype.inspect);d.prototype.compare=function(t,e,i,n,s){if(Ut(t,Ui` &&
@@ -767,7 +762,8 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `id 0&&(i=t?t.length:0),n===void 0&&(n=0),s===void 0&&(s=this.length),e<0||i>t.length||n<0||s>this.length)throw new RangeError("out of range index");if(n>=s&&e>=i)return 0;if(n>=s)return-1;if(e>=i)retu` &&
              `rn 1;if(e>>>=0,i>>>=0,n>>>=0,s>>>=0,this===t)return 0;let a=s-n,p=i-e,g=Math.min(a,p),v=this.slice(n,s),U=t.slice(e,i);for(let x=0;x<g;++x)if(v[x]!==U[x]){a=v[x],p=U[x];break}return a<p?-1:p<a?1:0};fu` &&
              `nction Sr(r,t,e,i,n){if(r.length===0)return-1;if(typeof e=="string"?(i=e,e=0):e>2147483647?e=2147483647:e<-2147483648&&(e=-2147483648),e=+e,$e(e)&&(e=n?0:r.length-1),e<0&&(e=r.length+e),e>=r.length){i` &&
-             `f(n)return-1;e=r.length-1}else if(e<0)if(n)e=0;else return-1;if(typeof t=="string"&&(t=d.from(t,i)),d.isBuffer(t))return t.length===0?-1:Er(r,t,e,i,n);if(typeof t=="number")return t=t&255,typeof Uint8` &&
+             `f(n)return-1;e=r.length-1}else if(e<0)if(n)e=0;else return-1;if(typeof t=="string"&&(t=d.from(t,i)),d.isBuffer(t))return t.length===0?-1:Er(r,t,e,i,n);if(typeof t=="number")return t=t&255,typeof Uint8`.
+    result = result &&
              `Array.prototype.indexOf=="function"?n?Uint8Array.prototype.indexOf.call(r,t,e):Uint8Array.prototype.lastIndexOf.call(r,t,e):Er(r,[t],e,i,n);throw new TypeError("val must be string, number or Buffer")}` &&
              `function Er(r,t,e,i,n){let s=1,a=r.length,p=t.length;if(i!==void 0&&(i=String(i).toLowerCase(),i==="ucs2"||i==="ucs-2"||i==="utf16le"||i==="utf-16le")){if(r.length<2||t.length<2)return-1;s=2,a/=2,p/=2` &&
              `,e/=2}function g(U,x){return s===1?U[x]:U.readUInt16BE(x*s)}let v;if(n){let U=-1;for(v=e;v<a;v++)if(g(r,v)===g(t,U===-1?0:v-U)){if(U===-1&&(U=v),v-U+1===p)return U*s}else U!==-1&&(v-=v-U),U=-1}else fo` &&
@@ -838,8 +834,7 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `his,"message",{value:t.apply(this,arguments),writable:!0,configurable:!0}),this.name=``${this.name} [${r}]``,this.stack,delete this.name}get code(){return r}set code(n){Object.defineProperty(this,"cod` &&
              `e",{configurable:!0,enumerable:!0,value:n,writable:!0})}toString(){return``${this.name} [${r}]: ${this.message}``}}}Oe("ERR_BUFFER_OUT_OF_BOUNDS",function(r){return r?``${r} is outside of buffer bound` &&
              `s``:"Attempt to access memory outside buffer bounds"},RangeError);Oe("ERR_INVALID_ARG_TYPE",function(r,t){return``The "${r}" argument must be of type number. Received type ${typeof t}``},TypeError);Oe` &&
-             `("ERR_OUT_OF_RANGE",function(r,t,e){let i=``The value of "${r}" is out of range.``,n=e;return Number.isInteger(e)&&Math.abs(e)>2**32?n=Br(String(e)):typeof e=="bigint"&&(n=String(e),(e>BigInt(2)**BigI`.
-    result = result &&
+             `("ERR_OUT_OF_RANGE",function(r,t,e){let i=``The value of "${r}" is out of range.``,n=e;return Number.isInteger(e)&&Math.abs(e)>2**32?n=Br(String(e)):typeof e=="bigint"&&(n=String(e),(e>BigInt(2)**BigI` &&
              `nt(32)||e<-(BigInt(2)**BigInt(32)))&&(n=Br(n)),n+="n"),i+=`` It must be ${t}. Received ${n}``,i},RangeError);function Br(r){let t="",e=r.length,i=r[0]==="-"?1:0;for(;e>=i+4;e-=3)t=``_${r.slice(e-3,e)}` &&
              `${t}``;return``${r.slice(0,e)}${t}``}function bn(r,t,e){Xt(t,"offset"),(r[t]===void 0||r[t+e]===void 0)&&se(t,r.length-(e+1))}function jr(r,t,e,i,n,s){if(r>e||r<t){let a=typeof t=="bigint"?"n":"",p;th` &&
              `row s>3?t===0||t===BigInt(0)?p=``>= 0${a} and < 2${a} ** ${(s+1)*8}${a}``:p=``>= -(2${a} ** ${(s+1)*8-1}${a}) and < 2 ** ${(s+1)*8-1}${a}``:p=``>= ${t}${a} and <= ${e}${a}``,new Vt.ERR_OUT_OF_RANGE("v` &&
@@ -847,7 +842,8 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `integer",r)):t<0?new Vt.ERR_BUFFER_OUT_OF_BOUNDS:new Vt.ERR_OUT_OF_RANGE(e||"offset",``>= ${e?1:0} and <= ${t}``,r)}var An=/[^+/0-9A-Za-z-_]/g;function vn(r){if(r=r.split("=")[0],r=r.trim().replace(An` &&
              `,""),r.length<2)return"";for(;r.length%4!==0;)r=r+"=";return r}function Ce(r,t){t=t||1/0;let e,i=r.length,n=null,s=[];for(let a=0;a<i;++a){if(e=r.charCodeAt(a),e>55295&&e<57344){if(!n){if(e>56319){(t-` &&
              `=3)>-1&&s.push(239,191,189);continue}else if(a+1===i){(t-=3)>-1&&s.push(239,191,189);continue}n=e;continue}if(e<56320){(t-=3)>-1&&s.push(239,191,189),n=e;continue}e=(n-55296<<10|e-56320)+65536}else n&` &&
-             `&(t-=3)>-1&&s.push(239,191,189);if(n=null,e<128){if((t-=1)<0)break;s.push(e)}else if(e<2048){if((t-=2)<0)break;s.push(e>>6|192,e&63|128)}else if(e<65536){if((t-=3)<0)break;s.push(e>>12|224,e>>6&63|128` &&
+             `&(t-=3)>-1&&s.push(239,191,189);if(n=null,e<128){if((t-=1)<0)break;s.push(e)}else if(e<2048){if((t-=2)<0)break;s.push(e>>6|192,e&63|128)}else if(e<65536){if((t-=3)<0)break;s.push(e>>12|224,e>>6&63|128`.
+    result = result &&
              `,e&63|128)}else if(e<1114112){if((t-=4)<0)break;s.push(e>>18|240,e>>12&63|128,e>>6&63|128,e&63|128)}else throw new Error("Invalid code point")}return s}function En(r){let t=[];for(let e=0;e<r.length;+` &&
              `+e)t.push(r.charCodeAt(e)&255);return t}function xn(r,t){let e,i,n,s=[];for(let a=0;a<r.length&&!((t-=2)<0);++a)e=r.charCodeAt(a),i=e>>8,n=e%256,s.push(n),s.push(i);return s}function Or(r){return _e.t` &&
              `oByteArray(vn(r))}function Ae(r,t,e,i){let n;for(n=0;n<i&&!(n+e>=t.length||n>=r.length);++n)t[n+e]=r[n];return n}function Ut(r,t){return r instanceof t||r!=null&&r.constructor!=null&&r.constructor.nam` &&
@@ -918,8 +914,7 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `ototype.parseRGBA=function(){var r="bit"+this.bitPP,t=this.width*this.height*4;this.data=new Buffer(t),this[r]()};At.prototype.bit1=function(){for(var r=Math.ceil(this.width/8),t=r%4,e=this.height>=0?` &&
              `this.height-1:-this.height,e=this.height-1;e>=0;e--){for(var i=this.bottom_up?e:this.height-1-e,n=0;n<r;n++)for(var s=this.buffer.readUInt8(this.pos++),a=i*this.width*4+n*8*4,p=0;p<8&&n*8+p<this.width` &&
              `;p++){var g=this.palette[s>>7-p&1];this.data[a+p*4]=0,this.data[a+p*4+1]=g.blue,this.data[a+p*4+2]=g.green,this.data[a+p*4+3]=g.red}t!=0&&(this.pos+=4-t)}};At.prototype.bit4=function(){if(this.compres` &&
-             `s==2){let O=function(dt){var ht=this.palette[dt];this.data[r]=0,this.data[r+1]=ht.blue,this.data[r+2]=ht.green,this.data[r+3]=ht.red,r+=4};var at=O;this.data.fill(255);for(var r=0,t=this.bottom_up?thi`.
-    result = result &&
+             `s==2){let O=function(dt){var ht=this.palette[dt];this.data[r]=0,this.data[r+1]=ht.blue,this.data[r+2]=ht.green,this.data[r+3]=ht.red,r+=4};var at=O;this.data.fill(255);for(var r=0,t=this.bottom_up?thi` &&
              `s.height-1:0,e=!1;r<this.data.length;){var i=this.buffer.readUInt8(this.pos++),n=this.buffer.readUInt8(this.pos++);if(i==0)if(n==0){this.bottom_up?t--:t++,r=t*this.width*4,e=!1;continue}else{if(n==1)b` &&
              `reak;if(n==2){var s=this.buffer.readUInt8(this.pos++),a=this.buffer.readUInt8(this.pos++);this.bottom_up?t-=a:t+=a,r+=a*this.width*4+s*4}else{for(var p=this.buffer.readUInt8(this.pos++),g=0;g<n;g++)e?` &&
              `O.call(this,p&15):O.call(this,(p&240)>>4),g&1&&g+1<n&&(p=this.buffer.readUInt8(this.pos++)),e=!e;(n+1>>1&1)==1&&this.pos++}}else for(var g=0;g<i;g++)e?O.call(this,n&15):O.call(this,(n&240)>>4),e=!e}}e` &&
@@ -927,7 +922,8 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `15,$=this.palette[j];if(this.data[r]=0,this.data[r+1]=$.blue,this.data[r+2]=$.green,this.data[r+3]=$.red,s*2+1>=this.width)break;$=this.palette[T],this.data[r+4]=0,this.data[r+4+1]=$.blue,this.data[r+` &&
              `4+2]=$.green,this.data[r+4+3]=$.red}U!=0&&(this.pos+=4-U)}};At.prototype.bit8=function(){if(this.compress==1){let j=function(T){var $=this.palette[T];this.data[r]=0,this.data[r+1]=$.blue,this.data[r+2` &&
              `]=$.green,this.data[r+3]=$.red,r+=4};var x=j;this.data.fill(255);for(var r=0,t=this.bottom_up?this.height-1:0;r<this.data.length;){var e=this.buffer.readUInt8(this.pos++),i=this.buffer.readUInt8(this.` &&
-             `pos++);if(e==0)if(i==0){this.bottom_up?t--:t++,r=t*this.width*4;continue}else{if(i==1)break;if(i==2){var n=this.buffer.readUInt8(this.pos++),s=this.buffer.readUInt8(this.pos++);this.bottom_up?t-=s:t+=` &&
+             `pos++);if(e==0)if(i==0){this.bottom_up?t--:t++,r=t*this.width*4;continue}else{if(i==1)break;if(i==2){var n=this.buffer.readUInt8(this.pos++),s=this.buffer.readUInt8(this.pos++);this.bottom_up?t-=s:t+=`.
+    result = result &&
              `s,r+=s*this.width*4+n*4}else{for(var a=0;a<i;a++){var p=this.buffer.readUInt8(this.pos++);j.call(this,p)}i&!0&&this.pos++}}else for(var a=0;a<e;a++)j.call(this,i)}}else for(var g=this.width%4,s=this.h` &&
              `eight-1;s>=0;s--){for(var v=this.bottom_up?s:this.height-1-s,n=0;n<this.width;n++){var i=this.buffer.readUInt8(this.pos++),r=v*this.width*4+n*4;if(i<this.palette.length){var U=this.palette[i];this.dat` &&
              `a[r]=0,this.data[r+1]=U.blue,this.data[r+2]=U.green,this.data[r+3]=U.red}else this.data[r]=0,this.data[r+1]=255,this.data[r+2]=255,this.data[r+3]=255}g!=0&&(this.pos+=4-g)}};At.prototype.bit15=functio` &&
@@ -998,8 +994,7 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `ync()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,15,1,13,0,65,1,253,15,65,2,253,15,253,128,2,11])),saturatedFloatToInt:async()=>WebAssembly.validate(new Uin` &&
              `t8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,12,1,10,0,67,0,0,0,0,252,0,26,11])),signExtensions:async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,8,1,` &&
              `6,0,65,0,192,26,11])),simd:async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])),sourcePhaseImports:()=>(async()=>{try{return` &&
-             ` await new Function('return import.source("data:application/wasm;charset=utf-8;base64,AGFzbQEAAAAACARuYW1lAgEA")')(),!0}catch(r){return r instanceof EvalError&&Object.getPrototypeOf(WebAssembly.Module`.
-    result = result &&
+             ` await new Function('return import.source("data:application/wasm;charset=utf-8;base64,AGFzbQEAAAAACARuYW1lAgEA")')(),!0}catch(r){return r instanceof EvalError&&Object.getPrototypeOf(WebAssembly.Module` &&
              `.prototype)!==Object.prototype}})(),streamingCompilation:()=>(async()=>"compileStreaming"in WebAssembly)(),tailCall:async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,` &&
              `1,0,10,6,1,4,0,18,0,11])),threads:()=>(async r=>{try{return typeof MessageChannel<"u"&&(new MessageChannel).port1.postMessage(new SharedArrayBuffer(1)),WebAssembly.validate(r)}catch{return!1}})(new Ui` &&
              `nt8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,5,4,1,3,1,1,10,11,1,9,0,65,0,254,16,2,0,26,11])),typeReflection:()=>(async()=>"Function"in WebAssembly)(),typedFunctionReferences:()=>(async()=>{try` &&
@@ -1007,7 +1002,8 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `thmetic:()=>(async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,10,1,96,4,126,126,126,126,2,126,126,3,2,1,0,10,14,1,12,0,32,0,32,1,32,2,32,3,252,19,11])))()};gi.exports=Yn});var mi=q` &&
              `(($s,Xn)=>{Xn.exports={name:"tesseract.js",version:"7.0.0",description:"Pure Javascript Multilingual OCR",main:"src/index.js",type:"commonjs",types:"src/index.d.ts",unpkg:"dist/tesseract.min.js",jsdel` &&
              `ivr:"dist/tesseract.min.js",scripts:{start:"node scripts/server.js",build:"rimraf dist && webpack --config scripts/webpack.config.prod.js && rollup -c scripts/rollup.esm.mjs","profile:tesseract":"webp` &&
-             `ack-bundle-analyzer dist/tesseract-stats.json","profile:worker":"webpack-bundle-analyzer dist/worker-stats.json",prepublishOnly:"npm run build",wait:"rimraf dist && wait-on http://localhost:3000/dist/` &&
+             `ack-bundle-analyzer dist/tesseract-stats.json","profile:worker":"webpack-bundle-analyzer dist/worker-stats.json",prepublishOnly:"npm run build",wait:"rimraf dist && wait-on http://localhost:3000/dist/`.
+    result = result &&
              `tesseract.min.js",test:"npm-run-all -p -r start test:all","test:all":"npm-run-all wait test:browser test:node:all","test:browser":"karma start karma.conf.js","test:node":"nyc mocha --exit --bail --req` &&
              `uire ./scripts/test-helper.mjs","test:node:all":"npm run test:node -- ./tests/*.test.mjs",lint:"eslint src","lint:fix":"eslint --fix src",postinstall:"opencollective-postinstall || true"},browser:{"./` &&
              `src/worker/node/index.js":"./src/worker/browser/index.js"},author:"",contributors:["jeromewu"],license:"Apache-2.0",devDependencies:{"@babel/core":"^7.21.4","@babel/eslint-parser":"^7.21.3","@babel/pr` &&
@@ -1078,8 +1074,7 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `ak;case 2048>=k:P=[21,k-1537,9];break;case 3072>=k:P=[22,k-2049,10];break;case 4096>=k:P=[23,k-3073,10];break;case 6144>=k:P=[24,k-4097,11];break;case 8192>=k:P=[25,k-6145,11];break;case 12288>=k:P=[2` &&
              `6,k-8193,12];break;case 16384>=k:P=[27,k-12289,12];break;case 24576>=k:P=[28,k-16385,13];break;case 32768>=k:P=[29,k-24577,13];break;default:r("invalid distance")}nt=P,N[pt++]=nt[0],N[pt++]=nt[1],N[pt` &&
              `++]=nt[2];var xt,ee;for(xt=0,ee=N.length;xt<ee;++xt)E[S++]=N[xt];M[N[0]]++,z[N[3]]++,L=J.length+mt-1,F=null}var c,u,l,y,b,w={},I,R,F,E=i?new Uint16Array(2*o.length):[],S=0,L=0,M=new(i?Uint32Array:Arra` &&
-             `y)(286),z=new(i?Uint32Array:Array)(30),Y=f.F,W;if(!i){for(l=0;285>=l;)M[l++]=0;for(l=0;29>=l;)z[l++]=0}for(M[256]=1,c=0,u=o.length;c<u;++c){for(l=b=0,y=3;l<y&&c+l!==u;++l)b=b<<8|o[c+l];if(w[b]===t&&(w`.
-    result = result &&
+             `y)(286),z=new(i?Uint32Array:Array)(30),Y=f.F,W;if(!i){for(l=0;285>=l;)M[l++]=0;for(l=0;29>=l;)z[l++]=0}for(M[256]=1,c=0,u=o.length;c<u;++c){for(l=b=0,y=3;l<y&&c+l!==u;++l)b=b<<8|o[c+l];if(w[b]===t&&(w` &&
              `[b]=[]),I=w[b],!(0<L--)){for(;0<I.length&&32768<c-I[0];)I.shift();if(c+3>=u){for(F&&h(F,-1),l=0,y=u-c;l<y;++l)W=o[c+l],E[S++]=W,++M[W];break}0<I.length?(R=Ee(o,c,I),F?F.length<R.length?(W=o[c-1],E[S++` &&
              `]=W,++M[W],h(R,0)):h(F,-1):R.length<Y?F=R:h(R,0)):F?h(F,-1):(W=o[c],E[S++]=W,++M[W])}I.push(c)}return E[S++]=256,M[256]++,f.U=M,f.T=z,i?E.subarray(0,S):E}function Ee(f,o,h){var c,u,l=0,y,b,w,I,R=f.len` &&
              `gth;b=0,I=h.length;t:for(;b<I;b++){if(c=h[I-b-1],y=3,3<l){for(w=l;3<w;w--)if(f[c+w-1]!==f[o+w-1])continue t;y=l}for(;258>y&&o+y<R&&f[c+y]===f[o+y];)++y;if(y>l&&(u=c,l=y),y===258)break}return new St(l,` &&
@@ -1087,7 +1082,8 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `:Array)(c.length/2),l.length===1)return u[c.pop().index]=1,u;for(w=0,I=c.length/2;w<I;++w)l[w]=c.pop(),y[w]=l[w].value;for(b=xe(y,y.length,o),w=0,I=l.length;w<I;++w)u[l[w].index]=b[w];return u}functio` &&
              `n xe(f,o,h){function c(Y){var W=w[Y][I[Y]];W===o?(c(Y+1),c(Y+1)):--y[W],++I[Y]}var u=new(i?Uint16Array:Array)(h),l=new(i?Uint8Array:Array)(h),y=new(i?Uint8Array:Array)(o),b=Array(h),w=Array(h),I=Array` &&
              `(h),R=(1<<h)-o,F=1<<h-1,E,S,L,M,z;for(u[h-1]=o,S=0;S<h;++S)R<F?l[S]=0:(l[S]=1,R-=F),R<<=1,u[h-2-S]=(u[h-1-S]/2|0)+o;for(u[0]=l[0],b[0]=Array(u[0]),w[0]=Array(u[0]),S=1;S<h;++S)u[S]>2*u[S-1]+l[S]&&(u[S` &&
-             `]=2*u[S-1]+l[S]),b[S]=Array(u[S]),w[S]=Array(u[S]);for(E=0;E<o;++E)y[E]=h;for(L=0;L<u[h-1];++L)b[h-1][L]=f[L],w[h-1][L]=L;for(E=0;E<h;++E)I[E]=0;for(l[h-1]===1&&(--y[0],++I[h-1]),S=h-2;0<=S;--S){for(M` &&
+             `]=2*u[S-1]+l[S]),b[S]=Array(u[S]),w[S]=Array(u[S]);for(E=0;E<o;++E)y[E]=h;for(L=0;L<u[h-1];++L)b[h-1][L]=f[L],w[h-1][L]=L;for(E=0;E<h;++E)I[E]=0;for(l[h-1]===1&&(--y[0],++I[h-1]),S=h-2;0<=S;--S){for(M`.
+    result = result &&
              `=E=0,z=I[S+1],L=0;L<u[S];L++)M=b[S+1][z]+b[S+1][z+1],M>f[E]?(b[S][L]=M,w[S][L]=o,z+=2):(b[S][L]=f[E],w[S][L]=E,++E);I[S]=0,l[S]===1&&c(S)}return y}function Nt(f){var o=new(i?Uint16Array:Array)(f.lengt` &&
              `h),h=[],c=[],u=0,l,y,b,w;for(l=0,y=f.length;l<y;l++)h[f[l]]=(h[f[l]]|0)+1;for(l=1,y=16;l<=y;l++)c[l]=u,u+=h[l]|0,u<<=1;for(l=0,y=f.length;l<y;l++)for(u=c[f[l]],c[f[l]]+=1,b=o[l]=0,w=f[l];b<w;b++)o[l]=` &&
              `o[l]<<1|u&1,u>>>=1;return o}function zt(f,o){this.input=f,this.b=this.c=0,this.g={},o&&(o.flags&&(this.g=o.flags),typeof o.filename=="string"&&(this.filename=o.filename),typeof o.comment=="string"&&(t` &&
@@ -1157,10 +1153,9 @@ CLASS z2ui5_cl_cci_lib_tessw IMPLEMENTATION.
              `ache:fs,checkCache:r=>ki(r).then(t=>typeof t<"u")}});var Li=q(()=>{"use strict";var _i=yi(),cs=Ai(),ls=xi(),ps=Fi();self.addEventListener("message",({data:r})=>{_i.dispatchHandlers(r,t=>postMessage(t)` &&
              `)});_i.setAdapter({getCore:cs,gunzip:ls,fetch:()=>{},...ps})});var Ti=gr($r(),1),zs=gr(Li(),1);self.Buffer=Ti.Buffer;var ue=JSON.parse(decodeURIComponent(self.location.hash.slice(1)||"{}"));self.windo` &&
              `w=self;ue.core&&importScripts(ue.core);var ds="z2ui5-cci-lang:/",ys=self.fetch;self.fetch=(r,t)=>{let e=typeof r=="string"?r:r.url;if(!e.startsWith(ds))return ys.call(self,r,t);let i=(/\/([a-z_]+)\.tr` &&
-             `aineddata\.gz$/.exec(e)||[])[1];if(!i||!ue.langs||!ue.langs[i])return Promise.resolve(new Response(null,{status:404}));let n=``${i}.traineddata.gz``;self.z2ui5_cci_wasm&&self.z2ui5_cci_wasm[n]||import` &&
-             `Scripts(ue.langs[i]);let s=atob(self.z2ui5_cci_wasm[n]);delete self.z2ui5_cci_wasm[n];let a=new Uint8Array(s.length);for(let p=0;p<s.length;p+=1)a[p]=s.charCodeAt(p);return Promise.resolve(new Respons`.
-    result = result &&
-             `e(a,{status:200}))}})();` && |\n|.
+             `aineddata\.gz$/.exec(e)||[])[1];if(!i||!ue.langs||!ue.langs[i])return Promise.resolve(new Response(null,{status:404}));let n=``${i}.traineddata.gz``;self.z2ui5_cci_binary&&self.z2ui5_cci_binary[n]||im` &&
+             `portScripts(ue.langs[i]);let s=atob(self.z2ui5_cci_binary[n]);delete self.z2ui5_cci_binary[n];let a=new Uint8Array(s.length);for(let p=0;p<s.length;p+=1)a[p]=s.charCodeAt(p);return Promise.resolve(new` &&
+             ` Response(a,{status:200}))}})();` && |\n|.
 
   ENDMETHOD.
 

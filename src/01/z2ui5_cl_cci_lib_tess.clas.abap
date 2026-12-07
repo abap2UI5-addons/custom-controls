@@ -4,7 +4,7 @@
 * Licence: Apache-2.0 - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * An esbuild bundle of that file and what it imports, as a terser print.
-* Served as z2ui5-name=lib/tesseract.js, hash ab246dc228f684e2.
+* Served as z2ui5-name=lib/tesseract.js, hash 2778b130f556b695.
 *
 * The copyright notices and licence texts of what this file carries:
 *
@@ -278,10 +278,6 @@ CLASS z2ui5_cl_cci_lib_tess IMPLEMENTATION.
   METHOD part_01.
 
     result = `/*! tesseract.js 7.0.0 - Apache-2.0` && |\n| &&
-             ` * copyright notice that is included in or attached to the work` && |\n| &&
-             ` * copyright license to reproduce, prepare Derivative Works of,` && |\n| &&
-             ` * (c) You must retain, in the Source form of any Derivative Works` && |\n| &&
-             ` * Copyright {yyyy} {name of copyright owner}` && |\n| &&
              ` * Copyright (c) 2014-present, Facebook, Inc.` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
@@ -348,8 +344,7 @@ CLASS z2ui5_cl_cci_lib_tess IMPLEMENTATION.
              `r:()=>{}}});var _e=p((Vt,Te)=>{"use strict";var ht=Ee().version,gt=Ae();Te.exports={...gt,workerPath:``https://cdn.jsdelivr.net/npm/tesseract.js@v${ht}/dist/worker.min.js``}});var je=p((Zt,Re)=>{"use ` &&
              `strict";Re.exports=({workerPath:r,workerBlobURL:o})=>{let s;if(Blob&&URL&&o){let l=new Blob([``importScripts("${r}");``],{type:"application/javascript"});s=new Worker(URL.createObjectURL(l))}else s=ne` &&
              `w Worker(r);return s}});var Ie=p((Qt,Ne)=>{"use strict";Ne.exports=r=>{r.terminate()}});var Me=p((Xt,Pe)=>{"use strict";Pe.exports=(r,o)=>{r.onmessage=({data:s})=>{o(s)}}});var qe=p((er,Ce)=>{"use str` &&
-             `ict";Ce.exports=async(r,o)=>{r.postMessage(o)}});var Ue=p((tr,Ge)=>{"use strict";var se=r=>new Promise((o,s)=>{let l=new FileReader;l.onload=()=>{o(l.result)},l.onerror=({target:{error:{code:u}}})=>{s`.
-    result = result &&
+             `ict";Ce.exports=async(r,o)=>{r.postMessage(o)}});var Ue=p((tr,Ge)=>{"use strict";var se=r=>new Promise((o,s)=>{let l=new FileReader;l.onload=()=>{o(l.result)},l.onerror=({target:{error:{code:u}}})=>{s` &&
              `(Error(``File could not be read! Code=${u}``))},l.readAsArrayBuffer(r)}),ae=async r=>{let o=r;if(typeof r>"u")return"undefined";if(typeof r=="string")/data:image\/([a-zA-Z]*);base64,([^"]*)/.test(r)?o` &&
              `=atob(r.split(",")[1]).split("").map(s=>s.charCodeAt(0)):o=await(await fetch(r)).arrayBuffer();else if(typeof HTMLElement<"u"&&r instanceof HTMLElement)r.tagName==="IMG"&&(o=await ae(r.src)),r.tagName` &&
              `==="VIDEO"&&(o=await ae(r.poster)),r.tagName==="CANVAS"&&await new Promise(s=>{r.toBlob(async l=>{o=await se(l),s()})});else if(typeof OffscreenCanvas<"u"&&r instanceof OffscreenCanvas){let s=await r.` &&
@@ -357,7 +352,8 @@ CLASS z2ui5_cl_cci_lib_tess IMPLEMENTATION.
              `bt=qe(),Lt=Ue();De.exports={defaultOptions:mt,spawnWorker:yt,terminateWorker:vt,onMessage:wt,send:bt,loadImage:Lt}});var ce=p((nr,ze)=>{"use strict";var kt=ke(),A=ne(),{log:Be}=Z(),St=V(),C=ie(),{defa` &&
              `ultOptions:Et,spawnWorker:Ot,terminateWorker:At,onMessage:Tt,loadImage:Fe,send:_t}=$e(),We=0;ze.exports=async(r="eng",o=C.LSTM_ONLY,s={},l={})=>{let u=St("Worker",We),{logger:T,errorHandler:S,...v}=kt` &&
              `({...Et,...s}),E={},w=typeof r=="string"?r.split("+"):r,j=o,f=l,g=[C.DEFAULT,C.LSTM_ONLY].includes(o)&&!v.legacyCore,N,I,O=new Promise((t,e)=>{I=t,N=e}),h=t=>{N(t.message)},k=Ot(v);k.onerror=h,We+=1;l` &&
-             `et m=({id:t,action:e,payload:n})=>new Promise((a,i)=>{Be(``[${u}]: Start ${t}, action=${e}``);let c=``${e}-${t}``;E[c]={resolve:a,reject:i},_t(k,{workerId:u,jobId:t,action:e,payload:n})}),_=()=>consol` &&
+             `et m=({id:t,action:e,payload:n})=>new Promise((a,i)=>{Be(``[${u}]: Start ${t}, action=${e}``);let c=``${e}-${t}``;E[c]={resolve:a,reject:i},_t(k,{workerId:u,jobId:t,action:e,payload:n})}),_=()=>consol`.
+    result = result &&
              `e.warn("``load`` is depreciated and should be removed from code (workers now come pre-loaded)"),U=t=>m(A({id:t,action:"load",payload:{options:{lstmOnly:g,corePath:v.corePath,logging:v.logging}}})),D=(` &&
              `t,e,n)=>m(A({id:n,action:"FS",payload:{method:"writeFile",args:[t,e]}})),q=(t,e)=>m(A({id:e,action:"FS",payload:{method:"readFile",args:[t,{encoding:"utf8"}]}})),R=(t,e)=>m(A({id:e,action:"FS",payload` &&
              `:{method:"unlink",args:[t]}})),K=(t,e,n)=>m(A({id:n,action:"FS",payload:{method:t,args:e}})),P=(t,e)=>m(A({id:e,action:"loadLanguage",payload:{langs:t,options:{langPath:v.langPath,dataPath:v.dataPath,` &&
