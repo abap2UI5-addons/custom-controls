@@ -12,7 +12,9 @@
   Tabulator in node_modules), the DocPreview
   (a .docx, an SVG, a gallery, a JSON, a PDF), the Scheduler and the
   ProjectGantt (against EventCalendar and dhtmlxGantt as generated into
-  src/01) - and the script the
+  src/01), the Formula (KaTeX as generated into src/01, under a
+  Content-Security-Policy in a frame), the DiffView (diff2html and jsdiff the
+  same way, under a policy without eval) - and the script the
   abap2UI5 core serves for a control list, loaded by a script tag the way the
   frontend loads it (servedScript below).
 
@@ -408,8 +410,1025 @@ async function pdfDesigner() {
   def.exit.call(control);
 }
 
+// A frame with its own Content-Security-Policy and the scripts and
+// stylesheets given, each inline: what a control does to a page that allows
+// no request. Resolves { win, violations } once the scripts ran; every
+// violation of the policy is recorded as "<directive> <scheme>".
+async function cspFrame(policy, { scripts = [], styles = [], body = "" } = {}) {
+  const inline = (code) => "<script>" + code.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>";
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "width:900px;height:500px;border:0";
+  const key = "z2ui5CciFrame" + Math.random().toString(36).slice(2);
+  const ready = new Promise((resolve) => { window[key] = resolve; });
+  frame.srcdoc =
+    "<!doctype html><meta http-equiv='Content-Security-Policy' content=\"" + policy + "\">" +
+    inline("window.violations = []; document.addEventListener('securitypolicyviolation', (e) => violations.push(e.violatedDirective + ' ' + String(e.blockedURI).split(':')[0]));" +
+      "window.captured = {}; window.sap = { ui: { define(deps, factory) { captured.last = { deps, factory }; } } };") +
+    styles.map((css) => "<style>" + css.replace(/<\/(style)/gi, "<\\/$1") + "</style>").join("") +
+    "<body>" + body + scripts.map(inline).join("") + inline("parent." + key + "(window);") + "</body>";
+  document.body.appendChild(frame);
+  const win = await Promise.race([ready, later(20000).then(() => null)]);
+  delete window[key];
+  return { frame, win };
+}
+
+// The control a module defined inside a frame of cspFrame, with its
+// dependencies from `deps` (module id -> value) - the last module the frame
+// ran.
+function frameModule(win, deps) {
+  const last = win.captured.last;
+  return last.factory(...last.deps.map((d) => (d in deps ? deps[d] : { extend: (n, def) => def })));
+}
+
+// Formula: KaTeX as generated into src/01, in a frame whose policy allows no
+// request and fonts only as data: URLs. A formula is drawn with KaTeX's
+// fonts out of the stylesheet, no link or picture of the TeX reaches the
+// page, an error is shown as text and raised once - and without
+// font-src data: the fonts are what the policy stops.
+async function formula() {
+  const text = async (path) => (await fetch(path)).text();
+  const [katexJs, katexCss, purify, math, theme, control] = await Promise.all([
+    text("../build/check/katex.js"),
+    text("../build/check/katex.css"),
+    text("../node_modules/dompurify/dist/purify.min.js"),
+    text("../app/webapp/cc/FormulaMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/Formula.js"),
+  ]);
+  const policy = (fonts) => "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src " + fonts;
+  const open = (fonts) => cspFrame(policy(fonts), {
+    styles: [katexCss],
+    body: "<div id='host'></div>",
+    scripts: [katexJs, purify, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  const { frame, win } = await open("data:");
+  assert(!!win && typeof win.katex === "object" && typeof win.DOMPurify === "function",
+    "Formula: lib/katex.js as generated into src/01 runs in a frame that allows no request");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve() },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/FormulaMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const errorsSeen = [];
+  const make = (id, value, extra = {}) => {
+    const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+    Object.assign(props, { value, cssUrl: "", ...extra });
+    const c = Object.create(def);
+    Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+    Object.assign(c, {
+      props,
+      getId: () => id,
+      setProperty: (n, v) => { props[n] = v; },
+      fireTexError: (p) => errorsSeen.push([id, p]),
+    });
+    const div = doc.createElement("div");
+    div.innerHTML = renderHtml(def, c);
+    doc.getElementById("host").appendChild(div);
+    // the control reads its node by id from the page it runs in
+    c._host = () => doc.getElementById(id + "-host");
+    def.onAfterRendering.call(c);
+    return c;
+  };
+  const eoq = make("f1", "Q^* = \\sqrt{\\frac{2DS}{H}} = 697\\pcs", { macros: [{ NAME: "pcs", DEFINITION: "\\,\\text{pcs}" }] });
+  const evil = make("f2", "\\href{javascript:alert(1)}{x} \\includegraphics{https://example.com/a.png} \\text{<img src=x onerror=alert(1)>} \\htmlData{onclick=alert(1)}{y}");
+  const bad = make("f3", "\\frac{1}{");
+  await later(100);
+  await doc.fonts.ready;
+  await later(300);
+  const f1 = doc.getElementById("f1-host");
+  const sqrt = f1.querySelector(".katex-html .sqrt");
+  const strut = f1.querySelector(".katex-html .katex-strut");
+  assert(!!f1.querySelector(".katex-display") && !!sqrt && /pcs/.test(f1.textContent) && strut && strut.style.height !== "",
+    "Formula: a display formula is drawn, a macro of the table used, the sizes KaTeX sets on its nodes kept (" + (strut ? strut.getAttribute("style") : "no strut") + ")");
+  const fonts = [...doc.fonts].filter((f) => /^"?KaTeX_/.test(f.family) && f.status === "loaded").map((f) => f.family.replace(/"/g, ""));
+  assert(fonts.includes("KaTeX_Main") && fonts.includes("KaTeX_Math"),
+    "Formula: KaTeX's fonts load out of the stylesheet, as data: URLs (" + [...new Set(fonts)].join(", ") + ")");
+  const annotation = f1.querySelector("math semantics annotation[encoding='application/x-tex']");
+  assert(!!annotation && !/\\sqrt/.test(f1.querySelector("math").textContent.replace(annotation.textContent, "")),
+    "Formula: the MathML for a screen reader is there, the TeX in its annotation and not loose in the text");
+  const f2 = doc.getElementById("f2-host");
+  assert(!f2.querySelector("a, img, [onclick], [data-onclick], [href], [src]") && /<img src=x/.test(f2.textContent),
+    "Formula: no link, picture or handler of the TeX reaches the page, text stays text");
+  const f3 = doc.getElementById("f3-host");
+  // the event follows on the next task
+  await later(50);
+  assert(f3.querySelector("[role=alert]") && /\\frac\{1\}\{/.test(f3.textContent) && !f3.querySelector(".katex"),
+    "Formula: a TeX KaTeX cannot read is shown as text with the message (" + f3.textContent.slice(0, 60) + ")");
+  assert(errorsSeen.length === 1 && errorsSeen[0][0] === "f3" && errorsSeen[0][1].message !== "",
+    "Formula: texError once, for the wrong TeX only (" + JSON.stringify(errorsSeen) + ")");
+  def.onAfterRendering.call(bad);
+  await later(100);
+  assert(errorsSeen.length === 1, "Formula: drawing the same wrong TeX again raises nothing more");
+  def.setValue.call(bad, "\\frac{1}{2}");
+  assert(!!f3.querySelector(".katex") && !f3.querySelector("[role=alert]"), "Formula: a new value from the server is drawn without a rendering");
+  assert(win.violations.length === 0, "Formula: and nothing violates a policy of font-src data: alone (" + win.violations.join(", ") + ")");
+  frame.remove();
+
+  const strict = await open("'none'");
+  if (strict.win) {
+    await later(300);
+    assert(strict.win.violations.some((v) => /^font-src data/.test(v)),
+      "Formula: without font-src data: the fonts are what the policy stops (" + strict.win.violations.join(", ") + ")");
+    strict.frame.remove();
+  }
+  void eoq; void evil;
+}
+
+// DiffView: diff2html and jsdiff as generated into src/01, in a frame whose
+// policy allows no request and no eval - Hogan.js, which diff2html draws
+// with, would compile a template with new Function( ); the precompiled ones
+// it ships need none. Two texts are compared, a hostile line stays text, the
+// counts are written back, a bound diff of two files is drawn, and the two
+// halves of side by side scroll together.
+async function diffView() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, purify, math, control] = await Promise.all([
+    text("../build/check/diff2html.js"),
+    text("../build/check/diff2html.css"),
+    text("../node_modules/dompurify/dist/purify.min.js"),
+    text("../app/webapp/cc/DiffViewMath.js"),
+    text("../app/webapp/cc/DiffView.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host'></div>",
+    scripts: [lib, purify, math, "captured.M = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.z2ui5CciDiff2Html.html === "function" && typeof win.z2ui5CciDiff2Html.createTwoFilesPatch === "function",
+    "DiffView: lib/diff2html.js as generated into src/01 carries diff2html and jsdiff and runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, purify: (html) => win.DOMPurify.sanitize(String(html ?? ""), Util.PURIFY), loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve() },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/DiffViewMath": win.captured.M,
+  });
+  const doc = win.document;
+  const make = (id, values) => {
+    const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+    Object.assign(props, values);
+    const c = Object.create(def);
+    Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+    Object.assign(c, { props, getId: () => id, getProperty: (n) => props[n], setProperty: (n, v) => { props[n] = v; } });
+    const div = doc.createElement("div");
+    div.innerHTML = renderHtml(def, c);
+    doc.getElementById("host").appendChild(div);
+    c._host = () => doc.getElementById(id + "-host");
+    def.onAfterRendering.call(c);
+    return c;
+  };
+  const long = (n) => "x".repeat(n);
+  const before = "Payment terms: 30 days net.\nDelivery: ex works.\nWarranty: 12 months. " + long(300) + "\n";
+  const after = "Payment terms: 14 days 2% discount, 30 days net.\nDelivery: ex works.\nWarranty: 24 months. " + long(300) + "\n<img src=x onerror=alert(1)>\n";
+  const side = make("d1", { oldValue: before, newValue: after, oldName: "Version 3", newName: "Version 4" });
+  await later(100);
+  const d1 = doc.getElementById("d1-host");
+  assert(d1.querySelectorAll(".d2h-file-side-diff").length === 2 && d1.querySelectorAll(".d2h-del").length >= 2 && d1.querySelectorAll(".d2h-ins").length >= 3,
+    "DiffView: two texts side by side - deleted and inserted lines (" + d1.querySelectorAll(".d2h-del").length + " / " + d1.querySelectorAll(".d2h-ins").length + ")");
+  assert(!!d1.querySelector("ins, del") && /Version 4/.test(d1.textContent), "DiffView: the words that changed inside a line are marked, the names are in the header");
+  const tag = d1.querySelector(".d2h-tag");
+  assert(!tag || win.getComputedStyle(tag).display === "none", "DiffView: two texts under two names are not tagged as a renamed file");
+  assert(!d1.querySelector("img, [onerror]") && /<img src=x onerror/.test(d1.textContent), "DiffView: a line of the texts is text, not markup");
+  assert(side.props.added === 3 && side.props.deleted === 2, "DiffView: added and deleted written back (" + side.props.added + " / " + side.props.deleted + ")");
+  assert(!d1.querySelector("[style]"), "DiffView: diff2html writes no style attribute - no 'unsafe-inline' for it");
+  const [left, right] = d1.querySelectorAll(".d2h-file-side-diff");
+  left.scrollLeft = 120;
+  await later(100);
+  assert(left.scrollLeft > 0 && right.scrollLeft === left.scrollLeft, "DiffView: the two halves scroll sideways together (" + left.scrollLeft + " / " + right.scrollLeft + ")");
+
+  const patch = "--- a/one.abap\n+++ b/one.abap\n@@ -1,2 +1,3 @@\n a\n+b\n c\n--- a/two.abap\n+++ b/two.abap\n@@ -1,2 +1 @@\n-d\n e\n";
+  const two = make("d2", { diff: patch, oldValue: "ignored", newValue: "too", layout: "Inline" });
+  await later(100);
+  const d2 = doc.getElementById("d2-host");
+  assert(d2.querySelectorAll(".d2h-file-wrapper").length === 2 && !d2.querySelector(".d2h-file-side-diff") && two.props.added === 1 && two.props.deleted === 1,
+    "DiffView: a bound unified diff of two files, inline (" + d2.querySelectorAll(".d2h-file-wrapper").length + " files)");
+  const same = make("d3", { oldValue: "same\n", newValue: "same\n" });
+  await later(50);
+  assert(/No differences/.test(doc.getElementById("d3-host").textContent) && same.props.added === 0, "DiffView: the same texts say so");
+  def.setNewValue.call(same, "same\nmore\n");
+  assert([...doc.getElementById("d3-host").querySelectorAll(".d2h-ins")].some((n) => /more/.test(n.textContent)) && same.props.added === 1,
+    "DiffView: a new text from the server is drawn without a rendering (" + same.props.added + ")");
+  assert(win.violations.length === 0, "DiffView: and nothing violates a policy without eval and requests (" + win.violations.join(", ") + ")");
+  frame.remove();
+}
+
+// ImageCrop: Cropper.js and Compressor.js as generated into src/01, in a
+// frame whose policy allows no request and pictures only as blob: URLs. A
+// photo is picked, the frame starts centred in the ratio asked for and stays
+// on the picture, the picture turns, the cut-out is made under maxBytes and
+// written back as a data URL, and a bound http URL is never requested. And
+// Cropper.js on its own under style-src 'none': its styles live in
+// constructable stylesheets, which no policy needs to allow.
+async function imageCrop() {
+  const text = async (path) => (await fetch(path)).text();
+  const [cropper, compressor, math, theme, control] = await Promise.all([
+    text("../build/check/cropper.js"),
+    text("../build/check/compressor.js"),
+    text("../app/webapp/cc/ImageCropMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/ImageCrop.js"),
+  ]);
+
+  const bare = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'none'", {
+    body: "<cropper-canvas style='width:400px;height:300px'><cropper-selection initial-coverage='0.5'></cropper-selection></cropper-canvas>",
+    scripts: [cropper],
+  });
+  if (bare.win) {
+    const canvasEl = bare.win.document.querySelector("cropper-canvas");
+    const sel = bare.win.document.querySelector("cropper-selection");
+    await later(100);
+    assert(!!canvasEl.shadowRoot && bare.win.getComputedStyle(sel).position === "absolute" && bare.win.getComputedStyle(canvasEl).overflow === "hidden",
+      "ImageCrop: Cropper.js styles its elements under style-src 'none' (" + bare.win.getComputedStyle(sel).position + ")");
+    assert(bare.win.violations.every((v) => /^style-src/.test(v) && !/blob|data|http/.test(v)), "ImageCrop: Cropper.js alone requests nothing (" + bare.win.violations.join(", ") + ")");
+  }
+  bare.frame.remove();
+
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:", {
+    body: "<div id='host' style='width:640px'></div>",
+    scripts: [cropper, compressor, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  assert(!!win && !!win.Cropper && typeof win.Compressor === "function" && !!win.customElements.get("cropper-selection"),
+    "ImageCrop: lib/cropper.js and lib/compressor.js as generated into src/01 run under the policy");
+  if (!win) return;
+  const logged = [];
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadScript: () => Promise.resolve(), isDestroyed: () => false, logError: (m) => logged.push(m) },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/ImageCropMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, { aspectRatio: "4:3", maxWidth: 1600, maxHeight: 1200, maxBytes: 30000, height: "360px" });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  Object.assign(c, {
+    props,
+    getId: () => "ic",
+    getDomRef: () => doc.getElementById("ic"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireChange: (p) => events.push(p),
+    invalidate: () => setTimeout(() => { host.innerHTML = renderHtml(def, c); def.onAfterRendering.call(c); }),
+  });
+  def.init.call(c);
+  host.innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  assert(/No picture yet/.test(host.textContent) && !!doc.querySelector("#ic-file[accept='image/*']"), "ImageCrop: empty, it offers to choose or take a picture");
+
+  def.setValue.call(c, "https://example.com/photo.jpg");
+  await later(100);
+  assert(!doc.querySelector("#ic-stage img") && logged.length === 1, "ImageCrop: a bound http URL is not shown and not requested");
+
+  // a photo of 2400 x 1800 pixels, with noise so that it does not compress to nothing
+  const paint = doc.createElement("canvas");
+  paint.width = 2400;
+  paint.height = 1800;
+  const g = paint.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 2400, 1800);
+  grad.addColorStop(0, "#8a6d3b");
+  grad.addColorStop(1, "#d9c27e");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 2400, 1800);
+  for (let i = 0; i < 6000; i += 1) {
+    g.fillStyle = "hsl(" + (i * 37) % 360 + ",50%," + (20 + (i * 13) % 60) + "%)";
+    g.fillRect((i * 7919) % 2400, (i * 104729) % 1800, 12, 12);
+  }
+  const blob = await new Promise((resolve) => paint.toBlob(resolve, "image/jpeg", 0.95));
+  const file = new win.File([blob], "pallet.jpg", { type: "image/jpeg" });
+  def._onFile.call(c, { target: { files: [file], value: "x" } });
+  await until(() => c._image && c._image.$image && c._image.$image.naturalWidth > 0, 5000);
+  await later(300);
+  const bounds = def._bounds.call(c);
+  const sel = c._selection;
+  assert(!!bounds && Math.abs(sel.width / sel.height - 4 / 3) < 0.02 && win.captured.M.inside(sel, bounds),
+    "ImageCrop: the frame starts in 4:3 on the picture (" + Math.round(sel.width) + " x " + Math.round(sel.height) + ")");
+  assert(doc.querySelectorAll("#ic button").length === 5 && !!doc.querySelector("#ic button[data-action='apply']"), "ImageCrop: while cutting: turn, reset, cancel, apply");
+  const x0 = sel.x;
+  sel.$change(bounds.x - 50, sel.y, sel.width, sel.height);
+  assert(sel.x === x0 && bounds.x >= 0 && bounds.x + bounds.width <= 641, "ImageCrop: the picture is fitted into the stage, the frame does not leave it (" + Math.round(bounds.x) + ", " + Math.round(sel.x) + ")");
+  def._rotate.call(c, 90);
+  await later(100);
+  const turned = def._bounds.call(c);
+  assert(turned.height > turned.width && win.captured.M.inside(sel, turned), "ImageCrop: turned, the picture stands upright and the frame is on it");
+  await def._apply.call(c);
+  await until(() => events.length === 1, 5000);
+  const made = win.captured.M.picture(props.value);
+  const ev = events[0] || {};
+  assert(!!made && made.type === "image/jpeg" && ev.size > 0 && ev.size <= 30000 && ev.size === win.captured.M.bytesOf(made.base64),
+    "ImageCrop: the cut-out is written back as a JPEG data URL under maxBytes (" + ev.size + " bytes)");
+  assert(ev.width <= 1600 && ev.height <= 1200 && Math.abs(ev.width / ev.height - 4 / 3) < 0.01, "ImageCrop: at most 1600 x 1200, in 4:3 (" + ev.width + " x " + ev.height + ")");
+  await later(100);
+  const shownImg = doc.querySelector("#ic-stage img");
+  assert(!!shownImg && /^blob:/.test(shownImg.src) && !doc.querySelector("cropper-canvas"), "ImageCrop: the result is shown through a blob: URL");
+  def._remove.call(c);
+  assert(props.value === "" && events.length === 2 && events[1].size === 0, "ImageCrop: removed, the value is empty and change is raised");
+  assert(win.violations.length === 0, "ImageCrop: and nothing violates a policy of img-src blob: (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  frame.remove();
+}
+
+// FlowEditor: Drawflow as generated into src/01, in a frame whose policy
+// allows no request. The steps and links are drawn from the rows, a title
+// is text, and what the user does with the keyboard and the mouse - move,
+// link, unlink, remove - comes back as the rows with the event.
+async function flowEditor() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, purify, math, control] = await Promise.all([
+    text("../build/check/drawflow.js"),
+    text("../build/check/drawflow.css"),
+    text("../node_modules/dompurify/dist/purify.min.js"),
+    text("../app/webapp/cc/FlowEditorMath.js"),
+    text("../app/webapp/cc/FlowEditor.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host'></div>",
+    scripts: [lib, purify, math, "captured.M = captured.last.factory();", control],
+  });
+  assert(!!win && !!win.Drawflow, "FlowEditor: lib/drawflow.js as generated into src/01 runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, purify: (html) => win.DOMPurify.sanitize(String(html ?? ""), Util.PURIFY), loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/FlowEditorMath": win.captured.M,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, {
+    height: "360px",
+    nodes: [
+      { KEY: "REQ", TITLE: "Requisition", START: true, X: 20, Y: 40 },
+      { KEY: "BUD", TITLE: "Check budget", TEXT: "<img src=x onerror=alert(1)>", STATE: "Information", OUTPUTS: 2, X: 260, Y: 40 },
+      { KEY: "HOD", TITLE: "Approve", STATE: "Warning", X: 500, Y: 20 },
+      { KEY: "REJ", TITLE: "Reject", STATE: "Error", FINISH: true, X: 500, Y: 200 },
+    ],
+    links: [
+      { FROM: "REQ", OUTPUT: 1, TO: "BUD", INPUT: 1 },
+      { FROM: "BUD", OUTPUT: 1, TO: "HOD", INPUT: 1 },
+    ],
+  });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  Object.assign(c, {
+    props,
+    getId: () => "fe",
+    getDomRef: () => doc.getElementById("fe"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireChange: (p) => events.push(["change", p]),
+    fireStepPress: (p) => events.push(["press", p]),
+  });
+  def.init.call(c);
+  host.innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  await until(() => doc.querySelectorAll("#fe-flow .drawflow-node").length === 4, 3000);
+  const flow = doc.getElementById("fe-flow");
+  const node = (key) => flow.querySelector(".drawflow-node[data-key='" + key + "']");
+  assert(flow.querySelectorAll(".drawflow-node").length === 4 && flow.querySelectorAll(".connection").length === 2,
+    "FlowEditor: four steps and two links drawn from the rows (" + flow.querySelectorAll(".connection").length + " links)");
+  assert(node("BUD").classList.contains("z2ui5CciFlowState-information") && node("BUD").querySelectorAll(".output").length === 2 && node("REQ").querySelectorAll(".input").length === 0,
+    "FlowEditor: a state is a class, ports as many as the rows say, none into a start");
+  assert(!flow.querySelector("img, [onerror]") && /<img src=x/.test(node("BUD").textContent), "FlowEditor: the text of a step is text, not markup");
+  assert(node("HOD").getAttribute("tabindex") === "0" && node("HOD").getAttribute("aria-label") === "Approve", "FlowEditor: the steps are reachable with Tab and named");
+
+  const key = (el, k, extra = {}) => el.dispatchEvent(new win.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...extra }));
+  node("HOD").focus();
+  key(node("HOD"), "ArrowRight");
+  key(node("HOD"), "ArrowDown", { shiftKey: true });
+  const hod = props.nodes.find((r) => r.KEY === "HOD");
+  assert(hod.X === 520 && hod.Y === 120 && events.length === 2 && events[1][1].kind === "move" && events[1][1].key === "HOD",
+    "FlowEditor: the arrow keys move a step, the rows and the event follow (" + hod.X + ", " + hod.Y + ")");
+  assert(node("HOD").style.left === "520px", "FlowEditor: ... and the drawing");
+
+  key(node("BUD"), "Enter");
+  key(node("REJ"), "Enter");
+  assert(props.links.some((l) => l.FROM === "BUD" && l.TO === "REJ" && l.OUTPUT === 1) && events.at(-1)[1].kind === "link" && events.at(-1)[1].key === "BUD",
+    "FlowEditor: Enter on one step and on another links them (" + JSON.stringify(props.links) + ")");
+
+  // with the mouse: from output 2 of BUD to the input of REJ - the way Drawflow listens
+  const out2 = node("BUD").querySelector(".output_2");
+  const inRej = node("REJ").querySelector(".input_1");
+  const at = (el) => { const r = el.getBoundingClientRect(); return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; };
+  const mouse = (type, el, pos) => el.dispatchEvent(new win.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, ...pos }));
+  mouse("mousedown", out2, at(out2));
+  mouse("mousemove", flow, at(inRej));
+  mouse("mouseup", inRej, at(inRej));
+  assert(props.links.some((l) => l.FROM === "BUD" && l.OUTPUT === 2 && l.TO === "REJ"), "FlowEditor: a link drawn with the mouse from output 2 comes back");
+
+  // a step dragged with the mouse
+  const title = node("REQ").querySelector(".z2ui5CciFlowTitle");
+  const p0 = at(title);
+  mouse("mousedown", title, p0);
+  mouse("mousemove", flow, { clientX: p0.clientX + 30, clientY: p0.clientY + 40 });
+  mouse("mouseup", flow, { clientX: p0.clientX + 30, clientY: p0.clientY + 40 });
+  const req = props.nodes.find((r) => r.KEY === "REQ");
+  assert(req.X > 20 && req.Y > 40 && req.X + "px" === node("REQ").style.left && req.Y + "px" === node("REQ").style.top && events.at(-1)[1].kind === "move",
+    "FlowEditor: a step dragged with the mouse comes back where it is drawn (" + req.X + ", " + req.Y + " / " + node("REQ").style.left + " " + node("REQ").style.top + ")");
+
+  const before = events.length;
+  node("REJ").focus();
+  key(node("REJ"), "Delete");
+  assert(!props.nodes.some((r) => r.KEY === "REJ") && !props.links.some((l) => l.TO === "REJ") && events.slice(before).some((e) => e[1].kind === "remove" && e[1].key === "REJ"),
+    "FlowEditor: Delete on a step removes it and its links from the rows");
+
+  const editor = c._editor;
+  def.setNodes.call(c, props.nodes.map((r) => ({ ...r })));
+  assert(c._editor === editor && flow.querySelectorAll(".drawflow-node").length === 3, "FlowEditor: the same rows back from the server draw nothing again");
+  def.setNodes.call(c, [...props.nodes, { KEY: "NEW", TITLE: "Check supplier", X: 20, Y: 260 }]);
+  assert(!!node("NEW") && flow.querySelectorAll(".connection").length === props.links.length, "FlowEditor: a row added on the server is drawn, the links stay");
+  const pressed = events.length;
+  key(node("NEW"), " ");
+  assert(events.length === pressed + 1 && events.at(-1)[0] === "press" && events.at(-1)[1].key === "NEW", "FlowEditor: Space presses a step");
+  assert(win.violations.length === 0, "FlowEditor: and nothing violates a policy without requests (" + win.violations.join(", ") + ")");
+  frame.remove();
+}
+
+// MindMap: Mind Elixir as generated into src/01, in a frame whose policy
+// allows no request - not even the data: pictures its stylesheet has for
+// the fold buttons, which MindMap replaces. The tree is drawn from the
+// rows, a topic is text, and a topic added, renamed, folded and removed
+// with the keyboard comes back as the rows with the event.
+async function mindMap() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, math, theme, control] = await Promise.all([
+    text("../build/check/mind_elixir.js"),
+    text("../build/check/mind_elixir.css"),
+    text("../app/webapp/cc/MindMapMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/MindMap.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host' style='width:860px'></div>",
+    scripts: [lib, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.z2ui5CciMindElixir?.default === "function", "MindMap: lib/mind_elixir.js as generated into src/01 runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/MindMapMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, {
+    height: "420px",
+    rows: [
+      { KEY: "ROOT", TOPIC: "Valve V-300 leaks" },
+      { KEY: "MAC", PARENT: "ROOT", TOPIC: "Machine" },
+      { KEY: "MAC1", PARENT: "MAC", TOPIC: "Torque wrench", STATE: "Error", TAGS: "confirmed" },
+      { KEY: "MAT", PARENT: "ROOT", TOPIC: "<img src=x onerror=alert(1)>" },
+      { KEY: "MIL", PARENT: "ROOT", TOPIC: "Milieu", COLLAPSED: true },
+      { KEY: "MIL1", PARENT: "MIL", TOPIC: "Cold" },
+    ],
+  });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  Object.assign(c, {
+    props,
+    getId: () => "mm",
+    getDomRef: () => doc.getElementById("mm"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireChange: (p) => events.push(["change", p]),
+    fireSelect: (p) => events.push(["select", p]),
+  });
+  def.init.call(c);
+  host.innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  await until(() => doc.querySelectorAll("#mm-map .me-tpc").length >= 5, 3000);
+  const map = doc.getElementById("mm-map");
+  const tpc = (key) => map.querySelector(".me-tpc[data-nodeid='me" + key + "']");
+  assert(!!tpc("ROOT") && !!tpc("MAC1") && !tpc("MIL1"), "MindMap: the tree drawn from the rows, a collapsed topic folded (" + map.querySelectorAll(".me-tpc").length + " topics)");
+  assert(!map.querySelector("img, [onerror]") && /<img src=x/.test(tpc("MAT").textContent), "MindMap: a topic is text, not markup");
+  assert(/confirmed/.test(tpc("MAC1").textContent) && win.getComputedStyle(tpc("MAC1")).color !== win.getComputedStyle(tpc("MAC")).color,
+    "MindMap: tags shown, a state colours the topic");
+  const epd = map.querySelector(".me-epd");
+  assert(!!epd && win.getComputedStyle(epd).backgroundImage === "none" && win.getComputedStyle(epd, "::before").content !== "none",
+    "MindMap: the fold button is a sign, not the data: picture of the stylesheet");
+
+  c._mind.selectNode(tpc("MAC"));
+  await later(50);
+  assert(events.some((e) => e[0] === "select" && e[1].key === "MAC"), "MindMap: selecting a topic raises select");
+  const key = (k, extra = {}) => map.querySelector(".map-container").dispatchEvent(new win.KeyboardEvent("keydown", { key: k, code: k, bubbles: true, cancelable: true, ...extra }));
+  c._mind.map.focus();
+  key("Tab");
+  await later(100);
+  const newRow = props.rows.find((r) => r.PARENT === "MAC" && r.KEY !== "MAC1");
+  assert(!!newRow && !events.some((e) => e[1].kind === "add"), "MindMap: Tab adds a child into the rows, the event waits for its text (" + JSON.stringify(newRow) + ")");
+  const input = map.querySelector("#input-box");
+  if (input) {
+    input.focus();
+    input.textContent = "Press P-12 worn";
+    input.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true, cancelable: true }));
+    await later(100);
+  }
+  const renamed = newRow && props.rows.find((r) => r.KEY === newRow.KEY);
+  await later(50);
+  assert(!!renamed && renamed.TOPIC === "Press P-12 worn" && events.at(-1)[1].kind === "add" && events.at(-1)[1].key === newRow.KEY,
+    "MindMap: the new topic typed and Enter - add raised once, with the text in the rows (" + (renamed && renamed.TOPIC) + ")");
+
+  c._mind.selectNode(tpc("MAT"));
+  c._mind.map.focus();
+  key("Delete");
+  await later(100);
+  assert(!props.rows.some((r) => r.KEY === "MAT") && events.at(-1)[1].kind === "remove" && events.at(-1)[1].key === "MAT", "MindMap: Delete removes a topic from the rows");
+
+  map.querySelector(".me-epd").dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  await later(300);
+  const folds = events.filter((e) => e[1].kind === "fold");
+  assert(folds.length >= 1, "MindMap: folding a topic comes back (" + JSON.stringify(folds.map((e) => e[1])) + ")");
+
+  const mind = c._mind;
+  def.setRows.call(c, props.rows.map((r) => ({ ...r })));
+  assert(c._mind === mind, "MindMap: the same rows back from the server draw nothing again");
+  def.setRows.call(c, props.rows.map((r) => (r.KEY === "MAC" ? { ...r, TOPIC: "Machines" } : r)));
+  await later(50);
+  assert(/Machines/.test(tpc("MAC").textContent), "MindMap: a topic renamed on the server is drawn");
+  assert(win.violations.length === 0, "MindMap: and nothing violates a policy without requests (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  frame.remove();
+}
+
+// Terminal: xterm.js as generated into src/01, in a frame whose policy
+// allows no request. A command typed and Enter raise the event and wait;
+// the answer is written under it in the colour of its state, then the
+// prompt; the history comes back with the arrow key; a link in the answer
+// is not opened; the terminal keeps what it shows when drawn again.
+async function terminal() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, math, theme, control] = await Promise.all([
+    text("../build/check/xterm.js"),
+    text("../build/check/xterm.css"),
+    text("../app/webapp/cc/TerminalMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/Terminal.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host' style='width:700px'></div>",
+    scripts: [lib, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.z2ui5CciXterm?.Terminal === "function" && typeof win.z2ui5CciXterm?.FitAddon === "function",
+    "Terminal: lib/xterm.js as generated into src/01 carries the Terminal and the FitAddon and runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/TerminalMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, { height: "300px", prompt: "WH01> ", output: "Warehouse WH01\nType help.", outputId: 1 });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  const render = () => { host.innerHTML = renderHtml(def, c); def.onAfterRendering.call(c); };
+  Object.assign(c, {
+    props,
+    getId: () => "tm",
+    getDomRef: () => doc.getElementById("tm"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireCommand: (p) => events.push(p),
+  });
+  def.init.call(c);
+  render();
+  await until(() => !!c._term, 3000);
+  await later(100);
+  const lines = () => {
+    const buf = c._term.buffer.active;
+    const out = [];
+    for (let i = 0; i < buf.length; i += 1) out.push(buf.getLine(i).translateToString(true));
+    return out.filter((l, i, all) => l || all.slice(i).some(Boolean));
+  };
+  assert(lines()[0] === "Warehouse WH01" && lines()[2] === "WH01> ", "Terminal: what ABAP set first, then the prompt (" + JSON.stringify(lines().slice(0, 3)) + ")");
+  const type = (data) => c._term.input(data, true);
+  ["s", "t", "o", "c", "k", " ", "M", "-", "4", "7", "1", "1"].forEach(type);
+  type("\r");
+  assert(events.length === 1 && events[0].command === "stock M-4711", "Terminal: Enter raises command with the line (" + JSON.stringify(events) + ")");
+  type("x");
+  assert(lines().at(-1) === "WH01> stock M-4711" || lines().at(-1) === "", "Terminal: while the answer is out, nothing is typed");
+  def.setOutput.call(c, "02-03-1  480 PC\n05-01-2  120 PC\n");
+  def.setOutputId.call(c, 2);
+  await later(50);
+  const after = lines();
+  assert(after.includes("02-03-1  480 PC") && after.at(-1) === "WH01> ", "Terminal: the answer under the command, then the prompt (" + JSON.stringify(after) + ")");
+  ["f", "o", "o", "\r"].forEach(type);
+  props.outputState = "Error";
+  def.setOutput.call(c, "foo: command not found");
+  def.setOutputId.call(c, 3);
+  await later(50);
+  const row = c._term.buffer.active.getLine(lines().indexOf("foo: command not found"));
+  const cell = row && row.getCell(0);
+  assert(!!cell && cell.isFgPalette() && cell.getFgColor() === 1, "Terminal: an answer of state Error is red (" + (cell && cell.getFgColor()) + ")");
+  // the same text again, counted up: written again
+  ["f", "o", "o", "\r"].forEach(type);
+  def.setOutputId.call(c, 4);
+  await later(50);
+  assert(lines().filter((l) => l === "foo: command not found").length === 2, "Terminal: the same answer again is written again when outputId counts up");
+  type("\x1b[A");
+  assert(lines().at(-1) === "WH01> foo", "Terminal: the arrow up brings the last command back (" + lines().at(-1) + ")");
+  type("\x15");
+  // a link in an answer (OSC 8) is shown, not opened
+  const opened = [];
+  win.open = (...a) => { opened.push(a); return null; };
+  ["l", "\r"].forEach(type);
+  props.outputState = "None";
+  def.setOutput.call(c, "\x1b]8;;https://example.com/\x07click me\x1b]8;;\x07");
+  def.setOutputId.call(c, 5);
+  await later(50);
+  const link = c._term.options.linkHandler;
+  link.activate(new win.MouseEvent("click"), "https://example.com/", {});
+  assert(opened.length === 0 && lines().includes("click me"), "Terminal: a link in the answer is shown, not opened");
+  // drawn again: the terminal keeps its lines
+  const term = c._term;
+  def.onBeforeRendering.call(c);
+  render();
+  await later(50);
+  assert(c._term === term && lines().includes("click me") && doc.getElementById("tm-host").contains(term.element), "Terminal: drawn again, it keeps what it shows");
+  assert(!!doc.querySelector("#tm-host .xterm-accessibility, #tm-host [role='document'], #tm-host .xterm-accessibility-tree"), "Terminal: the lines for a screen reader are there");
+  assert(win.violations.length === 0, "Terminal: and nothing violates a policy without requests (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  frame.remove();
+}
+
 // A RenderManager of apiVersion 2 as far as the plain-HTML renderers use it:
 // the HTML it would write, as a string.
+// Panorama: Pannellum as generated into src/01, in a frame whose policy
+// allows no request at all - not even pictures as data: or blob: URLs. The
+// photo, a data URL, is decoded by the control and handed over; Pannellum's
+// buttons and cursors (data: pictures in its stylesheet) are not used; a
+// hot spot's text is text; a click on a hot spot and Enter on it raise
+// hotSpotPress, a click on the photo pick. Where this Chromium offers no
+// WebGL the control says so instead.
+async function panorama() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, css, math, control] = await Promise.all([
+    text("../build/check/pannellum.js"),
+    text("../build/check/pannellum.css"),
+    text("../app/webapp/cc/PanoramaMath.js"),
+    text("../app/webapp/cc/Panorama.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host' style='width:800px'></div>",
+    scripts: [lib, math, "captured.M = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.pannellum?.viewer === "function", "Panorama: lib/pannellum.js as generated into src/01 runs under the policy");
+  if (!win) return;
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false, logError: () => {} },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/PanoramaMath": win.captured.M,
+  });
+  const doc = win.document;
+  // a made-up 360-degree photo: sky, floor, a red post
+  const canvas = doc.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#9cc3e6"; g.fillRect(0, 0, 512, 128);
+  g.fillStyle = "#8a8070"; g.fillRect(0, 128, 512, 128);
+  g.fillStyle = "#c00"; g.fillRect(250, 60, 12, 120);
+  const photo = canvas.toDataURL("image/jpeg", 0.8);
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, {
+    height: "360px",
+    src: photo,
+    hotSpots: [
+      { KEY: "F1", PITCH: -5, YAW: 10, TEXT: "<img src=x onerror=alert(1)>Bent upright", STATE: "Error" },
+      { KEY: "F2", PITCH: 0, YAW: 400, TEXT: "Sign", STATE: "Success" },
+    ],
+  });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  const host = doc.getElementById("host");
+  Object.assign(c, {
+    props,
+    getId: () => "pn",
+    getDomRef: () => doc.getElementById("pn"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireHotSpotPress: (p) => events.push(["press", p]),
+    firePick: (p) => events.push(["pick", p]),
+    fireError: (p) => events.push(["error", p]),
+  });
+  const errs = [];
+  win.addEventListener("error", (e) => errs.push(e.message));
+  win.addEventListener("unhandledrejection", (e) => errs.push(String(e.reason && e.reason.stack || e.reason)));
+  def.init.call(c);
+  host.innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  const view = doc.getElementById("pn-view");
+  await until(() => (c._viewer && c._viewer.isLoaded()) || !!view.querySelector("[role=alert]"), 8000);
+  const alert = view.querySelector("[role=alert]");
+  if (alert) {
+    assert(/WebGL/.test(alert.textContent) && events.some((e) => e[0] === "error"),
+      "Panorama: without WebGL (this Chromium has none) the control says so (" + alert.textContent + ")");
+  } else {
+    const v = c._viewer;
+    assert(v.isLoaded(), "Panorama: the photo from a data URL is shown without a request");
+    if (!v.isLoaded()) return;
+    const spots = [...view.querySelectorAll(".z2ui5CciPanoSpot")];
+    assert(spots.length === 2 && spots[0].classList.contains("z2ui5CciPanoSpot-error") && spots[1].classList.contains("z2ui5CciPanoSpot-success"),
+      "Panorama: the hot spots of the rows, in the colour of their state");
+    assert(!view.querySelector("img") && /<img/.test(spots[0].textContent), "Panorama: a hot spot's text is text");
+    assert(spots[0].getAttribute("tabindex") === "0" && spots[0].getAttribute("aria-label") === props.hotSpots[0].TEXT,
+      "Panorama: a hot spot is reachable with Tab and named");
+    spots[0].dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+    def.onkeydown.call(c, { key: "Enter", target: spots[1], preventDefault() {} });
+    assert(JSON.stringify(events.filter((e) => e[0] === "press").map((e) => e[1].key)) === '["F1","F2"]',
+      "Panorama: a click on a hot spot and Enter on it raise hotSpotPress (" + JSON.stringify(events) + ")");
+    const box = view.getBoundingClientRect();
+    const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, bubbles: true, button: 0, buttons: 1, pointerType: "mouse", isPrimary: true, pointerId: 1 };
+    view.querySelector(".pnlm-dragfix").dispatchEvent(new win.MouseEvent("mousedown", at));
+    doc.dispatchEvent(new win.MouseEvent("mouseup", at));
+    await later(50);
+    const pick = events.find((e) => e[0] === "pick");
+    assert(!!pick && Math.abs(pick[1].pitch) < 2 && Math.abs(pick[1].yaw) < 2, "Panorama: a click on the photo raises pick where it is (" + JSON.stringify(pick) + ")");
+    def.setYaw.call(c, 90);
+    await later(50);
+    assert(Math.abs(v.getYaw() - 90) < 1, "Panorama: a view set by ABAP is turned to (" + v.getYaw() + ")");
+    def.onclick.call(c, { target: doc.querySelector("button[data-action=in]") });
+    await later(1300);
+    assert(props.hfov < 100, "Panorama: the zoom button zooms in and the view is written back (" + props.hfov + ")");
+    def.setHotSpots.call(c, [props.hotSpots[1]]);
+    assert(view.querySelectorAll(".z2ui5CciPanoSpot").length === 1, "Panorama: hot spots set again replace those shown");
+    const shown = (sel) => { const el = doc.querySelector(sel); return el && win.getComputedStyle(el).display !== "none"; };
+    assert(!shown(".pnlm-about-msg") && !shown(".pnlm-controls-container"), "Panorama: Pannellum's own buttons and its link are hidden");
+  }
+  def.exit.call(c);
+  // a browser without WebGL: the control says so, Pannellum is not started
+  const gl = win.WebGLRenderingContext;
+  win.WebGLRenderingContext = undefined;
+  const d = Object.create(c);
+  Object.assign(d, { getId: () => "pn2", getDomRef: () => doc.getElementById("pn2") });
+  def.init.call(d);
+  host.innerHTML = renderHtml(def, d);
+  def.onAfterRendering.call(d);
+  await later(50);
+  const note = doc.querySelector("#pn2-view [role=alert]");
+  win.WebGLRenderingContext = gl;
+  assert(!!note && /needs WebGL/.test(note.textContent) && !d._viewer && events.some((e) => e[0] === "error"),
+    "Panorama: without WebGL the control says so (" + (note && note.textContent) + ")");
+  assert(errs.length === 0, "Panorama: no error on the page (" + errs.join("; ") + ")");
+  assert(win.violations.length === 0, "Panorama: and nothing violates a policy without requests or pictures (" + win.violations.join(", ") + ")");
+  frame.remove();
+}
+
+// Survey: the SurveyJS Form Library (survey-core and survey-js-ui) as
+// generated into src/01, in a frame whose policy allows no request at all.
+// A form with a required question, choices, a rating and an html question
+// is filled in with the mouse and the keyboard; the answers come back as
+// JSON and as rows, complete is raised once. What a form would request from
+// another host (choices by URL, a picture, a page to go to) is left out;
+// hostile HTML in it runs nothing and shows no picture.
+async function survey() {
+  const text = async (path) => (await fetch(path)).text();
+  const [core, ui, css, purify, math, control] = await Promise.all([
+    text("../build/check/survey_core.js"),
+    text("../build/check/survey_js_ui.js"),
+    text("../build/check/survey_core.css"),
+    text("../node_modules/dompurify/dist/purify.min.js"),
+    text("../app/webapp/cc/SurveyMath.js"),
+    text("../app/webapp/cc/Survey.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'", {
+    styles: [css],
+    body: "<div id='host' style='width:800px'></div>",
+    scripts: [core, ui, purify, math, "captured.M = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.Survey?.Model === "function" && typeof win.SurveyUI?.renderSurvey === "function",
+    "Survey: lib/survey_core.js and lib/survey_js_ui.js as generated into src/01 run under the policy");
+  if (!win) return;
+  const logged = [];
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false, logError: (m) => logged.push(m) },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/SurveyMath": win.captured.M,
+  });
+  const doc = win.document;
+  const form = {
+    title: "Supplier self-assessment",
+    completedHtml: "<h3>Thank you</h3><img src='https://tracker.example/t.gif'><script>window.hacked=1<\/script>",
+    navigateToUrl: "https://elsewhere.example/",
+    elements: [
+      { type: "text", name: "company", title: "Company", isRequired: true },
+      { type: "radiogroup", name: "iso", title: "ISO 9001 certified?", choices: [{ value: "yes", text: "Yes" }, { value: "no", text: "No" }] },
+      { type: "rating", name: "reliability", title: "Delivery reliability", rateMax: 5 },
+      { type: "dropdown", name: "country", title: "Country", choicesByUrl: { url: "https://countries.example/all" } },
+      { type: "image", name: "logo", imageLink: "https://cdn.example/logo.png" },
+      { type: "html", name: "note", html: "<b>Bold</b><img src=x onerror='window.hacked=2'><a href='javascript:window.hacked=3'>x</a><style>body{display:none}</style>" },
+    ],
+  };
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  Object.assign(props, { definition: JSON.stringify(form), data: JSON.stringify({ reliability: 3 }) });
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  Object.assign(c, {
+    props,
+    getId: () => "sv",
+    getDomRef: () => doc.getElementById("sv"),
+    setProperty: (n, v) => { props[n] = v; },
+    fireComplete: () => events.push(["complete"]),
+    fireChange: (p) => events.push(["change", p.name]),
+    fireError: (p) => events.push(["error", p.message]),
+  });
+  def.init.call(c);
+  doc.getElementById("host").innerHTML = renderHtml(def, c);
+  def.onAfterRendering.call(c);
+  await until(() => !!doc.querySelector("#sv-host .sd-root-modern, #sv-host .sv-root-modern, #sv-host input"), 5000);
+  await later(200);
+  const root = doc.querySelector("#sv-host [class*='root-modern']");
+  // SurveyJS 3 turns the --sjs-* variables into its own --sjs2-* ones
+  assert(!!root && /var\(--sapButton_Emphasized_Background/.test(root.getAttribute("style")),
+    "Survey: the form is drawn, its colours from the UI5 theme");
+  assert(logged.some((m) => /choicesByUrl/.test(m) && /imageLink/.test(m) && /navigateToUrl/.test(m)),
+    "Survey: what would ask another host is left out of the form, and logged (" + logged.join("; ") + ")");
+  const note = doc.querySelector("#sv-host .sd-html, #sv-host [data-name='note']");
+  assert(!!note && /Bold/.test(note.textContent) && !note.querySelector("img, style") && !/javascript:/.test(note.innerHTML),
+    "Survey: the HTML of an html question is cleaned (" + (note && note.innerHTML.slice(0, 200)) + ")");
+  assert(/"reliability":3/.test(props.data), "Survey: the answers ABAP set are shown and kept (" + props.data + ")");
+
+  // the required question left empty: Complete does not complete
+  const complete = () => [...doc.querySelectorAll("#sv-host input[type=button], #sv-host button")].find((b) => /Complete/i.test(b.value || b.textContent));
+  complete().click();
+  await later(100);
+  assert(!events.some((e) => e[0] === "complete") && !!doc.querySelector("#sv-host [role=alert], #sv-host .sd-question__erbox"),
+    "Survey: a required question left empty stops Complete with an error");
+
+  const input = doc.querySelector("#sv-host input[type=text]");
+  input.focus();
+  input.value = "Kranich Verpackungen GmbH";
+  input.dispatchEvent(new win.Event("input", { bubbles: true }));
+  input.dispatchEvent(new win.Event("change", { bubbles: true }));
+  input.blur();
+  const yes = [...doc.querySelectorAll("#sv-host input[type=radio]")].find((r) => r.value === "yes");
+  yes.click();
+  await later(100);
+  assert(/"company":"Kranich Verpackungen GmbH"/.test(props.data) && /"iso":"yes"/.test(props.data),
+    "Survey: answers typed and clicked are written back as JSON (" + props.data + ")");
+  assert(events.some((e) => e[0] === "change" && e[1] === "iso"), "Survey: change is raised with the name of the question");
+  const row = props.answers.find((r) => r.NAME === "iso");
+  assert(!!row && row.TITLE === "ISO 9001 certified?" && row.VALUE === "yes" && row.TEXT === "Yes",
+    "Survey: the answers as rows with title, value and the text shown (" + JSON.stringify(props.answers) + ")");
+
+  complete().click();
+  await later(150);
+  assert(events.filter((e) => e[0] === "complete").length === 1 && props.completed === true,
+    "Survey: Complete raises complete once and sets completed");
+  const done = doc.querySelector("#sv-host .sd-completedpage, #sv-host [class*='completedpage']");
+  assert(!!done && /Thank you/.test(done.textContent) && !done.querySelector("img"), "Survey: the text when done is cleaned HTML");
+  assert(win.hacked === undefined, "Survey: no HTML of the form ran script");
+
+  // the same answers back from ABAP: not set again; new ones: shown
+  const model = c._survey;
+  def.setData.call(c, props.data);
+  assert(c._survey === model, "Survey: the answers written back come back without a new form");
+  def.setCompleted.call(c, false);
+  await later(100);
+  assert(model.state === "running" && model.data.company === "Kranich Verpackungen GmbH", "Survey: completed set back to false shows the form again, with its answers");
+  props.mode = "Display";
+  def.setMode.call(c, "Display");
+  await later(50);
+  assert(model.mode === "display", "Survey: in Display the answers are shown, not changed");
+
+  def.setDefinition.call(c, "{nope");
+  await later(50);
+  assert(!!doc.querySelector("#sv-host [role=alert]") && events.some((e) => e[0] === "error"), "Survey: a form that is no JSON is said so");
+  assert(win.violations.length === 0, "Survey: and nothing violates a policy without requests (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  frame.remove();
+}
+
+// Diagram: mermaid as generated into src/01, in a frame whose policy allows
+// no request and no style attribute (style-src-attr 'none') - only style
+// elements. Flowcharts, a sequence and a pie are drawn in the colours of
+// the theme, a pressed node (mouse or Enter) raises nodePress, a label with
+// math is drawn with the KaTeX of src/01, hostile text runs and loads
+// nothing, and a text that is no diagram is said so.
+async function diagram() {
+  const text = async (path) => (await fetch(path)).text();
+  const [lib, katex, math, theme, control] = await Promise.all([
+    text("../build/check/mermaid.js"),
+    text("../build/check/katex.js"),
+    text("../app/webapp/cc/DiagramMath.js"),
+    text("../app/webapp/cc/ThemeColor.js"),
+    text("../app/webapp/cc/Diagram.js"),
+  ]);
+  const { frame, win } = await cspFrame("default-src 'none'; script-src 'unsafe-inline'; style-src-elem 'unsafe-inline'; style-src-attr 'none'", {
+    styles: ["#host{width:800px}"],
+    body: "<div id='host'></div>",
+    scripts: [lib, katex, math, "captured.M = captured.last.factory();", theme, "captured.T = captured.last.factory();", control],
+  });
+  assert(!!win && typeof win.z2ui5CciMermaid?.default?.render === "function", "Diagram: lib/mermaid.js as generated into src/01 runs under the policy");
+  if (!win) return;
+  const logged = [];
+  const def = frameModule(win, {
+    "z2ui5_cci/cc/Util": { ...Util, loadStyle: () => Promise.resolve(), loadScript: () => Promise.resolve(), isDestroyed: () => false, logError: (m) => logged.push(m) },
+    "z2ui5_cci/cc/LibUrls": {},
+    "z2ui5_cci/cc/DiagramMath": win.captured.M,
+    "z2ui5_cci/cc/ThemeColor": win.captured.T,
+  });
+  const doc = win.document;
+  const events = [];
+  const props = Object.fromEntries(Object.entries(def.metadata.properties).map(([k, v]) => [k, v.defaultValue]));
+  props.source = "flowchart LR\n  A[Order received] --> B{Credit check}\n  B -->|ok| C[Delivery]\n  B -->|blocked| D[Call the customer]";
+  const c = Object.create(def);
+  Object.keys(props).forEach((k) => { c["get" + k[0].toUpperCase() + k.slice(1)] = () => props[k]; });
+  Object.assign(c, {
+    props,
+    getId: () => "dg",
+    getDomRef: () => doc.getElementById("dg"),
+    setProperty: (n, v) => { props[n] = v; },
+    hasListeners: () => true,
+    fireNodePress: (p) => events.push(["press", p.key]),
+    fireError: (p) => events.push(["error", p.message]),
+  });
+  def.init.call(c);
+  // UI5 sets the control's own styles through the CSSOM; here, written as
+  // HTML, they would be style attributes the policy blocks
+  doc.getElementById("host").innerHTML = renderHtml(def, c).replace(/ style="[^"]*"/g, "");
+  def.onAfterRendering.call(c);
+  const host = doc.getElementById("dg-host");
+  const drawn = async (test) => { await until(() => test(), 10000); await later(50); };
+  await drawn(() => !!host.querySelector("svg g.node"));
+  const nodes = [...host.querySelectorAll("g.z2ui5CciDiagramNode")];
+  assert(JSON.stringify(nodes.map((n) => n.getAttribute("data-key"))) === '["A","B","C","D"]' && nodes[0].getAttribute("tabindex") === "0" && /Order received/.test(nodes[0].getAttribute("aria-label")),
+    "Diagram: a flowchart is drawn, its nodes reachable with Tab and named (" + nodes.map((n) => n.getAttribute("data-key")) + ")");
+  const shape = host.querySelector("g.node rect, g.node path, g.node polygon");
+  const fill = shape && win.getComputedStyle(shape).fill;
+  assert(fill === "rgb(245, 250, 255)", "Diagram: the nodes in the colour of the theme (" + fill + ")");
+  assert(doc.adoptedStyleSheets.length === 1 && !host.querySelector("style"), "Diagram: the SVG's stylesheet is a constructed one, not a style element");
+  def.onclick.call(c, { target: nodes[1].querySelector("*") || nodes[1] });
+  def.onkeydown.call(c, { key: "Enter", target: nodes[2], preventDefault() {} });
+  assert(JSON.stringify(events) === '[["press","B"],["press","C"]]', "Diagram: a click on a node and Enter on it raise nodePress with its key (" + JSON.stringify(events) + ")");
+
+  // other kinds of diagram
+  for (const [name, source, sel] of [
+    ["a sequence", "sequenceDiagram\n  Buyer->>ERP: Purchase order\n  ERP-->>Supplier: EDI 850\n  Supplier-->>ERP: Confirmation", "text"],
+    ["a pie", "pie title Open items\n  \"Overdue\" : 12\n  \"Due this week\" : 30\n  \"Later\" : 58", "path"],
+    ["a state machine", "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Released\n  Released --> [*]", "g"],
+  ]) {
+    def.setSource.call(c, source);
+    await drawn(() => (host.querySelector("svg")?.getAttribute("aria-roledescription") || "") !== "flowchart-v2" && !!host.querySelector("svg " + sel));
+    assert(!!host.querySelector("svg") && !host.querySelector("[role=alert]"), "Diagram: " + name + " is drawn");
+  }
+  await drawn(() => /state/i.test(host.querySelector("svg")?.getAttribute("aria-roledescription") || "") && !!host.querySelector("g.z2ui5CciDiagramNode"));
+  const states = [...host.querySelectorAll("g.z2ui5CciDiagramNode")].map((n) => n.getAttribute("data-key")).sort().join();
+  assert(states === "Draft,Released", "Diagram: the states can be pressed, not the start and end marks (" + states + ")");
+  assert(doc.adoptedStyleSheets.length === 1, "Diagram: drawn again, the old stylesheet goes");
+  // ELK is not shipped (EPL-2.0 or GPL-3.0): a diagram that asks for it is
+  // laid out by dagre
+  def.setSource.call(c, "---\nconfig:\n  layout: elk\n  state:\n    layout: elk\n---\nstateDiagram-v2\n  [*] --> Open\n  Open --> Paid");
+  await drawn(() => !!host.querySelector('g.z2ui5CciDiagramNode[data-key="Paid"]') || !!host.querySelector("[role=alert]"));
+  assert(!!host.querySelector('g.z2ui5CciDiagramNode[data-key="Paid"]') && !host.querySelector("[role=alert]"), "Diagram: a diagram that asks for the ELK layout is laid out by dagre (" + host.textContent.replace(/\s+/g, " ").slice(0, 80) + ")");
+
+  // math, with the KaTeX of src/01, as MathML
+  def.setSource.call(c, 'flowchart LR\n  A["$$E = mc^2$$"] --> B[Energy]');
+  await drawn(() => !!host.querySelector("svg math"));
+  assert(!!host.querySelector("svg math"), "Diagram: $$ math $$ in a label is drawn by KaTeX as MathML");
+
+  // hostile text: HTML with a picture of another host in a label, a click
+  // directive
+  win.hacked = undefined;
+  def.setSource.call(c, [
+    "flowchart LR",
+    '  A["<img src=https://x.example/a.png onerror=window.hacked=1>Bad"] --> B',
+    '  click A "javascript:window.hacked=2"',
+  ].join("\n"));
+  await drawn(() => !!host.querySelector("svg") && /Bad/.test(host.textContent));
+  await later(300);
+  assert(!host.querySelector("[role=alert]") && win.hacked === undefined && !host.querySelector("img, image"), "Diagram: hostile text runs nothing and shows no picture of another host");
+  events.length = 0;
+  // the image shape with a picture of another host: not loaded, said so
+  def.setSource.call(c, 'flowchart LR\n  C@{ img: "https://x.example/i.png", label: "Picture", pos: "t", h: 60 }');
+  await drawn(() => !!host.querySelector("[role=alert]"));
+  assert(/another host/.test(host.textContent) && events.some((e) => e[0] === "error"), "Diagram: an image shape with a picture of another host is not drawn, and said so");
+  events.length = 0;
+
+  // not a diagram
+  def.setSource.call(c, "flowchart LR\n  A --> ");
+  await drawn(() => !!host.querySelector("[role=alert]"));
+  await later(50);
+  assert(!!host.querySelector("[role=alert]") && events.some((e) => e[0] === "error") && !doc.querySelector("body > div[id^='dz2ui5CciDiagram']"),
+    "Diagram: a text that is no diagram is said so, and raised (" + String((events.find((e) => e[0] === "error") || [])[1]).replace(/\s+/g, " ").slice(0, 80) + ")");
+  assert(win.violations.length === 0, "Diagram: and nothing violates a policy without requests and without style attributes (" + win.violations.join(", ") + ")");
+  def.exit.call(c);
+  assert(doc.adoptedStyleSheets.length === 0, "Diagram: its stylesheet goes with it");
+  frame.remove();
+}
+
 function renderHtml(def, control) {
   const parts = [];
   let open = null;
@@ -431,6 +1450,8 @@ function renderHtml(def, control) {
       parts.push("<" + open.tag + attrs + cls + style + ">");
       return rm;
     },
+    voidStart(tag, id) { return rm.openStart(tag, id); },
+    voidEnd() { return rm.openEnd(); },
     text(value) { parts.push(esc(value)); return rm; },
     close(tag) { parts.push("</" + tag + ">"); return rm; },
   };
@@ -1678,6 +2699,15 @@ async function servedScript() {
   await docPreview();
   await scheduler();
   await projectGantt();
+  await formula();
+  await diffView();
+  await imageCrop();
+  await flowEditor();
+  await mindMap();
+  await terminal();
+  await panorama();
+  await survey();
+  await diagram();
   await servedScript();
 
   out.textContent = lines.join("\n");

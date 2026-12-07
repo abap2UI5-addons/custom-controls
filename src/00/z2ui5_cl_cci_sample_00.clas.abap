@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _44.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _53.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -479,7 +479,52 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/ModelViewer`
         description = `A 3D model of a product or a spare part - glTF, STL or OBJ - turned, coloured by state; a click reports the part`
         library     = `three.js`
-        app         = |{ demo }44| ) ).
+        app         = |{ demo }44| )
+      ( name        = `Formula`
+        module      = `z2ui5_cci/cc/Formula`
+        description = `A formula written in TeX - an order quantity, a price rule - drawn in the theme's colours`
+        library     = `KaTeX`
+        app         = |{ demo }45| )
+      ( name        = `DiffView`
+        module      = `z2ui5_cci/cc/DiffView`
+        description = `What changed between two texts or in a unified diff, side by side or inline`
+        library     = `diff2html, jsdiff`
+        app         = |{ demo }46| )
+      ( name        = `ImageCrop`
+        module      = `z2ui5_cci/cc/ImageCrop`
+        description = `A photo picked or taken on the phone, cut to a frame and made small - for a damage report, a badge`
+        library     = `Cropper.js, Compressor.js`
+        app         = |{ demo }47| )
+      ( name        = `FlowEditor`
+        module      = `z2ui5_cci/cc/FlowEditor`
+        description = `Steps and the links between them, moved and linked by the user - an approval workflow, a routing`
+        library     = `Drawflow`
+        app         = |{ demo }48| )
+      ( name        = `MindMap`
+        module      = `z2ui5_cci/cc/MindMap`
+        description = `A mind map of topics as flat rows - the causes of a quality problem, a kick-off; added, renamed, moved`
+        library     = `Mind Elixir`
+        app         = |{ demo }49| )
+      ( name        = `Terminal`
+        module      = `z2ui5_cci/cc/Terminal`
+        description = `A command line whose commands ABAP answers - a support console, a scanner dialogue`
+        library     = `xterm.js`
+        app         = |{ demo }50| )
+      ( name        = `Panorama`
+        module      = `z2ui5_cci/cc/Panorama`
+        description = `A 360-degree photo turned and zoomed, with hot spots - a rack inspection, a site walk`
+        library     = `Pannellum`
+        app         = |{ demo }51| )
+      ( name        = `Survey`
+        module      = `z2ui5_cci/cc/Survey`
+        description = `A questionnaire from SurveyJS JSON - a supplier self-assessment; the answers back as rows`
+        library     = `SurveyJS Form Library`
+        app         = |{ demo }52| )
+      ( name        = `Diagram`
+        module      = `z2ui5_cci/cc/Diagram`
+        description = `A diagram from mermaid text - the order-to-cash process, document states, a plan; nodes pressed`
+        library     = `mermaid`
+        app         = |{ demo }53| ) ).
 
   ENDMETHOD.
 

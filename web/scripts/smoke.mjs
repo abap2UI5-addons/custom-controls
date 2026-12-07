@@ -2,7 +2,9 @@
  * Browser smoke of the static build: the backend boots in the browser, the
  * overview lists the demos, its Open button starts one in a new tab - and
  * every demo of src/00 boots on its own, without a script error, a failed
- * request or the frontend's error popup.
+ * request or the frontend's error popup. And without a request to any host
+ * but the site's own and UI5's (sdk.openui5.org): a control that fetches a script,
+ * a font, a worker or data from anywhere else fails here.
  *
  *   node scripts/smoke.mjs              every demo
  *   node scripts/smoke.mjs 03 17        only these
@@ -20,6 +22,8 @@ import {serve} from "./serve.mjs";
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const SHOTS = path.join(ROOT, "build-smoke");
 const PORT = 8391;
+// the hosts a page may reach: the site, and the UI5 it boots
+const ALLOWED = new Set([`localhost:${PORT}`, "sdk.openui5.org"]);
 const BASE = `http://localhost:${PORT}/custom-controls/`;
 
 // what a demo may log without failing: the camera and the microphone are not
@@ -59,6 +63,11 @@ function watch(page, problems) {
     if (!TOLERATED.some((pattern) => pattern.test(text))) problems.push(`console: ${text.slice(0, 300)}`);
   });
   page.on("pageerror", (error) => problems.push(`page error: ${error.message.slice(0, 300)}`));
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (!/^https?:$/.test(url.protocol) || ALLOWED.has(url.host)) return;
+    problems.push(`request to another host: ${request.url().slice(0, 200)}`);
+  });
   page.on("response", (response) => {
     if (response.status() >= 400) problems.push(`HTTP ${response.status()} ${response.url()}`);
   });

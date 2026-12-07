@@ -38,6 +38,8 @@
     "",
     "'dropFontFaces' (a css entry) lists font families whose @font-face rules",
     "are removed - a web font the stylesheet would load from another host.",
+    "'inlineFonts' (a css entry) is the folder of the package its relative",
+    "url( )s point into: every woff2 there becomes a data URI in the stylesheet.",
     "'notice' is printed into LICENSES-THIRD-PARTY.txt with the package: what",
     "its licence file does not say, or its licence when it ships no file."
   ],
@@ -736,6 +738,217 @@
       "file": "dist/viewer.min.css",
       "target": "viewer.css",
       "kind": "css"
+    },
+    {
+      "key": "katex",
+      "id": "katex",
+      "_comment": [
+        "KaTeX, the TeX of the control Formula. The UMD build sets 'katex'; trust stays off, so no \\href, \\url, \\includegraphics or \\html* reaches the page."
+      ],
+      "package": "katex",
+      "file": "dist/katex.min.js",
+      "target": "katex.js",
+      "kind": "js"
+    },
+    {
+      "key": "katexCss",
+      "id": "katexcss",
+      "_comment": [
+        "Its stylesheet with the fonts it names beside it as data URIs (inlineFonts) - the fonts are under the SIL Open Font License, see the notice."
+      ],
+      "package": "katex",
+      "file": "dist/katex.min.css",
+      "target": "katex.css",
+      "kind": "css",
+      "inlineFonts": "dist",
+      "notice": "The stylesheet carries the KaTeX fonts (KaTeX_AMS, KaTeX_Caligraphic, KaTeX_Fraktur, KaTeX_Main, KaTeX_Math, KaTeX_SansSerif, KaTeX_Script, KaTeX_Size1 to KaTeX_Size4, KaTeX_Typewriter; the woff2 files of dist/fonts as published, as data URIs). They are not under the MIT License of the package: their name tables say\n\nCopyright (c) 2009-2010, Design Science, Inc. (<www.mathjax.org>)\nCopyright (c) 2014-2018 Khan Academy (<www.khanacademy.org>),\nwith Reserved Font Name KaTeX_<family> for each of the families above.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE."
+    },
+    {
+      "key": "diff2html",
+      "id": "difhtml",
+      "_comment": [
+        "diff2html and jsdiff for the control DiffView, bundled by esbuild from tools/diff2html-entry.mjs: parse( ) and html( ) of diff2html, createTwoFilesPatch( ) of jsdiff (the package diff, which diff2html carries for the changes inside a line), and the Hogan.js runtime of its precompiled templates. Sets z2ui5CciDiff2Html. Not the published UMD builds: they register with an AMD define( ) when the page has one, and the diff of two texts is not in them.",
+        "Licences: diff2html MIT, diff (jsdiff) BSD-3-Clause, @profoundlogic/hogan Apache-2.0 - each printed with the bundle."
+      ],
+      "package": "diff2html",
+      "entry": "tools/diff2html-entry.mjs",
+      "global": "z2ui5CciDiff2Html",
+      "target": "diff2html.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "diff2htmlCss",
+      "id": "difcss",
+      "_comment": [
+        "The stylesheet of diff2html; DiffView points its colour variables at the UI5 theme."
+      ],
+      "package": "diff2html",
+      "file": "bundles/css/diff2html.min.css",
+      "target": "diff2html.css",
+      "kind": "css"
+    },
+    {
+      "key": "cropper",
+      "id": "cropper",
+      "_comment": [
+        "Cropper.js 2 for the control ImageCrop: web components (cropper-canvas, cropper-image, cropper-selection, ...) that the UMD build defines on load and parks the API of as Cropper. The styles live in the shadow roots as constructable stylesheets - there is no stylesheet to ship.",
+        "Version 2, not 1: 1 is in maintenance (1.6.3 fixes bugs only), needs a stylesheet whose background is a data: picture and reads the orientation of a JPEG with an XMLHttpRequest of the picture; 2 is maintained, moves and resizes the selection with the keyboard and keeps its styles out of the page."
+      ],
+      "package": "cropperjs",
+      "file": "dist/cropper.min.js",
+      "target": "cropper.js",
+      "kind": "js",
+      "notice": "The published build dist/cropper.min.js has the packages it is made of built in, all by the same author and under the same licence (MIT, Copyright 2015-present Chen Fengyuan): @cropper/utils, @cropper/element, @cropper/element-canvas, @cropper/element-crosshair, @cropper/element-grid, @cropper/element-handle, @cropper/element-image, @cropper/element-selection, @cropper/element-shade, @cropper/element-viewer and @cropper/elements, version 2.3.1 each."
+    },
+    {
+      "key": "compressor",
+      "id": "compress",
+      "_comment": [
+        "Compressor.js for the control ImageCrop: a picture made smaller - at most so wide and high, in a given quality and type - on a canvas. The UMD build sets Compressor. It draws the picture from a blob: URL, so ImageCrop needs img-src blob:."
+      ],
+      "package": "compressorjs",
+      "file": "dist/compressor.min.js",
+      "target": "compressor.js",
+      "kind": "js",
+      "notice": "The published build dist/compressor.min.js has code of two packages built in, each under the MIT License:\n\nblueimp-canvas-to-blob 3.29.0 (https://github.com/blueimp/JavaScript-Canvas-to-Blob):\n\nMIT License\n\nCopyright © 2012 Sebastian Tschan, https://blueimp.net\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software is furnished to do so,\nsubject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS\nFOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR\nCOPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER\nIN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN\nCONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nis-blob 3.0.0 (https://github.com/sindresorhus/is-blob):\n\nMIT License\n\nCopyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+    },
+    {
+      "key": "drawflow",
+      "id": "drawflw",
+      "_comment": [
+        "Drawflow for the control FlowEditor: steps and the links between them, moved and linked with the mouse. The UMD build sets Drawflow. It writes the HTML of a step with innerHTML - FlowEditor hands it escaped text, cleaned by DOMPurify - and positions with the CSSOM, no style attribute in markup."
+      ],
+      "package": "drawflow",
+      "file": "dist/drawflow.min.js",
+      "target": "drawflow.js",
+      "kind": "js"
+    },
+    {
+      "key": "drawflowCss",
+      "id": "drawcss",
+      "_comment": [
+        "The stylesheet of Drawflow; FlowEditor puts the colours of the theme over it. No url( ) in it."
+      ],
+      "package": "drawflow",
+      "file": "dist/drawflow.min.css",
+      "target": "drawflow.css",
+      "kind": "css"
+    },
+    {
+      "key": "mindElixir",
+      "id": "mindelx",
+      "_comment": [
+        "Mind Elixir for the control MindMap, bundled by esbuild from tools/mind-elixir-entry.mjs: the package is published as ES modules only. Sets z2ui5CciMindElixir. A topic is set as textContent (MindMap passes no markdown parser and no dangerouslySetInnerHTML, picture or link); positions and the theme are set with the CSSOM."
+      ],
+      "package": "mind-elixir",
+      "entry": "tools/mind-elixir-entry.mjs",
+      "global": "z2ui5CciMindElixir",
+      "target": "mind_elixir.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "mindElixirCss",
+      "id": "mindcss",
+      "_comment": [
+        "The stylesheet of Mind Elixir. It draws the button that folds a topic as an SVG in a data: URL; MindMap replaces it with a sign of its own, so no img-src data: is needed."
+      ],
+      "package": "mind-elixir",
+      "file": "dist/MindElixir.css",
+      "target": "mind_elixir.css",
+      "kind": "css"
+    },
+    {
+      "key": "xterm",
+      "id": "xterm",
+      "_comment": [
+        "xterm.js and its FitAddon for the control Terminal, bundled by esbuild from tools/xterm-entry.mjs. Sets z2ui5CciXterm. It draws the text in the DOM (no WebGL, no worker) and keeps its own sizes in a <style> it writes, as the controls do."
+      ],
+      "package": "@xterm/xterm",
+      "entry": "tools/xterm-entry.mjs",
+      "global": "z2ui5CciXterm",
+      "target": "xterm.js",
+      "kind": "bundle"
+    },
+    {
+      "key": "xtermCss",
+      "id": "xtermcss",
+      "_comment": [
+        "The stylesheet of xterm.js. No url( ) in it."
+      ],
+      "package": "@xterm/xterm",
+      "file": "css/xterm.css",
+      "target": "xterm.css",
+      "kind": "css"
+    },
+    {
+      "key": "pannellum",
+      "id": "pannell",
+      "_comment": [
+        "Pannellum for the control Panorama: a 360-degree photo turned and zoomed with WebGL. The build sets pannellum. Panorama hands it the picture already decoded (its 'dynamic' mode), so it never loads anything itself: no XMLHttpRequest, no img-src for the picture."
+      ],
+      "package": "pannellum",
+      "file": "build/pannellum.js",
+      "target": "pannellum.js",
+      "kind": "js"
+    },
+    {
+      "key": "pannellumCss",
+      "id": "panncss",
+      "_comment": [
+        "The stylesheet of Pannellum. Its buttons, compass and grab cursors are data: pictures; Panorama hides Pannellum's controls and draws its own, and sets the cursors, so no img-src data: is needed."
+      ],
+      "package": "pannellum",
+      "file": "build/pannellum.css",
+      "target": "pannellum.css",
+      "kind": "css"
+    },
+    {
+      "key": "surveyCore",
+      "id": "survey",
+      "_comment": [
+        "The SurveyJS Form Library, its model (survey-core): questions, validation, conditions, pages. The build sets Survey. Survey drops from a form what would ask another host (choices by URL, a page to go to, pictures of another host) before SurveyJS sees it. Only the Form Library: no Creator, Dashboard or PDF Generator, which are commercial."
+      ],
+      "package": "survey-core",
+      "file": "survey.core.min.js",
+      "target": "survey_core.js",
+      "kind": "js",
+      "notice": "The published build of survey-core has the code of Signature Pad 4.2.0 (Copyright (c) 2024 Szymon Nowak, https://github.com/szimek/signature_pad) built in, licensed under the MIT License (https://opensource.org/license/mit)."
+    },
+    {
+      "key": "surveyJsUi",
+      "id": "survui",
+      "_comment": [
+        "The SurveyJS Form Library, its renderer without React, Angular or Vue (survey-js-ui). The build sets SurveyUI and needs Survey of survey-core."
+      ],
+      "package": "survey-js-ui",
+      "file": "survey-js-ui.min.js",
+      "target": "survey_js_ui.js",
+      "kind": "js",
+      "notice": "The published build of survey-js-ui has Preact (Copyright (c) 2015-present Jason Miller, https://preactjs.com) built in, licensed under the MIT License (https://opensource.org/license/mit)."
+    },
+    {
+      "key": "surveyCss",
+      "id": "survcss",
+      "_comment": [
+        "The stylesheet of the SurveyJS Form Library. It loads no font and no picture; Survey sets its colours from the UI5 theme."
+      ],
+      "package": "survey-core",
+      "file": "survey-core.min.css",
+      "target": "survey_core.css",
+      "kind": "css"
+    },
+    {
+      "key": "mermaid",
+      "id": "mermai",
+      "_comment": [
+        "mermaid for the control Diagram, bundled by esbuild from tools/mermaid-entry.mjs: the package loads each kind of diagram as an ES module chunk, which a script tag cannot. Sets z2ui5CciMermaid. KaTeX is replaced by tools/mermaid-shims/katex.mjs ('alias'): it ships as lib/katex.js already. elkjs is replaced by tools/mermaid-shims/elkjs.mjs: it is licensed EPL-2.0 or GPL-3.0, which this repository does not ship; Diagram sets the layout to dagre (MIT), mermaid 12's default being ELK, and a diagram may not choose another. Diagram draws with securityLevel strict and moves the style attributes of the SVG into the CSSOM, so a page needs no style-src 'unsafe-inline'."
+      ],
+      "package": "mermaid",
+      "entry": "tools/mermaid-entry.mjs",
+      "global": "z2ui5CciMermaid",
+      "target": "mermaid.js",
+      "kind": "bundle",
+      "alias": { "katex": "./tools/mermaid-shims/katex.mjs", "elkjs/lib/elk.bundled.js": "./tools/mermaid-shims/elkjs.mjs" }
     }
   ],
   "fontAwesome": {
