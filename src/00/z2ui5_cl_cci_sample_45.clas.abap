@@ -9,7 +9,10 @@
 "! the service level and the formulas follow.
 "!
 "! Below, a TeX of your own: what KaTeX cannot read comes back as the event
-"! texerror with its message. The macro \EUR is defined in ABAP.
+"! texerror with its message. The macro \EUR is defined in ABAP. The buttons
+"! above the field put a well-known formula into it - the margin, the Riemann
+"! hypothesis, Euler's identity, the normal distribution - and "Show proof"
+"! answers as Fermat did.
 "!
 "! The material and its numbers are made up.
 CLASS z2ui5_cl_cci_sample_45 DEFINITION
@@ -45,6 +48,14 @@ CLASS z2ui5_cl_cci_sample_45 DEFINITION
     METHODS on_event.
     "! the three formulas from the numbers
     METHODS formulas_build.
+    "! the buttons that put a well-known formula into the field
+    METHODS presets_display
+      IMPORTING
+        box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    "! puts the formula of a button into the field
+    METHODS preset_set
+      IMPORTING
+        event TYPE string.
     "! a number with a thin space between thousands, as TeX writes it
     METHODS tex_number
       IMPORTING
@@ -67,7 +78,8 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
       order_cost = 85.
       holding    = 420.
       service    = `95`.
-      own        = `\text{Margin} = \frac{\text{Revenue} - \text{COGS}}{\text{Revenue}} \cdot 100\,\%`.
+      preset_set( `PRESET_MARGIN` ).
+      CLEAR own_info.
       t_macro    = VALUE #( ( name = `\EUR` definition = `\,\text{EUR}` )
                             ( name = `\pcs` definition = `\,\text{pcs}` ) ).
       formulas_build( ).
@@ -93,7 +105,91 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
       WHEN `TEX_ERROR`.
         own_info = |KaTeX cannot read it: { client->get_event_arg( ) }|.
 
+      WHEN `PRESET_MARGIN` OR `PRESET_RIEMANN` OR `PRESET_EULER` OR `PRESET_NORMAL` OR `PRESET_ABAP`.
+        preset_set( client->get( )-event ).
+
+      WHEN `PROOF`.
+        own_info = `I have a truly marvellous proof of this, which this margin is too narrow to contain.`.
+        client->message_toast_display( own_info ).
+
     ENDCASE.
+
+  ENDMETHOD.
+
+  METHOD preset_set.
+
+    " the Riemann hypothesis: every zero of the zeta function inside the
+    " critical strip has the real part 1/2 - the sum itself holds right of it
+    DATA(lv_riemann) = `\zeta(s) = 0,\; 0 < \operatorname{Re}(s) < 1 \;\Rightarrow\; \operatorname{Re}(s) = \tfrac{1}{2}`.
+
+    own = SWITCH #( event
+                    WHEN `PRESET_RIEMANN` THEN `\begin{gathered} \zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s} \quad (\operatorname{Re}(s) > 1) \\[6pt] `
+                                               && lv_riemann && ` \end{gathered}`
+                    WHEN `PRESET_EULER`   THEN `e^{i\pi} + 1 = 0`
+                    WHEN `PRESET_NORMAL`  THEN `f(x) = \frac{1}{\sigma\sqrt{2\pi}} \, e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}`
+                    WHEN `PRESET_ABAP`    THEN `\begin{gathered} ` && lv_riemann
+                                               && ` \\[6pt] \text{Proof: } \texttt{sy-subrc} = 0 \quad \blacksquare \end{gathered}`
+                    ELSE `\text{Margin} = \frac{\text{Revenue} - \text{COGS}}{\text{Revenue}} \cdot 100\,\%` ).
+
+    own_info = SWITCH #( event
+                         WHEN `PRESET_RIEMANN` THEN `The Riemann hypothesis - open since 1859.`
+                         WHEN `PRESET_EULER`   THEN `Euler's identity.`
+                         WHEN `PRESET_NORMAL`  THEN `The density of the normal distribution.`
+                         WHEN `PRESET_ABAP`    THEN `Proved, the ABAP way.`
+                         ELSE `The margin in per cent.` ).
+
+  ENDMETHOD.
+
+  METHOD presets_display.
+
+    DATA(row) = box->ele( `HBox`
+        )->a( n = `wrap`
+              v = `Wrap`
+        )->a( n = `class`
+              v = `sapUiTinyMarginBottom` ).
+
+    row->tag( `Button`
+        )->a( n = `text`
+              v = `Margin`
+        )->a( n = `press`
+              v = client->_event( `PRESET_MARGIN` )
+        )->a( n = `class`
+              v = `sapUiTinyMarginEnd` ).
+    row->tag( `Button`
+        )->a( n = `text`
+              v = `Riemann hypothesis`
+        )->a( n = `press`
+              v = client->_event( `PRESET_RIEMANN` )
+        )->a( n = `class`
+              v = `sapUiTinyMarginEnd` ).
+    row->tag( `Button`
+        )->a( n = `text`
+              v = `Euler's identity`
+        )->a( n = `press`
+              v = client->_event( `PRESET_EULER` )
+        )->a( n = `class`
+              v = `sapUiTinyMarginEnd` ).
+    row->tag( `Button`
+        )->a( n = `text`
+              v = `Normal distribution`
+        )->a( n = `press`
+              v = client->_event( `PRESET_NORMAL` )
+        )->a( n = `class`
+              v = `sapUiTinyMarginEnd` ).
+    row->tag( `Button`
+        )->a( n = `text`
+              v = `Proof, the ABAP way`
+        )->a( n = `press`
+              v = client->_event( `PRESET_ABAP` )
+        )->a( n = `class`
+              v = `sapUiSmallMarginEnd` ).
+    row->tag( `Button`
+        )->a( n = `text`
+              v = `Show proof`
+        )->a( n = `type`
+              v = `Emphasized`
+        )->a( n = `press`
+              v = client->_event( `PROOF` ) ).
 
   ENDMETHOD.
 
@@ -347,6 +443,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
               v = `A formula of your own`
         )->a( n = `class`
               v = `sapUiMediumMarginTop sapUiSmallMarginBottom` ).
+    presets_display( box ).
     box->tag( `TextArea`
         )->a( n = `value`
               v = client->_bind( own )

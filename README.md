@@ -559,7 +559,7 @@ A formula written in TeX - an order quantity, a price rule, a tolerance - drawn 
 - **JS library:** KaTeX (MIT; its fonts SIL OFL 1.1), DOMPurify (MPL-2.0 or Apache-2.0)
 - **Demo app:** Formula - [`z2ui5_cl_cci_sample_45`](src/00/z2ui5_cl_cci_sample_45.clas.abap)
 
-<img width="1248" height="728" alt="The Formula sample" src="img/formula.png" />
+<img width="1248" height="830" alt="The Formula sample" src="img/formula.png" />
 
 ### DiffView
 
