@@ -58,7 +58,7 @@ CLASS ltcl_cfg IMPLEMENTATION.
     DATA(ls_chart) = z2ui5_cl_cci_chartjs_cfg=>stacked_bar(
         labels = labels( )
         series = VALUE #( ( label = `New` color = `#107e3e` values = VALUE #( ( CONV #( 8 ) ) ( CONV #( 9 ) ) ) )
-                          ( label = `Old` values = VALUE #( ( CONV #( 4 ) ) ( '5.5' ) ) ) )
+                          ( label = `Old` values = VALUE #( ( CONV #( 4 ) ) ( CONV #( '5.5' ) ) ) ) )
         title  = `Tasks` ).
 
     cl_abap_unit_assert=>assert_equals( exp = `bar`
@@ -428,7 +428,7 @@ CLASS ltcl_cfg IMPLEMENTATION.
         labels = labels( )
         series = VALUE #( ( label = `Batch`
                             color = `#0a6ed1`
-                            lists = VALUE #( ( VALUE #( ( '499.5' ) ( CONV #( 501 ) ) ( CONV #( 500 ) ) ) )
+                            lists = VALUE #( ( VALUE #( ( CONV #( '499.5' ) ) ( CONV #( 501 ) ) ( CONV #( 500 ) ) ) )
                                              ( VALUE #( ( CONV #( 498 ) ) ( CONV #( 502 ) ) ) ) ) ) ) ).
 
     DATA(ls_dataset) = ls_chart-data-datasets[ 1 ].
