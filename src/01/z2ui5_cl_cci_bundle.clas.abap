@@ -41,7 +41,7 @@ CLASS z2ui5_cl_cci_bundle DEFINITION
   PROTECTED SECTION.
   PRIVATE SECTION.
 
-    CONSTANTS c_controls_hash TYPE string VALUE `13c0df902a3344e9`.
+    CONSTANTS c_controls_hash TYPE string VALUE `72955cebae9da81e`.
 
     CLASS-METHODS controls
       IMPORTING

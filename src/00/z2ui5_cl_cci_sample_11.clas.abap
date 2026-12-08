@@ -6,7 +6,8 @@
 "! bottom are something to scan, drawn by the Barcode control of this library:
 "! a test label with four codes on it, and a test pallet of six cartons that
 "! carry two articles' labels. Open the demo on a second screen and point a
-"! phone at it.
+"! phone at it. The Scan button is there only where the browser reports a
+"! camera - on a computer without one there is none.
 "!
 "! <em>distinct</em> takes every code once - the four codes of the label.
 "! <em>count</em> counts labels instead - the pallet comes back as two rows,

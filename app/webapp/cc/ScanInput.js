@@ -406,46 +406,6 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
     }
   };
 
-  // --- is there a camera? -------------------------------------------------------
-  // Asked once per page and again when the devices change; the fields with a
-  // camera icon are told. enumerateDevices lists a camera by its kind before
-  // any permission was given (the labels stay empty), and asks nothing.
-
-  // true / false from what navigator offers; never rejects
-  function cameraProbe(nav) {
-    try {
-      const md = nav && nav.mediaDevices;
-      if (!md || typeof md.enumerateDevices !== "function") return Promise.resolve(false);
-      return Promise.resolve(md.enumerateDevices()).then(
-        (list) => Array.isArray(list) && list.some((d) => d && d.kind === "videoinput"),
-        () => false,
-      );
-    } catch (e) {
-      return Promise.resolve(false);
-    }
-  }
-
-  const camera = { has: null, probe: null, fields: new Set(), listening: false };
-
-  function cameraKnown() {
-    if (camera.has !== null) return;
-    if (camera.probe) return;
-    const nav = typeof navigator === "undefined" ? null : navigator;
-    camera.probe = cameraProbe(nav).then((has) => {
-      camera.has = has;
-      camera.probe = null;
-      for (const field of camera.fields) field._applyCameraVisible();
-    });
-    const md = nav && nav.mediaDevices;
-    if (!camera.listening && md && typeof md.addEventListener === "function") {
-      camera.listening = true;
-      md.addEventListener("devicechange", () => {
-        camera.has = null;
-        cameraKnown();
-      });
-    }
-  }
-
   // The control a local id names in the view the field is in: the nearest
   // parent that resolves ids (an XML view; a fragment's dialog leads up to
   // the view it belongs to) and has one by that id that can be opened.
@@ -745,15 +705,12 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
     // shown when asked for and a camera is known to be there; hidden while
     // the browser is still asked
     _cameraVisible() {
-      return Boolean(this.getShowCameraButton() && camera.has === true);
+      return Boolean(this.getShowCameraButton() && Util.hasCamera() === true);
     },
 
     _applyCameraVisible() {
       try {
-        if (destroyed(this)) {
-          camera.fields.delete(this);
-          return;
-        }
+        if (destroyed(this)) return;
         const icon = this._camera;
         if (!icon || destroyed(icon)) return;
         const visible = this._cameraVisible();
@@ -939,9 +896,9 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
       try {
         // after the keyboard icon: the camera is the last icon of the field
         if (this.getShowCameraButton() || this._camera) {
-          if (this.getShowCameraButton()) {
-            camera.fields.add(this);
-            cameraKnown();
+          if (this.getShowCameraButton() && !this._cameraWatch) {
+            this._cameraWatch = () => this._applyCameraVisible();
+            Util.watchCamera(this._cameraWatch);
           }
           this._getCamera().setProperty("visible", this._cameraVisible(), true);
         }
@@ -974,7 +931,7 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
 
     exit() {
       unregister(this);
-      camera.fields.delete(this);
+      if (this._cameraWatch) Util.unwatchCamera(this._cameraWatch);
       clearTimeout(this._awaitCheck);
       if (Input.prototype.exit) Input.prototype.exit.apply(this, arguments);
     },
@@ -982,7 +939,6 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
 
   ScanInput.normalizeMode = normalizeMode;
   ScanInput.findInView = findInView;
-  ScanInput.cameraProbe = cameraProbe;
   ScanInput.effectiveMode = effectiveMode;
   ScanInput.isTextEntry = isTextEntry;
   ScanInput.whyNot = whyNot;

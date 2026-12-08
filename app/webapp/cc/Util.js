@@ -358,6 +358,76 @@ sap.ui.define(["sap/ui/core/Element", "z2ui5_cci/cc/LibUrls"], (Element, LibUrls
     return Number.isFinite(n) ? n : value;
   }
 
+  // --- is there a camera? -----------------------------------------------------
+  // Asked once per page and again when the devices change; every control
+  // with a camera button watches the answer. enumerateDevices lists a camera
+  // by its kind before any permission was given (the labels stay empty), and
+  // asks the user nothing. Without https there is no mediaDevices: no camera
+  // can be used there, so there is none.
+
+  // true / false from what `nav` offers; never rejects
+  function cameraProbe(nav) {
+    try {
+      const md = nav && nav.mediaDevices;
+      if (!md || typeof md.enumerateDevices !== "function") return Promise.resolve(false);
+      return Promise.resolve(md.enumerateDevices()).then(
+        (list) => Array.isArray(list) && list.some((d) => d && d.kind === "videoinput"),
+        () => false,
+      );
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  const camera = { has: null, probe: null, watchers: new Set(), listening: false };
+
+  function askCamera() {
+    if (camera.has !== null || camera.probe) return;
+    const nav = typeof navigator === "undefined" ? null : navigator;
+    camera.probe = cameraProbe(nav).then((has) => {
+      camera.probe = null;
+      const changed = camera.has !== has;
+      camera.has = has;
+      if (!changed) return;
+      for (const watcher of [...camera.watchers]) {
+        try {
+          watcher(has);
+        } catch (e) {
+          logError("Util: camera watcher", e);
+        }
+      }
+    });
+    const md = nav && nav.mediaDevices;
+    if (!camera.listening && md && typeof md.addEventListener === "function") {
+      camera.listening = true;
+      md.addEventListener("devicechange", () => {
+        // the answer stays until the new one is there: no flicker
+        camera.probe = null;
+        const before = camera.has;
+        camera.has = null;
+        askCamera();
+        if (camera.probe) camera.has = before;
+      });
+    }
+  }
+
+  // What is known now: true, false, or null while the browser is asked.
+  // Starts the question.
+  function hasCamera() {
+    askCamera();
+    return camera.has;
+  }
+
+  // `watcher(has)` is called when the answer arrives and whenever it changes
+  function watchCamera(watcher) {
+    camera.watchers.add(watcher);
+    askCamera();
+  }
+
+  function unwatchCamera(watcher) {
+    camera.watchers.delete(watcher);
+  }
+
   // A copy of `object` with toFlag applied to `flags` and toNumber to
   // `numbers`; a key that comes out undefined is dropped, so the library
   // default applies.
@@ -377,9 +447,11 @@ sap.ui.define(["sap/ui/core/Element", "z2ui5_cci/cc/LibUrls"], (Element, LibUrls
   }
 
   return {
+    cameraProbe,
     camelCase,
     camelKeys,
     coerce,
+    hasCamera,
     isDestroyed,
     libUrl,
     loadScript,
@@ -395,5 +467,7 @@ sap.ui.define(["sap/ui/core/Element", "z2ui5_cci/cc/LibUrls"], (Element, LibUrls
     toList,
     toNumber,
     triggerFired,
+    unwatchCamera,
+    watchCamera,
   };
 });
