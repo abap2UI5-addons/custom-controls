@@ -17,6 +17,13 @@
 // The result is written to `codes` as [{ TEXT, FORMAT, COUNT }] - bind it to
 // an internal table with those components - and `scanned` fires.
 //
+// The button is shown only where the browser reports a camera
+// (enumerateDevices, a "videoinput" - Util.hasCamera): not on a device
+// without one, not on a page without https, where no camera can be used.
+// While the browser is still asked it is hidden, so it never shows and goes
+// again; a camera plugged in or out later shows or hides it. open( ) works
+// regardless - without a camera the dialog says so and `error` fires.
+//
 // What the page has to allow:
 //
 //   - the camera: getUserMedia exists in a secure context only, so https://
@@ -247,9 +254,15 @@ sap.ui.define(
       init() {
         this._session = 0;
         this.setAggregation("_button", new Button({ press: () => this.open() }));
+        // a changed answer draws the button anew
+        this._cameraWatch = () => {
+          if (!Util.isDestroyed(this)) this.invalidate();
+        };
+        Util.watchCamera(this._cameraWatch);
       },
 
       exit() {
+        Util.unwatchCamera(this._cameraWatch);
         this._stop();
         // created on the first scan and not an aggregation - destroyed here
         if (this._dialog) this._dialog.destroy();
@@ -264,6 +277,7 @@ sap.ui.define(
         button.setIcon(this.getIcon());
         button.setType(this.getType());
         button.setEnabled(this.getEnabled());
+        button.setVisible(Util.hasCamera() === true);
       },
 
       // Opens the camera dialog and starts a new scan. Public, so a scan can

@@ -9,7 +9,9 @@
 "! the field: press a button, open the dialog and close it - it comes back
 "! without a roundtrip. Type into the note field and it stays there. The
 "! keyboard icon in the field switches the soft keyboard; ABAP reads the
-"! switch with the next roundtrip.
+"! switch with the next roundtrip. The camera icon next to it opens the
+"! camera dialog of an invisible BarcodeScanner without a roundtrip; the
+"! first code read is checked like a scanned one.
 "!
 "! Two fields make a focus sequence: an accepted code moves the focus on to
 "! the batch field, an entered batch moves it back. ABAP only switches two
@@ -34,6 +36,7 @@ CLASS z2ui5_cl_cci_sample_15 DEFINITION
     DATA batch       TYPE string.
     DATA focus_code  TYPE abap_bool.
     DATA focus_batch TYPE abap_bool.
+    DATA t_code      TYPE z2ui5_cl_cci_barcode_scan=>ty_t_code.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -112,12 +115,23 @@ CLASS z2ui5_cl_cci_sample_15 IMPLEMENTATION.
         inputmode             = `numeric`
         keyboard              = client->_bind( keyboard )
         showkeyboardtoggle    = `true`
+        showcamerabutton      = `true`
+        camerafor             = `CAMERA`
         keepfocus             = client->_bind( focus_code )
         selectonfocus         = `true`
         beeponerror           = `true`
         beeponsuccess         = `true`
         vibrateonerror        = `true`
         submit                = client->_event( `SCAN` ) ).
+
+    " no button of its own: the camera icon of the field opens it
+    form = z2ui5_cl_cci_barcode_scan=>render(
+        view     = form
+        id       = `CAMERA`
+        visible  = `false`
+        codes    = client->_bind( t_code )
+        expected = `1`
+        scanned  = client->_event( `CAMERA` ) ).
 
     form->tag( `Label`
         )->a( n = `text`
@@ -213,6 +227,12 @@ CLASS z2ui5_cl_cci_sample_15 IMPLEMENTATION.
     CASE client->get( )-event.
       WHEN `SCAN`.
         on_scan( ).
+      WHEN `CAMERA`.
+        " the first code the camera read, checked like a scanned one
+        IF t_code IS NOT INITIAL.
+          scan = t_code[ 1 ]-text.
+          on_scan( ).
+        ENDIF.
       WHEN `BATCH`.
         on_batch( ).
       WHEN `PING`.

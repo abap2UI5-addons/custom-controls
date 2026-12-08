@@ -52,6 +52,9 @@ CLASS z2ui5_cl_cci_barcode_scan DEFINITION
     "! that opens the camera.
     "!
     "! @parameter view       | the builder positioned at the parent element
+    "! @parameter id         | control id - the camerafor of z2ui5_cl_cci_scan_input
+    "! @parameter visible    | `false`: no button; the dialog still opens from a
+    "!                         ScanInput camera icon or cs_event-control_by_id
     "! @parameter codes      | client->_bind( ) of a ty_t_code table; receives
     "!                         the codes of every completed scan
     "! @parameter mode       | a cs_mode value; empty is cs_mode-distinct
@@ -82,6 +85,8 @@ CLASS z2ui5_cl_cci_barcode_scan DEFINITION
       IMPORTING
         view          TYPE REF TO z2ui5_cl_ui5_view_builder
         codes         TYPE string
+        id            TYPE string OPTIONAL
+        visible       TYPE string OPTIONAL
         mode          TYPE string OPTIONAL
         formats       TYPE string OPTIONAL
         expected      TYPE string OPTIONAL
@@ -111,7 +116,9 @@ CLASS z2ui5_cl_cci_barcode_scan IMPLEMENTATION.
     result = z2ui5_cl_cci=>tag(
         view = view
         name = `BarcodeScanner`
-        a    = VALUE #( ( |codes={ codes }| )
+        a    = VALUE #( ( |id={ id }| )
+                        ( |visible={ visible }| )
+                        ( |codes={ codes }| )
                         ( |mode={ mode }| )
                         ( |formats={ formats }| )
                         ( |expected={ expected }| )

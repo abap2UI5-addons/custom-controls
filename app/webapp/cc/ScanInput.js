@@ -59,6 +59,18 @@
 //                   the soft keyboard down while the scanner still types.
 //                   Bind keyboard two-way; showKeyboardToggle draws a
 //                   keyboard icon at the end of the field that switches it.
+//   showCameraButton  a camera icon at the end of the field, after the
+//   cameraFor         keyboard icon: a tap fires cameraPress and opens the
+//                     z2ui5_cci.cc.BarcodeScanner whose id (in the same
+//                     view) cameraFor names - the scanner itself can stay
+//                     invisible, its dialog opens all the same, and its
+//                     `scanned` event brings the codes to the backend as
+//                     before. Without cameraFor only the event fires.
+//                     The icon is shown only where the browser reports a
+//                     camera (enumerateDevices, a "videoinput"): not on a
+//                     device without one, not on a page without https,
+//                     where no camera can be used. A camera that is plugged
+//                     in or out later shows or hides it (devicechange).
 //
 // UI5 1.71: every module used is in 1.71; isDestroyed( ) (1.93) is probed
 // (Util.isDestroyed);
@@ -394,6 +406,18 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
     }
   };
 
+  // The control a local id names in the view the field is in: the nearest
+  // parent that resolves ids (an XML view; a fragment's dialog leads up to
+  // the view it belongs to) and has one by that id that can be opened.
+  function findInView(control, id) {
+    for (let p = control && control.getParent && control.getParent(); p; p = p.getParent && p.getParent()) {
+      if (typeof p.byId !== "function") continue;
+      const found = p.byId(id);
+      if (found && typeof found.open === "function") return found;
+    }
+    return null;
+  }
+
   // --- the control ------------------------------------------------------------
 
   const ScanInput = Input.extend("z2ui5_cci.cc.ScanInput", {
@@ -412,12 +436,19 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
         // a keyboard icon at the end of the field that switches `keyboard`
         showKeyboardToggle: { type: "boolean", defaultValue: false },
         keyboardToggleTooltip: { type: "string", defaultValue: "Keyboard" },
+        // a camera icon at the end of the field: fires cameraPress and opens
+        // the BarcodeScanner named by cameraFor (its id in the same view)
+        showCameraButton: { type: "boolean", defaultValue: false },
+        cameraFor: { type: "string", defaultValue: "" },
+        cameraTooltip: { type: "string", defaultValue: "Camera" },
         // capital letters for what is typed, scanned or pasted
         upperCase: { type: "boolean", defaultValue: false },
       },
       events: {
         // the user switched the keyboard with the icon
         keyboardChange: { parameters: { keyboard: { type: "boolean" } } },
+        // the user tapped the camera icon
+        cameraPress: {},
       },
     },
 
@@ -480,6 +511,18 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
     setKeyboardToggleTooltip(value) {
       this.setProperty("keyboardToggleTooltip", value, true);
       this._applyToggleState();
+      return this;
+    },
+
+    // read when the icon is tapped, not when the field is drawn
+    setCameraFor(value) {
+      this.setProperty("cameraFor", value, true);
+      return this;
+    },
+
+    setCameraTooltip(value) {
+      this.setProperty("cameraTooltip", value, true);
+      this._applyCameraState();
       return this;
     },
 
@@ -585,10 +628,9 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
 
     // --- the keyboard toggle -----------------------------------------------------
 
-    _getToggle() {
-      if (this._toggle && !destroyed(this._toggle)) return this._toggle;
-      // sap.m.Input 1.71 takes the FIRST end icon for its value help icon,
-      // so that one has to exist before ours
+    // sap.m.Input 1.71 takes the FIRST end icon for its value help icon,
+    // so that one has to exist before ours
+    _ensureValueHelpIcon() {
       const icons = this.getAggregation("_endIcon") || [];
       if (!icons.length && typeof this._getValueHelpIcon === "function") {
         try {
@@ -598,6 +640,11 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
           logError("ScanInput: value help icon", e);
         }
       }
+    },
+
+    _getToggle() {
+      if (this._toggle && !destroyed(this._toggle)) return this._toggle;
+      this._ensureValueHelpIcon();
       this._toggle = this.addEndIcon({
         id: `${this.getId()}-kbd`,
         src: "sap-icon://keyboard-and-mouse",
@@ -626,7 +673,65 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
       }
     },
 
-    // A tap on the icon must not take the focus out of the field. On a touch
+    // --- the camera icon ---------------------------------------------------------
+
+    _getCamera() {
+      if (this._camera && !destroyed(this._camera)) return this._camera;
+      this._ensureValueHelpIcon();
+      this._camera = this.addEndIcon({
+        id: `${this.getId()}-cam`,
+        src: "sap-icon://camera",
+        useIconTooltip: false,
+        noTabStop: true,
+        press: () => this._onCamera(),
+      });
+      return this._camera;
+    },
+
+    _onCamera() {
+      try {
+        if (!this.getEnabled() || !this.getEditable()) return;
+        this.fireCameraPress();
+        const id = this.getCameraFor();
+        if (!id) return;
+        const scanner = findInView(this, id);
+        if (scanner) scanner.open();
+        else logError(`ScanInput: cameraFor "${id}" names no BarcodeScanner in the view`);
+      } catch (e) {
+        logError("ScanInput: camera failed", e);
+      }
+    },
+
+    // shown when asked for and a camera is known to be there; hidden while
+    // the browser is still asked
+    _cameraVisible() {
+      return Boolean(this.getShowCameraButton() && Util.hasCamera() === true);
+    },
+
+    _applyCameraVisible() {
+      try {
+        if (destroyed(this)) return;
+        const icon = this._camera;
+        if (!icon || destroyed(icon)) return;
+        const visible = this._cameraVisible();
+        // through the plain setter: the field draws the icon anew
+        if (icon.getVisible() !== visible) icon.setVisible(visible);
+      } catch (e) {
+        logError("ScanInput: camera icon", e);
+      }
+    },
+
+    _applyCameraState() {
+      const icon = this._camera;
+      if (!icon || destroyed(icon)) return;
+      const dom = icon.getDomRef();
+      if (dom) {
+        dom.setAttribute("title", this.getCameraTooltip());
+        dom.setAttribute("aria-label", this.getCameraTooltip());
+      }
+    },
+
+    // A tap on an icon must not take the focus out of the field. On a touch
     // device the press arrives with the touch (tap) and _onToggle focuses
     // the field - and then the browser sends the mouse events it derives
     // from the touch: the mousedown on the icon, which is not focusable,
@@ -643,8 +748,10 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
       root.addEventListener(
         "mousedown",
         (event) => {
-          const icon = this._toggle && !destroyed(this._toggle) ? this._toggle.getDomRef() : null;
-          if (icon && event.target && icon.contains(event.target)) event.preventDefault();
+          for (const owner of [this._toggle, this._camera]) {
+            const icon = owner && !destroyed(owner) ? owner.getDomRef() : null;
+            if (icon && event.target && icon.contains(event.target)) event.preventDefault();
+          }
         },
         true,
       );
@@ -786,6 +893,18 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
       } catch (e) {
         logError("ScanInput: keyboard toggle", e);
       }
+      try {
+        // after the keyboard icon: the camera is the last icon of the field
+        if (this.getShowCameraButton() || this._camera) {
+          if (this.getShowCameraButton() && !this._cameraWatch) {
+            this._cameraWatch = () => this._applyCameraVisible();
+            Util.watchCamera(this._cameraWatch);
+          }
+          this._getCamera().setProperty("visible", this._cameraVisible(), true);
+        }
+      } catch (e) {
+        logError("ScanInput: camera icon", e);
+      }
     },
 
     onAfterRendering() {
@@ -801,6 +920,7 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
         // scans as a history list under the field
         if (dom && dom.setAttribute && dom !== this.getDomRef()) dom.setAttribute("autocomplete", "off");
         this._applyToggleState();
+        this._applyCameraState();
         this._guardToggle();
         register(this);
         if (this.getKeepFocus()) schedule(0);
@@ -811,12 +931,14 @@ sap.ui.define(["sap/m/Input", "sap/m/InputRenderer", "z2ui5_cci/cc/Util"], (Inpu
 
     exit() {
       unregister(this);
+      if (this._cameraWatch) Util.unwatchCamera(this._cameraWatch);
       clearTimeout(this._awaitCheck);
       if (Input.prototype.exit) Input.prototype.exit.apply(this, arguments);
     },
   });
 
   ScanInput.normalizeMode = normalizeMode;
+  ScanInput.findInView = findInView;
   ScanInput.effectiveMode = effectiveMode;
   ScanInput.isTextEntry = isTextEntry;
   ScanInput.whyNot = whyNot;
