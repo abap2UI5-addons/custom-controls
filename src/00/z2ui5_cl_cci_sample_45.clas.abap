@@ -12,7 +12,7 @@
 "! texerror with its message. The macro \EUR is defined in ABAP. The buttons
 "! above the field put a well-known formula into it - the margin, the Riemann
 "! hypothesis, Euler's identity, the normal distribution - and "Show proof"
-"! answers as Fermat did.
+"! proves the Riemann hypothesis the ABAP way.
 "!
 "! The material and its numbers are made up.
 CLASS z2ui5_cl_cci_sample_45 DEFINITION
@@ -105,12 +105,8 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
       WHEN `TEX_ERROR`.
         own_info = |KaTeX cannot read it: { client->get_event_arg( ) }|.
 
-      WHEN `PRESET_MARGIN` OR `PRESET_RIEMANN` OR `PRESET_EULER` OR `PRESET_NORMAL` OR `PRESET_ABAP`.
+      WHEN `PRESET_MARGIN` OR `PRESET_RIEMANN` OR `PRESET_EULER` OR `PRESET_NORMAL` OR `PRESET_PROOF`.
         preset_set( client->get( )-event ).
-
-      WHEN `PROOF`.
-        own_info = `I have a truly marvellous proof of this, which this margin is too narrow to contain.`.
-        client->message_toast_display( own_info ).
 
     ENDCASE.
 
@@ -127,7 +123,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
                                                && lv_riemann && ` \end{gathered}`
                     WHEN `PRESET_EULER`   THEN `e^{i\pi} + 1 = 0`
                     WHEN `PRESET_NORMAL`  THEN `f(x) = \frac{1}{\sigma\sqrt{2\pi}} \, e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}`
-                    WHEN `PRESET_ABAP`    THEN `\begin{gathered} ` && lv_riemann
+                    WHEN `PRESET_PROOF`   THEN `\begin{gathered} ` && lv_riemann
                                                && ` \\[6pt] \text{Proof: } \texttt{sy-subrc} = 0 \quad \blacksquare \end{gathered}`
                     ELSE `\text{Margin} = \frac{\text{Revenue} - \text{COGS}}{\text{Revenue}} \cdot 100\,\%` ).
 
@@ -135,7 +131,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
                          WHEN `PRESET_RIEMANN` THEN `The Riemann hypothesis - open since 1859.`
                          WHEN `PRESET_EULER`   THEN `Euler's identity.`
                          WHEN `PRESET_NORMAL`  THEN `The density of the normal distribution.`
-                         WHEN `PRESET_ABAP`    THEN `Proved, the ABAP way.`
+                         WHEN `PRESET_PROOF`   THEN `Proved, the ABAP way.`
                          ELSE `The margin in per cent.` ).
 
   ENDMETHOD.
@@ -175,13 +171,6 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
         )->a( n = `press`
               v = client->_event( `PRESET_NORMAL` )
         )->a( n = `class`
-              v = `sapUiTinyMarginEnd` ).
-    row->tag( `Button`
-        )->a( n = `text`
-              v = `Proof, the ABAP way`
-        )->a( n = `press`
-              v = client->_event( `PRESET_ABAP` )
-        )->a( n = `class`
               v = `sapUiSmallMarginEnd` ).
     row->tag( `Button`
         )->a( n = `text`
@@ -189,7 +178,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
         )->a( n = `type`
               v = `Emphasized`
         )->a( n = `press`
-              v = client->_event( `PROOF` ) ).
+              v = client->_event( `PRESET_PROOF` ) ).
 
   ENDMETHOD.
 
