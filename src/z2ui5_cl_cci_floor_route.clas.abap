@@ -283,14 +283,15 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+    " the line is drawn from place to place, not from cell to cell - and
+    " straightened with its ends, so that it does not bend to the centre of
+    " the first and the last cell where nothing is in between
+    INSERT ls_from-at INTO TABLE lt_way.
     LOOP AT lt_cells INTO DATA(lv_index).
       INSERT lo_route->centre_of( lv_index ) INTO TABLE lt_way.
     ENDLOOP.
-    lt_way = lo_route->straighten( lt_way ).
-
-    " the line is drawn from place to place, not from cell to cell
-    INSERT ls_from-at INTO lt_way INDEX 1.
     INSERT ls_to-at INTO TABLE lt_way.
+    lt_way = lo_route->straighten( lt_way ).
 
     result = lo_route->line_of( lt_way ).
 

@@ -41,10 +41,11 @@ CLASS ltcl_route IMPLEMENTATION.
         cell       = '0.5' ).
 
     cl_abap_unit_assert=>assert_true( ls_route-found ).
-    " the two cell centres on the way lie on the line between the ends
+    " nothing in between: one straight line from end to end
     cl_abap_unit_assert=>assert_equals( exp = 6
-                                        act = ls_route-distance
-                                        tol = '0.6' ).
+                                        act = ls_route-distance ).
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = lines( ls_route-points ) ).
     cl_abap_unit_assert=>assert_equals( exp = 2
                                         act = ls_route-points[ 1 ]-x ).
     cl_abap_unit_assert=>assert_equals( exp = 8
