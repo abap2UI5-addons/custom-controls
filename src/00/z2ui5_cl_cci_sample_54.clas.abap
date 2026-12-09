@@ -265,12 +265,12 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
     " The number after No. or Nr. - a serial or a document number - and the
     " first date, written as on the sheets above.
     DATA(number) = match( val   = mv_text
-                          regex = `[Nn][OoRr]\.? *:? *[0-9][0-9A-Z-]*` ).
+                          regex = `[Nn][OoRr]\.? *:? *[0-9][0-9A-Z-]*` ) ##REGEX_POSIX.
     mv_number = replace( val   = number
                          regex = `^[Nn][OoRr]\.? *:? *`
-                         with  = `` ).
+                         with  = `` ) ##REGEX_POSIX.
     mv_date = match( val   = mv_text
-                     regex = `[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2}` ).
+                     regex = `[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2}` ) ##REGEX_POSIX.
 
   ENDMETHOD.
 
