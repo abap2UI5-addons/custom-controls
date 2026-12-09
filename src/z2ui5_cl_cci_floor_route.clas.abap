@@ -657,8 +657,8 @@ CLASS z2ui5_cl_cci_floor_route IMPLEMENTATION.
     result = abap_true.
     DO lv_steps TIMES.
       DATA(lv_share) = CONV f( sy-index / lv_steps ).
-      DATA(lv_x) = CONV f( a-x + ( b-x - a-x ) * lv_share ).
-      DATA(lv_y) = CONV f( a-y + ( b-y - a-y ) * lv_share ).
+      DATA(lv_x) = a-x + ( b-x - a-x ) * lv_share.
+      DATA(lv_y) = a-y + ( b-y - a-y ) * lv_share.
       IF free_cell_at( x = lv_x
                        y = lv_y ) = 0.
         result = abap_false.

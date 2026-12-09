@@ -233,7 +233,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
     DATA(lv_safety) = CONV i( CONV f( lv_z ) * lv_sigma * sqrt( CONV f( lv_lead ) ) ).
 
     " reorder point = mean weekly demand * L + safety stock
-    DATA(lv_week) = CONV i( demand / 52 ).
+    DATA(lv_week) = demand / 52.
     DATA(lv_reorder) = lv_week * lv_lead + lv_safety.
 
     tex_eoq = |Q^* = \\sqrt\{\\frac\{2DS\}\{H\}\} = \\sqrt\{\\frac\{2 \\cdot { tex_number( demand ) }\\pcs \\cdot |
