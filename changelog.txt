@@ -10,6 +10,7 @@ Legend
 
 
 unreleased
++ sample 45 (Formula): buttons above the field of "A formula of your own" put a well-known formula into it - the margin, the Riemann hypothesis (with the zeta function), Euler's identity and the density of the normal distribution; "Show proof" proves the Riemann hypothesis the ABAP way (sy-subrc = 0)
 + ScanInput (z2ui5_cl_cci_scan_input): showcamerabutton draws a camera icon in the field, after the keyboard icon; a tap fires camerapress and opens the z2ui5_cl_cci_barcode_scan named by camerafor (its id in the same view) without a roundtrip - the scanner can stay invisible, its scanned event arrives as before. cameratooltip, default Camera. The icon shows only where the browser reports a camera (enumerateDevices) - not on a device without one, not on a page without https - and follows a camera plugged in or out. The separate camera button next to a scan field is no longer needed
 ! BarcodeScanner (z2ui5_cl_cci_barcode_scan): the button shows only where the browser reports a camera, like the camera icon of ScanInput - one question per page for both (Util.hasCamera / watchCamera); open( ) still works without one and reports the missing camera through error
 + BarcodeScanner (z2ui5_cl_cci_barcode_scan): id and visible - an invisible scanner draws no button and opens from the camera icon of a ScanInput
