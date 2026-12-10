@@ -25,21 +25,21 @@ CLASS z2ui5_cl_cci_sample_45 DEFINITION
 
     " ONLY bound data here - PUBLIC attributes are serialized every roundtrip
     "! annual demand in pieces
-    DATA demand      TYPE i.
+    DATA annual_demand TYPE i.
     "! cost of one order in EUR
-    DATA order_cost  TYPE i.
+    DATA order_cost    TYPE i.
     "! cost of holding one piece for a year, in cents
-    DATA holding     TYPE i.
+    DATA holding       TYPE i.
     "! the service level in per cent: 90, 95, 98 or 99
-    DATA service     TYPE string.
+    DATA service       TYPE string.
     "! the formulas with the numbers put in
-    DATA tex_eoq     TYPE string.
-    DATA tex_safety  TYPE string.
-    DATA tex_reorder TYPE string.
-    DATA eoq_text    TYPE string.
-    DATA own         TYPE string.
-    DATA own_info    TYPE string.
-    DATA t_macro     TYPE z2ui5_cl_cci_formula=>ty_t_macro.
+    DATA tex_eoq       TYPE string.
+    DATA tex_safety    TYPE string.
+    DATA tex_reorder   TYPE string.
+    DATA eoq_text      TYPE string.
+    DATA own           TYPE string.
+    DATA own_info      TYPE string.
+    DATA t_macro       TYPE z2ui5_cl_cci_formula=>ty_t_macro.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -74,10 +74,10 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
     me->client = client.
 
     IF client->check_on_init( ).
-      demand     = 12000.
-      order_cost = 85.
-      holding    = 420.
-      service    = `95`.
+      annual_demand = 12000.
+      order_cost    = 85.
+      holding       = 420.
+      service       = `95`.
       preset_set( `PRESET_MARGIN` ).
       CLEAR own_info.
       t_macro    = VALUE #( ( name = `\EUR` definition = `\,\text{EUR}` )
@@ -211,8 +211,8 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
                                 WHEN `99` THEN `2.33`
                                 ELSE `1.65` ).
 
-    IF demand <= 0.
-      demand = 1.
+    IF annual_demand <= 0.
+      annual_demand = 1.
     ENDIF.
     IF order_cost <= 0.
       order_cost = 1.
@@ -222,7 +222,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
     ENDIF.
 
     " EOQ = sqrt( 2 D S / H ), H in cents
-    DATA(lv_radicand) = CONV f( demand ) * 200 * order_cost / holding.
+    DATA(lv_radicand) = CONV f( annual_demand ) * 200 * order_cost / holding.
     DATA(lv_eoq) = CONV i( sqrt( lv_radicand ) ).
     DATA(lv_cents) = holding MOD 100.
     DATA(lv_h) = |{ holding DIV 100 }.{ lv_cents WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.
@@ -233,10 +233,10 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
     DATA(lv_safety) = CONV i( CONV f( lv_z ) * lv_sigma * sqrt( CONV f( lv_lead ) ) ).
 
     " reorder point = mean weekly demand * L + safety stock
-    DATA(lv_week) = demand / 52.
+    DATA(lv_week) = annual_demand / 52.
     DATA(lv_reorder) = lv_week * lv_lead + lv_safety.
 
-    tex_eoq = |Q^* = \\sqrt\{\\frac\{2DS\}\{H\}\} = \\sqrt\{\\frac\{2 \\cdot { tex_number( demand ) }\\pcs \\cdot |
+    tex_eoq = |Q^* = \\sqrt\{\\frac\{2DS\}\{H\}\} = \\sqrt\{\\frac\{2 \\cdot { tex_number( annual_demand ) }\\pcs \\cdot |
            && |{ order_cost }\\EUR\}\{{ lv_h }\\EUR\}\} \\approx \\mathbf\{{ tex_number( lv_eoq ) }\}\\pcs|.
 
     tex_safety = |SS = z_\{{ service }\\%\} \\cdot \\sigma_d \\cdot \\sqrt\{L\} = { lv_z } \\cdot { lv_sigma }\\pcs |
@@ -245,8 +245,8 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
     tex_reorder = |s = \\bar\{d\} \\cdot L + SS = { tex_number( lv_week ) } \\cdot { lv_lead } + { tex_number( lv_safety ) } |
                && |= \\mathbf\{{ tex_number( lv_reorder ) }\}\\pcs|.
 
-    eoq_text = |Order { lv_eoq } pieces at a time - about { demand DIV nmax( val1 = lv_eoq
-                                                                              val2 = 1 ) } orders a year.|.
+    eoq_text = |Order { lv_eoq } pieces at a time - about { annual_demand DIV nmax( val1 = lv_eoq
+                                                                                    val2 = 1 ) } orders a year.|.
 
   ENDMETHOD.
 
@@ -296,7 +296,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
               v = `Annual demand D (pcs)` ).
     cell->tag( `StepInput`
         )->a( n = `value`
-              v = client->_bind( demand )
+              v = client->_bind( annual_demand )
         )->a( n = `min`
               v = `100`
         )->a( n = `step`
