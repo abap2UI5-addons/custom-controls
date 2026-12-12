@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/diff2html.css - diff2html@3.8.1 bundles/css/diff2html.min.css
+* lib/diff2html.css - diff2html@3.8.16 bundles/css/diff2html.min.css
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * The published stylesheet, non-ASCII characters as CSS escapes.
-* Served as z2ui5-name=lib/diff2html.css, hash 00bd5b6c65a7fa42.
+* Served as z2ui5-name=lib/diff2html.css, hash 29370f5b88b06269.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* diff2html 3.8.1  -  MIT
+* diff2html 3.8.16  -  MIT
 * https://diff2html.xyz
 * ============================================================================
 *
@@ -71,7 +71,7 @@ CLASS /z2ui5/cl_cci_lib_difcss IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! diff2html 3.8.1 - MIT` && |\n| &&
+    result = `/*! diff2html 3.8.16 - MIT` && |\n| &&
              ` * Copyright 2014-2016 Rodrigo Fernandes https://rtfpessoa.github.io/` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
