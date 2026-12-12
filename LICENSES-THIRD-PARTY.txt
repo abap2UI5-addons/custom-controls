@@ -10,7 +10,7 @@ carries the texts of that library, so they reach every system the classes
 are installed in - and by a short notice in front of the served file.
 
 ============================================================================
-chart.js 4.6.1  -  MIT
+chart.js 4.6.3  -  MIT
 https://www.chartjs.org
 ============================================================================
 
@@ -40,7 +40,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ============================================================================
-chartjs-plugin-autocolors 0.5.1  -  MIT
+chartjs-plugin-autocolors 0.5.2  -  MIT
 https://github.com/kurkle/chartjs-plugin-autocolors#readme
 ============================================================================
 
@@ -198,7 +198,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ============================================================================
-chartjs-chart-sankey 0.25.0  -  MIT
+chartjs-chart-sankey 0.25.1  -  MIT
 https://chartjs-chart-sankey.pages.dev/
 ============================================================================
 
@@ -367,7 +367,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ============================================================================
-zxing-wasm 3.1.6  -  MIT
+zxing-wasm 3.1.9  -  MIT
 https://github.com/Sec-ant/zxing-wasm
 ============================================================================
 
@@ -397,7 +397,7 @@ zxing_reader.wasm, the WebAssembly module the reader runs, is compiled from ZXin
 
 
 ============================================================================
-driver.js 1.10.2  -  MIT
+driver.js 1.14.0  -  MIT
 https://driverjs.com
 ============================================================================
 
@@ -452,7 +452,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-marked 18.0.13  -  MIT
+marked 18.4.1  -  MIT
 https://marked.js.org
 ============================================================================
 
@@ -502,7 +502,7 @@ Redistribution and use in source and binary forms, with or without modification,
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 
 ============================================================================
-dompurify 3.4.17  -  (MPL-2.0 OR Apache-2.0)
+dompurify 3.5.1  -  (MPL-2.0 OR Apache-2.0)
 https://github.com/cure53/DOMPurify
 ============================================================================
 
@@ -710,7 +710,7 @@ https://github.com/cure53/DOMPurify
    limitations under the License.
 
 ============================================================================
-suneditor 3.4.1  -  MIT
+suneditor 3.4.3  -  MIT
 https://suneditor.com
 ============================================================================
 
@@ -1165,7 +1165,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ============================================================================
-acorn 8.19.0  -  MIT
+acorn 8.19.2  -  MIT
 https://github.com/acornjs/acorn
 ============================================================================
 
@@ -1260,7 +1260,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ============================================================================
-clawpdf 0.3.2  -  MIT
+clawpdf 0.3.4  -  MIT
 
 ============================================================================
 
@@ -1545,7 +1545,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ============================================================================
-lucide 1.84.0  -  ISC
+lucide 1.91.0  -  ISC
 https://lucide.dev
 ============================================================================
 
@@ -1688,7 +1688,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-signature_pad 5.1.8  -  MIT
+signature_pad 5.1.9  -  MIT
 https://github.com/szimek/signature_pad
 ============================================================================
 
@@ -1813,7 +1813,7 @@ buffer/index.js:
 
 signature_pad/dist/signature_pad.js:
   /*!
-   * Signature Pad v5.1.8 | https://github.com/szimek/signature_pad
+   * Signature Pad v5.1.9 | https://github.com/szimek/signature_pad
    * (c) 2026 Szymon Nowak | Released under the MIT license
    */
 
@@ -1984,20 +1984,20 @@ lucide/dist/esm/icons/table.mjs:
 lucide/dist/esm/icons/text-align-center.mjs:
 lucide/dist/esm/icons/text-align-end.mjs:
 lucide/dist/esm/icons/text-align-justify.mjs:
-lucide/dist/esm/icons/text-cursor-input.mjs:
 lucide/dist/esm/icons/text-align-start.mjs:
+lucide/dist/esm/icons/text-cursor-input.mjs:
 lucide/dist/esm/icons/type.mjs:
 lucide/dist/esm/icons/underline.mjs:
 lucide/dist/esm/lucide.mjs:
   /**
-   * @license lucide v1.84.0 - ISC
+   * @license lucide v1.91.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
 
 dompurify/dist/purify.es.mjs:
-  /*! @license DOMPurify 3.4.17 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE */
+  /*! @license DOMPurify 3.5.1 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.1/LICENSE */
   /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
 
 ============================================================================
@@ -2172,7 +2172,7 @@ Awesome, nor vice versa. **Please do not use brand logos for any purpose except
 to represent the company, product, or service to which they refer.**
 
 ============================================================================
-cytoscape 3.35.0  -  MIT
+cytoscape 3.35.1  -  MIT
 http://js.cytoscape.org
 ============================================================================
 
@@ -2226,7 +2226,7 @@ SOFTWARE.
 @dagrejs/dagre is published as one file that holds its own dependency @dagrejs/graphlib (https://github.com/dagrejs/graphlib), Copyright (c) 2012-2014 Chris Pettitt, licensed under the MIT License - the same text as the one of @dagrejs/dagre printed here.
 
 ============================================================================
-@dagrejs/dagre 3.1.4  -  MIT
+@dagrejs/dagre 3.1.5  -  MIT
 
 ============================================================================
 
@@ -2276,7 +2276,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ============================================================================
-konva 10.12.0  -  MIT
+konva 10.14.0  -  MIT
 https://konvajs.org/
 ============================================================================
 
@@ -2304,7 +2304,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-@event-calendar/build 5.22.0  -  MIT
+@event-calendar/build 5.23.0  -  MIT
 https://vkurko.github.io/calendar/
 ============================================================================
 
@@ -3479,7 +3479,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 ============================================================================
-diff2html 3.8.1  -  MIT
+diff2html 3.8.16  -  MIT
 https://diff2html.xyz
 ============================================================================
 
@@ -3747,7 +3747,7 @@ THE SOFTWARE.
 The published build dist/cropper.min.js has the packages it is made of built in, all by the same author and under the same licence (MIT, Copyright 2015-present Chen Fengyuan): @cropper/utils, @cropper/element, @cropper/element-canvas, @cropper/element-crosshair, @cropper/element-grid, @cropper/element-handle, @cropper/element-image, @cropper/element-selection, @cropper/element-shade, @cropper/element-viewer and @cropper/elements, version 2.3.1 each.
 
 ============================================================================
-compressorjs 1.2.1  -  MIT
+compressorjs 1.4.0  -  MIT
 https://fengyuanchen.github.io/compressorjs
 ============================================================================
 
@@ -3949,7 +3949,7 @@ https://pannellum.org/
 
 
 ============================================================================
-survey-core 3.3.0  -  MIT
+survey-core 3.3.1  -  MIT
 https://surveyjs.io/
 ============================================================================
 
@@ -3958,7 +3958,7 @@ https://surveyjs.io/
 The published build of survey-core has the code of Signature Pad 4.2.0 (Copyright (c) 2024 Szymon Nowak, https://github.com/szimek/signature_pad) built in, licensed under the MIT License (https://opensource.org/license/mit).
 
 ============================================================================
-survey-js-ui 3.3.0  -  MIT
+survey-js-ui 3.3.1  -  MIT
 https://surveyjs.io/
 ============================================================================
 
@@ -6112,7 +6112,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-es-toolkit 1.53.2  -  MIT
+es-toolkit 1.54.0  -  MIT
 https://es-toolkit.dev
 ============================================================================
 
@@ -6429,7 +6429,7 @@ The notices the sources bundled into lib/mermaid.js carry
 Bundled license information:
 
 dompurify/dist/purify.es.mjs:
-  /*! @license DOMPurify 3.4.17 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE */
+  /*! @license DOMPurify 3.5.1 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.1/LICENSE */
   /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
 
 lodash-es/lodash.js:

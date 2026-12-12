@@ -41,7 +41,7 @@ CLASS z2ui5_cl_cci_bundle DEFINITION
   PROTECTED SECTION.
   PRIVATE SECTION.
 
-    CONSTANTS c_controls_hash TYPE string VALUE `72955cebae9da81e`.
+    CONSTANTS c_controls_hash TYPE string VALUE `51b5917702dc77b8`.
 
     CLASS-METHODS controls
       IMPORTING
@@ -204,11 +204,11 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
 
     CASE name.
       WHEN `lib/chart.umd.js`.
-        result = `60a1ddd648b845e3`.
+        result = `f273effda795269f`.
       WHEN `lib/chartjs_plugin_datalabels.js`.
         result = `376c56acd021cbb0`.
       WHEN `lib/chartjs_plugin_autocolors.js`.
-        result = `77b2aa1079148418`.
+        result = `1ce2d2605d2a9333`.
       WHEN `lib/chartjs_plugin_deferred.js`.
         result = `a5290ac4764b4ed8`.
       WHEN `lib/chartjs_plugin_annotation.js`.
@@ -222,7 +222,7 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/world_atlas_countries_110m.js`.
         result = `90d1bf525bfcce45`.
       WHEN `lib/chartjs_chart_sankey.js`.
-        result = `7b4bdf18cc40892c`.
+        result = `b958ccd44f05c2ce`.
       WHEN `lib/chartjs_chart_treemap.js`.
         result = `70c6e66e1a0d1951`.
       WHEN `lib/chartjs_chart_matrix.js`.
@@ -234,13 +234,13 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/bwip_js.js`.
         result = `2f363de305754b1b`.
       WHEN `lib/zxing_reader.js`.
-        result = `7efb72d3f8329c0b`.
+        result = `56140df87b15f642`.
       WHEN `lib/zxing_reader_wasm.js`.
-        result = `fd674256a6f4e1a5`.
+        result = `6c1d158e87312ab0`.
       WHEN `lib/driver.js`.
-        result = `6a61b4e5766a6ef1`.
+        result = `0b8600911f362a89`.
       WHEN `lib/driver.css`.
-        result = `8b63d93efaebcefc`.
+        result = `48d04b2bb991160a`.
       WHEN `lib/animate.css`.
         result = `9a35da5bc6d056d0`.
       WHEN OTHERS.
@@ -253,45 +253,45 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
 
     CASE name.
       WHEN `lib/marked.js`.
-        result = `276ee3efdd2bc937`.
+        result = `1417050e218eec00`.
       WHEN `lib/purify.js`.
-        result = `c4d9de63cd25412e`.
+        result = `66ed56e6425d6352`.
       WHEN `lib/suneditor.js`.
-        result = `68f83daeaa54d957`.
+        result = `d901a765c9aefb47`.
       WHEN `lib/suneditor.css`.
-        result = `d35464a7c258015f`.
+        result = `4c14804463d290ca`.
       WHEN `lib/suneditor_lang_ckb.js`.
-        result = `28dff0e2757bab63`.
+        result = `561217be9ebe9fbb`.
       WHEN `lib/suneditor_lang_cs.js`.
-        result = `be937b9f0d70e776`.
+        result = `93f575da0f085652`.
       WHEN `lib/suneditor_lang_da.js`.
-        result = `038f797b58da7c23`.
+        result = `3c8df73fc943a12d`.
       WHEN `lib/suneditor_lang_de.js`.
-        result = `9046455cd0a05bb6`.
+        result = `2b2467bd22f6fdc0`.
       WHEN `lib/suneditor_lang_es.js`.
-        result = `9e8cd2e6c40f823f`.
+        result = `1010b87ad3f08a8c`.
       WHEN `lib/suneditor_lang_fa.js`.
-        result = `3a02ea3c08510cc5`.
+        result = `e943f33788849771`.
       WHEN `lib/suneditor_lang_fr.js`.
-        result = `7da7a5249d29bd87`.
+        result = `dc9bb5b9f2566c1f`.
       WHEN `lib/suneditor_lang_he.js`.
-        result = `797f4c290cc04d96`.
+        result = `f33a8d672dfb1a1b`.
       WHEN `lib/suneditor_lang_hu.js`.
-        result = `4becd746f0702c18`.
+        result = `dc8b6bf6840408c5`.
       WHEN `lib/suneditor_lang_it.js`.
-        result = `458bfbe5875a6c82`.
+        result = `de52a2785f9beb0b`.
       WHEN `lib/suneditor_lang_ja.js`.
-        result = `2c3bfcc203fb8a93`.
+        result = `7c5f7368fc7c7a59`.
       WHEN `lib/suneditor_lang_km.js`.
-        result = `822f4f5d50cd9792`.
+        result = `cb893690f669afc6`.
       WHEN `lib/suneditor_lang_ko.js`.
-        result = `0016de7e198b21b0`.
+        result = `ec8b57cce8b359f7`.
       WHEN `lib/suneditor_lang_lv.js`.
-        result = `8b82198c8e61d969`.
+        result = `de25c67aeb533bc8`.
       WHEN `lib/suneditor_lang_nl.js`.
-        result = `8ec2981b86aef2c2`.
+        result = `5bbee639a8735b08`.
       WHEN `lib/suneditor_lang_pl.js`.
-        result = `99340294068d0c1e`.
+        result = `2027bf76af5b3538`.
       WHEN OTHERS.
         result = ``.
     ENDCASE.
@@ -302,21 +302,21 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
 
     CASE name.
       WHEN `lib/suneditor_lang_pt_br.js`.
-        result = `e4e432e124f750ff`.
+        result = `feaaff62a65fc44b`.
       WHEN `lib/suneditor_lang_ro.js`.
-        result = `489eed38c82d5538`.
+        result = `78ecc29f85cd3276`.
       WHEN `lib/suneditor_lang_ru.js`.
-        result = `6206f62dcd1e210d`.
+        result = `f43aa23fb4dcbd11`.
       WHEN `lib/suneditor_lang_se.js`.
-        result = `f1f6b880ff6b5903`.
+        result = `45f6b4c2ac824015`.
       WHEN `lib/suneditor_lang_tr.js`.
-        result = `d3860a34947e8b25`.
+        result = `6979fe611db63bf6`.
       WHEN `lib/suneditor_lang_uk.js`.
-        result = `dbe6e2520cec265c`.
+        result = `7916873a269e71a3`.
       WHEN `lib/suneditor_lang_ur.js`.
-        result = `971cecdfc55711cd`.
+        result = `376116024d398a9e`.
       WHEN `lib/suneditor_lang_zh_cn.js`.
-        result = `9c4d0da3c7d02aaf`.
+        result = `38ac4288f7323f7a`.
       WHEN `lib/canvas_gauges.js`.
         result = `61db4adf88b5d4a8`.
       WHEN `lib/gridstack_all.js`.
@@ -332,13 +332,13 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/jsvectormap_world_merc.js`.
         result = `0716cdd8734e838f`.
       WHEN `lib/pdfme.js`.
-        result = `4145bc7c0fd53dbb`.
+        result = `e5198995b1e7b6d4`.
       WHEN `lib/fontawesome.css`.
         result = `c61c98c30f265774`.
       WHEN `lib/cytoscape.js`.
-        result = `49248f9bf349a625`.
+        result = `7e3b0e24669fd120`.
       WHEN `lib/cytoscape_dagre.js`.
-        result = `85eae3f7c3bc2237`.
+        result = `7305db6d5dac13c8`.
       WHEN `lib/frappe_gantt.js`.
         result = `97c8cec183f84224`.
       WHEN OTHERS.
@@ -353,11 +353,11 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/frappe_gantt.css`.
         result = `ba9968233a8aafd6`.
       WHEN `lib/konva.js`.
-        result = `70248e4d4f0d1c24`.
+        result = `5328c448be01aaa0`.
       WHEN `lib/event_calendar.js`.
-        result = `7ba76ca8b8c15dd0`.
+        result = `a38593b66724a955`.
       WHEN `lib/event_calendar.css`.
-        result = `069ada75aa9bcc47`.
+        result = `9be129ff81fa48b1`.
       WHEN `lib/dhtmlx_gantt.js`.
         result = `ade865cf62872977`.
       WHEN `lib/dhtmlx_gantt.css`.
@@ -383,13 +383,13 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/katex.css`.
         result = `f01ddc6975a5ca29`.
       WHEN `lib/diff2html.js`.
-        result = `7f9c792c45c30dd0`.
+        result = `764a74a0ccbec9db`.
       WHEN `lib/diff2html.css`.
-        result = `00bd5b6c65a7fa42`.
+        result = `29370f5b88b06269`.
       WHEN `lib/cropper.js`.
         result = `8544df3f82d2adbc`.
       WHEN `lib/compressor.js`.
-        result = `5aaf53c9ab21ac98`.
+        result = `323a3b2da1cf8dd3`.
       WHEN OTHERS.
         result = ``.
     ENDCASE.
@@ -416,13 +416,13 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/pannellum.css`.
         result = `67ec3173c323bf7c`.
       WHEN `lib/survey_core.js`.
-        result = `f2e3f0acd4a16ac6`.
+        result = `14e2cd51c4b0d874`.
       WHEN `lib/survey_js_ui.js`.
-        result = `79142efac1a729e9`.
+        result = `36606f0fe913b1f9`.
       WHEN `lib/survey_core.css`.
-        result = `4fcbc2b57d9be021`.
+        result = `75ae7179611b566a`.
       WHEN `lib/mermaid.js`.
-        result = `28972aada2e92040`.
+        result = `579b97364df8a217`.
       WHEN `lib/tesseract.js`.
         result = `2778b130f556b695`.
       WHEN `lib/tesseract_worker.js`.
