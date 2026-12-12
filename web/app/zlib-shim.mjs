@@ -2,7 +2,7 @@
 // cl_abap_gzip makes (the PDF writer compresses every content stream through
 // it), answered by pako. Each returns a Buffer, as Node does.
 import {Buffer} from "buffer";
-import pako from "pako";
+import * as pako from "pako";
 
 export const constants = {Z_SYNC_FLUSH: 2};
 

@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/chartjs_chart_sankey.js - chartjs-chart-sankey@0.25.0 dist/chartjs-chart-sankey.min.js
+* lib/chartjs_chart_sankey.js - chartjs-chart-sankey@0.25.1 dist/chartjs-chart-sankey.min.js
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/chartjs_chart_sankey.js, hash 7b4bdf18cc40892c.
+* Served as z2ui5-name=lib/chartjs_chart_sankey.js, hash b958ccd44f05c2ce.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* chartjs-chart-sankey 0.25.0  -  MIT
+* chartjs-chart-sankey 0.25.1  -  MIT
 * https://chartjs-chart-sankey.pages.dev/
 * ============================================================================
 *
@@ -70,7 +70,7 @@ CLASS z2ui5_cl_cci_lib_chartsk IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! chartjs-chart-sankey 0.25.0 - MIT` && |\n| &&
+    result = `/*! chartjs-chart-sankey 0.25.1 - MIT` && |\n| &&
              ` * Copyright (c) 2019-2026 Jukka Kurkela` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
@@ -143,15 +143,15 @@ CLASS z2ui5_cl_cci_lib_chartsk IMPLEMENTATION.
              `[e+1],"in",1)}return o}function j(t,o){if(!o)return t;const e=t.filter(t=>t.node).sort((t,o)=>(t.node?.priority??0)-(o.node?.priority??0));return t.map(t=>t.node?e.shift():t)}function L(t,o,e,n){const` &&
              ` r=t.map(t=>[...t]);P(r);const s=e?1:-1;for(let t=e?1:r.length-2;t>=0&&t<r.length;t+=s){const i=(r[t-s]??[]).length,a=r[t].map((t,o)=>{let r=0,a=0;for(const o of e?t.in:t.out)o.back||(r+=z(o,t,-s).row` &&
              `*o.flow,a+=o.flow);const[c,l]=n.get(t)??[0,0];return r+=i*c,a+=c+l,{index:o,mean:a?r/a:o,slot:t}});a.sort((t,o)=>t.mean-o.mean||t.index-o.index),r[t]=j(a.map(t=>t.slot),o),P([r[t]])}return r}function ` &&
-             `$(t,o,e=!0){let n=t.map(t=>j(t,o)),r=n,s=R(n);const i=new Map;for(const o of e?t.flat():[])for(const t of[...o.out,...o.in].filter(F)){const e=i.get(o)??[0,0],n=t.from===o.node&&t.from!==t.to&&t.from.` &&
+             `D(t,o,e=!0){let n=t.map(t=>j(t,o)),r=n,s=R(n);const i=new Map;for(const o of e?t.flat():[])for(const t of[...o.out,...o.in].filter(F)){const e=i.get(o)??[0,0],n=t.from===o.node&&t.from!==t.to&&t.from.` &&
              `x===t.to.x;e[Boolean(t.top)===n?0:1]+=t.flow,i.set(o,e)}const a=t=>{const o=R(t);o<s&&(r=t,s=o)};for(let t=0;t<4&&s>0;t++)for(const t of[!0,!1])n=L(n,o,t,i),a(n),s>0&&a(L(r,o,t,i));return P(r),r}const` &&
-             ` D=t=>Number.isFinite(t)?t:0,V=(t,o)=>JSON.stringify([t,o]);function H(t){const o=new Map;return t.map(({from:t,to:e})=>{const n=V(t.key,e.key),r=o.get(n)??0;return o.set(n,r+1),``${n}#${r}``})}functi`.
+             ` $=t=>Number.isFinite(t)?t:0,V=(t,o)=>JSON.stringify([t,o]);function H(t){const o=new Map;return t.map(({from:t,to:e})=>{const n=V(t.key,e.key),r=o.get(n)??0;return o.set(n,r+1),``${n}#${r}``})}functi`.
     result = result &&
-             `on Y(t,o,e){return t.back?"out"===e?0:1:o.column-t.path[0].column}function q(t,o){const e=function(t,{size:o,priority:e,column:n}){const r=new Map,s=t=>{const o=r.get(t)??{from:[],in:0,key:t,out:0,siz` &&
+             `on Y(t,o,e){return t.back?"out"===e?0:1:o.column-t.path[0].column}function K(t,o){const e=function(t,{size:o,priority:e,column:n}){const r=new Map,s=t=>{const o=r.get(t)??{from:[],in:0,key:t,out:0,siz` &&
              `e:0,to:[]};return r.set(t,o),o};t.forEach(({from:t,to:o,flow:e},n)=>{const r=s(t),i=s(o);r.out+=e,r.to.push({flow:e,index:n,key:o,node:i}),i.in+=e,i.from.push({flow:e,index:n,key:t,node:r})});const i=` &&
              `function(t){return t&&["min","max"].includes(t)?t:"max"}(o);for(const t of r.values())t.from.sort(E),t.to.sort(E),t.size=Math[i](t.in||t.out,t.out||t.in),e&&t.key in e&&(t.priority=e[t.key]),n&&t.key ` &&
              `in n&&(t.column=!0,t.x=n[t.key]);return r}(t,o),n=function(t){const o=new Map,e=(t,e)=>{const n=new Set([t]),r=[t];for(let t=r.pop();void 0!==t;t=r.pop()){if(t===e)return!0;for(const e of o.get(t)??[]` &&
-             `)n.has(e)||r.push(e),n.add(e)}return!1},n=new Set,r=new Map,s=o=>V(t[o].from,t[o].to);for(const[o,e]of t.entries())r.set(s(o),(r.get(s(o))??0)+D(e.flow));const i=t.map((t,o)=>o).sort((t,o)=>r.get(s(o)` &&
+             `)n.has(e)||r.push(e),n.add(e)}return!1},n=new Set,r=new Map,s=o=>V(t[o].from,t[o].to);for(const[o,e]of t.entries())r.set(s(o),(r.get(s(o))??0)+$(e.flow));const i=t.map((t,o)=>o).sort((t,o)=>r.get(s(o)` &&
              `)-r.get(s(t))||t-o);for(const r of i){const{from:s,to:i}=t[r];s===i||e(i,s)?n.add(r):o.set(s,[...o.get(s)??[],i])}return n}(t),r=function(t,o){const e=t=>t.to.filter(({index:t})=>!o.has(t)),n=new Map,` &&
              `r=new Map;for(const o of t.values()){r.set(o,0);for(const{node:t}of e(o))n.set(t,(n.get(t)??0)+1)}const s=[...t.values()].filter(t=>!n.has(t));for(const t of s)for(const{node:o}of e(t))r.set(o,Math.ma` &&
              `x(r.get(o),r.get(t)+1)),n.set(o,n.get(o)-1),n.get(o)||s.push(o);return r}(e,n);for(const t of e.values())t.column&&void 0!==t.x||(t.x=r.get(t));const s=t=>t.x,i=Math.max(0,...[...e.values()].map(s));i` &&
@@ -159,9 +159,9 @@ CLASS z2ui5_cl_cci_lib_chartsk IMPLEMENTATION.
              `turn a[t].push(r),r},l=new Map,h=t=>{const o=l.get(t)??c(s(t),t.key,t.size,t);return l.set(t,o),o},u=t.map(({flow:o},n)=>{const r=e.get(t[n].from),i=e.get(t[n].to),a=s(i)<=s(r),l=[h(r)];for(let t=s(r)` &&
              `+1;!a&&t<s(i);t++)l.push(c(t,``${n}@${t}``,o));l.push(h(i));const u={back:a,flow:o,from:r,index:n,path:l,to:i};return l.forEach((t,o)=>{o&&t.in.push(u),o<l.length-1&&t.out.push(u)}),u}),d=t=>s(t.from)` &&
              `-s(t.to),f=u.filter(t=>t.back&&t.flow>0).sort((t,o)=>d(t)-d(o)||t.index-o.index),{bundle:p="pair",side:m="end"}=o.backFlows??{},g=new Map,w=t=>{if("target"===p)return t.to;if("source"===p)return t.fro` &&
-             `m;const o=V(t.from.key,t.to.key);return g.set(o,g.get(o)??t),g.get(o)};for(const t of f)t.lane=p&&t.from!==t.to?w(t):t,t.top="start"===m;T({loops:f});const y=!!o.priority,b="auto"===m;let x=$(a,y,!b);` &&
-             `return b&&(K(f,x),x=$(x,y),K(f,x)),function(t){const o=t=>t.back?t.top?-1:1:0,e=(t,e)=>{const n=o=>o.path[Y(o,t,e)+("in"===e?-1:1)].row;return(t,e)=>o(t)-o(e)||(t.top?(t.rank??-1)-(e.rank??-1):(e.rank` &&
-             `??-1)-(t.rank??-1))||n(t)-n(e)||t.index-e.index};for(const o of t.flat())o.in.sort(e(o,"in")),o.out.sort(e(o,"out"))}(x),{links:u,loops:f,maxColumn:i,nodes:e,slots:x}}function K(t,o){const e=new Map;f` &&
+             `m;const o=V(t.from.key,t.to.key);return g.set(o,g.get(o)??t),g.get(o)};for(const t of f)t.lane=p&&t.from!==t.to?w(t):t,t.top="start"===m;T({loops:f});const y=!!o.priority,b="auto"===m;let x=D(a,y,!b);` &&
+             `return b&&(q(f,x),x=D(x,y),q(f,x)),function(t){const o=t=>t.back?t.top?-1:1:0,e=(t,e)=>{const n=o=>o.path[Y(o,t,e)+("in"===e?-1:1)].row;return(t,e)=>o(t)-o(e)||(t.top?(t.rank??-1)-(e.rank??-1):(e.rank` &&
+             `??-1)-(t.rank??-1))||n(t)-n(e)||t.index-e.index};for(const o of t.flat())o.in.sort(e(o,"in")),o.out.sort(e(o,"out"))}(x),{links:u,loops:f,maxColumn:i,nodes:e,slots:x}}function q(t,o){const e=new Map;f` &&
              `or(const t of o){const o=t.reduce((t,o)=>t+o.size,0)||1;let n=0;for(const r of t)e.set(r,(n+r.size/2)/o),n+=r.size}const n=t=>e.get(t),r=new Map;for(const o of t)r.set(o.lane,[...r.get(o.lane)??[],o])` &&
              `;for(const t of r.values()){let o=0,e=0;for(const{flow:r,path:s}of t)o+=r*(n(s[0])+n(s[1])),e+=2*r;const r=t.find(t=>t.from!==t.to&&t.from.x===t.to.x),s=r?n(r.path[1])<n(r.path[0]):o<e/2;for(const o o` &&
              `f t)o.top=s}}const B=t=>t.reduce((t,o)=>t+o,0),G=1e-9;function X(t,o,e,n,r){const s=t.slots.length,i=[...e.values()].flatMap(t=>[t.after,t.before]),a=o.map(t=>((t,o)=>t.slice(1).map((e,n)=>{const r=t[` &&
@@ -205,49 +205,51 @@ CLASS z2ui5_cl_cci_lib_chartsk IMPLEMENTATION.
              `s,display:i,font:a,padding:c=4,position:l}=t.nodeLabels??{};return{backgroundColor:r(e,o),borderRadius:n,color:r(s,o)??t.color??"black",display:r(i,o)??!0,font:a,padding:c,position:r(l,o)??"auto"}}fun` &&
              `ction st(t){return"vertical"===t.chart.getDatasetMeta(t.datasetIndex).controller.options.orientation?"y":"x"}Q.id="node",o.Interaction.modes.sankey=I;const it=new Set(["nodeMinSize","nodePadding"]);cl` &&
              `ass at extends o.DatasetController{parseObjectData(t,o,e,n){const r=((t,o)=>{const{from:e="from",to:n="to",flow:r="flow"}=o;return t.map(({[e]:t,[n]:o,[r]:s})=>({flow:s,from:t,to:o}))})(o,this.options` &&
-             `.parsing),s=this.options.orientation??"horizontal",{backFlows:i,column:a,modeX:c,priority:l,size:h}=this.options,u=JSON.stringify([r,i,a,c,l,h]);this._plan&&u===this._planKey||(this._plan=q(r,this.opt` &&
+             `.parsing),s=this.options.orientation??"horizontal",{backFlows:i,column:a,modeX:c,priority:l,size:h}=this.options,u=JSON.stringify([r,i,a,c,l,h]);this._plan&&u===this._planKey||(this._plan=K(r,this.opt` &&
              `ions),this._planKey=u);const d=this._plan.links.map(t=>function(t,o){const e=t.from.x??0,n=t.to.x??0,r="vertical"===o;return{_custom:{flow:t.flow,from:t.from,height:t.flow,to:t.to,x:r?0:n,y:r?n:0},x:r` &&
              `?0:e,y:r?e:0}}(t,s));return d.slice(e,e+n)}buildOrUpdateElements(t){this.configure();const o=this._plan,e=this._flowsByKey();super.buildOrUpdateElements(t),0===this._cachedMeta.data.length&&(this._pla` &&
              `n=void 0,this._planKey=void 0);const n=this._plan;n&&n!==o&&this._matchFlows(e,n)}_flowsByKey(){const t=this._cachedMeta.data,o=new Map;return H(this._plan?.links??[]).forEach((e,n)=>{t[n]&&o.set(e,t[` &&
              `n])}),o}_matchFlows(t,o){const e=this._cachedMeta.data;H(o.links).forEach((o,n)=>{e[n]=t.get(o)??new this.dataElementType});const n=new Set(t.values()),r=t=>t.flatMap(t=>{if(!n.has(t.element))return[t` &&
              `];const o=e.indexOf(t.element);return o<0?[]:[{...t,index:o}]}),s=this.chart;s._active=r(s._active),s.tooltip?._active&&(s.tooltip._active=r(s.tooltip._active))}update(t){const{data:o}=this._cachedMet` &&
              `a,e=this.options.orientation??"horizontal";this._geometry=this._computeGeometry(),void 0!==this._orientation&&this._orientation!==e&&(this.updateElements(o,0,o.length,"reset"),this._updateNodes("reset` &&
-             `")),this._orientation=e,this._isDirect(t)||o.forEach((t,e)=>{void 0===t.from&&this.updateElements(o,e,1,"reset")}),this.updateElements(o,0,o.length,t),this._updateNodes(t)}_nodeElements(){return this.` &&
-             `_cachedMeta.nodes??[]}_isDirect(t){return"reset"===t||"none"===t||!this.chart.options.animation}_updateNodes(t){const o=this._cachedMeta,e=this._geometry;if(!e||!this._plan)return void(o.nodes=[]);con` &&
-             `st n=new Map;for(const t of this._nodeElements())t.node&&n.set(t.node.key,t);const{borderColor:r,borderWidth:s=0}=this.options,i=[];for(const o of this._plan.nodes.values()){const a=e.nodes.get(o.key)` &&
-             `;if(!a)continue;const c={...a,node:o,options:{borderColor:r,borderWidth:s}};i.push(this._updateNode(n.get(o.key),c,t))}o.nodes=i}_updateNode(t,o,e){return t?(this._isDirect(e)?(Z(t),Object.assign(t,o)` &&
-             `):this._nodeAnimations(o.node,e).update(t,o),t):Object.assign(new Q,o)}_nodeAnimations(t,e){const n=this.getContext(),r=Object.assign(Object.create(n),{active:!1,mode:e,node:t,type:"node"}),s=this.cha` &&
-             `rt.config,i=s.datasetAnimationScopeKeys(this._cachedMeta.type,e),a=s.getOptionScopes(this.getDataset(),i),c=s.createResolver(a,r);return new o.Animations(this.chart,c.animations??{})}_computeGeometry(` &&
-             `){const t=this._plan,{chartArea:o}=this.chart;if(!t||!o)return;const e=this.options,n=new Map,r=new Map;for(const o of t.nodes.values())n.set(o.key,et(e.nodePadding,o)),r.set(o.key,nt(e.nodeMinSize,o)` &&
-             `);const s=e.orientation??"horizontal";return U(t,{align:["start","end","edges"].find(t=>t===e.nodeAlign)??"auto",area:o,borderWidth:e.borderWidth??0,gaps:n,insets:this._measureLabelInsets(t,s),minSize` &&
-             `s:r,nodeWidth:e.nodeWidth??10,orientation:s,paddingMode:"even"===e.nodePaddingMode?"even":"auto"})}_measureLabelInsets(t,o){const e={end:0,start:0},n="vertical"===o,r=n?"top":"left",s=n?"bottom":"righ` &&
-             `t";for(const o of t.nodes.values()){const i=rt(this.options,o),a=0===o.x&&i.position===r,c=o.x===t.maxColumn&&i.position===s;if(!i.display||!a&&!c)continue;const l=this._labelRoom(o,i,n);a&&(e.start=M` &&
-             `ath.max(e.start,l)),c&&(e.end=Math.max(e.end,l))}return e}_labelRoom(t,r,s){const{borderWidth:i=1,font:a,labels:c}=this.options,l=this.chart.ctx,h=e.toFont(r.font??a??this.chart.options.font??o.Chart.` &&
-             `defaults.font),u=n(c?.[t.key]??t.key);return(s?u.length*h.lineHeight:e._longestText(l,h.string,u))+r.padding*(void 0===r.backgroundColor?1:2)+(s?0:i)}updateElements(t,o,e,n){const r=this._geometry;if(` &&
-             `!r)return;const s=this.resolveDataElementOptions(o,n),i=this.getSharedOptions(s),a=this._plan?.links??[],c=this._isDirect(n);for(let s=o;s<o+e;s++){const o=a[s];o&&(c&&Z(t[s]),this.updateElement(t[s],` &&
-             `s,{flow:o.flow,from:o.from,options:this.resolveDataElementOptions(s,n),progress:"reset"===n?0:1,to:o.to,...r.flows[s]},n))}i&&this.updateSharedOptions(i,n,s)}_drawLabels(t){const n=this.chart.ctx,r=th`.
+             `")),this._orientation=e,this._isDirect(t)||o.forEach((t,e)=>{void 0===t.from&&this.updateElements(o,e,1,"reset")}),this.updateElements(o,0,o.length,t),this._updateNodes(t)}initialize(){super.initializ` &&
+             `e(),function(t){const o=t;if("function"!=typeof o._activeFilter||o._sankeyNodesKept)return;o._sankeyNodesKept=!0;const e=o._activeFilter.bind(o);o._activeFilter=()=>{const o=e();return e=>function(t,o` &&
+             `){if(!t.isDatasetVisible(o.datasetIndex))return!1;const e=t.getDatasetMeta(o.datasetIndex);return o.index>=e.data.length&&!!e.nodes?.includes(o.element)}(t,e)||o(e)}}(this.chart)}_nodeElements(){retur` &&
+             `n this._cachedMeta.nodes??[]}_isDirect(t){return"reset"===t||"none"===t||!this.chart.options.animation}_updateNodes(t){const o=this._cachedMeta,e=this._geometry;if(!e||!this._plan)return void(o.nodes=` &&
+             `[]);const n=new Map;for(const t of this._nodeElements())t.node&&n.set(t.node.key,t);const{borderColor:r,borderWidth:s=0}=this.options,i=[];for(const o of this._plan.nodes.values()){const a=e.nodes.get` &&
+             `(o.key);if(!a)continue;const c={...a,node:o,options:{borderColor:r,borderWidth:s}};i.push(this._updateNode(n.get(o.key),c,t))}o.nodes=i}_updateNode(t,o,e){return t?(this._isDirect(e)?(Z(t),Object.assi` &&
+             `gn(t,o)):this._nodeAnimations(o.node,e).update(t,o),t):Object.assign(new Q,o)}_nodeAnimations(t,e){const n=this.getContext(),r=Object.assign(Object.create(n),{active:!1,mode:e,node:t,type:"node"}),s=t` &&
+             `his.chart.config,i=s.datasetAnimationScopeKeys(this._cachedMeta.type,e),a=s.getOptionScopes(this.getDataset(),i),c=s.createResolver(a,r);return new o.Animations(this.chart,c.animations??{})}_computeGe` &&
+             `ometry(){const t=this._plan,{chartArea:o}=this.chart;if(!t||!o)return;const e=this.options,n=new Map,r=new Map;for(const o of t.nodes.values())n.set(o.key,et(e.nodePadding,o)),r.set(o.key,nt(e.nodeMin` &&
+             `Size,o));const s=e.orientation??"horizontal";return U(t,{align:["start","end","edges"].find(t=>t===e.nodeAlign)??"auto",area:o,borderWidth:e.borderWidth??0,gaps:n,insets:this._measureLabelInsets(t,s),` &&
+             `minSizes:r,nodeWidth:e.nodeWidth??10,orientation:s,paddingMode:"even"===e.nodePaddingMode?"even":"auto"})}_measureLabelInsets(t,o){const e={end:0,start:0},n="vertical"===o,r=n?"top":"left",s=n?"bottom` &&
+             `":"right";for(const o of t.nodes.values()){const i=rt(this.options,o),a=0===o.x&&i.position===r,c=o.x===t.maxColumn&&i.position===s;if(!i.display||!a&&!c)continue;const l=this._labelRoom(o,i,n);a&&(e.` &&
+             `start=Math.max(e.start,l)),c&&(e.end=Math.max(e.end,l))}return e}_labelRoom(t,r,s){const{borderWidth:i=1,font:a,labels:c}=this.options,l=this.chart.ctx,h=e.toFont(r.font??a??this.chart.options.font??o` &&
+             `.Chart.defaults.font),u=n(c?.[t.key]??t.key);return(s?u.length*h.lineHeight:e._longestText(l,h.string,u))+r.padding*(void 0===r.backgroundColor?1:2)+(s?0:i)}updateElements(t,o,e,n){const r=this._geome`.
     result = result &&
-             `is.options,s=r.labels,{borderWidth:a=1,orientation:c="horizontal"}=r,l=r.font??this.chart.options.font??o.Chart.defaults.font,h=this._geometry?.nodes;if(!h)return;n.save();const u=this.chart.chartArea` &&
-             `;for(const o of t){const{height:t,node:d,width:f,x:p,y:m}=o,g=d&&h.get(d.key);if(!g)continue;const w=s?.[d.key]??d.key,y=rt(r,d);if(y.display){const o=e.toFont(y.font??l);i(n,w,{autoPosition:tt(g.x,g.` &&
-             `y,u,c),backgroundColor:y.backgroundColor,borderRadius:y.borderRadius,borderWidth:a,color:y.color,font:o,height:t,lineOffset:e.valueOrDefault(r.padding,o.lineHeight/2),padding:y.padding,position:y.posi` &&
-             `tion,width:f,x:p,y:m})}}n.restore()}draw(){const t=this.chart.ctx,o=this.getMeta().data??[],e=this._nodeElements();this._colorNodes(o);for(const o of e)o.draw(t);for(const e of o)e.draw(t);this._drawL` &&
-             `abels(e)}_nodeColors(t){const o=new Map,e=t=>{t.from&&t.to&&(o.set(t.from.key,t.options.colorFrom),o.set(t.to.key,t.options.colorTo))};for(const o of t)e(o);for(const o of t)o.active&&e(o);return o}_c` &&
-             `olorNodes(t){const o=this._nodeColors(t);for(const t of this._nodeElements()){const e=t.node&&o.get(t.node.key);void 0!==e&&t.node&&(t.node.color=e)}}_nodeAt(t){const o=this._cachedMeta.data.length;re` &&
-             `turn t>=o?this._nodeElements()[t-o]:void 0}getLabelAndValue(t){const o=this._nodeAt(t);if(!o?.node)return super.getLabelAndValue(t);const{key:e}=o.node;let[r,s]=[0,0];for(const t of this._plan?.links?` &&
-             `?[])t.to.key===e&&(r+=t.flow),t.from.key===e&&(s+=t.flow);return{label:n(this.options.labels?.[e]??e).join(" "),value:ot(r,s)}}getStyle(t,o){const e=this._nodeAt(t);if(!e?.node)return super.getStyle(t` &&
-             `,o);const n=this._nodeColors(this._cachedMeta.data??[]).get(e.node.key);return{backgroundColor:n??"black",borderColor:n??"black",borderWidth:0}}setHoverStyle(t,o,e){this._setNodeActive(t,!0,()=>super.` &&
-             `setHoverStyle(t,o,e))}removeHoverStyle(t,o,e){this._setNodeActive(t,!1,()=>super.removeHoverStyle(t,o,e))}_setNodeActive(t,o,e){if(t)return t instanceof Q?void(this._nodeElements().includes(t)&&(t.act` &&
-             `ive=o)):e()}}at.id="sankey",at.descriptors={_indexable:!1,_scriptable:t=>!it.has(t),backFlows:{_indexable:!1,_scriptable:!1},nodeLabels:{_indexable:!1,_scriptable:!1}},at.defaults={animations:{colors:` &&
-             `{properties:["colorFrom","colorTo"],type:"color"},numbers:{properties:["x","y","x2","y2","height","width"],type:"number"},progress:{delay:t=>"data"===t.type?500*t.parsed[st(t)]+20*t.dataIndex:void 0,d` &&
-             `uration:t=>"data"===t.type?200*Math.max(Math.abs(t.parsed._custom[st(t)]-t.parsed[st(t)]),1):void 0,easing:"linear"},route:{fn:function(t,o,e){if(!t)return o;if(!o||!((t,o)=>void 0===t.radius?void 0==` &&
-             `=o.radius:void 0!==o.radius&&t.points.length===o.points.length)(t,o))return e>.5?o:t;const n=t.points.length<o.points.length?M(t,o):t,r=o.points.length<t.points.length?M(o,t):o;return{points:r.points.` &&
-             `map((t,o)=>({u:x(n.points[o].u,t.u,e),w:x(n.points[o].w,t.w,e)})),radius:void 0===r.radius?void 0:x(n.radius,r.radius,e),radius2:void 0===r.radius2?void 0:x(n.radius2??n.radius,r.radius2,e),t:x(n.t,r.` &&
-             `t,e)}},properties:["route"]}},borderColor:"black",borderWidth:1,color:"black",dataElementType:"flow",modeX:"edge",nodeAlign:"auto",nodeMinSize:0,nodePadding:10,nodePaddingMode:"auto",nodeWidth:10,orie` &&
-             `ntation:"horizontal",transitions:{hide:{animations:{colors:{properties:["colorFrom","colorTo"],to:"transparent",type:"color"}}},resize:{animations:{progress:{delay:0,duration:0}}},show:{animations:{co` &&
-             `lors:{from:"transparent",properties:["colorFrom","colorTo"],type:"color"}}}}},at.overrides={datasets:{clip:!1,parsing:{flow:"flow",from:"from",to:"to"}},interaction:{intersect:!0,mode:"sankey"},layout` &&
-             `:{padding:{bottom:3,left:3,right:3,top:3}},plugins:{legend:{display:!1},tooltip:{callbacks:{label(t){if(t.element instanceof Q)return``${t.label}: ${t.formattedValue}``;const o=t.parsed._custom;return` &&
-             ```${o.from.key} -> ${o.to.key}: ${o.flow}``},title:()=>""}}},scales:{x:{display:!1,type:"linear"},y:{display:!1,type:"linear"}}},o.Chart.register(at,_,Q),t.Flow=_,t.NodeElement=Q,t.SankeyController=at` &&
-             `});` && |\n|.
+             `try;if(!r)return;const s=this.resolveDataElementOptions(o,n),i=this.getSharedOptions(s),a=this._plan?.links??[],c=this._isDirect(n);for(let s=o;s<o+e;s++){const o=a[s];o&&(c&&Z(t[s]),this.updateElemen` &&
+             `t(t[s],s,{flow:o.flow,from:o.from,options:this.resolveDataElementOptions(s,n),progress:"reset"===n?0:1,to:o.to,...r.flows[s]},n))}i&&this.updateSharedOptions(i,n,s)}_drawLabels(t){const n=this.chart.c` &&
+             `tx,r=this.options,s=r.labels,{borderWidth:a=1,orientation:c="horizontal"}=r,l=r.font??this.chart.options.font??o.Chart.defaults.font,h=this._geometry?.nodes;if(!h)return;n.save();const u=this.chart.ch` &&
+             `artArea;for(const o of t){const{height:t,node:d,width:f,x:p,y:m}=o,g=d&&h.get(d.key);if(!g)continue;const w=s?.[d.key]??d.key,y=rt(r,d);if(y.display){const o=e.toFont(y.font??l);i(n,w,{autoPosition:tt` &&
+             `(g.x,g.y,u,c),backgroundColor:y.backgroundColor,borderRadius:y.borderRadius,borderWidth:a,color:y.color,font:o,height:t,lineOffset:e.valueOrDefault(r.padding,o.lineHeight/2),padding:y.padding,position` &&
+             `:y.position,width:f,x:p,y:m})}}n.restore()}draw(){const t=this.chart.ctx,o=this.getMeta().data??[],e=this._nodeElements();this._colorNodes(o);for(const o of e)o.draw(t);for(const e of o)e.draw(t);this` &&
+             `._drawLabels(e)}_nodeColors(t){const o=new Map,e=t=>{t.from&&t.to&&(o.set(t.from.key,t.options.colorFrom),o.set(t.to.key,t.options.colorTo))};for(const o of t)e(o);for(const o of t)o.active&&e(o);retu` &&
+             `rn o}_colorNodes(t){const o=this._nodeColors(t);for(const t of this._nodeElements()){const e=t.node&&o.get(t.node.key);void 0!==e&&t.node&&(t.node.color=e)}}_nodeAt(t){const o=this._cachedMeta.data.le` &&
+             `ngth;return t>=o?this._nodeElements()[t-o]:void 0}getLabelAndValue(t){const o=this._nodeAt(t);if(!o?.node)return super.getLabelAndValue(t);const{key:e}=o.node;let[r,s]=[0,0];for(const t of this._plan?` &&
+             `.links??[])t.to.key===e&&(r+=t.flow),t.from.key===e&&(s+=t.flow);return{label:n(this.options.labels?.[e]??e).join(" "),value:ot(r,s)}}getStyle(t,o){const e=this._nodeAt(t);if(!e?.node)return super.get` &&
+             `Style(t,o);const n=this._nodeColors(this._cachedMeta.data??[]).get(e.node.key);return{backgroundColor:n??"black",borderColor:n??"black",borderWidth:0}}setHoverStyle(t,o,e){this._setNodeActive(t,!0,()=` &&
+             `>super.setHoverStyle(t,o,e))}removeHoverStyle(t,o,e){this._setNodeActive(t,!1,()=>super.removeHoverStyle(t,o,e))}_setNodeActive(t,o,e){if(t)return t instanceof Q?void(this._nodeElements().includes(t)&` &&
+             `&(t.active=o)):e()}}at.id="sankey",at.descriptors={_indexable:!1,_scriptable:t=>!it.has(t),backFlows:{_indexable:!1,_scriptable:!1},nodeLabels:{_indexable:!1,_scriptable:!1}},at.defaults={animations:{` &&
+             `colors:{properties:["colorFrom","colorTo"],type:"color"},numbers:{properties:["x","y","x2","y2","height","width"],type:"number"},progress:{delay:t=>"data"===t.type?500*t.parsed[st(t)]+20*t.dataIndex:v` &&
+             `oid 0,duration:t=>"data"===t.type?200*Math.max(Math.abs(t.parsed._custom[st(t)]-t.parsed[st(t)]),1):void 0,easing:"linear"},route:{fn:function(t,o,e){if(!t)return o;if(!o||!((t,o)=>void 0===t.radius?v` &&
+             `oid 0===o.radius:void 0!==o.radius&&t.points.length===o.points.length)(t,o))return e>.5?o:t;const n=t.points.length<o.points.length?M(t,o):t,r=o.points.length<t.points.length?M(o,t):o;return{points:r.` &&
+             `points.map((t,o)=>({u:x(n.points[o].u,t.u,e),w:x(n.points[o].w,t.w,e)})),radius:void 0===r.radius?void 0:x(n.radius,r.radius,e),radius2:void 0===r.radius2?void 0:x(n.radius2??n.radius,r.radius2,e),t:x` &&
+             `(n.t,r.t,e)}},properties:["route"]}},borderColor:"black",borderWidth:1,color:"black",dataElementType:"flow",modeX:"edge",nodeAlign:"auto",nodeMinSize:0,nodePadding:10,nodePaddingMode:"auto",nodeWidth:` &&
+             `10,orientation:"horizontal",transitions:{hide:{animations:{colors:{properties:["colorFrom","colorTo"],to:"transparent",type:"color"}}},resize:{animations:{progress:{delay:0,duration:0}}},show:{animati` &&
+             `ons:{colors:{from:"transparent",properties:["colorFrom","colorTo"],type:"color"}}}}},at.overrides={datasets:{clip:!1,parsing:{flow:"flow",from:"from",to:"to"}},interaction:{intersect:!0,mode:"sankey"}` &&
+             `,layout:{padding:{bottom:3,left:3,right:3,top:3}},plugins:{legend:{display:!1},tooltip:{callbacks:{label(t){if(t.element instanceof Q)return``${t.label}: ${t.formattedValue}``;const o=t.parsed._custom` &&
+             `;return``${o.from.key} -> ${o.to.key}: ${o.flow}``},title:()=>""}}},scales:{x:{display:!1,type:"linear"},y:{display:!1,type:"linear"}}},o.Chart.register(at,_,Q),t.Flow=_,t.NodeElement=Q,t.SankeyContro` &&
+             `ller=at});` && |\n|.
 
   ENDMETHOD.
 
