@@ -68,7 +68,7 @@ CLASS z2ui5_cl_cci_mind_map DEFINITION
         "! its children are folded away - written back
         collapsed TYPE abap_bool,
       END OF ty_s_row.
-    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:MindMap/&gt; into an existing view.
     "!
@@ -111,18 +111,41 @@ CLASS z2ui5_cl_cci_mind_map IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |rows={ rows }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |editable={ editable }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |direction={ direction }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |toolbar={ toolbar }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |change={ change }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |select={ select }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |width={ width }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |height={ height }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |libUrl={ liburl }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |cssUrl={ cssurl }|.
+    INSERT temp11 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `MindMap`
-                                a    = VALUE #( ( |rows={ rows }| )
-                                                ( |editable={ editable }| )
-                                                ( |direction={ direction }| )
-                                                ( |toolbar={ toolbar }| )
-                                                ( |change={ change }| )
-                                                ( |select={ select }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |cssUrl={ cssurl }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

@@ -86,21 +86,50 @@ CLASS z2ui5_cl_cci_image_markup IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |src={ src }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |value={ value }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |tool={ tool }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |color={ color }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |colors={ colors }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |strokeWidth={ strokewidth }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |fontSize={ fontsize }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |showToolbar={ showtoolbar }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |editable={ editable }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |maxExportWidth={ maxexportwidth }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |width={ width }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |height={ height }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |change={ change }|.
+    INSERT temp14 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `ImageMarkup`
-                                a    = VALUE #( ( |src={ src }| )
-                                                ( |value={ value }| )
-                                                ( |tool={ tool }| )
-                                                ( |color={ color }| )
-                                                ( |colors={ colors }| )
-                                                ( |strokeWidth={ strokewidth }| )
-                                                ( |fontSize={ fontsize }| )
-                                                ( |showToolbar={ showtoolbar }| )
-                                                ( |editable={ editable }| )
-                                                ( |maxExportWidth={ maxexportwidth }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |change={ change }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

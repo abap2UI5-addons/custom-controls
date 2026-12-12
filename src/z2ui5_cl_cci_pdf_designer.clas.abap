@@ -133,7 +133,7 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
         radius     TYPE ty_number,
         block      TYPE string,
       END OF ty_s_element.
-    TYPES ty_t_element TYPE STANDARD TABLE OF ty_s_element WITH EMPTY KEY.
+    TYPES ty_t_element TYPE STANDARD TABLE OF ty_s_element WITH DEFAULT KEY.
 
     TYPES:
       "! What a placeholder shows on the canvas: {VBELN} in a text is drawn
@@ -143,7 +143,7 @@ CLASS z2ui5_cl_cci_pdf_designer DEFINITION
         path  TYPE string,
         value TYPE string,
       END OF ty_s_value.
-    TYPES ty_t_value TYPE STANDARD TABLE OF ty_s_value WITH EMPTY KEY.
+    TYPES ty_t_value TYPE STANDARD TABLE OF ty_s_value WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:PdfDesigner/&gt; into an existing view.
     "!
@@ -199,17 +199,38 @@ CLASS z2ui5_cl_cci_pdf_designer IMPLEMENTATION.
 
     " an attribute the caller left empty is dropped by tag( ) - it would
     " override the control's own default with an empty string
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |page={ page }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |elements={ elements }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |values={ values }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |change={ change }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |select={ select }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |selected={ selected }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |width={ width }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |height={ height }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |libUrl={ liburl }|.
+    INSERT temp10 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `PdfDesigner`
-                                a    = VALUE #( ( |page={ page }| )
-                                                ( |elements={ elements }| )
-                                                ( |values={ values }| )
-                                                ( |change={ change }| )
-                                                ( |select={ select }| )
-                                                ( |selected={ selected }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

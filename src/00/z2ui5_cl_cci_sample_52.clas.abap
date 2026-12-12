@@ -52,16 +52,16 @@ CLASS z2ui5_cl_cci_sample_52 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       form_build( ).
       answers      = `{"company":"Kranich Verpackungen GmbH","employees":"50-249"}`.
       mode         = z2ui5_cl_cci_survey=>cs_mode-edit.
       verdict      = `Supplier 300815 - self-assessment sent, not yet completed.`.
       verdict_type = `Information`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -84,23 +84,37 @@ CLASS z2ui5_cl_cci_sample_52 IMPLEMENTATION.
 
   METHOD answer.
 
-    result = VALUE #( t_answer[ name = name ]-value OPTIONAL ).
+    DATA temp1 TYPE string.
+    DATA temp2 TYPE z2ui5_cl_cci_survey=>ty_s_answer.
+    CLEAR temp1.
+    READ TABLE t_answer INTO temp2 WITH KEY name = name.
+    IF sy-subrc = 0.
+      temp1 = temp2-value.
+    ENDIF.
+    result = temp1.
 
   ENDMETHOD.
 
   METHOD score.
 
     " 100 points: certified 30, the rating 40, the defect rate 20, no recall 10
-    DATA(lv_points) = 0.
+    DATA lv_points TYPE i.
+    DATA temp3 TYPE i.
+    DATA lv_rating LIKE temp3.
+    DATA temp4 TYPE i.
+    DATA lv_ppm LIKE temp4.
+    lv_points = 0.
     CASE answer( `iso` ).
       WHEN `yes`.
         lv_points = lv_points + 30.
       WHEN `progress`.
         lv_points = lv_points + 15.
     ENDCASE.
-    DATA(lv_rating) = CONV i( answer( `reliability` ) ).
+    temp3 = answer( `reliability` ).
+    lv_rating = temp3.
     lv_points = lv_points + lv_rating * 8.
-    DATA(lv_ppm) = CONV i( answer( `ppm` ) ).
+    temp4 = answer( `ppm` ).
+    lv_ppm = temp4.
     IF lv_ppm <= 100.
       lv_points = lv_points + 20.
     ELSEIF lv_ppm <= 1000.
@@ -126,39 +140,45 @@ CLASS z2ui5_cl_cci_sample_52 IMPLEMENTATION.
 
   METHOD form_build.
 
-    definition = concat_lines_of( VALUE string_table(
-      ( `{"title":"Supplier self-assessment","description":"Please answer for the plant that will deliver to us.",` )
-      ( `"showProgressBar":true,"progressBarLocation":"top","completeText":"Send","completedHtml":"<h3>Thank you.</h3><p>Purchasing will contact you.</p>",` )
-      ( `"pages":[` )
-      ( `{"name":"company","title":"Company","elements":[` )
-      ( `{"type":"text","name":"company","title":"Company name","isRequired":true},` )
-      ( `{"type":"dropdown","name":"employees","title":"Employees","choices":["1-49","50-249","250-999","1000 or more"]},` )
-      ( `{"type":"radiogroup","name":"iso","title":"Is the plant certified to ISO 9001?","isRequired":true,` )
-      ( `"choices":[{"value":"yes","text":"Yes"},{"value":"progress","text":"Certification in progress"},{"value":"no","text":"No"}]},` )
-      ( `{"type":"checkbox","name":"certificates","title":"Further certificates","visibleIf":"{iso} = 'yes'","colCount":2,` )
-      ( `"choices":[{"value":"14001","text":"ISO 14001 (environment)"},{"value":"45001","text":"ISO 45001 (safety)"},` )
-      ( `{"value":"50001","text":"ISO 50001 (energy)"},{"value":"fsc","text":"FSC chain of custody"}]}]},` )
-      ( `{"name":"quality","title":"Quality","elements":[` )
-      ( `{"type":"rating","name":"reliability","title":"How do you rate your on-time delivery in the last 12 months?",` )
-      ( `"isRequired":true,"rateMin":1,"rateMax":5,"minRateDescription":"often late","maxRateDescription":"always on time"},` )
-      ( `{"type":"text","name":"ppm","title":"Defect rate at your customers (ppm)","inputType":"number","isRequired":true,` )
-      ( `"validators":[{"type":"numeric","minValue":0,"maxValue":1000000}]},` )
-      ( `{"type":"boolean","name":"recall","title":"Has a delivery of yours led to a recall in the last 3 years?"},` )
-      ( `{"type":"comment","name":"recall_note","title":"What happened, and what did you change?","visibleIf":"{recall} = true","isRequired":true}]},` )
-      ( `{"name":"sustainability","title":"Sustainability","elements":[` )
-      ( `{"type":"matrix","name":"measures","title":"Where do you stand?","columns":[{"value":"none","text":"Nothing yet"},` )
-      ( `{"value":"planned","text":"Planned"},{"value":"done","text":"In place"}],"rows":[{"value":"energy","text":"Renewable energy"},` )
-      ( `{"value":"waste","text":"Waste separation"},{"value":"packaging","text":"Reusable packaging"}]},` )
-      ( `{"type":"text","name":"contact","title":"Contact for questions (e-mail)","inputType":"email","isRequired":true,` )
-      ( `"validators":[{"type":"email"}]}]}]}` ) ) ).
+    DATA temp5 TYPE string_table.
+    CLEAR temp5.
+    INSERT `{"title":"Supplier self-assessment","description":"Please answer for the plant that will deliver to us.",` INTO TABLE temp5.
+    INSERT `"showProgressBar":true,"progressBarLocation":"top","completeText":"Send","completedHtml":"<h3>Thank you.</h3><p>Purchasing will contact you.</p>",` INTO TABLE temp5.
+    INSERT `"pages":[` INTO TABLE temp5.
+    INSERT `{"name":"company","title":"Company","elements":[` INTO TABLE temp5.
+    INSERT `{"type":"text","name":"company","title":"Company name","isRequired":true},` INTO TABLE temp5.
+    INSERT `{"type":"dropdown","name":"employees","title":"Employees","choices":["1-49","50-249","250-999","1000 or more"]},` INTO TABLE temp5.
+    INSERT `{"type":"radiogroup","name":"iso","title":"Is the plant certified to ISO 9001?","isRequired":true,` INTO TABLE temp5.
+    INSERT `"choices":[{"value":"yes","text":"Yes"},{"value":"progress","text":"Certification in progress"},{"value":"no","text":"No"}]},` INTO TABLE temp5.
+    INSERT `{"type":"checkbox","name":"certificates","title":"Further certificates","visibleIf":"{iso} = 'yes'","colCount":2,` INTO TABLE temp5.
+    INSERT `"choices":[{"value":"14001","text":"ISO 14001 (environment)"},{"value":"45001","text":"ISO 45001 (safety)"},` INTO TABLE temp5.
+    INSERT `{"value":"50001","text":"ISO 50001 (energy)"},{"value":"fsc","text":"FSC chain of custody"}]}]},` INTO TABLE temp5.
+    INSERT `{"name":"quality","title":"Quality","elements":[` INTO TABLE temp5.
+    INSERT `{"type":"rating","name":"reliability","title":"How do you rate your on-time delivery in the last 12 months?",` INTO TABLE temp5.
+    INSERT `"isRequired":true,"rateMin":1,"rateMax":5,"minRateDescription":"often late","maxRateDescription":"always on time"},` INTO TABLE temp5.
+    INSERT `{"type":"text","name":"ppm","title":"Defect rate at your customers (ppm)","inputType":"number","isRequired":true,` INTO TABLE temp5.
+    INSERT `"validators":[{"type":"numeric","minValue":0,"maxValue":1000000}]},` INTO TABLE temp5.
+    INSERT `{"type":"boolean","name":"recall","title":"Has a delivery of yours led to a recall in the last 3 years?"},` INTO TABLE temp5.
+    INSERT `{"type":"comment","name":"recall_note","title":"What happened, and what did you change?","visibleIf":"{recall} = true","isRequired":true}]},` INTO TABLE temp5.
+    INSERT `{"name":"sustainability","title":"Sustainability","elements":[` INTO TABLE temp5.
+    INSERT `{"type":"matrix","name":"measures","title":"Where do you stand?","columns":[{"value":"none","text":"Nothing yet"},` INTO TABLE temp5.
+    INSERT `{"value":"planned","text":"Planned"},{"value":"done","text":"In place"}],"rows":[{"value":"energy","text":"Renewable energy"},` INTO TABLE temp5.
+    INSERT `{"value":"waste","text":"Waste separation"},{"value":"packaging","text":"Reusable packaging"}]},` INTO TABLE temp5.
+    INSERT `{"type":"text","name":"contact","title":"Contact for questions (e-mail)","inputType":"email","isRequired":true,` INTO TABLE temp5.
+    INSERT `"validators":[{"type":"email"}]}]}]}` INTO TABLE temp5.
+    definition = concat_lines_of( temp5 ).
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -167,7 +187,7 @@ CLASS z2ui5_cl_cci_sample_52 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -177,7 +197,7 @@ CLASS z2ui5_cl_cci_sample_52 IMPLEMENTATION.
                   v = `abap2UI5 - Survey`
             )->ele( `content` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 

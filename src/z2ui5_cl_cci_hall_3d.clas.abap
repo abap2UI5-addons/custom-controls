@@ -73,7 +73,7 @@ CLASS z2ui5_cl_cci_hall_3d DEFINITION
         "! English - say it in the language of the app
         info      TYPE string,
       END OF ty_s_box.
-    TYPES ty_t_box TYPE STANDARD TABLE OF ty_s_box WITH EMPTY KEY.
+    TYPES ty_t_box TYPE STANDARD TABLE OF ty_s_box WITH DEFAULT KEY.
 
     TYPES:
       "! A door: a coloured panel with its name above it.
@@ -89,7 +89,7 @@ CLASS z2ui5_cl_cci_hall_3d DEFINITION
         color  TYPE string,
         title  TYPE string,
       END OF ty_s_door.
-    TYPES ty_t_door TYPE STANDARD TABLE OF ty_s_door WITH EMPTY KEY.
+    TYPES ty_t_door TYPE STANDARD TABLE OF ty_s_door WITH DEFAULT KEY.
 
     TYPES:
       "! A forklift, a person, a robot: a small marker with a label.
@@ -104,7 +104,7 @@ CLASS z2ui5_cl_cci_hall_3d DEFINITION
         color TYPE string,
         title TYPE string,
       END OF ty_s_marker.
-    TYPES ty_t_marker TYPE STANDARD TABLE OF ty_s_marker WITH EMPTY KEY.
+    TYPES ty_t_marker TYPE STANDARD TABLE OF ty_s_marker WITH DEFAULT KEY.
 
     TYPES:
       "! A point of the plan
@@ -112,7 +112,7 @@ CLASS z2ui5_cl_cci_hall_3d DEFINITION
         x TYPE ty_number,
         y TYPE ty_number,
       END OF ty_s_point.
-    TYPES ty_t_point TYPE STANDARD TABLE OF ty_s_point WITH EMPTY KEY.
+    TYPES ty_t_point TYPE STANDARD TABLE OF ty_s_point WITH DEFAULT KEY.
 
     TYPES:
       "! A way on the floor, along its points - e.g. from
@@ -124,7 +124,7 @@ CLASS z2ui5_cl_cci_hall_3d DEFINITION
         state  TYPE string,
         color  TYPE string,
       END OF ty_s_route.
-    TYPES ty_t_route TYPE STANDARD TABLE OF ty_s_route WITH EMPTY KEY.
+    TYPES ty_t_route TYPE STANDARD TABLE OF ty_s_route WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Hall3D/&gt; into an existing view.
     "!
@@ -173,21 +173,50 @@ CLASS z2ui5_cl_cci_hall_3d IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |boxes={ boxes }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |doors={ doors }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |markers={ markers }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |routes={ routes }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |floorWidth={ floorwidth }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |floorDepth={ floordepth }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |markerSize={ markersize }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |selectedKey={ selectedkey }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |showControls={ showcontrols }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |width={ width }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |height={ height }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |boxPress={ boxpress }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |markerPress={ markerpress }|.
+    INSERT temp14 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Hall3D`
-                                a    = VALUE #( ( |boxes={ boxes }| )
-                                                ( |doors={ doors }| )
-                                                ( |markers={ markers }| )
-                                                ( |routes={ routes }| )
-                                                ( |floorWidth={ floorwidth }| )
-                                                ( |floorDepth={ floordepth }| )
-                                                ( |markerSize={ markersize }| )
-                                                ( |selectedKey={ selectedkey }| )
-                                                ( |showControls={ showcontrols }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |boxPress={ boxpress }| )
-                                                ( |markerPress={ markerpress }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
