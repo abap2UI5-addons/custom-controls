@@ -2,6 +2,10 @@
 // library it depends on loaded the same way - through the AMD shim the
 // other tests use. A UI5 module (sap/...) is a stub that hands a control's
 // definition object back, and Util is the real one (util-module.mjs).
+//
+// `globals` hands the module browser globals of the test's own - `window`,
+// a hand-driven `setTimeout` - under their names; without it the module
+// sees Node's.
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,8 +17,9 @@ const PREFIX = "z2ui5_cci/cc/";
 /**
  * @param {string} name the module, e.g. "WorldMapMath"
  * @param {object} [stubs] module id -> what it resolves to, before the default
+ * @param {object} [globals] global name -> what the module sees under it
  */
-export function loadModule(name, stubs = {}) {
+export function loadModule(name, stubs = {}, globals = {}) {
   const source = readFileSync(join(ROOT, "app", "webapp", "cc", `${name}.js`), "utf8");
   let result;
   const sap = {
@@ -31,7 +36,8 @@ export function loadModule(name, stubs = {}) {
       },
     },
   };
+  const names = Object.keys(globals);
   // eslint-disable-next-line no-new-func
-  new Function("sap", source)(sap);
+  new Function("sap", ...names, source)(sap, ...names.map((key) => globals[key]));
   return result;
 }

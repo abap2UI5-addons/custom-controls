@@ -658,6 +658,28 @@ Reads the printed text of a photo - a type plate, a delivery note, a label - int
 
 <img width="1250" height="900" alt="The Ocr sample" src="img/ocr.png" />
 
+### ExcelBridge
+
+For an app in the task pane of an Excel add-in: writes a bound table into the workbook - as an Excel table, at a cell, the selection or a new sheet - and reads the user's selection into a bound table; reports every new selection if asked. Strings stay text, numbers numbers, ISO dates become Excel dates; more than `maxcells` cells (at most 100000) are refused. Office.js is the add-in's host page's: in a plain browser the control is an invisible placeholder and write and read fire `onerror`.
+
+- **Class:** [`z2ui5_cl_cci_excel_bridge`](src/z2ui5_cl_cci_excel_bridge.clas.abap)
+- **JS library:** none - Office.js comes with the add-in
+- **Demo app:** none here - the add-in and its demo `z2ui5_cl_xl_demo` are [abap2UI5-addons/embed-excel](https://github.com/abap2UI5-addons/embed-excel)
+
+Moved here from abap2UI5 (`z2ui5.cc.ExcelBridge`) on 2026-12-12: same
+attributes and events, the namespace is `z2ui5_cci.cc`.
+
+### NativeBridgeScan
+
+A scan button for an app inside the abap2UI5 native mobile shell: the device's own scanner, through the bridge the shell injects, into a bound string. Outside the shell an invisible placeholder - `showinbrowser` draws the button anyway, and a press fires `onerror`. In a browser, scan with the camera through BarcodeScanner.
+
+- **Class:** [`z2ui5_cl_cci_native_scan`](src/z2ui5_cl_cci_native_scan.clas.abap)
+- **JS library:** none - the bridge comes with the shell
+- **Demo app:** none here - the shell and its demo `z2ui5_cl_mobile_poc` are [abap2UI5-addons/embed-mobile](https://github.com/abap2UI5-addons/embed-mobile)
+
+Moved here from abap2UI5 (`z2ui5.cc.NativeBridgeScan`) on 2026-12-12: same
+attributes and events, the namespace is `z2ui5_cci.cc`.
+
 ## Binding a configuration structure
 
 ChartJs, DriverJs, ImageMapster, ExportSpreadsheet and Validator take a whole

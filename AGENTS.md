@@ -267,6 +267,13 @@ and the view gate can read nothing built with it.
 ## Conventions
 
 - ABAP object names follow ``z2ui5_cl_cci_*``, enforced by `abaplint.jsonc`.
+- A control depends on no module of the abap2UI5 frontend (`z2ui5/core/*`,
+  `z2ui5/cc/*`): they are frontend-internal, and what the controls need lives
+  in `app/webapp/cc/Util.js`. The one look at the frontend is
+  `Util.fireWhenIdle` - whether a roundtrip is in flight, asked of
+  `z2ui5/core/Context` through `sap.ui.require` when an event fires, never
+  as a dependency, and the event goes out at once where it does not answer
+  as expected. Do not add a second one.
 - Never `RETURNING` together with `EXPORTING` or `CHANGING` in one method: bad style, and it
   does not compile before 7.40 - the downport leaves it as it is (`mix_returning` refuses it).
 - English for code, comments, commit messages, pull requests and issues.
