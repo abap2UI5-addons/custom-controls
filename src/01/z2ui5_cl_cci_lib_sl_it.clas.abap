@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/suneditor_lang_it.js - suneditor@3.4.1 src/langs/it.js
+* lib/suneditor_lang_it.js - suneditor@3.4.3 src/langs/it.js
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/suneditor_lang_it.js, hash 458bfbe5875a6c82.
+* Served as z2ui5-name=lib/suneditor_lang_it.js, hash de52a2785f9beb0b.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* suneditor 3.4.1  -  MIT
+* suneditor 3.4.3  -  MIT
 * https://suneditor.com
 * ============================================================================
 *
@@ -70,7 +70,7 @@ CLASS z2ui5_cl_cci_lib_sl_it IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! suneditor 3.4.1 - MIT` && |\n| &&
+    result = `/*! suneditor 3.4.3 - MIT` && |\n| &&
              ` * Copyright (c) 2017-2025 Yi JiHong` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
