@@ -652,6 +652,16 @@
     // Correctness rules abap2UI5 runs on its own code, added 2026-12 where they
     // report nothing here (abaplint 2.120.125: 0 findings). The ones whose default
     // severity is Warning are written as errors: a Warning never fails the run
-    "dynamic_where_empty": true
+    "dynamic_where_empty": true,
+    // rules abap2UI5 runs on its own code that report nothing here, switched on
+    // 2026-12-12 with @abaplint/cli 2.120.144. Those whose default
+    // severity is Warning are written as errors
+    "abapdoc_empty": true,
+    "definitions_in_module": true,
+    "invalid_date_literal": true,
+    "literal_exceeds_target": true,
+    "modify_key_only_table": true,
+    "sy_tabix_after_read": true,
+    "unnecessary_continue": true
   }
 }
