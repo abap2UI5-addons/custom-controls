@@ -47,7 +47,7 @@ CLASS z2ui5_cl_cci_payment_qr DEFINITION
         field TYPE string,
         text  TYPE string,
       END OF ty_s_message.
-    TYPES ty_t_message TYPE STANDARD TABLE OF ty_s_message WITH EMPTY KEY.
+    TYPES ty_t_message TYPE STANDARD TABLE OF ty_s_message WITH DEFAULT KEY.
     TYPES:
       "! The text of the code - empty when there are messages
       BEGIN OF ty_s_result,
@@ -414,7 +414,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD epc_payload.
 
-    DATA(lv_version) = trimmed( val-version ).
+    DATA lv_version TYPE string.
+    lv_version = trimmed( val-version ).
     IF lv_version IS NOT INITIAL AND lv_version <> `001` AND lv_version <> `002`.
       add( EXPORTING field    = `version`
                      text     = `The version is 001 or 002`
@@ -453,7 +454,11 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD epc_lines.
 
-    DATA(lv_version) = trimmed( val-version ).
+    DATA lv_version TYPE string.
+      DATA temp37 LIKE LINE OF result.
+      FIELD-SYMBOLS <temp5> LIKE LINE OF result.
+      DATA temp6 LIKE sy-tabix.
+    lv_version = trimmed( val-version ).
     IF lv_version IS INITIAL.
       lv_version = `002`.
     ENDIF.
@@ -468,7 +473,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     IF val-amount IS INITIAL.
       INSERT `` INTO TABLE result.
     ELSE.
-      INSERT |EUR{ amount_text( val-amount ) }| INTO TABLE result.
+      temp37 = |EUR{ amount_text( val-amount ) }|.
+      INSERT temp37 INTO TABLE result.
     ENDIF.
     INSERT compact( val-purpose ) INTO TABLE result.
     INSERT trimmed( val-reference ) INTO TABLE result.
@@ -476,15 +482,28 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     INSERT trimmed( val-information ) INTO TABLE result.
 
     " the last populated element is not followed by a separator
-    WHILE lines( result ) > 0 AND result[ lines( result ) ] IS INITIAL.
+    DO.
+      IF lines( result ) > 0.
+        temp6 = sy-tabix.
+        READ TABLE result INDEX lines( result ) ASSIGNING <temp5>.
+        sy-tabix = temp6.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+      ENDIF.
+      IF lines( result ) > 0 AND <temp5> IS INITIAL.
+      ELSE.
+        EXIT.
+      ENDIF.
       DELETE result INDEX lines( result ).
-    ENDWHILE.
+    ENDDO.
 
   ENDMETHOD.
 
   METHOD check_bic.
 
-    DATA(lv_bic) = compact( val-bic ).
+    DATA lv_bic TYPE string.
+    lv_bic = compact( val-bic ).
     IF lv_bic IS INITIAL.
       IF trimmed( val-version ) = `001`.
         add( EXPORTING field    = `bic`
@@ -510,7 +529,9 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD check_epc_remittance.
 
-    DATA(lv_purpose) = compact( val-purpose ).
+    DATA lv_purpose TYPE string.
+    DATA lv_reference TYPE string.
+    lv_purpose = compact( val-purpose ).
     IF lv_purpose IS NOT INITIAL AND ( strlen( lv_purpose ) > 4 OR lv_purpose CN c_letters ).
       add( EXPORTING field    = `purpose`
                      text     = `The purpose is a code of up to 4 letters, GDDS`
@@ -525,7 +546,7 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
                           val      = val-reference
                           max      = 35
                 CHANGING  messages = messages ).
-    DATA(lv_reference) = compact( val-reference ).
+    lv_reference = compact( val-reference ).
     IF strlen( lv_reference ) > 2 AND substring( val = lv_reference
                                                  len = 2 ) = `RF`
         AND creditor_reference_valid( lv_reference ) = abap_false.
@@ -579,13 +600,22 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD swiss_lines.
 
-    DATA(lv_currency) = compact( val-currency ).
+    DATA lv_currency TYPE string.
+    DATA lv_type TYPE string.
+    DATA temp38 TYPE string_table.
+    DATA lv_alternative LIKE LINE OF val-alternatives.
+    lv_currency = compact( val-currency ).
     IF lv_currency IS INITIAL.
       lv_currency = `CHF`.
     ENDIF.
-    DATA(lv_type) = reference_type_of( val ).
+    lv_type = reference_type_of( val ).
 
-    result = VALUE #( ( `SPC` ) ( `0200` ) ( `1` ) ( iban_normalize( val-iban ) ) ).
+    CLEAR temp38.
+    INSERT `SPC` INTO TABLE temp38.
+    INSERT `0200` INTO TABLE temp38.
+    INSERT `1` INTO TABLE temp38.
+    INSERT iban_normalize( val-iban ) INTO TABLE temp38.
+    result = temp38.
     INSERT LINES OF address_lines( val-creditor ) INTO TABLE result.
     " the ultimate creditor: reserved, always empty
     DO 7 TIMES.
@@ -608,13 +638,14 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     IF val-bill_information IS NOT INITIAL OR val-alternatives IS NOT INITIAL.
       INSERT trimmed( val-bill_information ) INTO TABLE result.
     ENDIF.
-    LOOP AT val-alternatives INTO DATA(lv_alternative).
+    LOOP AT val-alternatives INTO lv_alternative.
       INSERT trimmed( lv_alternative ) INTO TABLE result.
     ENDLOOP.
 
   ENDMETHOD.
 
   METHOD address_lines.
+    DATA temp40 TYPE string_table.
 
     IF val IS INITIAL.
       DO 7 TIMES.
@@ -624,19 +655,23 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     ENDIF.
 
     " structured, the only type since 2.3
-    result = VALUE #( ( `S` )
-                      ( trimmed( val-name ) )
-                      ( trimmed( val-street ) )
-                      ( trimmed( val-building ) )
-                      ( trimmed( val-postal_code ) )
-                      ( trimmed( val-town ) )
-                      ( compact( val-country ) ) ).
+    CLEAR temp40.
+    INSERT `S` INTO TABLE temp40.
+    INSERT trimmed( val-name ) INTO TABLE temp40.
+    INSERT trimmed( val-street ) INTO TABLE temp40.
+    INSERT trimmed( val-building ) INTO TABLE temp40.
+    INSERT trimmed( val-postal_code ) INTO TABLE temp40.
+    INSERT trimmed( val-town ) INTO TABLE temp40.
+    INSERT compact( val-country ) INTO TABLE temp40.
+    result = temp40.
 
   ENDMETHOD.
 
   METHOD check_swiss_account.
 
-    DATA(lv_iban) = iban_normalize( val-iban ).
+    DATA lv_iban TYPE string.
+    DATA lv_currency TYPE string.
+    lv_iban = iban_normalize( val-iban ).
     IF iban_valid( lv_iban ) = abap_false
         OR strlen( lv_iban ) <> 21
         OR ( substring( val = lv_iban
@@ -647,7 +682,7 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
            CHANGING  messages = messages ).
     ENDIF.
 
-    DATA(lv_currency) = compact( val-currency ).
+    lv_currency = compact( val-currency ).
     IF lv_currency IS NOT INITIAL AND lv_currency <> `CHF` AND lv_currency <> `EUR`.
       add( EXPORTING field    = `currency`
                      text     = `The currency is CHF or EUR`
@@ -674,9 +709,12 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD check_swiss_reference.
 
-    DATA(lv_type) = reference_type_of( val ).
-    DATA(lv_reference) = compact( val-reference ).
-    DATA(lv_qr_iban) = qr_iban( val-iban ).
+    DATA lv_type TYPE string.
+    DATA lv_reference TYPE string.
+    DATA lv_qr_iban TYPE abap_bool.
+    lv_type = reference_type_of( val ).
+    lv_reference = compact( val-reference ).
+    lv_qr_iban = qr_iban( val-iban ).
 
     IF lv_qr_iban = abap_true AND lv_type <> cs_reference_type-qrr.
       add( EXPORTING field    = `reference_type`
@@ -721,6 +759,7 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD check_swiss_texts.
+    DATA lv_alternative LIKE LINE OF val-alternatives.
 
     check_text( EXPORTING field    = `message`
                           val      = val-message
@@ -742,7 +781,7 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
                      text     = `At most two alternative procedures`
            CHANGING  messages = messages ).
     ENDIF.
-    LOOP AT val-alternatives INTO DATA(lv_alternative).
+    LOOP AT val-alternatives INTO lv_alternative.
       check_text( EXPORTING field    = `alternatives`
                             val      = lv_alternative
                             max      = 100
@@ -753,6 +792,7 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD check_address.
+    DATA lv_country TYPE string.
 
     check_text( EXPORTING field     = |{ field }-name|
                           val       = val-name
@@ -783,7 +823,7 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
                           mandatory = abap_true
                           latin     = abap_true
                 CHANGING  messages  = messages ).
-    DATA(lv_country) = compact( val-country ).
+    lv_country = compact( val-country ).
     IF strlen( lv_country ) <> 2 OR lv_country CN c_letters.
       add( EXPORTING field    = |{ field }-country|
                      text     = `The country is a code of two letters, CH`
@@ -794,7 +834,9 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD check_text.
 
-    DATA(lv_text) = trimmed( val ).
+    DATA lv_text TYPE string.
+    DATA lv_character TYPE string.
+    lv_text = trimmed( val ).
     IF mandatory = abap_true AND lv_text IS INITIAL.
       add( EXPORTING field    = field
                      text     = `Fill this in`
@@ -814,7 +856,7 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     IF latin = abap_false.
       RETURN.
     ENDIF.
-    DATA(lv_character) = not_latin( lv_text ).
+    lv_character = not_latin( lv_text ).
     IF lv_character IS NOT INITIAL.
       add( EXPORTING field    = field
                      text     = |Only Latin characters - not { lv_character }|
@@ -835,8 +877,11 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD add.
 
-    INSERT VALUE #( field = field
-                    text  = text ) INTO TABLE messages.
+    DATA temp42 TYPE z2ui5_cl_cci_payment_qr=>ty_s_message.
+    CLEAR temp42.
+    temp42-field = field.
+    temp42-text = text.
+    INSERT temp42 INTO TABLE messages.
 
   ENDMETHOD.
 
@@ -848,7 +893,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD iban_valid.
 
-    DATA(lv_iban) = compact( val ).
+    DATA lv_iban TYPE string.
+    lv_iban = compact( val ).
     IF strlen( lv_iban ) < 15 OR strlen( lv_iban ) > 34.
       RETURN.
     ENDIF.
@@ -865,13 +911,16 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD qr_iban.
 
-    DATA(lv_iban) = compact( val ).
+    DATA lv_iban TYPE string.
+    DATA lv_country TYPE string.
+    DATA lv_iid TYPE string.
+    lv_iban = compact( val ).
     IF strlen( lv_iban ) <> 21 OR iban_valid( lv_iban ) = abap_false.
       RETURN.
     ENDIF.
-    DATA(lv_country) = substring( val = lv_iban
+    lv_country = substring( val = lv_iban
                                   len = 2 ).
-    DATA(lv_iid) = substring( val = lv_iban
+    lv_iid = substring( val = lv_iban
                               off = 4
                               len = 5 ).
     IF ( lv_country = `CH` OR lv_country = `LI` ) AND lv_iid CO c_digits
@@ -883,7 +932,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD qrr_create.
 
-    DATA(lv_number) = compact( val ).
+    DATA lv_number TYPE string.
+    lv_number = compact( val ).
     IF lv_number IS INITIAL OR lv_number CN c_digits OR strlen( lv_number ) > 26.
       RETURN.
     ENDIF.
@@ -896,7 +946,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD qrr_valid.
 
-    DATA(lv_reference) = compact( val ).
+    DATA lv_reference TYPE string.
+    lv_reference = compact( val ).
     IF strlen( lv_reference ) <> 27 OR lv_reference CN c_digits.
       RETURN.
     ENDIF.
@@ -909,15 +960,18 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD creditor_reference.
 
-    DATA(lv_reference) = compact( val ).
+    DATA lv_reference TYPE string.
+    DATA lv_digits TYPE string.
+    DATA lv_check TYPE i.
+    lv_reference = compact( val ).
     IF lv_reference IS INITIAL OR strlen( lv_reference ) > 21.
       RETURN.
     ENDIF.
-    DATA(lv_digits) = digits_of( |{ lv_reference }RF00| ).
+    lv_digits = digits_of( |{ lv_reference }RF00| ).
     IF lv_digits IS INITIAL.
       RETURN.
     ENDIF.
-    DATA(lv_check) = 98 - mod97( lv_digits ).
+    lv_check = 98 - mod97( lv_digits ).
     IF lv_check < 10.
       result = |RF0{ lv_check }{ lv_reference }|.
     ELSE.
@@ -928,7 +982,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD creditor_reference_valid.
 
-    DATA(lv_reference) = compact( val ).
+    DATA lv_reference TYPE string.
+    lv_reference = compact( val ).
     IF strlen( lv_reference ) < 5 OR strlen( lv_reference ) > 25.
       RETURN.
     ENDIF.
@@ -945,7 +1000,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD mod97_fits.
 
-    DATA(lv_digits) = digits_of( |{ substring( val = val
+    DATA lv_digits TYPE string.
+    lv_digits = digits_of( |{ substring( val = val
                                                off = 4 ) }{ substring( val = val
                                                                        len = 4 ) }| ).
     IF lv_digits IS NOT INITIAL AND mod97( lv_digits ) = 1.
@@ -955,16 +1011,18 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD digits_of.
+      DATA lv_char TYPE string.
+      DATA lv_position TYPE i.
 
     DO strlen( val ) TIMES.
-      DATA(lv_char) = substring( val = val
+      lv_char = substring( val = val
                                  off = sy-index - 1
                                  len = 1 ).
       IF lv_char CO c_digits.
         result = result && lv_char.
         CONTINUE.
       ENDIF.
-      DATA(lv_position) = find( val = c_letters
+      lv_position = find( val = c_letters
                                 sub = lv_char ).
       IF lv_position < 0.
         CLEAR result.
@@ -976,13 +1034,15 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD mod97.
+      DATA temp43 TYPE i.
 
     " one digit at a time: 96 * 10 + 9 always fits into an i, and no ipow( ),
     " which the downported sources for 7.02 cannot use (7.40 SP02 on)
     DO strlen( val ) TIMES.
-      result = ( result * 10 + CONV i( substring( val = val
-                                                  off = sy-index - 1
-                                                  len = 1 ) ) ) MOD 97.
+      temp43 = substring( val = val
+off = sy-index - 1
+len = 1 ).
+      result = ( result * 10 + temp43 ) MOD 97.
     ENDDO.
 
   ENDMETHOD.
@@ -992,11 +1052,15 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     " the table of the recursive modulo 10 of the Swiss payment standards
     CONSTANTS lc_table TYPE string VALUE `0946827135`.
 
-    DATA(lv_carry) = 0.
+    DATA lv_carry TYPE i.
+      DATA temp44 TYPE i.
+      DATA lv_digit LIKE temp44.
+    lv_carry = 0.
     DO strlen( val ) TIMES.
-      DATA(lv_digit) = CONV i( substring( val = val
-                                          off = sy-index - 1
-                                          len = 1 ) ).
+      temp44 = substring( val = val
+off = sy-index - 1
+len = 1 ).
+      lv_digit = temp44.
       lv_carry = substring( val = lc_table
                             off = ( lv_carry + lv_digit ) MOD 10
                             len = 1 ).
@@ -1016,10 +1080,13 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     " counted rather than converted: the converter is another class on each
     " release (cl_abap_conv_codepage, cl_abap_conv_out_ce) and calling it by
     " name is not allowed in this repository
-    DATA(lv_length) = strlen( val ).
-    DATA(lv_off) = 0.
+    DATA lv_length TYPE i.
+    DATA lv_off TYPE i.
+      DATA lv_unit TYPE i.
+    lv_length = strlen( val ).
+    lv_off = 0.
     WHILE lv_off < lv_length.
-      DATA(lv_unit) = code_unit( substring( val = val
+      lv_unit = code_unit( substring( val = val
                                             off = lv_off
                                             len = 1 ) ).
       lv_off = lv_off + 1.
@@ -1051,14 +1118,20 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD not_latin.
 
-    DATA(lv_length) = strlen( val ).
-    DATA(lv_off) = 0.
+    DATA lv_length TYPE i.
+    DATA lv_off TYPE i.
+      DATA lv_character TYPE string.
+      DATA lv_unit TYPE i.
+      DATA temp45 TYPE ty_code_unit.
+      DATA lv_hex LIKE temp45.
+    lv_length = strlen( val ).
+    lv_off = 0.
     WHILE lv_off < lv_length.
-      DATA(lv_character) = substring( val = val
+      lv_character = substring( val = val
                                       off = lv_off
                                       len = 1 ).
       lv_off = lv_off + 1.
-      DATA(lv_unit) = code_unit( lv_character ).
+      lv_unit = code_unit( lv_character ).
       " Basic Latin U+0020 to U+007E, Latin-1 Supplement U+00A0 to U+00FF,
       " Latin Extended-A U+0100 to U+017F, S and T with comma below
       " U+0218 to U+021B, the euro sign U+20AC
@@ -1067,7 +1140,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
           OR lv_character CA |\r\n\t|.
         CONTINUE.
       ENDIF.
-      DATA(lv_hex) = CONV ty_code_unit( lv_unit ).
+      temp45 = lv_unit.
+      lv_hex = temp45.
       result = |U+{ lv_hex }|.
       IF lv_unit BETWEEN 55296 AND 56319 AND lv_off < lv_length.
         " a character beyond U+FFFF, written as its surrogate pair
@@ -1088,7 +1162,13 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     " no conversion class - the same statement on 7.02, 7.50 and ABAP Cloud
     FIELD-SYMBOLS <lv_bytes> TYPE ty_code_unit.
 
-    DATA(lv_characters) = CONV ty_characters( val ).
+    DATA temp46 TYPE ty_characters.
+    DATA lv_characters LIKE temp46.
+    DATA temp47 TYPE ty_code_unit.
+    DATA lv_bytes LIKE temp47.
+      DATA lv_swapped LIKE lv_bytes.
+    temp46 = val.
+    lv_characters = temp46.
     ASSIGN lv_characters TO <lv_bytes> CASTING.
     IF <lv_bytes> IS NOT ASSIGNED.
       RETURN.
@@ -1096,11 +1176,12 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
     " through the hex text: on a system the same two bytes; the transpiled
     " runtime of the unit tests gives a cast as lower case hex, which a move
     " to x reads as no digits at all
-    DATA(lv_bytes) = CONV ty_code_unit( to_upper( |{ <lv_bytes> }| ) ).
+    temp47 = to_upper( |{ <lv_bytes> }| ).
+    lv_bytes = temp47.
     IF cl_abap_char_utilities=>charsize = 1.
       result = lv_bytes(1).
     ELSEIF cl_abap_char_utilities=>endian = 'L'.
-      DATA(lv_swapped) = lv_bytes.
+      lv_swapped = lv_bytes.
       lv_swapped(1) = lv_bytes+1(1).
       lv_swapped+1(1) = lv_bytes(1).
       result = lv_swapped.
@@ -1121,12 +1202,14 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD trimmed.
 
-    DATA(lv_first) = find_any_not_of( val = val
+    DATA lv_first TYPE i.
+    DATA lv_last TYPE i.
+    lv_first = find_any_not_of( val = val
                                       sub = ` ` ).
     IF lv_first < 0.
       RETURN.
     ENDIF.
-    DATA(lv_last) = find_any_not_of( val = val
+    lv_last = find_any_not_of( val = val
                                      sub = ` `
                                      occ = -1 ).
     result = substring( val = val
@@ -1137,7 +1220,8 @@ CLASS z2ui5_cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD joined.
 
-    LOOP AT lines INTO DATA(lv_line).
+    DATA lv_line LIKE LINE OF lines.
+    LOOP AT lines INTO lv_line.
       IF sy-tabix > 1.
         result = result && separator.
       ENDIF.

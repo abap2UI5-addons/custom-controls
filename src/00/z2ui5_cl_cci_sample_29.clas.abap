@@ -54,13 +54,13 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       charts_build( ).
       info = `Click a flow, a bin, a day, a country or a warehouse.`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -79,65 +79,216 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
     DATA lt_day  TYPE z2ui5_cl_cci_chartjs_cfg=>ty_t_day.
     DATA lv_date TYPE d VALUE '20260907'.
 
+    DATA temp1 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_t_flow.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp11 TYPE z2ui5_cl_cci_chartjs=>ty_node_t.
+    DATA temp12 LIKE LINE OF temp11.
+    DATA temp3 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_t_tree_item.
+    DATA temp4 LIKE LINE OF temp3.
+      DATA lv_weekday TYPE i.
+      DATA temp5 TYPE i.
+        DATA temp13 TYPE i.
+      DATA lv_value LIKE temp5.
+      DATA temp6 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_s_day.
+    DATA temp7 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_t_country.
+    DATA temp8 LIKE LINE OF temp7.
+    DATA temp9 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_t_place.
+    DATA temp10 LIKE LINE OF temp9.
+    CLEAR temp1.
+    temp2-from = `HAM`.
+    temp2-to = `DC North`.
+    temp2-value = 420.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-from = `HAM`.
+    temp2-to = `DC South`.
+    temp2-value = 160.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-from = `MUC`.
+    temp2-to = `DC South`.
+    temp2-value = 380.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-from = `MUC`.
+    temp2-to = `DC North`.
+    temp2-value = 90.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-from = `DC North`.
+    temp2-to = `Scandinavia`.
+    temp2-value = 230.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-from = `DC North`.
+    temp2-to = `Benelux`.
+    temp2-value = 280.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-from = `DC South`.
+    temp2-to = `Alps`.
+    temp2-value = 310.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-from = `DC South`.
+    temp2-to = `Italy`.
+    temp2-value = 230.
+    INSERT temp2 INTO TABLE temp1.
+    CLEAR temp11.
+    temp12-key = `HAM`.
+    temp12-text = `Plant Hamburg`.
+    temp12-color = `#0a6ed1`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-key = `MUC`.
+    temp12-text = `Plant Munich`.
+    temp12-color = `#e9730c`.
+    INSERT temp12 INTO TABLE temp11.
     s_sankey = z2ui5_cl_cci_chartjs_cfg=>sankey(
-        flows = VALUE #( ( from = `HAM` to = `DC North` value = 420 )
-                         ( from = `HAM` to = `DC South` value = 160 )
-                         ( from = `MUC` to = `DC South` value = 380 )
-                         ( from = `MUC` to = `DC North` value = 90 )
-                         ( from = `DC North` to = `Scandinavia` value = 230 )
-                         ( from = `DC North` to = `Benelux` value = 280 )
-                         ( from = `DC South` to = `Alps` value = 310 )
-                         ( from = `DC South` to = `Italy` value = 230 ) )
-        nodes = VALUE #( ( key = `HAM` text = `Plant Hamburg` color = `#0a6ed1` )
-                         ( key = `MUC` text = `Plant Munich` color = `#e9730c` ) ) ).
+        flows = temp1
+        nodes = temp11 ).
 
+    CLEAR temp3.
+    CLEAR temp4.
+    temp4-group = `Hall 1`.
+    temp4-name = `A-01`.
+    temp4-value = 420.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-group = `Hall 1`.
+    temp4-name = `A-02`.
+    temp4-value = 260.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-group = `Hall 1`.
+    temp4-name = `A-03`.
+    temp4-value = 130.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-group = `Hall 2`.
+    temp4-name = `B-01`.
+    temp4-value = 380.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-group = `Hall 2`.
+    temp4-name = `B-02`.
+    temp4-value = 90.
+    temp4-color = `#bb0000`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-group = `Cold store`.
+    temp4-name = `C-01`.
+    temp4-value = 210.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-group = `Cold store`.
+    temp4-name = `C-02`.
+    temp4-value = 150.
+    INSERT temp4 INTO TABLE temp3.
     s_treemap = z2ui5_cl_cci_chartjs_cfg=>treemap(
-        VALUE #( ( group = `Hall 1` name = `A-01` value = 420 )
-                 ( group = `Hall 1` name = `A-02` value = 260 )
-                 ( group = `Hall 1` name = `A-03` value = 130 )
-                 ( group = `Hall 2` name = `B-01` value = 380 )
-                 ( group = `Hall 2` name = `B-02` value = 90 color = `#bb0000` )
-                 ( group = `Cold store` name = `C-01` value = 210 )
-                 ( group = `Cold store` name = `C-02` value = 150 ) ) ).
+        temp3 ).
 
     " a quarter of picks: quiet weekends, busy Mondays, a wave in November
     DO 13 * 7 TIMES.
-      DATA(lv_weekday) = ( sy-index - 1 ) MOD 7.
-      DATA(lv_value) = COND i( WHEN lv_weekday >= 5 THEN ( sy-index * 7 ) MOD 11
-                               ELSE 40 + ( sy-index * 37 ) MOD 45 + COND i( WHEN lv_weekday = 0 THEN 25 ELSE 0 ) ).
+      lv_weekday = ( sy-index - 1 ) MOD 7.
+      IF lv_weekday >= 5.
+        temp5 = ( sy-index * 7 ) MOD 11.
+      ELSE.
+        IF lv_weekday = 0.
+          temp13 = 25.
+        ELSE.
+          temp13 = 0.
+        ENDIF.
+        temp5 = 40 + ( sy-index * 37 ) MOD 45 + temp13.
+      ENDIF.
+      lv_value = temp5.
       IF lv_date+4(2) = `11`.
         lv_value = lv_value + 30.
       ENDIF.
-      INSERT VALUE #( date  = lv_date
-                      value = lv_value ) INTO TABLE lt_day.
+      CLEAR temp6.
+      temp6-date = lv_date.
+      temp6-value = lv_value.
+      INSERT temp6 INTO TABLE lt_day.
       lv_date = lv_date + 1.
     ENDDO.
     s_calendar = z2ui5_cl_cci_chartjs_cfg=>calendar_heatmap( days  = lt_day
                                                              color = `#107e3e` ).
 
+    CLEAR temp7.
+    temp8-code = `DE`.
+    temp8-value = 1250.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `FR`.
+    temp8-value = 860.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `PL`.
+    temp8-value = 540.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `IT`.
+    temp8-value = 610.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `ES`.
+    temp8-value = 380.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `GB`.
+    temp8-value = 720.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `US`.
+    temp8-value = 1480.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `CA`.
+    temp8-value = 310.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `BR`.
+    temp8-value = 420.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `CN`.
+    temp8-value = 990.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `IN`.
+    temp8-value = 270.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `AU`.
+    temp8-value = 190.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-code = `ZA`.
+    temp8-value = 120.
+    INSERT temp8 INTO TABLE temp7.
     s_sales = z2ui5_cl_cci_chartjs_cfg=>geo_choropleth(
-        values = VALUE #( ( code = `DE` value = 1250 )
-                          ( code = `FR` value = 860 )
-                          ( code = `PL` value = 540 )
-                          ( code = `IT` value = 610 )
-                          ( code = `ES` value = 380 )
-                          ( code = `GB` value = 720 )
-                          ( code = `US` value = 1480 )
-                          ( code = `CA` value = 310 )
-                          ( code = `BR` value = 420 )
-                          ( code = `CN` value = 990 )
-                          ( code = `IN` value = 270 )
-                          ( code = `AU` value = 190 )
-                          ( code = `ZA` value = 120 ) )
+        values = temp7
         label  = `Sales (kEUR)` ).
 
+    CLEAR temp9.
+    temp10-key = `HAM`.
+    temp10-name = `Hamburg`.
+    temp10-latitude = '53.55'.
+    temp10-longitude = '9.99'.
+    temp10-value = 420.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-key = `MUC`.
+    temp10-name = `Munich`.
+    temp10-latitude = '48.14'.
+    temp10-longitude = '11.58'.
+    temp10-value = 380.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-key = `CHI`.
+    temp10-name = `Chicago`.
+    temp10-latitude = '41.88'.
+    temp10-longitude = '-87.63'.
+    temp10-value = 520.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-key = `SAO`.
+    temp10-name = `Sao Paulo`.
+    temp10-latitude = '-23.55'.
+    temp10-longitude = '-46.63'.
+    temp10-value = 210.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-key = `SHA`.
+    temp10-name = `Shanghai`.
+    temp10-latitude = '31.23'.
+    temp10-longitude = '121.47'.
+    temp10-value = 610.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-key = `SYD`.
+    temp10-name = `Sydney`.
+    temp10-latitude = '-33.87'.
+    temp10-longitude = '151.21'.
+    temp10-value = 140.
+    INSERT temp10 INTO TABLE temp9.
     s_bubbles = z2ui5_cl_cci_chartjs_cfg=>geo_bubbles(
-        points = VALUE #( ( key = `HAM` name = `Hamburg` latitude = '53.55' longitude = '9.99' value = 420 )
-                          ( key = `MUC` name = `Munich` latitude = '48.14' longitude = '11.58' value = 380 )
-                          ( key = `CHI` name = `Chicago` latitude = '41.88' longitude = '-87.63' value = 520 )
-                          ( key = `SAO` name = `Sao Paulo` latitude = '-23.55' longitude = '-46.63' value = 210 )
-                          ( key = `SHA` name = `Shanghai` latitude = '31.23' longitude = '121.47' value = 610 )
-                          ( key = `SYD` name = `Sydney` latitude = '-33.87' longitude = '151.21' value = 140 ) )
+        points = temp9
         label  = `Stock (pallets)`
         color  = `#e9730c` ).
 
@@ -145,9 +296,13 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA flex TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -156,7 +311,7 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -171,7 +326,7 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(flex) = page->ele( `FlexBox`
+    flex = page->ele( `FlexBox`
         )->a( n = `wrap`
               v = `Wrap` ).
 
@@ -210,7 +365,9 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
 
   METHOD chart.
 
-    DATA(box) = view->ele( `VBox`
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp11 TYPE string_table.
+    box = view->ele( `VBox`
                     )->a( n = `class`
                           v = `sapUiSmallMargin`
                     )->tag( `Title`
@@ -219,6 +376,9 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
                         )->a( n = `level`
                               v = `H4` ).
 
+    CLEAR temp11.
+    INSERT title INTO TABLE temp11.
+    INSERT `${$parameters>/label}` INTO TABLE temp11.
     z2ui5_cl_cci_chartjs=>render(
         view         = box
         config       = config
@@ -226,8 +386,7 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
         width        = width
         height       = `300px`
         elementpress = client->_event( val   = `PRESS`
-                                       t_arg = VALUE #( ( title )
-                                                        ( `${$parameters>/label}` ) ) ) ).
+                                       t_arg = temp11 ) ).
 
   ENDMETHOD.
 

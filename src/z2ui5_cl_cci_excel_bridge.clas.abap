@@ -113,27 +113,66 @@ CLASS z2ui5_cl_cci_excel_bridge IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    DATA temp17 LIKE LINE OF temp1.
+    DATA temp18 LIKE LINE OF temp1.
+    DATA temp19 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |id={ id }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |rows={ rows }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |columns={ columns }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |numberFormats={ numberformats }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |target={ target }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |sheetName={ sheetname }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |asTable={ astable }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |header={ header }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |maxCells={ maxcells }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |selection={ selection }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |selectionAddress={ selectionaddress }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |readText={ readtext }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |selectionChange={ selectionchange }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |available={ available }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |OnWritten={ onwritten }|.
+    INSERT temp16 INTO TABLE temp1.
+    temp17 = |OnRead={ onread }|.
+    INSERT temp17 INTO TABLE temp1.
+    temp18 = |OnSelectionChange={ onselectionchange }|.
+    INSERT temp18 INTO TABLE temp1.
+    temp19 = |OnError={ onerror }|.
+    INSERT temp19 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag(
         view = view
         name = `ExcelBridge`
-        a    = VALUE #( ( |id={ id }| )
-                        ( |rows={ rows }| )
-                        ( |columns={ columns }| )
-                        ( |numberFormats={ numberformats }| )
-                        ( |target={ target }| )
-                        ( |sheetName={ sheetname }| )
-                        ( |asTable={ astable }| )
-                        ( |header={ header }| )
-                        ( |maxCells={ maxcells }| )
-                        ( |selection={ selection }| )
-                        ( |selectionAddress={ selectionaddress }| )
-                        ( |readText={ readtext }| )
-                        ( |selectionChange={ selectionchange }| )
-                        ( |available={ available }| )
-                        ( |OnWritten={ onwritten }| )
-                        ( |OnRead={ onread }| )
-                        ( |OnSelectionChange={ onselectionchange }| )
-                        ( |OnError={ onerror }| ) ) ).
+        a    = temp1 ).
 
   ENDMETHOD.
 

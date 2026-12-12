@@ -50,7 +50,7 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       delivery  = `180004711`.
       title     = |Goods receipt - delivery { delivery }|.
       supplier  = `Kranich Verpackungen GmbH, Bremen`.
@@ -60,9 +60,9 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
       kind      = `CRUSHED`.
       frame     = `4:3`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -92,7 +92,8 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
 
   METHOD photo_kb.
 
-    DATA(lv_base64) = substring_after( val = photo
+    DATA lv_base64 TYPE string.
+    lv_base64 = substring_after( val = photo
                                        sub = `,` ).
     result = ( strlen( lv_base64 ) * 3 DIV 4 + 512 ) DIV 1024.
 
@@ -100,9 +101,20 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA quantity TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA kinds TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA items TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA frames TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA buttons TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp1 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -113,7 +125,7 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -123,7 +135,7 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
                   v = `abap2UI5 - ImageCrop`
             )->ele( `content` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
@@ -148,7 +160,7 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
                 )->a( n = `text`
                       v = client->_bind( material ) ).
 
-    DATA(form) = box->ele( `HBox`
+    form = box->ele( `HBox`
         )->a( n = `wrap`
               v = `Wrap`
         )->a( n = `alignItems`
@@ -156,7 +168,7 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
-    DATA(quantity) = form->ele( `VBox`
+    quantity = form->ele( `VBox`
         )->a( n = `class`
               v = `sapUiMediumMarginEnd` ).
     quantity->tag( `Label`
@@ -176,7 +188,7 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
         )->a( n = `width`
               v = `10rem` ).
 
-    DATA(kinds) = form->ele( `VBox`
+    kinds = form->ele( `VBox`
         )->a( n = `class`
               v = `sapUiMediumMarginEnd` ).
     kinds->tag( `Label`
@@ -184,7 +196,7 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
               v = `Damage`
         )->a( n = `labelFor`
               v = `kind` ).
-    DATA(items) = kinds->ele( `Select`
+    items = kinds->ele( `Select`
         )->a( n = `id`
               v = `kind`
         )->a( n = `selectedKey`
@@ -215,11 +227,11 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
         )->a( n = `text`
               v = `Missing` ).
 
-    DATA(frames) = form->ele( `VBox` ).
+    frames = form->ele( `VBox` ).
     frames->tag( `Label`
         )->a( n = `text`
               v = `Frame` ).
-    DATA(buttons) = frames->ele( `SegmentedButton`
+    buttons = frames->ele( `SegmentedButton`
         )->a( n = `selectedKey`
               v = client->_bind( frame )
         )->a( n = `selectionChange`
@@ -243,6 +255,9 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
         )->a( n = `text`
               v = `Free` ).
 
+    CLEAR temp1.
+    INSERT `${$parameters>/width}` INTO TABLE temp1.
+    INSERT `${$parameters>/height}` INTO TABLE temp1.
     z2ui5_cl_cci_image_crop=>render( view        = box
                                      value       = client->_bind( photo )
                                      aspectratio = client->_bind( frame )
@@ -252,8 +267,7 @@ CLASS z2ui5_cl_cci_sample_47 IMPLEMENTATION.
                                      mimetype    = z2ui5_cl_cci_image_crop=>cs_type-jpeg
                                      capture     = z2ui5_cl_cci_image_crop=>cs_capture-environment
                                      change      = client->_event( val   = `PHOTO`
-                                                                   t_arg = VALUE #( ( `${$parameters>/width}` )
-                                                                                    ( `${$parameters>/height}` ) ) )
+                                                                   t_arg = temp1 )
                                      height      = `26rem` ).
 
     box->tag( `Text`

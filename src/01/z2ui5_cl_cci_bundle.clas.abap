@@ -154,13 +154,19 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
 
     " the named modules and the closure of their dependencies, each once;
     " a row appended behind the current one is read by a later pass
-    SPLIT name AT `,` INTO TABLE DATA(todo).
-    LOOP AT todo INTO DATA(module).
-      IF z2ui5_cl_cci_bundle_cc=>has( module ) = abap_false OR line_exists( result[ table_line = module ] ).
+    DATA todo TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA module LIKE LINE OF todo.
+      DATA temp1 LIKE sy-subrc.
+      DATA dependencies TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    SPLIT name AT `,` INTO TABLE todo.
+    LOOP AT todo INTO module.
+      READ TABLE result WITH KEY table_line = module TRANSPORTING NO FIELDS.
+      temp1 = sy-subrc.
+      IF z2ui5_cl_cci_bundle_cc=>has( module ) = abap_false OR temp1 = 0.
         CONTINUE.
       ENDIF.
       INSERT module INTO TABLE result.
-      SPLIT z2ui5_cl_cci_bundle_cc=>dependencies( module ) AT `,` INTO TABLE DATA(dependencies).
+      SPLIT z2ui5_cl_cci_bundle_cc=>dependencies( module ) AT `,` INTO TABLE dependencies.
       INSERT LINES OF dependencies INTO TABLE todo.
     ENDLOOP.
 
@@ -168,13 +174,15 @@ CLASS z2ui5_cl_cci_bundle IMPLEMENTATION.
 
   METHOD control_script.
 
-    DATA(modules) = controls( name ).
+    DATA modules TYPE string_table.
+    DATA module LIKE LINE OF modules.
+    modules = controls( name ).
     IF modules IS INITIAL.
       RETURN.
     ENDIF.
 
     result = `(function(){var s=document.currentScript;var u=s&&s.src||"";sap.ui.require.preload({"z2ui5_cci/cc/Origin.js":function(){sap.ui.define([],function(){return{url:u}})}`.
-    LOOP AT modules INTO DATA(module).
+    LOOP AT modules INTO module.
       result = result && `,"z2ui5_cci/cc/` && module && `.js":function(){` &&
                z2ui5_cl_cci_bundle_cc=>get( module ) && `}`.
     ENDLOOP.

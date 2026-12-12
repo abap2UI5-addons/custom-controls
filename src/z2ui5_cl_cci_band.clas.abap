@@ -30,14 +30,14 @@ CLASS z2ui5_cl_cci_band DEFINITION
         "! a value of z2ui5_cl_cci_floor_plan=>cs_state
         state TYPE string,
       END OF ty_s_band.
-    TYPES ty_t_band TYPE STANDARD TABLE OF ty_s_band WITH EMPTY KEY.
+    TYPES ty_t_band TYPE STANDARD TABLE OF ty_s_band WITH DEFAULT KEY.
     TYPES:
       "! A value to rank
       BEGIN OF ty_s_value,
         key   TYPE string,
         value TYPE ty_number,
       END OF ty_s_value.
-    TYPES ty_t_value TYPE STANDARD TABLE OF ty_s_value WITH EMPTY KEY.
+    TYPES ty_t_value TYPE STANDARD TABLE OF ty_s_value WITH DEFAULT KEY.
     TYPES:
       "! A value and its level, 1 the lowest part
       BEGIN OF ty_s_level,
@@ -45,7 +45,7 @@ CLASS z2ui5_cl_cci_band DEFINITION
         value TYPE ty_number,
         level TYPE i,
       END OF ty_s_level.
-    TYPES ty_t_level TYPE STANDARD TABLE OF ty_s_level WITH EMPTY KEY.
+    TYPES ty_t_level TYPE STANDARD TABLE OF ty_s_level WITH DEFAULT KEY.
 
     "! The state of a value by two thresholds.
     "!
@@ -136,7 +136,8 @@ CLASS z2ui5_cl_cci_band IMPLEMENTATION.
 
   METHOD state_by_bands.
 
-    LOOP AT bands INTO DATA(ls_band).
+    DATA ls_band LIKE LINE OF bands.
+    LOOP AT bands INTO ls_band.
       IF val <= ls_band-upto.
         result = ls_band-state.
         RETURN.
@@ -148,19 +149,32 @@ CLASS z2ui5_cl_cci_band IMPLEMENTATION.
 
   METHOD levels.
 
-    DATA(lt_value) = values.
+    DATA lt_value LIKE values.
+    DATA temp24 TYPE i.
+    DATA lv_levels LIKE temp24.
+    DATA lv_count TYPE i.
+    DATA ls_value LIKE LINE OF lt_value.
+      DATA temp25 TYPE z2ui5_cl_cci_band=>ty_s_level.
+    lt_value = values.
     IF keep_zero = abap_false.
       DELETE lt_value WHERE value <= 0.
     ENDIF.
     SORT lt_value BY value ASCENDING key ASCENDING.
 
-    DATA(lv_levels) = COND i( WHEN levels < 1 THEN 1 ELSE levels ).
-    DATA(lv_count)  = lines( lt_value ).
+    IF levels < 1.
+      temp24 = 1.
+    ELSE.
+      temp24 = levels.
+    ENDIF.
+    lv_levels = temp24.
+    lv_count  = lines( lt_value ).
 
-    LOOP AT lt_value INTO DATA(ls_value).
-      INSERT VALUE #( key   = ls_value-key
-                      value = ls_value-value
-                      level = ( sy-tabix - 1 ) * lv_levels DIV lv_count + 1 ) INTO TABLE result.
+    LOOP AT lt_value INTO ls_value.
+      CLEAR temp25.
+      temp25-key = ls_value-key.
+      temp25-value = ls_value-value.
+      temp25-level = ( sy-tabix - 1 ) * lv_levels DIV lv_count + 1.
+      INSERT temp25 INTO TABLE result.
     ENDLOOP.
 
   ENDMETHOD.

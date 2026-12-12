@@ -30,7 +30,7 @@ CLASS z2ui5_cl_cci_sample_30 DEFINITION
       END OF ty_s_line.
 
     " ONLY bound data here - PUBLIC attributes are serialized every roundtrip
-    DATA t_line TYPE STANDARD TABLE OF ty_s_line WITH EMPTY KEY.
+    DATA t_line TYPE STANDARD TABLE OF ty_s_line WITH DEFAULT KEY.
     DATA info   TYPE string.
 
   PROTECTED SECTION.
@@ -51,13 +51,13 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       data_fill( ).
       info = `Click a chart.`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -79,32 +79,59 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
   METHOD data_fill.
 
     DATA ls_line TYPE ty_s_line.
+      DATA lv_line LIKE sy-index.
+        DATA temp1 TYPE z2ui5_cl_cci_micro_chart=>ty_s_value.
+        DATA lv_scrap TYPE i.
+        DATA temp2 TYPE z2ui5_cl_cci_micro_chart=>ty_s_value.
+        DATA temp6 TYPE z2ui5_cl_cci_micro_chart=>ty_s_value-state.
+      DATA lv_actual TYPE i.
+      DATA temp3 TYPE z2ui5_cl_cci_band=>ty_t_band.
+      DATA temp4 LIKE LINE OF temp3.
+      DATA temp5 TYPE z2ui5_cl_cci_band=>ty_number.
 
     CLEAR t_line.
     DO 6 TIMES.
-      DATA(lv_line) = sy-index.
+      lv_line = sy-index.
       CLEAR ls_line.
       ls_line-name = |Line { lv_line }|.
 
       " no random numbers: the same picture on every system
       DO 14 TIMES.
-        INSERT VALUE #( value = 60 + ( lv_line * 13 + sy-index * 17 + day * 7 ) MOD 40 ) INTO TABLE ls_line-trend.
+        CLEAR temp1.
+        temp1-value = 60 + ( lv_line * 13 + sy-index * 17 + day * 7 ) MOD 40.
+        INSERT temp1 INTO TABLE ls_line-trend.
       ENDDO.
 
       DO 3 TIMES.
-        DATA(lv_scrap) = ( lv_line * 5 + sy-index * 3 + day ) MOD 9.
-        INSERT VALUE #( value = lv_scrap
-                        label = |Shift { sy-index }|
-                        state = COND #( WHEN lv_scrap > 6 THEN `Error` ) ) INTO TABLE ls_line-scrap.
+        lv_scrap = ( lv_line * 5 + sy-index * 3 + day ) MOD 9.
+        CLEAR temp2.
+        temp2-value = lv_scrap.
+        temp2-label = |Shift { sy-index }|.
+        IF lv_scrap > 6.
+          temp6 = `Error`.
+        ELSE.
+          CLEAR temp6.
+        ENDIF.
+        temp2-state = temp6.
+        INSERT temp2 INTO TABLE ls_line-scrap.
       ENDDO.
 
-      DATA(lv_actual) = 40 + ( lv_line * 23 + day * 19 ) MOD 70.
+      lv_actual = 40 + ( lv_line * 23 + day * 19 ) MOD 70.
       ls_line-actual = |{ lv_actual }|.
       ls_line-target = `100`.
-      ls_line-bands  = VALUE #( ( upto = 60 state = `Error` )
-                                ( upto = 90 state = `Warning` )
-                                ( upto = 120 state = `Success` ) ).
-      ls_line-state  = z2ui5_cl_cci_band=>state_by_bands( val   = CONV #( lv_actual )
+      CLEAR temp3.
+      temp4-upto = 60.
+      temp4-state = `Error`.
+      INSERT temp4 INTO TABLE temp3.
+      temp4-upto = 90.
+      temp4-state = `Warning`.
+      INSERT temp4 INTO TABLE temp3.
+      temp4-upto = 120.
+      temp4-state = `Success`.
+      INSERT temp4 INTO TABLE temp3.
+      ls_line-bands  = temp3.
+      temp5 = lv_actual.
+      ls_line-state  = z2ui5_cl_cci_band=>state_by_bands( val   = temp5
                                                           bands = ls_line-bands ).
       INSERT ls_line INTO TABLE t_line.
     ENDDO.
@@ -113,9 +140,18 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA table TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA row TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA cells TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp6 TYPE string_table.
+    DATA temp8 TYPE string_table.
+    DATA temp10 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -124,7 +160,7 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -146,7 +182,7 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(table) = page->ele( `Table`
+    table = page->ele( `Table`
         )->a( n = `items`
               v = client->_bind( t_line )
         )->a( n = `width`
@@ -179,11 +215,11 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
                 )->a( n = `text`
                       v = `Today against the target` ).
 
-    DATA(row) = table->ele( `items`
+    row = table->ele( `items`
         )->ele( `ColumnListItem` ).
 
     " abap2ui5lint-disable-next-line column-cell-count-mismatch -- the other three cells are MicroCharts, emitted by z2ui5_cl_cci_micro_chart=>render
-    DATA(cells) = row->ele( `cells` ).
+    cells = row->ele( `cells` ).
 
     cells->tag( `ObjectStatus`
         )->a( n = `text`
@@ -191,6 +227,9 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
         )->a( n = `state`
               v = `{= ${STATE} || 'None' }` ).
 
+    CLEAR temp6.
+    INSERT `${NAME}` INTO TABLE temp6.
+    INSERT `trend` INTO TABLE temp6.
     z2ui5_cl_cci_micro_chart=>render(
         view      = cells
         type      = z2ui5_cl_cci_micro_chart=>cs_type-line
@@ -198,8 +237,11 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
         state     = `Information`
         showvalue = `true`
         press     = client->_event( val   = `PRESS`
-                                    t_arg = VALUE #( ( `${NAME}` ) ( `trend` ) ) ) ).
+                                    t_arg = temp6 ) ).
 
+    CLEAR temp8.
+    INSERT `${NAME}` INTO TABLE temp8.
+    INSERT `scrap` INTO TABLE temp8.
     z2ui5_cl_cci_micro_chart=>render(
         view   = cells
         type   = z2ui5_cl_cci_micro_chart=>cs_type-bar
@@ -207,8 +249,11 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
         min    = `0`
         max    = `10`
         press  = client->_event( val   = `PRESS`
-                                 t_arg = VALUE #( ( `${NAME}` ) ( `scrap` ) ) ) ).
+                                 t_arg = temp8 ) ).
 
+    CLEAR temp10.
+    INSERT `${NAME}` INTO TABLE temp10.
+    INSERT `${ACTUAL}` INTO TABLE temp10.
     z2ui5_cl_cci_micro_chart=>render(
         view      = cells
         type      = z2ui5_cl_cci_micro_chart=>cs_type-bullet
@@ -219,7 +264,7 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
         showvalue = `true`
         unit      = `%`
         press     = client->_event( val   = `PRESS`
-                                    t_arg = VALUE #( ( `${NAME}` ) ( `${ACTUAL}` ) ) ) ).
+                                    t_arg = temp10 ) ).
 
     client->view_display( view->stringify( ) ).
 

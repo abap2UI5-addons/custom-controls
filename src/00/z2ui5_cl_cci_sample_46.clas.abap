@@ -24,7 +24,7 @@ CLASS z2ui5_cl_cci_sample_46 DEFINITION
         key  TYPE string,
         text TYPE string,
       END OF ty_s_version.
-    TYPES ty_t_version TYPE STANDARD TABLE OF ty_s_version WITH EMPTY KEY.
+    TYPES ty_t_version TYPE STANDARD TABLE OF ty_s_version WITH DEFAULT KEY.
 
     " ONLY bound data here - PUBLIC attributes are serialized every roundtrip
     DATA t_version   TYPE ty_t_version.
@@ -49,7 +49,7 @@ CLASS z2ui5_cl_cci_sample_46 DEFINITION
         name TYPE string,
         text TYPE string,
       END OF ty_s_terms.
-    TYPES ty_t_terms TYPE STANDARD TABLE OF ty_s_terms WITH EMPTY KEY.
+    TYPES ty_t_terms TYPE STANDARD TABLE OF ty_s_terms WITH DEFAULT KEY.
 
     DATA client  TYPE REF TO z2ui5_if_client.
     " the four versions of the terms - not bound, so not PUBLIC
@@ -72,7 +72,7 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       terms_build( ).
       patch_build( ).
       old_key = `V3`.
@@ -81,9 +81,9 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
       source  = `TERMS`.
       compare( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -102,8 +102,24 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
 
   METHOD compare.
 
-    DATA(ls_old) = VALUE #( t_terms[ key = old_key ] OPTIONAL ).
-    DATA(ls_new) = VALUE #( t_terms[ key = new_key ] OPTIONAL ).
+    DATA temp1 TYPE z2ui5_cl_cci_sample_46=>ty_s_terms.
+    DATA temp2 TYPE z2ui5_cl_cci_sample_46=>ty_s_terms.
+    DATA ls_old LIKE temp1.
+    DATA temp3 TYPE z2ui5_cl_cci_sample_46=>ty_s_terms.
+    DATA temp4 TYPE z2ui5_cl_cci_sample_46=>ty_s_terms.
+    DATA ls_new LIKE temp3.
+    CLEAR temp1.
+    READ TABLE t_terms INTO temp2 WITH KEY key = old_key.
+    IF sy-subrc = 0.
+      temp1 = temp2.
+    ENDIF.
+    ls_old = temp1.
+    CLEAR temp3.
+    READ TABLE t_terms INTO temp4 WITH KEY key = new_key.
+    IF sy-subrc = 0.
+      temp3 = temp4.
+    ENDIF.
+    ls_new = temp3.
     old_text = ls_old-text.
     new_text = ls_new-text.
     old_name = ls_old-name.
@@ -118,9 +134,19 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
 
   METHOD terms_build.
 
-    DATA(lv_head) = |General Terms of Purchase - Nordhafen Logistik GmbH\n\n|.
+    DATA lv_head TYPE string.
+    DATA lv_v1 TYPE string.
+    DATA lv_v2 TYPE string.
+    DATA lv_v3 TYPE string.
+    DATA lv_v4 TYPE string.
+    DATA temp5 TYPE z2ui5_cl_cci_sample_46=>ty_t_terms.
+    DATA temp6 LIKE LINE OF temp5.
+    DATA temp7 TYPE z2ui5_cl_cci_sample_46=>ty_t_version.
+    DATA ls_terms LIKE LINE OF t_terms.
+      DATA temp8 LIKE LINE OF temp7.
+    lv_head = |General Terms of Purchase - Nordhafen Logistik GmbH\n\n|.
 
-    DATA(lv_v1) = lv_head
+    lv_v1 = lv_head
       && |1. Scope\n|
       && |These terms apply to all purchase orders of Nordhafen Logistik GmbH.\n|
       && |Terms of the supplier apply only if we agree to them in writing.\n\n|
@@ -135,11 +161,11 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
       && |5. Place of jurisdiction\n|
       && |The place of jurisdiction is the seat of the supplier.\n|.
 
-    DATA(lv_v2) = replace( val  = lv_v1
+    lv_v2 = replace( val  = lv_v1
                            sub  = |Invoices are paid within 30 days net.|
                            with = |Invoices are paid within 14 days with 2% discount or within 30 days net.| ).
 
-    DATA(lv_v3) = replace( val  = lv_v2
+    lv_v3 = replace( val  = lv_v2
                            sub  = |Delivery is made ex works.\n|
                            with = |Delivery is made DDP to the receiving point named in the order (Incoterms 2020).\n|
                                && |Partial deliveries need our consent.\n| ).
@@ -147,7 +173,7 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
                      sub  = |The warranty period is 12 months from delivery.|
                      with = |The warranty period is 24 months from delivery.| ).
 
-    DATA(lv_v4) = replace( val  = lv_v3
+    lv_v4 = replace( val  = lv_v3
                            sub  = |The place of jurisdiction is the seat of the supplier.|
                            with = |The place of jurisdiction is Hamburg. German law applies; the UN Convention on Contracts for the International Sale of Goods does not.| ).
     lv_v4 = replace( val  = lv_v4
@@ -157,13 +183,32 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
       && |\n6. Supplier code of conduct\n|
       && |The supplier accepts our code of conduct, in the version of the order date.\n|.
 
-    t_terms = VALUE #( ( key = `V1` name = `Version 1 - 2019-03-01` text = lv_v1 )
-                       ( key = `V2` name = `Version 2 - 2021-07-15` text = lv_v2 )
-                       ( key = `V3` name = `Version 3 - 2023-01-01` text = lv_v3 )
-                       ( key = `V4` name = `Version 4 - 2025-10-01` text = lv_v4 ) ).
+    CLEAR temp5.
+    temp6-key = `V1`.
+    temp6-name = `Version 1 - 2019-03-01`.
+    temp6-text = lv_v1.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-key = `V2`.
+    temp6-name = `Version 2 - 2021-07-15`.
+    temp6-text = lv_v2.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-key = `V3`.
+    temp6-name = `Version 3 - 2023-01-01`.
+    temp6-text = lv_v3.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-key = `V4`.
+    temp6-name = `Version 4 - 2025-10-01`.
+    temp6-text = lv_v4.
+    INSERT temp6 INTO TABLE temp5.
+    t_terms = temp5.
 
-    t_version = VALUE #( FOR ls_terms IN t_terms
-                         ( key = ls_terms-key text = ls_terms-name ) ).
+    CLEAR temp7.
+    LOOP AT t_terms INTO ls_terms.
+      temp8-key = ls_terms-key.
+      temp8-text = ls_terms-name.
+      INSERT temp8 INTO TABLE temp7.
+    ENDLOOP.
+    t_version = temp7.
 
   ENDMETHOD.
 
@@ -204,9 +249,17 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA sources TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA layouts TYPE REF TO z2ui5_cl_ui5_view_builder.
+      DATA pick TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -217,7 +270,7 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -226,11 +279,11 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - DiffView` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `wrap`
@@ -238,7 +291,7 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
-    DATA(sources) = bar->ele( `SegmentedButton`
+    sources = bar->ele( `SegmentedButton`
         )->a( n = `width`
               v = `20rem`
         )->a( n = `selectedKey`
@@ -259,7 +312,7 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
         )->a( n = `text`
               v = `Transport` ).
 
-    DATA(layouts) = bar->ele( `SegmentedButton`
+    layouts = bar->ele( `SegmentedButton`
         )->a( n = `width`
               v = `14rem`
         )->a( n = `selectedKey`
@@ -290,7 +343,7 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
 
     ELSE.
 
-      DATA(pick) = box->ele( `HBox`
+      pick = box->ele( `HBox`
           )->a( n = `alignItems`
                 v = `Center`
           )->a( n = `wrap`
