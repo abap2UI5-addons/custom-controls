@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/chartjs_plugin_autocolors.js - chartjs-plugin-autocolors@0.5.1 dist/chartjs-plugin-autocolors.min.js
+* lib/chartjs_plugin_autocolors.js - chartjs-plugin-autocolors@0.5.2 dist/chartjs-plugin-autocolors.min.js
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/chartjs_plugin_autocolors.js, hash 77b2aa1079148418.
+* Served as z2ui5-name=lib/chartjs_plugin_autocolors.js, hash 1ce2d2605d2a9333.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* chartjs-plugin-autocolors 0.5.1  -  MIT
+* chartjs-plugin-autocolors 0.5.2  -  MIT
 * https://github.com/kurkle/chartjs-plugin-autocolors#readme
 * ============================================================================
 *
@@ -69,22 +69,22 @@ CLASS /z2ui5/cl_cci_lib_chartac IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! chartjs-plugin-autocolors 0.5.1 - MIT` && |\n| &&
+    result = `/*! chartjs-plugin-autocolors 0.5.2 - MIT` && |\n| &&
              ` * Copyright (c) 2020 Jukka Kurkela` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
              `!function(t,o){"object"==typeof exports&&"undefined"!=typeof module?module.exports=o():"function"==typeof define&&define.amd?define(o):(t="undefined"!=typeof globalThis?globalThis:t||self)["chartjs-pl` &&
-             `ugin-autocolors"]=o()}(this,function(){"use strict";function t(t){return t+.5|0}var o=(t,o,e)=>Math.max(Math.min(t,e),o);function e(e){return o(t(255*e),0,255)}function r(t,o,e){const r=(r,n=(r+t/60)%` &&
-             `6)=>e-e*o*Math.max(Math.min(n,4-n,1),0);return[r(5),r(3),r(1)]}function n(t,o,n){return a=r,d=t,u=o,c=n,(Array.isArray(d)?a(d[0],d[1],d[2]):a(d,u,c)).map(e);var a,d,u,c}function a(e){return e&&(e.a<25` &&
-             `5?``rgba(${e.r}, ${e.g}, ${e.b}, ${function(e){return o(t(e/2.55)/100,0,1)}(e.a)})``:``rgb(${e.r}, ${e.g}, ${e.b})``)}function d(t,o,e,r){return"data"===r?(t.backgroundColor=o,t.borderColor=e):(t.back` &&
-             `groundColor=t.backgroundColor||o,t.borderColor=t.borderColor||e),t.backgroundColor===o&&t.borderColor===e}function u(t,o,e){const r=t.next().value;return"function"==typeof o?o(Object.assign({colors:r}` &&
-             `,e)):r}return{beforeUpdate(t,o,e){const{mode:r="dataset",enabled:c=!0,customize:f,repeat:l}=e;if(!c)return;const s=function*(t=1){const o=function*(){for(yield 0;;)for(let t=1;t<10;t++){const o=1<<t;f` &&
-             `or(let t=1;t<=o;t+=2)yield t/o}}();let e=o.next();for(;!e.done;){let r=n(Math.round(360*e.value),.6,.8);for(let o=0;o<t;o++)yield{background:a({a:192,b:r[2],g:r[1],r:r[0]}),border:a({a:144,b:r[2],g:r[` &&
-             `1],r:r[0]})};r=n(Math.round(360*e.value),.6,.5);for(let o=0;o<t;o++)yield{background:a({a:192,b:r[2],g:r[1],r:r[0]}),border:a({a:144,b:r[2],g:r[1],r:r[0]})};e=o.next()}}(l);if(e.offset)for(let t=0;t<e` &&
-             `.offset;t++)s.next();return"label"===r?function(t,o,e,r){const n={};for(const a of t.data.datasets){const c=a.label??"";n[c]||(n[c]=u(o,e,{chart:t,dataIndex:void 0,datasetIndex:0,label:c}));const f=n[` &&
-             `c];d(a,f.background,f.border,r)}}(t,s,f,r):function(t,o,e,r){const n="dataset"===r;let a=u(o,e,{chart:t,dataIndex:n?void 0:0,datasetIndex:0});for(const c of t.data.datasets)if(n)d(c,a.background,a.bor` &&
-             `der,r)&&(a=u(o,e,{chart:t,datasetIndex:c.index}));else{const n=[],f=[];for(let r=0;r<c.data.length;r++)n.push(a.background),f.push(a.border),a=u(o,e,{chart:t,dataIndex:r,datasetIndex:c.index});d(c,n,f` &&
-             `,r)}}(t,s,f,r)},id:"autocolors"}});` && |\n|.
+             `ugin-autocolors"]=o()}(this,function(){"use strict";function t(t){return t+.5|0}var o=(t,o,e)=>Math.max(Math.min(t,e),o);function e(e){return o(t(255*e),0,255)}function n(t,o,e){const n=(n,r=(n+t/60)%` &&
+             `6)=>e-e*o*Math.max(Math.min(r,4-r,1),0);return[n(5),n(3),n(1)]}function r(t,o,r){return a=n,d=t,u=o,l=r,(Array.isArray(d)?a(d[0],d[1],d[2]):a(d,u,l)).map(e);var a,d,u,l}function a(e){return e&&(e.a<25` &&
+             `5?``rgba(${e.r}, ${e.g}, ${e.b}, ${n=e.a,o(t(n/2.55)/100,0,1)})``:``rgb(${e.r}, ${e.g}, ${e.b})``);var n}function d(t,o,e,n){return"data"===n?(t.backgroundColor=o,t.borderColor=e):(t.backgroundColor=t` &&
+             `.backgroundColor||o,t.borderColor=t.borderColor||e),t.backgroundColor===o&&t.borderColor===e}function u(t,o,e){return l(t.next().value,o,e)}function l(t,o,e){return"function"==typeof o?o(Object.assign` &&
+             `({colors:t},e)):t}return{beforeUpdate(t,o,e){const{mode:n="dataset",enabled:c=!0,customize:f,repeat:s}=e;if(!c)return;const i=function*(t=1){const o=function*(){for(yield 0;;)for(let t=1;t<10;t++){con` &&
+             `st o=1<<t;for(let t=1;t<=o;t+=2)yield t/o}}();let e=o.next();for(;!e.done;){let n=r(Math.round(360*e.value),.6,.8);for(let o=0;o<t;o++)yield{background:a({a:192,b:n[2],g:n[1],r:n[0]}),border:a({a:144,` &&
+             `b:n[2],g:n[1],r:n[0]})};n=r(Math.round(360*e.value),.6,.5);for(let o=0;o<t;o++)yield{background:a({a:192,b:n[2],g:n[1],r:n[0]}),border:a({a:144,b:n[2],g:n[1],r:n[0]})};e=o.next()}}(s);if(e.offset)for(` &&
+             `let t=0;t<e.offset;t++)i.next();return"label"===n?function(t,o,e,n){const r={},a=t.data.datasets;for(let l=0;l<a.length;l++){const c=a[l],f=c.label??"";r[f]||(r[f]=u(o,e,{chart:t,dataIndex:void 0,data` &&
+             `setIndex:l,label:f}));const s=r[f];d(c,s.background,s.border,n)}}(t,i,f,n):"dataset"===n?function(t,o,e,n){const r=t.data.datasets;let a=null;for(let u=0;u<r.length;u++){a=a||o.next();const c=l(a.valu` &&
+             `e,e,{chart:t,datasetIndex:u});d(r[u],c.background,c.border,n)&&(a=null)}}(t,i,f,n):function(t,o,e,n){const r=t.data.datasets;for(let a=0;a<r.length;a++){const l=r[a],c=[],f=[];for(let n=0;n<l.data.len` &&
+             `gth;n++){const r=u(o,e,{chart:t,dataIndex:n,datasetIndex:a});c.push(r.background),f.push(r.border)}d(l,c,f,n)}}(t,i,f,n)},id:"autocolors"}});` && |\n|.
 
   ENDMETHOD.
 

@@ -1232,6 +1232,7 @@ CLASS /z2ui5/cl_cci_chartjs_cfg IMPLEMENTATION.
     DATA temp166 TYPE /z2ui5/cl_cci_chartjs=>ty_dash.
     DATA lv_date LIKE start.
         DATA temp168 TYPE /z2ui5/cl_cci_chartjs_cfg=>ty_value.
+        DATA temp169 TYPE /z2ui5/cl_cci_chartjs_cfg=>ty_s_day.
     lt_day = days_summed( actual ).
     DELETE lt_day WHERE date < start OR date > finish.
     IF lt_day IS INITIAL.
@@ -1270,6 +1271,12 @@ CLASS /z2ui5/cl_cci_chartjs_cfg IMPLEMENTATION.
       IF lv_date <= lv_last.
         " a day without a row: what remained the day before
         CLEAR temp168.
+        READ TABLE lt_day INTO temp169 WITH KEY date = lv_date.
+        IF sy-subrc = 0.
+          temp168 = temp169-value.
+        ELSE.
+          temp168 = lv_rest.
+        ENDIF.
         lv_rest = temp168.
         INSERT number( lv_rest ) INTO TABLE ls_actual-data.
       ENDIF.
@@ -1289,7 +1296,7 @@ CLASS /z2ui5/cl_cci_chartjs_cfg IMPLEMENTATION.
 
     DATA ls_dataset TYPE /z2ui5/cl_cci_chartjs=>ty_dataset.
 
-    DATA temp169 TYPE string.
+    DATA temp170 TYPE string.
     DATA lt_all TYPE /z2ui5/cl_cci_chartjs_cfg=>ty_t_value.
       DATA lv_low LIKE LINE OF lt_all.
       FIELD-SYMBOLS <temp113> LIKE LINE OF lt_all.
@@ -1297,16 +1304,16 @@ CLASS /z2ui5/cl_cci_chartjs_cfg IMPLEMENTATION.
       DATA lv_high LIKE LINE OF lt_all.
       FIELD-SYMBOLS <temp115> LIKE LINE OF lt_all.
       DATA temp116 LIKE sy-tabix.
-      DATA temp170 TYPE ty_value.
-      DATA lv_margin LIKE temp170.
+      DATA temp171 TYPE ty_value.
+      DATA lv_margin LIKE temp171.
     DATA ls_series LIKE LINE OF series.
       DATA lt_value LIKE LINE OF ls_series-lists.
     IF violin = abap_true.
-      temp169 = /z2ui5/cl_cci_chartjs=>cs_type-violin.
+      temp170 = /z2ui5/cl_cci_chartjs=>cs_type-violin.
     ELSE.
-      temp169 = /z2ui5/cl_cci_chartjs=>cs_type-boxplot.
+      temp170 = /z2ui5/cl_cci_chartjs=>cs_type-boxplot.
     ENDIF.
-    result = frame( type   = temp169
+    result = frame( type   = temp170
                     labels = labels
                     title  = title ).
     IF lines( series ) < 2.
@@ -1333,11 +1340,11 @@ CLASS /z2ui5/cl_cci_chartjs_cfg IMPLEMENTATION.
       ENDIF.
       lv_high = <temp115>.
       IF lv_high > lv_low.
-        temp170 = ( lv_high - lv_low ) / 10.
+        temp171 = ( lv_high - lv_low ) / 10.
       ELSE.
-        temp170 = 1.
+        temp171 = 1.
       ENDIF.
-      lv_margin = temp170.
+      lv_margin = temp171.
       result-options-scales-y-min = rounded( lv_low - lv_margin ).
       result-options-scales-y-max = rounded( lv_high + lv_margin ).
     ENDIF.
@@ -1385,8 +1392,8 @@ CLASS /z2ui5/cl_cci_chartjs_cfg IMPLEMENTATION.
     DATA lv_top TYPE ty_value.
     DATA ls_top LIKE LINE OF steps.
     DATA ls_step LIKE LINE OF steps.
-      DATA temp171 LIKE LINE OF lt_label.
-      DATA temp172 TYPE ty_value.
+      DATA temp172 LIKE LINE OF lt_label.
+      DATA temp173 TYPE ty_value.
     DATA lt_given LIKE ls_dataset-background_color_t.
     FIELD-SYMBOLS <lv_color> LIKE LINE OF ls_dataset-background_color_t.
     LOOP AT steps INTO ls_top.
@@ -1395,14 +1402,14 @@ CLASS /z2ui5/cl_cci_chartjs_cfg IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
     LOOP AT steps INTO ls_step.
-      temp171 = |{ ls_step-label } ({ number( ls_step-value ) })|.
-      INSERT temp171 INTO TABLE lt_label.
+      temp172 = |{ ls_step-label } ({ number( ls_step-value ) })|.
+      INSERT temp172 INTO TABLE lt_label.
       IF lv_top > 0.
-        temp172 = ls_step-value / lv_top.
+        temp173 = ls_step-value / lv_top.
       ELSE.
-        temp172 = 0.
+        temp173 = 0.
       ENDIF.
-      INSERT rounded( temp172 )
+      INSERT rounded( temp173 )
              INTO TABLE ls_dataset-data.
       INSERT ls_step-color INTO TABLE ls_dataset-background_color_t.
     ENDLOOP.
@@ -1437,13 +1444,13 @@ CLASS /z2ui5/cl_cci_chartjs_cfg IMPLEMENTATION.
 
   METHOD color_or.
 
-    DATA temp173 TYPE string.
+    DATA temp174 TYPE string.
     IF val IS INITIAL.
-      temp173 = fallback.
+      temp174 = fallback.
     ELSE.
-      temp173 = val.
+      temp174 = val.
     ENDIF.
-    result = temp173.
+    result = temp174.
 
   ENDMETHOD.
 

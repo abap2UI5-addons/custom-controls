@@ -140,104 +140,111 @@ CLASS /z2ui5/cl_cci_sample_48 IMPLEMENTATION.
   METHOD title_of.
 
     DATA temp5 TYPE string.
+    DATA temp6 TYPE /z2ui5/cl_cci_flow_editor=>ty_s_node.
     CLEAR temp5.
+    READ TABLE t_node INTO temp6 WITH KEY key = key.
+    IF sy-subrc = 0.
+      temp5 = temp6-title.
+    ELSE.
+      temp5 = key.
+    ENDIF.
     result = temp5.
 
   ENDMETHOD.
 
   METHOD flow_build.
 
-    DATA temp6 TYPE /z2ui5/cl_cci_flow_editor=>ty_t_node.
-    DATA temp7 LIKE LINE OF temp6.
-    DATA temp8 TYPE /z2ui5/cl_cci_flow_editor=>ty_t_link.
-    DATA temp9 LIKE LINE OF temp8.
-    CLEAR temp6.
+    DATA temp7 TYPE /z2ui5/cl_cci_flow_editor=>ty_t_node.
+    DATA temp8 LIKE LINE OF temp7.
+    DATA temp9 TYPE /z2ui5/cl_cci_flow_editor=>ty_t_link.
+    DATA temp10 LIKE LINE OF temp9.
     CLEAR temp7.
-    temp7-key = `REQ`.
-    temp7-title = `Purchase requisition`.
-    temp7-text = `Requester`.
-    temp7-start = abap_true.
-    temp7-x = 20.
-    temp7-y = 140.
-    INSERT temp7 INTO TABLE temp6.
-    CLEAR temp7.
-    temp7-key = `BUD`.
-    temp7-title = `Check budget`.
-    temp7-text = `Controlling - cost centre 4711`.
-    temp7-state = /z2ui5/cl_cci_flow_editor=>cs_state-information.
-    temp7-outputs = 2.
-    temp7-x = 270.
-    temp7-y = 140.
-    INSERT temp7 INTO TABLE temp6.
-    CLEAR temp7.
-    temp7-key = `HOD`.
-    temp7-title = `Approve up to 5,000 EUR`.
-    temp7-text = `Head of department`.
-    temp7-state = /z2ui5/cl_cci_flow_editor=>cs_state-warning.
-    temp7-x = 540.
-    temp7-y = 40.
-    INSERT temp7 INTO TABLE temp6.
-    CLEAR temp7.
-    temp7-key = `CFO`.
-    temp7-title = `Approve above 5,000 EUR`.
-    temp7-text = `CFO`.
-    temp7-state = /z2ui5/cl_cci_flow_editor=>cs_state-warning.
-    temp7-outputs = 2.
-    temp7-x = 540.
-    temp7-y = 240.
-    INSERT temp7 INTO TABLE temp6.
-    CLEAR temp7.
-    temp7-key = `ORD`.
-    temp7-title = `Purchase order`.
-    temp7-text = `Purchasing - sent to the supplier`.
-    temp7-state = /z2ui5/cl_cci_flow_editor=>cs_state-success.
-    temp7-finish = abap_true.
-    temp7-x = 820.
-    temp7-y = 100.
-    INSERT temp7 INTO TABLE temp6.
-    CLEAR temp7.
-    temp7-key = `REJ`.
-    temp7-title = `Rejected`.
-    temp7-text = `The requester is told why`.
-    temp7-state = /z2ui5/cl_cci_flow_editor=>cs_state-error.
-    temp7-finish = abap_true.
-    temp7-x = 820.
-    temp7-y = 300.
-    INSERT temp7 INTO TABLE temp6.
-    t_node = temp6.
-
     CLEAR temp8.
-    temp9-from = `REQ`.
-    temp9-output = 1.
-    temp9-to = `BUD`.
-    temp9-input = 1.
-    INSERT temp9 INTO TABLE temp8.
-    temp9-from = `BUD`.
-    temp9-output = 1.
-    temp9-to = `HOD`.
-    temp9-input = 1.
-    INSERT temp9 INTO TABLE temp8.
-    temp9-from = `BUD`.
-    temp9-output = 2.
-    temp9-to = `CFO`.
-    temp9-input = 1.
-    INSERT temp9 INTO TABLE temp8.
-    temp9-from = `HOD`.
-    temp9-output = 1.
-    temp9-to = `ORD`.
-    temp9-input = 1.
-    INSERT temp9 INTO TABLE temp8.
-    temp9-from = `CFO`.
-    temp9-output = 1.
-    temp9-to = `ORD`.
-    temp9-input = 1.
-    INSERT temp9 INTO TABLE temp8.
-    temp9-from = `CFO`.
-    temp9-output = 2.
-    temp9-to = `REJ`.
-    temp9-input = 1.
-    INSERT temp9 INTO TABLE temp8.
-    t_link = temp8.
+    temp8-key = `REQ`.
+    temp8-title = `Purchase requisition`.
+    temp8-text = `Requester`.
+    temp8-start = abap_true.
+    temp8-x = 20.
+    temp8-y = 140.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `BUD`.
+    temp8-title = `Check budget`.
+    temp8-text = `Controlling - cost centre 4711`.
+    temp8-state = /z2ui5/cl_cci_flow_editor=>cs_state-information.
+    temp8-outputs = 2.
+    temp8-x = 270.
+    temp8-y = 140.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `HOD`.
+    temp8-title = `Approve up to 5,000 EUR`.
+    temp8-text = `Head of department`.
+    temp8-state = /z2ui5/cl_cci_flow_editor=>cs_state-warning.
+    temp8-x = 540.
+    temp8-y = 40.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `CFO`.
+    temp8-title = `Approve above 5,000 EUR`.
+    temp8-text = `CFO`.
+    temp8-state = /z2ui5/cl_cci_flow_editor=>cs_state-warning.
+    temp8-outputs = 2.
+    temp8-x = 540.
+    temp8-y = 240.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `ORD`.
+    temp8-title = `Purchase order`.
+    temp8-text = `Purchasing - sent to the supplier`.
+    temp8-state = /z2ui5/cl_cci_flow_editor=>cs_state-success.
+    temp8-finish = abap_true.
+    temp8-x = 820.
+    temp8-y = 100.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `REJ`.
+    temp8-title = `Rejected`.
+    temp8-text = `The requester is told why`.
+    temp8-state = /z2ui5/cl_cci_flow_editor=>cs_state-error.
+    temp8-finish = abap_true.
+    temp8-x = 820.
+    temp8-y = 300.
+    INSERT temp8 INTO TABLE temp7.
+    t_node = temp7.
+
+    CLEAR temp9.
+    temp10-from = `REQ`.
+    temp10-output = 1.
+    temp10-to = `BUD`.
+    temp10-input = 1.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-from = `BUD`.
+    temp10-output = 1.
+    temp10-to = `HOD`.
+    temp10-input = 1.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-from = `BUD`.
+    temp10-output = 2.
+    temp10-to = `CFO`.
+    temp10-input = 1.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-from = `HOD`.
+    temp10-output = 1.
+    temp10-to = `ORD`.
+    temp10-input = 1.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-from = `CFO`.
+    temp10-output = 1.
+    temp10-to = `ORD`.
+    temp10-input = 1.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-from = `CFO`.
+    temp10-output = 2.
+    temp10-to = `REJ`.
+    temp10-input = 1.
+    INSERT temp10 INTO TABLE temp9.
+    t_link = temp9.
 
     counter = 0.
     CLEAR selected.
@@ -246,15 +253,15 @@ CLASS /z2ui5/cl_cci_sample_48 IMPLEMENTATION.
 
   METHOD route_build.
 
-    DATA temp10 TYPE string_table.
+    DATA temp11 TYPE string_table.
     DATA ls_link LIKE LINE OF t_link.
-      DATA temp1 LIKE LINE OF temp10.
-    CLEAR temp10.
+      DATA temp1 LIKE LINE OF temp11.
+    CLEAR temp11.
     LOOP AT t_link INTO ls_link.
       temp1 = |{ title_of( ls_link-from ) } ({ ls_link-output }) -> { title_of( ls_link-to ) }|.
-      INSERT temp1 INTO TABLE temp10.
+      INSERT temp1 INTO TABLE temp11.
     ENDLOOP.
-    t_route = temp10.
+    t_route = temp11.
 
   ENDMETHOD.
 
@@ -264,7 +271,7 @@ CLASS /z2ui5/cl_cci_sample_48 IMPLEMENTATION.
     DATA root TYPE REF TO /z2ui5/cl_ui5_view_builder.
     DATA page TYPE REF TO /z2ui5/cl_ui5_view_builder.
     DATA box TYPE REF TO /z2ui5/cl_ui5_view_builder.
-    DATA temp12 TYPE string_table.
+    DATA temp13 TYPE string_table.
     view = /z2ui5/cl_ui5_view_builder=>factory( ).
 
     root = view->ele( n  = `View`
@@ -336,15 +343,15 @@ CLASS /z2ui5/cl_cci_sample_48 IMPLEMENTATION.
             )->a( n = `selected`
                   v = client->_bind( editable ) ).
 
-    CLEAR temp12.
-    INSERT `${$parameters>/kind}` INTO TABLE temp12.
-    INSERT `${$parameters>/key}` INTO TABLE temp12.
+    CLEAR temp13.
+    INSERT `${$parameters>/kind}` INTO TABLE temp13.
+    INSERT `${$parameters>/key}` INTO TABLE temp13.
     /z2ui5/cl_cci_flow_editor=>render( view      = box
                                       nodes     = client->_bind( t_node )
                                       links     = client->_bind( t_link )
                                       editable  = client->_bind( editable )
                                       change    = client->_event( val   = `CHANGE`
-                                                                  t_arg = temp12 )
+                                                                  t_arg = temp13 )
                                       steppress = client->_event( val = `STEP`
                                                                   arg = `${$parameters>/key}` )
                                       height    = `26rem` ).

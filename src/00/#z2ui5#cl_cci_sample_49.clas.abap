@@ -90,8 +90,10 @@ CLASS /z2ui5/cl_cci_sample_49 IMPLEMENTATION.
     DATA temp1 LIKE sy-subrc.
     DATA temp2 LIKE LINE OF t_row.
     DATA lr_row LIKE REF TO temp2.
-    READ TABLE t_row WITH KEY key = selected parent = `` TRANSPORTING NO FIELDS.
-    temp1 = sy-subrc.
+    IF NOT ( selected IS INITIAL ).
+      READ TABLE t_row WITH KEY key = selected parent = `` TRANSPORTING NO FIELDS.
+      temp1 = sy-subrc.
+    ENDIF.
     IF selected IS INITIAL OR temp1 = 0.
       client->message_toast_display( `Select a cause first.` ).
       RETURN.

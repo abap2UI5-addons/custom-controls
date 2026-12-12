@@ -456,8 +456,8 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
 
     DATA lv_version TYPE string.
       DATA temp37 LIKE LINE OF result.
-    FIELD-SYMBOLS <temp38> LIKE LINE OF result.
-    DATA temp39 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp5> LIKE LINE OF result.
+      DATA temp6 LIKE sy-tabix.
     lv_version = trimmed( val-version ).
     IF lv_version IS INITIAL.
       lv_version = `002`.
@@ -482,15 +482,21 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
     INSERT trimmed( val-information ) INTO TABLE result.
 
     " the last populated element is not followed by a separator
-    temp39 = sy-tabix.
-    READ TABLE result INDEX lines( result ) ASSIGNING <temp38>.
-    sy-tabix = temp39.
-    IF sy-subrc <> 0.
-      ASSERT 1 = 0.
-    ENDIF.
-    WHILE lines( result ) > 0 AND <temp38> IS INITIAL.
+    DO.
+      IF lines( result ) > 0.
+        temp6 = sy-tabix.
+        READ TABLE result INDEX lines( result ) ASSIGNING <temp5>.
+        sy-tabix = temp6.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+      ENDIF.
+      IF lines( result ) > 0 AND <temp5> IS INITIAL.
+      ELSE.
+        EXIT.
+      ENDIF.
       DELETE result INDEX lines( result ).
-    ENDWHILE.
+    ENDDO.
 
   ENDMETHOD.
 
@@ -596,7 +602,7 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
 
     DATA lv_currency TYPE string.
     DATA lv_type TYPE string.
-    DATA temp40 TYPE string_table.
+    DATA temp38 TYPE string_table.
     DATA lv_alternative LIKE LINE OF val-alternatives.
     lv_currency = compact( val-currency ).
     IF lv_currency IS INITIAL.
@@ -604,12 +610,12 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
     ENDIF.
     lv_type = reference_type_of( val ).
 
-    CLEAR temp40.
-    INSERT `SPC` INTO TABLE temp40.
-    INSERT `0200` INTO TABLE temp40.
-    INSERT `1` INTO TABLE temp40.
-    INSERT iban_normalize( val-iban ) INTO TABLE temp40.
-    result = temp40.
+    CLEAR temp38.
+    INSERT `SPC` INTO TABLE temp38.
+    INSERT `0200` INTO TABLE temp38.
+    INSERT `1` INTO TABLE temp38.
+    INSERT iban_normalize( val-iban ) INTO TABLE temp38.
+    result = temp38.
     INSERT LINES OF address_lines( val-creditor ) INTO TABLE result.
     " the ultimate creditor: reserved, always empty
     DO 7 TIMES.
@@ -639,7 +645,7 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD address_lines.
-    DATA temp42 TYPE string_table.
+    DATA temp40 TYPE string_table.
 
     IF val IS INITIAL.
       DO 7 TIMES.
@@ -649,15 +655,15 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
     ENDIF.
 
     " structured, the only type since 2.3
-    CLEAR temp42.
-    INSERT `S` INTO TABLE temp42.
-    INSERT trimmed( val-name ) INTO TABLE temp42.
-    INSERT trimmed( val-street ) INTO TABLE temp42.
-    INSERT trimmed( val-building ) INTO TABLE temp42.
-    INSERT trimmed( val-postal_code ) INTO TABLE temp42.
-    INSERT trimmed( val-town ) INTO TABLE temp42.
-    INSERT compact( val-country ) INTO TABLE temp42.
-    result = temp42.
+    CLEAR temp40.
+    INSERT `S` INTO TABLE temp40.
+    INSERT trimmed( val-name ) INTO TABLE temp40.
+    INSERT trimmed( val-street ) INTO TABLE temp40.
+    INSERT trimmed( val-building ) INTO TABLE temp40.
+    INSERT trimmed( val-postal_code ) INTO TABLE temp40.
+    INSERT trimmed( val-town ) INTO TABLE temp40.
+    INSERT compact( val-country ) INTO TABLE temp40.
+    result = temp40.
 
   ENDMETHOD.
 
@@ -871,11 +877,11 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
 
   METHOD add.
 
-    DATA temp44 TYPE /z2ui5/cl_cci_payment_qr=>ty_s_message.
-    CLEAR temp44.
-    temp44-field = field.
-    temp44-text = text.
-    INSERT temp44 INTO TABLE messages.
+    DATA temp42 TYPE /z2ui5/cl_cci_payment_qr=>ty_s_message.
+    CLEAR temp42.
+    temp42-field = field.
+    temp42-text = text.
+    INSERT temp42 INTO TABLE messages.
 
   ENDMETHOD.
 
@@ -1028,13 +1034,15 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD mod97.
-      DATA temp45 TYPE i.
+      DATA temp43 TYPE i.
 
     " one digit at a time: 96 * 10 + 9 always fits into an i, and no ipow( ),
     " which the downported sources for 7.02 cannot use (7.40 SP02 on)
     DO strlen( val ) TIMES.
-      temp45 = substring( val = val off = sy-index - 1 len = 1 ).
-      result = ( result * 10 + temp45 ) MOD 97.
+      temp43 = substring( val = val
+off = sy-index - 1
+len = 1 ).
+      result = ( result * 10 + temp43 ) MOD 97.
     ENDDO.
 
   ENDMETHOD.
@@ -1045,12 +1053,14 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
     CONSTANTS lc_table TYPE string VALUE `0946827135`.
 
     DATA lv_carry TYPE i.
-      DATA temp46 TYPE i.
-      DATA lv_digit LIKE temp46.
+      DATA temp44 TYPE i.
+      DATA lv_digit LIKE temp44.
     lv_carry = 0.
     DO strlen( val ) TIMES.
-      temp46 = substring( val = val off = sy-index - 1 len = 1 ).
-      lv_digit = temp46.
+      temp44 = substring( val = val
+off = sy-index - 1
+len = 1 ).
+      lv_digit = temp44.
       lv_carry = substring( val = lc_table
                             off = ( lv_carry + lv_digit ) MOD 10
                             len = 1 ).
@@ -1112,8 +1122,8 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
     DATA lv_off TYPE i.
       DATA lv_character TYPE string.
       DATA lv_unit TYPE i.
-      DATA temp47 TYPE ty_code_unit.
-      DATA lv_hex LIKE temp47.
+      DATA temp45 TYPE ty_code_unit.
+      DATA lv_hex LIKE temp45.
     lv_length = strlen( val ).
     lv_off = 0.
     WHILE lv_off < lv_length.
@@ -1130,8 +1140,8 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
           OR lv_character CA |\r\n\t|.
         CONTINUE.
       ENDIF.
-      temp47 = lv_unit.
-      lv_hex = temp47.
+      temp45 = lv_unit.
+      lv_hex = temp45.
       result = |U+{ lv_hex }|.
       IF lv_unit BETWEEN 55296 AND 56319 AND lv_off < lv_length.
         " a character beyond U+FFFF, written as its surrogate pair
@@ -1152,13 +1162,13 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
     " no conversion class - the same statement on 7.02, 7.50 and ABAP Cloud
     FIELD-SYMBOLS <lv_bytes> TYPE ty_code_unit.
 
-    DATA temp48 TYPE ty_characters.
-    DATA lv_characters LIKE temp48.
-    DATA temp49 TYPE ty_code_unit.
-    DATA lv_bytes LIKE temp49.
+    DATA temp46 TYPE ty_characters.
+    DATA lv_characters LIKE temp46.
+    DATA temp47 TYPE ty_code_unit.
+    DATA lv_bytes LIKE temp47.
       DATA lv_swapped LIKE lv_bytes.
-    temp48 = val.
-    lv_characters = temp48.
+    temp46 = val.
+    lv_characters = temp46.
     ASSIGN lv_characters TO <lv_bytes> CASTING.
     IF <lv_bytes> IS NOT ASSIGNED.
       RETURN.
@@ -1166,8 +1176,8 @@ CLASS /z2ui5/cl_cci_payment_qr IMPLEMENTATION.
     " through the hex text: on a system the same two bytes; the transpiled
     " runtime of the unit tests gives a cast as lower case hex, which a move
     " to x reads as no digits at all
-    temp49 = to_upper( |{ <lv_bytes> }| ).
-    lv_bytes = temp49.
+    temp47 = to_upper( |{ <lv_bytes> }| ).
+    lv_bytes = temp47.
     IF cl_abap_char_utilities=>charsize = 1.
       result = lv_bytes(1).
     ELSEIF cl_abap_char_utilities=>endian = 'L'.
