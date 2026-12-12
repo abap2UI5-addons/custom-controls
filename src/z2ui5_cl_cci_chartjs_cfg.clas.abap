@@ -60,7 +60,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
 
     "! A value of a chart
     TYPES ty_value TYPE p LENGTH 16 DECIMALS 4.
-    TYPES ty_t_value TYPE STANDARD TABLE OF ty_value WITH EMPTY KEY.
+    TYPES ty_t_value TYPE STANDARD TABLE OF ty_value WITH DEFAULT KEY.
     TYPES:
       "! One series: a part of each stacked bar, a bar or a line - one value
       "! per label, in the order of the labels
@@ -70,7 +70,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         color  TYPE string,
         values TYPE ty_t_value,
       END OF ty_s_series.
-    TYPES ty_t_series TYPE STANDARD TABLE OF ty_s_series WITH EMPTY KEY.
+    TYPES ty_t_series TYPE STANDARD TABLE OF ty_s_series WITH DEFAULT KEY.
     TYPES:
       "! A horizontal line across the chart at a value of the y axis
       BEGIN OF ty_s_threshold,
@@ -80,7 +80,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         "! any CSS colour; empty: the plugin's default
         color TYPE string,
       END OF ty_s_threshold.
-    TYPES ty_t_threshold TYPE STANDARD TABLE OF ty_s_threshold WITH EMPTY KEY.
+    TYPES ty_t_threshold TYPE STANDARD TABLE OF ty_s_threshold WITH DEFAULT KEY.
     TYPES:
       "! A bar of a timeline: in the row named row, from from to to
       BEGIN OF ty_s_span,
@@ -88,7 +88,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         from TYPE ty_value,
         to   TYPE ty_value,
       END OF ty_s_span.
-    TYPES ty_t_span TYPE STANDARD TABLE OF ty_s_span WITH EMPTY KEY.
+    TYPES ty_t_span TYPE STANDARD TABLE OF ty_s_span WITH DEFAULT KEY.
     TYPES:
       "! The bars of a timeline that belong together - one legend entry
       BEGIN OF ty_s_span_series,
@@ -96,7 +96,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         color TYPE string,
         spans TYPE ty_t_span,
       END OF ty_s_span_series.
-    TYPES ty_t_span_series TYPE STANDARD TABLE OF ty_s_span_series WITH EMPTY KEY.
+    TYPES ty_t_span_series TYPE STANDARD TABLE OF ty_s_span_series WITH DEFAULT KEY.
     TYPES:
       "! A flow of a sankey chart from one node to another
       BEGIN OF ty_s_flow,
@@ -104,7 +104,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         to    TYPE string,
         value TYPE ty_value,
       END OF ty_s_flow.
-    TYPES ty_t_flow TYPE STANDARD TABLE OF ty_s_flow WITH EMPTY KEY.
+    TYPES ty_t_flow TYPE STANDARD TABLE OF ty_s_flow WITH DEFAULT KEY.
     TYPES:
       "! A leaf of a treemap
       BEGIN OF ty_s_tree_item,
@@ -115,14 +115,14 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         "! any CSS colour; empty: the colour of its group
         color TYPE string,
       END OF ty_s_tree_item.
-    TYPES ty_t_tree_item TYPE STANDARD TABLE OF ty_s_tree_item WITH EMPTY KEY.
+    TYPES ty_t_tree_item TYPE STANDARD TABLE OF ty_s_tree_item WITH DEFAULT KEY.
     TYPES:
       "! The value of a day; two rows of one day are added up
       BEGIN OF ty_s_day,
         date  TYPE d,
         value TYPE ty_value,
       END OF ty_s_day.
-    TYPES ty_t_day TYPE STANDARD TABLE OF ty_s_day WITH EMPTY KEY.
+    TYPES ty_t_day TYPE STANDARD TABLE OF ty_s_day WITH DEFAULT KEY.
     TYPES:
       "! The value of a country
       BEGIN OF ty_s_country,
@@ -132,7 +132,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         "! shown in the tooltip instead of the name of the country
         text  TYPE string,
       END OF ty_s_country.
-    TYPES ty_t_country TYPE STANDARD TABLE OF ty_s_country WITH EMPTY KEY.
+    TYPES ty_t_country TYPE STANDARD TABLE OF ty_s_country WITH DEFAULT KEY.
     TYPES:
       "! A place on the world map
       BEGIN OF ty_s_place,
@@ -142,7 +142,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         longitude TYPE ty_value,
         value     TYPE ty_value,
       END OF ty_s_place.
-    TYPES ty_t_place TYPE STANDARD TABLE OF ty_s_place WITH EMPTY KEY.
+    TYPES ty_t_place TYPE STANDARD TABLE OF ty_s_place WITH DEFAULT KEY.
     TYPES:
       "! A column of a waterfall: a change, or a subtotal
       BEGIN OF ty_s_step,
@@ -153,7 +153,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         "! value is ignored
         total TYPE abap_bool,
       END OF ty_s_step.
-    TYPES ty_t_step TYPE STANDARD TABLE OF ty_s_step WITH EMPTY KEY.
+    TYPES ty_t_step TYPE STANDARD TABLE OF ty_s_step WITH DEFAULT KEY.
     TYPES:
       "! The lines of a control chart
       BEGIN OF ty_s_limits,
@@ -174,9 +174,9 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         "! any CSS colour; empty: the default
         color TYPE string,
       END OF ty_s_category.
-    TYPES ty_t_category TYPE STANDARD TABLE OF ty_s_category WITH EMPTY KEY.
+    TYPES ty_t_category TYPE STANDARD TABLE OF ty_s_category WITH DEFAULT KEY.
     "! The values of one box per label
-    TYPES ty_t_value_list TYPE STANDARD TABLE OF ty_t_value WITH EMPTY KEY.
+    TYPES ty_t_value_list TYPE STANDARD TABLE OF ty_t_value WITH DEFAULT KEY.
     TYPES:
       "! One series of boxes: the raw values of a box per label, in the
       "! order of the labels
@@ -187,7 +187,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg DEFINITION
         color TYPE string,
         lists TYPE ty_t_value_list,
       END OF ty_s_box_series.
-    TYPES ty_t_box_series TYPE STANDARD TABLE OF ty_s_box_series WITH EMPTY KEY.
+    TYPES ty_t_box_series TYPE STANDARD TABLE OF ty_s_box_series WITH DEFAULT KEY.
 
     "! Stacked bars: one bar per label, one part per series.
     "!
@@ -591,15 +591,19 @@ ENDCLASS.
 CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
   METHOD stacked_bar.
+    DATA ls_series LIKE LINE OF series.
+      DATA temp134 TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
 
     result = frame( type   = `bar`
                     labels = labels
                     title  = title ).
 
-    LOOP AT series INTO DATA(ls_series).
-      INSERT VALUE #( label            = ls_series-label
-                      background_color = ls_series-color
-                      data             = data_of( ls_series-values ) ) INTO TABLE result-data-datasets.
+    LOOP AT series INTO ls_series.
+      CLEAR temp134.
+      temp134-label = ls_series-label.
+      temp134-background_color = ls_series-color.
+      temp134-data = data_of( ls_series-values ).
+      INSERT temp134 INTO TABLE result-data-datasets.
     ENDLOOP.
 
     result-options-scales-x-stacked = abap_true.
@@ -611,6 +615,11 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD bar_line.
+    DATA ls_line LIKE LINE OF lines.
+      DATA temp135 TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
+    DATA ls_bar LIKE LINE OF bars.
+      DATA temp136 TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
+    DATA ls_threshold LIKE LINE OF thresholds.
 
     result = frame( type   = `bar`
                     labels = labels
@@ -618,24 +627,28 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
     " the lines first in the legend and on top of the bars: a lower order is
     " drawn later
-    LOOP AT lines INTO DATA(ls_line).
-      INSERT VALUE #( type             = `line`
-                      label            = ls_line-label
-                      border_color     = ls_line-color
-                      background_color = ls_line-color
-                      order            = 1
-                      data             = data_of( ls_line-values ) ) INTO TABLE result-data-datasets.
+    LOOP AT lines INTO ls_line.
+      CLEAR temp135.
+      temp135-type = `line`.
+      temp135-label = ls_line-label.
+      temp135-border_color = ls_line-color.
+      temp135-background_color = ls_line-color.
+      temp135-order = 1.
+      temp135-data = data_of( ls_line-values ).
+      INSERT temp135 INTO TABLE result-data-datasets.
     ENDLOOP.
 
-    LOOP AT bars INTO DATA(ls_bar).
-      INSERT VALUE #( label            = ls_bar-label
-                      background_color = ls_bar-color
-                      order            = 2
-                      data             = data_of( ls_bar-values ) ) INTO TABLE result-data-datasets.
+    LOOP AT bars INTO ls_bar.
+      CLEAR temp136.
+      temp136-label = ls_bar-label.
+      temp136-background_color = ls_bar-color.
+      temp136-order = 2.
+      temp136-data = data_of( ls_bar-values ).
+      INSERT temp136 INTO TABLE result-data-datasets.
     ENDLOOP.
 
     " one shape each - ty_shapes has five
-    LOOP AT thresholds INTO DATA(ls_threshold).
+    LOOP AT thresholds INTO ls_threshold.
       CASE sy-tabix.
         WHEN 1.
           result-options-plugins-annotation-annotations-shape1 = annotation_of( ls_threshold ).
@@ -657,20 +670,28 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
   METHOD timeline.
 
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
+    DATA ls_series LIKE LINE OF series.
+      DATA ls_span LIKE LINE OF ls_series-spans.
+        DATA temp137 TYPE z2ui5_cl_cci_chartjs=>ty_span_data.
+        DATA temp99 TYPE string_table.
 
     result = frame( type   = `bar`
                     labels = rows
                     title  = title ).
     result-options-index_axis = `y`.
 
-    LOOP AT series INTO DATA(ls_series).
+    LOOP AT series INTO ls_series.
       CLEAR ls_dataset.
       ls_dataset-label            = ls_series-label.
       ls_dataset-background_color = ls_series-color.
-      LOOP AT ls_series-spans INTO DATA(ls_span).
-        INSERT VALUE #( x = VALUE #( ( number( ls_span-from ) )
-                                     ( number( ls_span-to ) ) )
-                        y = ls_span-row ) INTO TABLE ls_dataset-data_span.
+      LOOP AT ls_series-spans INTO ls_span.
+        CLEAR temp137.
+        CLEAR temp99.
+        INSERT number( ls_span-from ) INTO TABLE temp99.
+        INSERT number( ls_span-to ) INTO TABLE temp99.
+        temp137-x = temp99.
+        temp137-y = ls_span-row.
+        INSERT temp137 INTO TABLE ls_dataset-data_span.
       ENDLOOP.
       INSERT ls_dataset INTO TABLE result-data-datasets.
     ENDLOOP.
@@ -686,15 +707,21 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
 
+    DATA temp138 TYPE string_table.
+    DATA ls_flow LIKE LINE OF flows.
+      DATA temp139 TYPE z2ui5_cl_cci_chartjs=>ty_flow_data.
+    CLEAR temp138.
     result = frame( type   = z2ui5_cl_cci_chartjs=>cs_type-sankey
-                    labels = VALUE #( )
+                    labels = temp138
                     title  = title ).
     result-options-plugins-legend-display = z2ui5_cl_cci_chartjs=>cs_flag-false.
 
-    LOOP AT flows INTO DATA(ls_flow).
-      INSERT VALUE #( from = ls_flow-from
-                      to   = ls_flow-to
-                      flow = number( ls_flow-value ) ) INTO TABLE ls_dataset-data_flow.
+    LOOP AT flows INTO ls_flow.
+      CLEAR temp139.
+      temp139-from = ls_flow-from.
+      temp139-to = ls_flow-to.
+      temp139-flow = number( ls_flow-value ).
+      INSERT temp139 INTO TABLE ls_dataset-data_flow.
     ENDLOOP.
     ls_dataset-nodes = nodes.
     INSERT ls_dataset INTO TABLE result-data-datasets.
@@ -705,17 +732,23 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
 
+    DATA temp140 TYPE string_table.
+    DATA ls_item LIKE LINE OF items.
+      DATA temp141 TYPE z2ui5_cl_cci_chartjs=>ty_tree_data.
+    CLEAR temp140.
     result = frame( type   = z2ui5_cl_cci_chartjs=>cs_type-treemap
-                    labels = VALUE #( )
+                    labels = temp140
                     title  = title ).
     result-options-plugins-legend-display = z2ui5_cl_cci_chartjs=>cs_flag-false.
 
     ls_dataset-label = title.
-    LOOP AT items INTO DATA(ls_item).
-      INSERT VALUE #( group = ls_item-group
-                      name  = ls_item-name
-                      value = number( ls_item-value )
-                      color = ls_item-color ) INTO TABLE ls_dataset-tree.
+    LOOP AT items INTO ls_item.
+      CLEAR temp141.
+      temp141-group = ls_item-group.
+      temp141-name = ls_item-name.
+      temp141-value = number( ls_item-value ).
+      temp141-color = ls_item-color.
+      INSERT temp141 INTO TABLE ls_dataset-tree.
     ENDLOOP.
     INSERT ls_dataset INTO TABLE result-data-datasets.
 
@@ -727,36 +760,90 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     CONSTANTS lc_monday TYPE d VALUE '19000101'.
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
 
+    DATA temp142 TYPE string_table.
+    DATA temp143 TYPE string_table.
+    DATA lt_day TYPE z2ui5_cl_cci_chartjs_cfg=>ty_t_day.
+      DATA lv_first TYPE z2ui5_cl_cci_chartjs_cfg=>ty_s_day-date.
+      FIELD-SYMBOLS <temp101> LIKE LINE OF lt_day.
+      DATA temp102 LIKE sy-tabix.
+      DATA lv_last TYPE z2ui5_cl_cci_chartjs_cfg=>ty_s_day-date.
+      FIELD-SYMBOLS <temp103> LIKE LINE OF lt_day.
+      DATA temp104 LIKE sy-tabix.
+      DATA lv_date LIKE lv_first.
+        DATA lv_weekday TYPE i.
+        DATA temp145 TYPE d.
+        DATA lv_week TYPE string.
+        DATA temp146 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_value.
+        DATA temp147 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_s_day.
+        DATA lv_value LIKE temp146.
+        DATA temp148 TYPE z2ui5_cl_cci_chartjs=>ty_matrix_data.
+        FIELD-SYMBOLS <temp105> LIKE LINE OF result-options-scales-y-labels.
+        DATA temp106 LIKE sy-tabix.
+    CLEAR temp142.
     result = frame( type   = z2ui5_cl_cci_chartjs=>cs_type-matrix
-                    labels = VALUE #( )
+                    labels = temp142
                     title  = title ).
     result-options-plugins-legend-display = z2ui5_cl_cci_chartjs=>cs_flag-false.
     result-options-scales-y-type   = `category`.
     result-options-scales-y-offset = z2ui5_cl_cci_chartjs=>cs_flag-true.
-    result-options-scales-y-labels = VALUE #( ( `Mon` ) ( `Tue` ) ( `Wed` ) ( `Thu` ) ( `Fri` ) ( `Sat` ) ( `Sun` ) ).
+    CLEAR temp143.
+    INSERT `Mon` INTO TABLE temp143.
+    INSERT `Tue` INTO TABLE temp143.
+    INSERT `Wed` INTO TABLE temp143.
+    INSERT `Thu` INTO TABLE temp143.
+    INSERT `Fri` INTO TABLE temp143.
+    INSERT `Sat` INTO TABLE temp143.
+    INSERT `Sun` INTO TABLE temp143.
+    result-options-scales-y-labels = temp143.
     result-options-scales-x-type   = `category`.
     result-options-scales-x-offset = z2ui5_cl_cci_chartjs=>cs_flag-true.
 
     ls_dataset-label       = title.
     ls_dataset-value_color = color.
 
-    DATA(lt_day) = days_summed( days ).
+    lt_day = days_summed( days ).
     IF lt_day IS NOT INITIAL.
-      DATA(lv_first) = lt_day[ 1 ]-date.
-      DATA(lv_last)  = lt_day[ lines( lt_day ) ]-date.
-      DATA(lv_date)  = lv_first.
+      temp102 = sy-tabix.
+      READ TABLE lt_day INDEX 1 ASSIGNING <temp101>.
+      sy-tabix = temp102.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_first = <temp101>-date.
+      temp104 = sy-tabix.
+      READ TABLE lt_day INDEX lines( lt_day ) ASSIGNING <temp103>.
+      sy-tabix = temp104.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_last  = <temp103>-date.
+      lv_date = lv_first.
       WHILE lv_date <= lv_last.
-        DATA(lv_weekday) = ( lv_date - lc_monday ) MOD 7.
-        DATA(lv_week) = iso_date( CONV d( lv_date - lv_weekday ) ).
+        lv_weekday = ( lv_date - lc_monday ) MOD 7.
+        temp145 = lv_date - lv_weekday.
+        lv_week = iso_date( temp145 ).
         IF lv_weekday = 0 OR lv_date = lv_first.
           INSERT lv_week INTO TABLE result-options-scales-x-labels.
         ENDIF.
         " a day without a row is a cell of 0
-        DATA(lv_value) = VALUE #( lt_day[ date = lv_date ]-value OPTIONAL ).
-        INSERT VALUE #( x = lv_week
-                        y = result-options-scales-y-labels[ lv_weekday + 1 ]
-                        v = number( lv_value )
-                        d = iso_date( lv_date ) ) INTO TABLE ls_dataset-data_matrix.
+        CLEAR temp146.
+        READ TABLE lt_day INTO temp147 WITH KEY date = lv_date.
+        IF sy-subrc = 0.
+          temp146 = temp147-value.
+        ENDIF.
+        lv_value = temp146.
+        CLEAR temp148.
+        temp148-x = lv_week.
+        temp106 = sy-tabix.
+        READ TABLE result-options-scales-y-labels INDEX lv_weekday + 1 ASSIGNING <temp105>.
+        sy-tabix = temp106.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+        temp148-y = <temp105>.
+        temp148-v = number( lv_value ).
+        temp148-d = iso_date( lv_date ).
+        INSERT temp148 INTO TABLE ls_dataset-data_matrix.
         lv_date = lv_date + 1.
       ENDWHILE.
     ENDIF.
@@ -766,9 +853,29 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
   METHOD days_summed.
 
-    LOOP AT days INTO DATA(ls_day) WHERE date IS NOT INITIAL.
-      IF line_exists( result[ date = ls_day-date ] ).
-        result[ date = ls_day-date ]-value = result[ date = ls_day-date ]-value + ls_day-value.
+    DATA ls_day LIKE LINE OF days.
+      DATA temp149 LIKE sy-subrc.
+        FIELD-SYMBOLS <temp150> LIKE LINE OF result.
+        DATA temp151 LIKE sy-tabix.
+        FIELD-SYMBOLS <temp107> LIKE LINE OF result.
+        DATA temp108 LIKE sy-tabix.
+    LOOP AT days INTO ls_day WHERE date IS NOT INITIAL.
+      READ TABLE result WITH KEY date = ls_day-date TRANSPORTING NO FIELDS.
+      temp149 = sy-subrc.
+      IF temp149 = 0.
+        temp151 = sy-tabix.
+        READ TABLE result WITH KEY date = ls_day-date ASSIGNING <temp150>.
+        sy-tabix = temp151.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+        temp108 = sy-tabix.
+        READ TABLE result WITH KEY date = ls_day-date ASSIGNING <temp107>.
+        sy-tabix = temp108.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+        <temp150>-value = <temp107>-value + ls_day-value.
       ELSE.
         INSERT ls_day INTO TABLE result.
       ENDIF.
@@ -781,8 +888,12 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
 
+    DATA temp152 TYPE string_table.
+    DATA ls_value LIKE LINE OF values.
+      DATA temp153 TYPE z2ui5_cl_cci_chartjs=>ty_geo_data.
+    CLEAR temp152.
     result = frame( type   = z2ui5_cl_cci_chartjs=>cs_type-choropleth
-                    labels = VALUE #( )
+                    labels = temp152
                     title  = title ).
     result-options-plugins-legend-display = z2ui5_cl_cci_chartjs=>cs_flag-false.
     result-options-scales-projection-axis       = `x`.
@@ -794,10 +905,12 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     result-options-scales-color-legend-align    = `right`.
 
     ls_dataset-label = label.
-    LOOP AT values INTO DATA(ls_value).
-      INSERT VALUE #( key         = ls_value-code
-                      value       = number( ls_value-value )
-                      description = ls_value-text ) INTO TABLE ls_dataset-data_geo.
+    LOOP AT values INTO ls_value.
+      CLEAR temp153.
+      temp153-key = ls_value-code.
+      temp153-value = number( ls_value-value ).
+      temp153-description = ls_value-text.
+      INSERT temp153 INTO TABLE ls_dataset-data_geo.
     ENDLOOP.
     INSERT ls_dataset INTO TABLE result-data-datasets.
 
@@ -807,24 +920,34 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
 
+    DATA temp154 TYPE string_table.
+    DATA temp155 TYPE string_table.
+    DATA ls_point LIKE LINE OF points.
+      DATA temp157 TYPE z2ui5_cl_cci_chartjs=>ty_geo_data.
+    CLEAR temp154.
     result = frame( type   = z2ui5_cl_cci_chartjs=>cs_type-bubble_map
-                    labels = VALUE #( )
+                    labels = temp154
                     title  = title ).
     result-options-plugins-legend-display = z2ui5_cl_cci_chartjs=>cs_flag-false.
     result-options-scales-projection-axis       = `x`.
     result-options-scales-projection-projection = `equalEarth`.
     result-options-scales-size-axis             = `x`.
-    result-options-scales-size-range            = VALUE #( ( `4` ) ( `28` ) ).
+    CLEAR temp155.
+    INSERT `4` INTO TABLE temp155.
+    INSERT `28` INTO TABLE temp155.
+    result-options-scales-size-range            = temp155.
 
     ls_dataset-label            = label.
     ls_dataset-background_color = color.
     ls_dataset-border_color     = color.
-    LOOP AT points INTO DATA(ls_point).
-      INSERT VALUE #( key         = ls_point-key
-                      latitude    = number( ls_point-latitude )
-                      longitude   = number( ls_point-longitude )
-                      value       = number( ls_point-value )
-                      description = ls_point-name ) INTO TABLE ls_dataset-data_geo.
+    LOOP AT points INTO ls_point.
+      CLEAR temp157.
+      temp157-key = ls_point-key.
+      temp157-latitude = number( ls_point-latitude ).
+      temp157-longitude = number( ls_point-longitude ).
+      temp157-value = number( ls_point-value ).
+      temp157-description = ls_point-name.
+      INSERT temp157 INTO TABLE ls_dataset-data_geo.
     ENDLOOP.
     INSERT ls_dataset INTO TABLE result-data-datasets.
 
@@ -835,16 +958,23 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
     DATA lt_label TYPE string_table.
 
-    DATA(lv_up) = color_or( val      = color_up
+    DATA lv_up TYPE string.
+    DATA lv_down TYPE string.
+    DATA lv_total TYPE string.
+    DATA lv_run LIKE start.
+    DATA ls_step LIKE LINE OF steps.
+      DATA temp158 TYPE string.
+    lv_up = color_or( val      = color_up
                             fallback = `#107e3e` ).
-    DATA(lv_down) = color_or( val      = color_down
+    lv_down = color_or( val      = color_down
                               fallback = `#bb0000` ).
-    DATA(lv_total) = color_or( val      = color_total
+    lv_total = color_or( val      = color_total
                                fallback = `#0a6ed1` ).
 
     " upright floating bars: data_span carries the pair in x, the label in y
-    ls_dataset-parsing = VALUE #( x_axis_key = `y`
-                                  y_axis_key = `x` ).
+    CLEAR ls_dataset-parsing.
+    ls_dataset-parsing-x_axis_key = `y`.
+    ls_dataset-parsing-y_axis_key = `x`.
     " the change at the end of each bar, left out where it would overlap
     ls_dataset-datalabels-display = `auto`.
     ls_dataset-datalabels-anchor  = `end`.
@@ -856,8 +986,8 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
                         color   = lv_total
               CHANGING  dataset = ls_dataset
                         labels  = lt_label ).
-    DATA(lv_run) = start.
-    LOOP AT steps INTO DATA(ls_step).
+    lv_run = start.
+    LOOP AT steps INTO ls_step.
       IF ls_step-total = abap_true.
         add_span( EXPORTING label   = ls_step-label
                             from    = 0
@@ -867,10 +997,15 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
                             labels  = lt_label ).
         CONTINUE.
       ENDIF.
+      IF ls_step-value < 0.
+        temp158 = lv_down.
+      ELSE.
+        temp158 = lv_up.
+      ENDIF.
       add_span( EXPORTING label   = ls_step-label
                           from    = lv_run
                           to      = lv_run + ls_step-value
-                          color   = COND #( WHEN ls_step-value < 0 THEN lv_down ELSE lv_up )
+                          color   = temp158
                 CHANGING  dataset = ls_dataset
                           labels  = lt_label ).
       lv_run = lv_run + ls_step-value.
@@ -895,11 +1030,17 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD add_span.
+    DATA temp159 TYPE z2ui5_cl_cci_chartjs=>ty_span_data.
+    DATA temp109 TYPE string_table.
 
     INSERT label INTO TABLE labels.
-    INSERT VALUE #( x = VALUE #( ( number( from ) )
-                                 ( number( to ) ) )
-                    y = label ) INTO TABLE dataset-data_span.
+    CLEAR temp159.
+    CLEAR temp109.
+    INSERT number( from ) INTO TABLE temp109.
+    INSERT number( to ) INTO TABLE temp109.
+    temp159-x = temp109.
+    temp159-y = label.
+    INSERT temp159 INTO TABLE dataset-data_span.
     INSERT color INTO TABLE dataset-background_color_t.
 
   ENDMETHOD.
@@ -909,14 +1050,17 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     DATA lv_sum TYPE f.
     DATA lv_squares TYPE f.
 
-    DATA(lv_count) = lines( values ).
+    DATA lv_count TYPE i.
+    DATA lv_value LIKE LINE OF values.
+    DATA lv_mean TYPE f.
+    lv_count = lines( values ).
     IF lv_count = 0.
       RETURN.
     ENDIF.
-    LOOP AT values INTO DATA(lv_value).
+    LOOP AT values INTO lv_value.
       lv_sum = lv_sum + lv_value.
     ENDLOOP.
-    DATA(lv_mean) = lv_sum / lv_count.
+    lv_mean = lv_sum / lv_count.
     IF lv_count > 1.
       LOOP AT values INTO lv_value.
         lv_squares = lv_squares + ( lv_value - lv_mean ) ** 2.
@@ -933,11 +1077,19 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
 
-    DATA(lv_color) = color_or( val      = color
+    DATA lv_color TYPE string.
+    DATA lv_error TYPE string.
+    DATA ls_limits LIKE limits.
+    DATA lv_value LIKE LINE OF values.
+      DATA temp160 TYPE string.
+      DATA lv_point LIKE temp160.
+    DATA temp161 TYPE ty_value.
+    DATA lv_margin LIKE temp161.
+    lv_color = color_or( val      = color
                                fallback = `#0a6ed1` ).
-    DATA(lv_error) = color_or( val      = error_color
+    lv_error = color_or( val      = error_color
                                fallback = `#bb0000` ).
-    DATA(ls_limits) = limits.
+    ls_limits = limits.
     IF ls_limits-ucl <= ls_limits-lcl.
       ls_limits = control_limits( values ).
     ELSEIF ls_limits-center IS INITIAL.
@@ -953,10 +1105,13 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     ls_dataset-data         = data_of( values ).
     ls_dataset-border_color = lv_color.
     ls_dataset-point_radius = 4.
-    LOOP AT values INTO DATA(lv_value).
-      DATA(lv_point) = COND string( WHEN lv_value > ls_limits-ucl OR lv_value < ls_limits-lcl
-                                    THEN lv_error
-                                    ELSE lv_color ).
+    LOOP AT values INTO lv_value.
+      IF lv_value > ls_limits-ucl OR lv_value < ls_limits-lcl.
+        temp160 = lv_error.
+      ELSE.
+        temp160 = lv_color.
+      ENDIF.
+      lv_point = temp160.
       INSERT lv_point INTO TABLE ls_dataset-point_background_color_t.
       INSERT lv_point INTO TABLE ls_dataset-point_border_color_t.
     ENDLOOP.
@@ -966,7 +1121,8 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
                                                                  color  = lv_error ).
     " the limits inside the axis, with a margin - an annotation outside the
     " axis is not drawn and does not widen it
-    DATA(lv_margin) = CONV ty_value( ( ls_limits-ucl - ls_limits-lcl ) / 6 ).
+    temp161 = ( ls_limits-ucl - ls_limits-lcl ) / 6.
+    lv_margin = temp161.
     result-options-scales-y-suggested_min = rounded( ls_limits-lcl - lv_margin ).
     result-options-scales-y-suggested_max = rounded( ls_limits-ucl + lv_margin ).
 
@@ -974,15 +1130,24 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
   METHOD limit_lines.
 
-    result-shape1 = annotation_of( VALUE #( value = limits-center
-                                            label = |CL { rounded( limits-center ) }|
-                                            color = `#107e3e` ) ).
-    result-shape2 = annotation_of( VALUE #( value = limits-ucl
-                                            label = |UCL { rounded( limits-ucl ) }|
-                                            color = color ) ).
-    result-shape3 = annotation_of( VALUE #( value = limits-lcl
-                                            label = |LCL { rounded( limits-lcl ) }|
-                                            color = color ) ).
+    DATA temp162 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_s_threshold.
+    DATA temp163 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_s_threshold.
+    DATA temp164 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_s_threshold.
+    CLEAR temp162.
+    temp162-value = limits-center.
+    temp162-label = |CL { rounded( limits-center ) }|.
+    temp162-color = `#107e3e`.
+    result-shape1 = annotation_of( temp162 ).
+    CLEAR temp163.
+    temp163-value = limits-ucl.
+    temp163-label = |UCL { rounded( limits-ucl ) }|.
+    temp163-color = color.
+    result-shape2 = annotation_of( temp163 ).
+    CLEAR temp164.
+    temp164-value = limits-lcl.
+    temp164-label = |LCL { rounded( limits-lcl ) }|.
+    temp164-color = color.
+    result-shape3 = annotation_of( temp164 ).
 
   ENDMETHOD.
 
@@ -994,9 +1159,11 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     DATA lv_total TYPE ty_value.
     DATA lv_running TYPE ty_value.
 
-    DATA(lt_item) = items.
+    DATA lt_item LIKE items.
+    DATA ls_item LIKE LINE OF lt_item.
+    lt_item = items.
     SORT lt_item BY value DESCENDING.
-    LOOP AT lt_item INTO DATA(ls_item).
+    LOOP AT lt_item INTO ls_item.
       lv_total = lv_total + ls_item-value.
     ENDLOOP.
 
@@ -1035,15 +1202,16 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     result-options-scales-y1-title-text              = `%`.
 
     IF cutoff > 0.
-      result-options-plugins-annotation-annotations-shape1 = VALUE #(
-          type         = `line`
-          scaleid      = `y1`
-          value        = number( cutoff )
-          border_color = `#6a6d70`
-          border_width = `1`
-          label        = VALUE #( display  = abap_true
-                                  content  = |{ number( cutoff ) } %|
-                                  position = `end` ) ).
+      CLEAR result-options-plugins-annotation-annotations-shape1.
+      result-options-plugins-annotation-annotations-shape1-type = `line`.
+      result-options-plugins-annotation-annotations-shape1-scaleid = `y1`.
+      result-options-plugins-annotation-annotations-shape1-value = number( cutoff ).
+      result-options-plugins-annotation-annotations-shape1-border_color = `#6a6d70`.
+      result-options-plugins-annotation-annotations-shape1-border_width = `1`.
+      CLEAR result-options-plugins-annotation-annotations-shape1-label.
+      result-options-plugins-annotation-annotations-shape1-label-display = abap_true.
+      result-options-plugins-annotation-annotations-shape1-label-content = |{ number( cutoff ) } %|.
+      result-options-plugins-annotation-annotations-shape1-label-position = `end`.
     ENDIF.
 
   ENDMETHOD.
@@ -1054,20 +1222,45 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     DATA ls_actual TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
     DATA lt_label TYPE string_table.
 
-    DATA(lt_day) = days_summed( actual ).
+    DATA lt_day TYPE z2ui5_cl_cci_chartjs_cfg=>ty_t_day.
+    DATA temp165 TYPE d.
+      FIELD-SYMBOLS <temp111> LIKE LINE OF lt_day.
+      DATA temp112 LIKE sy-tabix.
+    DATA lv_last LIKE temp165.
+    DATA lv_days TYPE i.
+    DATA lv_rest LIKE total.
+    DATA temp166 TYPE z2ui5_cl_cci_chartjs=>ty_dash.
+    DATA lv_date LIKE start.
+        DATA temp168 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_value.
+        DATA temp169 TYPE z2ui5_cl_cci_chartjs_cfg=>ty_s_day.
+    lt_day = days_summed( actual ).
     DELETE lt_day WHERE date < start OR date > finish.
-    DATA(lv_last) = COND d( WHEN lt_day IS INITIAL THEN start - 1 ELSE lt_day[ lines( lt_day ) ]-date ).
-    DATA(lv_days) = finish - start.
-    DATA(lv_rest) = total.
+    IF lt_day IS INITIAL.
+      temp165 = start - 1.
+    ELSE.
+      temp112 = sy-tabix.
+      READ TABLE lt_day INDEX lines( lt_day ) ASSIGNING <temp111>.
+      sy-tabix = temp112.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp165 = <temp111>-date.
+    ENDIF.
+    lv_last = temp165.
+    lv_days = finish - start.
+    lv_rest = total.
 
     ls_ideal-label             = `Ideal`.
     ls_ideal-border_color      = `#6a6d70`.
-    ls_ideal-border_dash       = VALUE #( ( 6 ) ( 6 ) ).
+    CLEAR temp166.
+    INSERT 6 INTO TABLE temp166.
+    INSERT 6 INTO TABLE temp166.
+    ls_ideal-border_dash       = temp166.
     ls_actual-label            = `Remaining`.
     ls_actual-border_color     = `#0a6ed1`.
     ls_actual-background_color = `#0a6ed1`.
 
-    DATA(lv_date) = start.
+    lv_date = start.
     WHILE lv_date <= finish.
       INSERT iso_date( lv_date ) INTO TABLE lt_label.
       IF lv_days > 0.
@@ -1077,7 +1270,14 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
       ENDIF.
       IF lv_date <= lv_last.
         " a day without a row: what remained the day before
-        lv_rest = VALUE #( lt_day[ date = lv_date ]-value DEFAULT lv_rest ).
+        CLEAR temp168.
+        READ TABLE lt_day INTO temp169 WITH KEY date = lv_date.
+        IF sy-subrc = 0.
+          temp168 = temp169-value.
+        ELSE.
+          temp168 = lv_rest.
+        ENDIF.
+        lv_rest = temp168.
         INSERT number( lv_rest ) INTO TABLE ls_actual-data.
       ENDIF.
       lv_date = lv_date + 1.
@@ -1096,9 +1296,24 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
     DATA ls_dataset TYPE z2ui5_cl_cci_chartjs=>ty_dataset.
 
-    result = frame( type   = COND #( WHEN violin = abap_true
-                                     THEN z2ui5_cl_cci_chartjs=>cs_type-violin
-                                     ELSE z2ui5_cl_cci_chartjs=>cs_type-boxplot )
+    DATA temp170 TYPE string.
+    DATA lt_all TYPE z2ui5_cl_cci_chartjs_cfg=>ty_t_value.
+      DATA lv_low LIKE LINE OF lt_all.
+      FIELD-SYMBOLS <temp113> LIKE LINE OF lt_all.
+      DATA temp114 LIKE sy-tabix.
+      DATA lv_high LIKE LINE OF lt_all.
+      FIELD-SYMBOLS <temp115> LIKE LINE OF lt_all.
+      DATA temp116 LIKE sy-tabix.
+      DATA temp171 TYPE ty_value.
+      DATA lv_margin LIKE temp171.
+    DATA ls_series LIKE LINE OF series.
+      DATA lt_value LIKE LINE OF ls_series-lists.
+    IF violin = abap_true.
+      temp170 = z2ui5_cl_cci_chartjs=>cs_type-violin.
+    ELSE.
+      temp170 = z2ui5_cl_cci_chartjs=>cs_type-boxplot.
+    ENDIF.
+    result = frame( type   = temp170
                     labels = labels
                     title  = title ).
     IF lines( series ) < 2.
@@ -1107,17 +1322,34 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
     " the axis spans the values plus a tenth of their range on each side - a
     " spread of a few grams at 500 g must not sit flat on an axis from 0
-    DATA(lt_all) = all_values( series ).
+    lt_all = all_values( series ).
     SORT lt_all BY table_line.
     IF lt_all IS NOT INITIAL.
-      DATA(lv_low) = lt_all[ 1 ].
-      DATA(lv_high) = lt_all[ lines( lt_all ) ].
-      DATA(lv_margin) = COND ty_value( WHEN lv_high > lv_low THEN ( lv_high - lv_low ) / 10 ELSE 1 ).
+      temp114 = sy-tabix.
+      READ TABLE lt_all INDEX 1 ASSIGNING <temp113>.
+      sy-tabix = temp114.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_low = <temp113>.
+      temp116 = sy-tabix.
+      READ TABLE lt_all INDEX lines( lt_all ) ASSIGNING <temp115>.
+      sy-tabix = temp116.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_high = <temp115>.
+      IF lv_high > lv_low.
+        temp171 = ( lv_high - lv_low ) / 10.
+      ELSE.
+        temp171 = 1.
+      ENDIF.
+      lv_margin = temp171.
       result-options-scales-y-min = rounded( lv_low - lv_margin ).
       result-options-scales-y-max = rounded( lv_high + lv_margin ).
     ENDIF.
 
-    LOOP AT series INTO DATA(ls_series).
+    LOOP AT series INTO ls_series.
       CLEAR ls_dataset.
       ls_dataset-label        = ls_series-label.
       ls_dataset-border_color = ls_series-color.
@@ -1130,7 +1362,7 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
       ELSE.
         ls_dataset-background_color = ls_series-color.
       ENDIF.
-      LOOP AT ls_series-lists INTO DATA(lt_value).
+      LOOP AT ls_series-lists INTO lt_value.
         INSERT data_of( lt_value ) INTO TABLE ls_dataset-data_lists.
       ENDLOOP.
       INSERT ls_dataset INTO TABLE result-data-datasets.
@@ -1140,8 +1372,10 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
   METHOD all_values.
 
-    LOOP AT series INTO DATA(ls_series).
-      LOOP AT ls_series-lists INTO DATA(lt_value).
+    DATA ls_series LIKE LINE OF series.
+      DATA lt_value LIKE LINE OF ls_series-lists.
+    LOOP AT series INTO ls_series.
+      LOOP AT ls_series-lists INTO lt_value.
         INSERT LINES OF lt_value INTO TABLE result.
       ENDLOOP.
     ENDLOOP.
@@ -1156,25 +1390,37 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
     " the plugin draws shares from 0 to 1 and labels them in per cent: every
     " step as its share of the largest one, the number itself in the label
     DATA lv_top TYPE ty_value.
-    LOOP AT steps INTO DATA(ls_top).
+    DATA ls_top LIKE LINE OF steps.
+    DATA ls_step LIKE LINE OF steps.
+      DATA temp172 LIKE LINE OF lt_label.
+      DATA temp173 TYPE ty_value.
+    DATA lt_given LIKE ls_dataset-background_color_t.
+    FIELD-SYMBOLS <lv_color> LIKE LINE OF ls_dataset-background_color_t.
+    LOOP AT steps INTO ls_top.
       IF ls_top-value > lv_top.
         lv_top = ls_top-value.
       ENDIF.
     ENDLOOP.
-    LOOP AT steps INTO DATA(ls_step).
-      INSERT |{ ls_step-label } ({ number( ls_step-value ) })| INTO TABLE lt_label.
-      INSERT rounded( COND ty_value( WHEN lv_top > 0 THEN ls_step-value / lv_top ELSE 0 ) )
+    LOOP AT steps INTO ls_step.
+      temp172 = |{ ls_step-label } ({ number( ls_step-value ) })|.
+      INSERT temp172 INTO TABLE lt_label.
+      IF lv_top > 0.
+        temp173 = ls_step-value / lv_top.
+      ELSE.
+        temp173 = 0.
+      ENDIF.
+      INSERT rounded( temp173 )
              INTO TABLE ls_dataset-data.
       INSERT ls_step-color INTO TABLE ls_dataset-background_color_t.
     ENDLOOP.
     " no colour at all: the plugin's blues, darker for a larger step; else a
     " step without one in the first colour of the palette
-    DATA(lt_given) = ls_dataset-background_color_t.
+    lt_given = ls_dataset-background_color_t.
     DELETE lt_given WHERE table_line IS INITIAL.
     IF lt_given IS INITIAL.
       CLEAR ls_dataset-background_color_t.
     ENDIF.
-    LOOP AT ls_dataset-background_color_t ASSIGNING FIELD-SYMBOL(<lv_color>) WHERE table_line IS INITIAL.
+    LOOP AT ls_dataset-background_color_t ASSIGNING <lv_color> WHERE table_line IS INITIAL.
       <lv_color> = `#5899da`.
     ENDLOOP.
 
@@ -1198,7 +1444,13 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
   METHOD color_or.
 
-    result = COND #( WHEN val IS INITIAL THEN fallback ELSE val ).
+    DATA temp174 TYPE string.
+    IF val IS INITIAL.
+      temp174 = fallback.
+    ELSE.
+      temp174 = val.
+    ENDIF.
+    result = temp174.
 
   ENDMETHOD.
 
@@ -1234,7 +1486,8 @@ CLASS z2ui5_cl_cci_chartjs_cfg IMPLEMENTATION.
 
   METHOD data_of.
 
-    LOOP AT values INTO DATA(lv_value).
+    DATA lv_value LIKE LINE OF values.
+    LOOP AT values INTO lv_value.
       INSERT number( lv_value ) INTO TABLE result.
     ENDLOOP.
 

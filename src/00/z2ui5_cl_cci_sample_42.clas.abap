@@ -53,7 +53,7 @@ CLASS z2ui5_cl_cci_sample_42 DEFINITION
         total    TYPE p LENGTH 15 DECIMALS 2,
         selected TYPE abap_bool,
       END OF ty_s_plan.
-    TYPES ty_t_plan TYPE STANDARD TABLE OF ty_s_plan WITH EMPTY KEY.
+    TYPES ty_t_plan TYPE STANDARD TABLE OF ty_s_plan WITH DEFAULT KEY.
 
     TYPES:
       "! a line of the list of changes under the grid
@@ -63,7 +63,7 @@ CLASS z2ui5_cl_cci_sample_42 DEFINITION
         old   TYPE string,
         new   TYPE string,
       END OF ty_s_log.
-    TYPES ty_t_log TYPE STANDARD TABLE OF ty_s_log WITH EMPTY KEY.
+    TYPES ty_t_log TYPE STANDARD TABLE OF ty_s_log WITH DEFAULT KEY.
 
     " ONLY bound data here - PUBLIC attributes are serialized every roundtrip
     DATA t_plan   TYPE ty_t_plan.
@@ -102,36 +102,66 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       columns_init( ).
       plan_init( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA ls_change LIKE LINE OF t_change.
+          DATA temp1 TYPE z2ui5_cl_cci_sample_42=>ty_s_log.
+          DATA temp8 TYPE z2ui5_cl_cci_sample_42=>ty_s_log-kostl.
+          DATA temp9 TYPE z2ui5_cl_cci_sample_42=>ty_s_plan.
+          DATA temp10 TYPE z2ui5_cl_cci_sample_42=>ty_s_log-month.
+          DATA temp11 TYPE z2ui5_cl_cci_data_grid=>ty_s_column.
+        DATA temp2 TYPE i.
+        DATA lv_added LIKE temp2.
+        DATA temp3 TYPE i.
+        DATA lv_row LIKE temp3.
+        DATA temp4 TYPE z2ui5_cl_cci_sample_42=>ty_s_plan.
+        DATA temp5 TYPE z2ui5_cl_cci_sample_42=>ty_s_plan.
+        DATA ls_plan LIKE temp4.
+        DATA lv_count TYPE i.
+        DATA temp6 LIKE LINE OF t_plan.
+        DATA lr_plan LIKE REF TO temp6.
+        DATA temp7 TYPE string.
 
     CASE client->get( )-event.
 
       WHEN `CHANGE`.
         " t_plan holds the new values already, the row totals too - t_change
         " says which cells the user changed with this edit or paste
-        LOOP AT t_change INTO DATA(ls_change).
-          INSERT VALUE #( kostl = VALUE #( t_plan[ ls_change-row ]-kostl OPTIONAL )
-                          month = VALUE #( t_column[ field = ls_change-field ]-title OPTIONAL )
-                          old   = ls_change-old
-                          new   = ls_change-new ) INTO t_log INDEX 1.
+        LOOP AT t_change INTO ls_change.
+          CLEAR temp1.
+          CLEAR temp8.
+          READ TABLE t_plan INTO temp9 INDEX ls_change-row.
+          IF sy-subrc = 0.
+            temp8 = temp9-kostl.
+          ENDIF.
+          temp1-kostl = temp8.
+          CLEAR temp10.
+          READ TABLE t_column INTO temp11 WITH KEY field = ls_change-field.
+          IF sy-subrc = 0.
+            temp10 = temp11-title.
+          ENDIF.
+          temp1-month = temp10.
+          temp1-old = ls_change-old.
+          temp1-new = ls_change-new.
+          INSERT temp1 INTO t_log INDEX 1.
         ENDLOOP.
         WHILE lines( t_log ) > 20.
           DELETE t_log INDEX lines( t_log ).
         ENDWHILE.
         info = |{ client->get_event_arg( ) } cell(s) changed ({ client->get_event_arg( 4 ) }): { client->get_event_arg( 2 ) }.|.
-        DATA(lv_added) = CONV i( client->get_event_arg( 3 ) ).
+        temp2 = client->get_event_arg( 3 ).
+        lv_added = temp2.
         IF lv_added > 0.
           info = |{ info } { lv_added } cost centre(s) added below - Ctrl+Z takes them out again.|.
         ELSEIF lv_added < 0.
@@ -146,13 +176,19 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
         ENDIF.
 
       WHEN `ROW`.
-        DATA(lv_row) = CONV i( client->get_event_arg( ) ).
-        DATA(ls_plan) = VALUE #( t_plan[ lv_row ] OPTIONAL ).
+        temp3 = client->get_event_arg( ).
+        lv_row = temp3.
+        CLEAR temp4.
+        READ TABLE t_plan INTO temp5 INDEX lv_row.
+        IF sy-subrc = 0.
+          temp4 = temp5.
+        ENDIF.
+        ls_plan = temp4.
         info = |{ ls_plan-kostl } { ls_plan-ktext } ({ ls_plan-dept }): { ls_plan-total NUMBER = USER } planned.|.
 
       WHEN `COPY`.
-        DATA(lv_count) = 0.
-        LOOP AT t_plan REFERENCE INTO DATA(lr_plan) WHERE selected = abap_true.
+        lv_count = 0.
+        LOOP AT t_plan REFERENCE INTO lr_plan WHERE selected = abap_true.
           lr_plan->m02 = lr_plan->m01.
           lr_plan->m03 = lr_plan->m01.
           lr_plan->m04 = lr_plan->m01.
@@ -167,8 +203,12 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
           lr_plan->total = lr_plan->m01 * 12.
           lv_count = lv_count + 1.
         ENDLOOP.
-        info = COND #( WHEN lv_count = 0 THEN `Select cost centres with the check boxes first.`
-                       ELSE |January copied into every month of { lv_count } cost centre(s).| ).
+        IF lv_count = 0.
+          temp7 = `Select cost centres with the check boxes first.`.
+        ELSE.
+          temp7 = |January copied into every month of { lv_count } cost centre(s).|.
+        ENDIF.
+        info = temp7.
         total = total_text( ).
 
       WHEN `RESET`.
@@ -185,7 +225,8 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
   METHOD total_text.
 
     DATA lv_sum TYPE p LENGTH 15 DECIMALS 2.
-    LOOP AT t_plan INTO DATA(ls_plan).
+    DATA ls_plan LIKE LINE OF t_plan.
+    LOOP AT t_plan INTO ls_plan.
       lv_sum = lv_sum + ls_plan-m01 + ls_plan-m02 + ls_plan-m03 + ls_plan-m04 + ls_plan-m05 + ls_plan-m06
                       + ls_plan-m07 + ls_plan-m08 + ls_plan-m09 + ls_plan-m10 + ls_plan-m11 + ls_plan-m12.
     ENDLOOP.
@@ -195,41 +236,85 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
 
   METHOD columns_init.
 
-    t_column = VALUE #( ( field         = `KOSTL`
-                          title         = `Cost centre`
-                          width         = `110`
-                          frozen        = abap_true
-                          header_filter = abap_true
-                          editable      = abap_true )
-                        ( field         = `KTEXT`
-                          title         = `Name`
-                          width         = `170`
-                          frozen        = abap_true
-                          header_filter = abap_true
-                          editable      = abap_true ) ).
+    DATA temp8 TYPE z2ui5_cl_cci_data_grid=>ty_t_column.
+    DATA temp9 LIKE LINE OF temp8.
+    DATA lv_months TYPE string.
+      DATA lv_field TYPE string.
+      DATA temp10 TYPE z2ui5_cl_cci_data_grid=>ty_s_column.
+      DATA temp13 TYPE z2ui5_cl_cci_data_grid=>ty_s_column-title.
+      DATA temp11 TYPE string.
+    DATA temp12 TYPE z2ui5_cl_cci_data_grid=>ty_s_column.
+    CLEAR temp8.
+    temp9-field = `KOSTL`.
+    temp9-title = `Cost centre`.
+    temp9-width = `110`.
+    temp9-frozen = abap_true.
+    temp9-header_filter = abap_true.
+    temp9-editable = abap_true.
+    INSERT temp9 INTO TABLE temp8.
+    temp9-field = `KTEXT`.
+    temp9-title = `Name`.
+    temp9-width = `170`.
+    temp9-frozen = abap_true.
+    temp9-header_filter = abap_true.
+    temp9-editable = abap_true.
+    INSERT temp9 INTO TABLE temp8.
+    t_column = temp8.
 
-    DATA(lv_months) = ``.
+    lv_months = ``.
     DO 12 TIMES.
-      DATA(lv_field) = |M{ sy-index WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.
-      INSERT VALUE #( field    = lv_field
-                      title    = SWITCH #( sy-index WHEN 1 THEN `Jan` WHEN 2 THEN `Feb` WHEN 3 THEN `Mar`
-                                                    WHEN 4 THEN `Apr` WHEN 5 THEN `May` WHEN 6 THEN `Jun`
-                                                    WHEN 7 THEN `Jul` WHEN 8 THEN `Aug` WHEN 9 THEN `Sep`
-                                                    WHEN 10 THEN `Oct` WHEN 11 THEN `Nov` ELSE `Dec` )
-                      type     = z2ui5_cl_cci_data_grid=>cs_type-number
-                      editable = abap_true
-                      decimals = 0
-                      width    = `90`
-                      calc     = z2ui5_cl_cci_data_grid=>cs_calc-sum ) INTO TABLE t_column.
-      lv_months = COND #( WHEN lv_months IS INITIAL THEN lv_field ELSE |{ lv_months },{ lv_field }| ).
+      lv_field = |M{ sy-index WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.
+      CLEAR temp10.
+      temp10-field = lv_field.
+      CASE sy-index.
+        WHEN 1.
+          temp13 = `Jan`.
+        WHEN 2.
+          temp13 = `Feb`.
+        WHEN 3.
+          temp13 = `Mar`.
+        WHEN 4.
+          temp13 = `Apr`.
+        WHEN 5.
+          temp13 = `May`.
+        WHEN 6.
+          temp13 = `Jun`.
+        WHEN 7.
+          temp13 = `Jul`.
+        WHEN 8.
+          temp13 = `Aug`.
+        WHEN 9.
+          temp13 = `Sep`.
+        WHEN 10.
+          temp13 = `Oct`.
+        WHEN 11.
+          temp13 = `Nov`.
+        WHEN OTHERS.
+          temp13 = `Dec`.
+      ENDCASE.
+      temp10-title = temp13.
+      temp10-type = z2ui5_cl_cci_data_grid=>cs_type-number.
+      temp10-editable = abap_true.
+      temp10-decimals = 0.
+      temp10-width = `90`.
+      temp10-calc = z2ui5_cl_cci_data_grid=>cs_calc-sum.
+      INSERT temp10 INTO TABLE t_column.
+      IF lv_months IS INITIAL.
+        temp11 = lv_field.
+      ELSE.
+        temp11 = |{ lv_months },{ lv_field }|.
+      ENDIF.
+      lv_months = temp11.
     ENDDO.
 
-    INSERT VALUE #( field    = `TOTAL`
-                    title    = `Year`
-                    decimals = 0
-                    width    = `110`
-                    calc     = z2ui5_cl_cci_data_grid=>cs_calc-sum
-                    sum_of   = lv_months ) INTO TABLE t_column.
+    CLEAR temp12.
+    temp12-field = `TOTAL`.
+    temp12-title = `Year`.
+    temp12-decimals = 0.
+    temp12-width = `110`.
+    temp12-calc = z2ui5_cl_cci_data_grid=>cs_calc-sum.
+    temp12-sum_of = lv_months.
+    INSERT temp12 INTO TABLE t_column.
 
   ENDMETHOD.
 
@@ -242,46 +327,75 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
         dept  TYPE string,
         base  TYPE i,
       END OF ty_s_centre.
-    DATA lt_centre TYPE STANDARD TABLE OF ty_s_centre WITH EMPTY KEY.
+    DATA lt_centre TYPE STANDARD TABLE OF ty_s_centre WITH DEFAULT KEY.
 
-    lt_centre = VALUE #( ( kostl = `1000` ktext = `Sales North`       dept = `Sales`          base = 42000 )
-                         ( kostl = `1010` ktext = `Sales South`       dept = `Sales`          base = 38500 )
-                         ( kostl = `1020` ktext = `Key accounts`      dept = `Sales`          base = 21000 )
-                         ( kostl = `2000` ktext = `Assembly`          dept = `Production`     base = 96000 )
-                         ( kostl = `2010` ktext = `Paint shop`        dept = `Production`     base = 54000 )
-                         ( kostl = `2020` ktext = `Maintenance`       dept = `Production`     base = 31000 )
-                         ( kostl = `3000` ktext = `Finance`           dept = `Administration` base = 27500 )
-                         ( kostl = `3010` ktext = `IT services`       dept = `Administration` base = 44000 ) ).
+    DATA temp13 LIKE lt_centre.
+    DATA temp14 LIKE LINE OF temp13.
+    DATA ls_centre LIKE LINE OF lt_centre.
+      DATA temp15 TYPE ty_s_plan.
+      DATA ls_plan LIKE temp15.
+    CLEAR temp13.
+    temp14-kostl = `1000`.
+    temp14-ktext = `Sales North`.
+    temp14-dept = `Sales`.
+    temp14-base = 42000.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-kostl = `1010`.
+    temp14-ktext = `Sales South`.
+    temp14-dept = `Sales`.
+    temp14-base = 38500.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-kostl = `1020`.
+    temp14-ktext = `Key accounts`.
+    temp14-dept = `Sales`.
+    temp14-base = 21000.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-kostl = `2000`.
+    temp14-ktext = `Assembly`.
+    temp14-dept = `Production`.
+    temp14-base = 96000.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-kostl = `2010`.
+    temp14-ktext = `Paint shop`.
+    temp14-dept = `Production`.
+    temp14-base = 54000.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-kostl = `2020`.
+    temp14-ktext = `Maintenance`.
+    temp14-dept = `Production`.
+    temp14-base = 31000.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-kostl = `3000`.
+    temp14-ktext = `Finance`.
+    temp14-dept = `Administration`.
+    temp14-base = 27500.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-kostl = `3010`.
+    temp14-ktext = `IT services`.
+    temp14-dept = `Administration`.
+    temp14-base = 44000.
+    INSERT temp14 INTO TABLE temp13.
+    lt_centre = temp13.
 
     CLEAR t_plan.
-    LOOP AT lt_centre INTO DATA(ls_centre).
-      DATA(ls_plan) = VALUE ty_s_plan( kostl = ls_centre-kostl
-                                       ktext = ls_centre-ktext
-                                       dept  = ls_centre-dept
-                                       m01   = month( base  = ls_centre-base
-                                                      month = 1 )
-                                       m02   = month( base  = ls_centre-base
-                                                      month = 2 )
-                                       m03   = month( base  = ls_centre-base
-                                                      month = 3 )
-                                       m04   = month( base  = ls_centre-base
-                                                      month = 4 )
-                                       m05   = month( base  = ls_centre-base
-                                                      month = 5 )
-                                       m06   = month( base  = ls_centre-base
-                                                      month = 6 )
-                                       m07   = month( base  = ls_centre-base
-                                                      month = 7 )
-                                       m08   = month( base  = ls_centre-base
-                                                      month = 8 )
-                                       m09   = month( base  = ls_centre-base
-                                                      month = 9 )
-                                       m10   = month( base  = ls_centre-base
-                                                      month = 10 )
-                                       m11   = month( base  = ls_centre-base
-                                                      month = 11 )
-                                       m12   = month( base  = ls_centre-base
-                                                      month = 12 ) ).
+    LOOP AT lt_centre INTO ls_centre.
+      CLEAR temp15.
+      temp15-kostl = ls_centre-kostl.
+      temp15-ktext = ls_centre-ktext.
+      temp15-dept = ls_centre-dept.
+      temp15-m01 = month( base = ls_centre-base month = 1 ).
+      temp15-m02 = month( base = ls_centre-base month = 2 ).
+      temp15-m03 = month( base = ls_centre-base month = 3 ).
+      temp15-m04 = month( base = ls_centre-base month = 4 ).
+      temp15-m05 = month( base = ls_centre-base month = 5 ).
+      temp15-m06 = month( base = ls_centre-base month = 6 ).
+      temp15-m07 = month( base = ls_centre-base month = 7 ).
+      temp15-m08 = month( base = ls_centre-base month = 8 ).
+      temp15-m09 = month( base = ls_centre-base month = 9 ).
+      temp15-m10 = month( base = ls_centre-base month = 10 ).
+      temp15-m11 = month( base = ls_centre-base month = 11 ).
+      temp15-m12 = month( base = ls_centre-base month = 12 ).
+      ls_plan = temp15.
       ls_plan-total = ls_plan-m01 + ls_plan-m02 + ls_plan-m03 + ls_plan-m04 + ls_plan-m05 + ls_plan-m06
                     + ls_plan-m07 + ls_plan-m08 + ls_plan-m09 + ls_plan-m10 + ls_plan-m11 + ls_plan-m12.
       INSERT ls_plan INTO TABLE t_plan.
@@ -295,10 +409,19 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
   METHOD month.
 
     " a season: more in spring and autumn, less in summer and December
-    DATA(lv_factor) = SWITCH i( month WHEN 7 OR 8 THEN 85
-                                      WHEN 12 THEN 80
-                                      WHEN 3 OR 4 OR 9 OR 10 THEN 110
-                                      ELSE 100 ).
+    DATA temp16 TYPE i.
+    DATA lv_factor LIKE temp16.
+    CASE month.
+      WHEN 7 OR 8.
+        temp16 = 85.
+      WHEN 12.
+        temp16 = 80.
+      WHEN 3 OR 4 OR 9 OR 10.
+        temp16 = 110.
+      WHEN OTHERS.
+        temp16 = 100.
+    ENDCASE.
+    lv_factor = temp16.
     " in whole hundreds
     result = base * lv_factor DIV 10000 * 100.
 
@@ -306,9 +429,17 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp17 TYPE string_table.
+    DATA table TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA columns TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -317,7 +448,7 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -326,11 +457,11 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - DataGrid` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `wrap`
@@ -376,6 +507,11 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
+    CLEAR temp17.
+    INSERT `${$parameters>/count}` INTO TABLE temp17.
+    INSERT `${$parameters>/fields}` INTO TABLE temp17.
+    INSERT `${$parameters>/added}` INTO TABLE temp17.
+    INSERT `${$parameters>/action}` INTO TABLE temp17.
     z2ui5_cl_cci_data_grid=>render(
         view            = box
         columns         = client->_bind( t_column )
@@ -386,16 +522,13 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
         addrows         = `true`
         height          = `460px`
         change          = client->_event( val   = `CHANGE`
-                                          t_arg = VALUE #( ( `${$parameters>/count}` )
-                                                           ( `${$parameters>/fields}` )
-                                                           ( `${$parameters>/added}` )
-                                                           ( `${$parameters>/action}` ) ) )
+                                          t_arg = temp17 )
         selectionchange = client->_event( val = `SELECT`
                                           arg = `${$parameters>/rows}` )
         rowpress        = client->_event( val = `ROW`
                                           arg = `${$parameters>/row}` ) ).
 
-    DATA(table) = box->ele( `Table`
+    table = box->ele( `Table`
                       )->a( n = `items`
                             v = client->_bind( t_log )
                       )->a( n = `headerText`
@@ -405,7 +538,7 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
                       )->a( n = `class`
                             v = `sapUiSmallMarginTop` ).
 
-    DATA(columns) = table->ele( `columns` ).
+    columns = table->ele( `columns` ).
     columns->ele( `Column`
         )->tag( `Text`
             )->a( n = `text`

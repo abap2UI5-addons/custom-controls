@@ -108,7 +108,7 @@ CLASS z2ui5_cl_cci_proj_gantt DEFINITION
         "! cannot be dragged
         readonly TYPE abap_bool,
       END OF ty_s_task.
-    TYPES ty_t_task TYPE STANDARD TABLE OF ty_s_task WITH EMPTY KEY.
+    TYPES ty_t_task TYPE STANDARD TABLE OF ty_s_task WITH DEFAULT KEY.
 
     TYPES:
       "! One dependency between two tasks.
@@ -122,7 +122,7 @@ CLASS z2ui5_cl_cci_proj_gantt DEFINITION
         "! a value of cs_link, default FS
         type   TYPE string,
       END OF ty_s_link.
-    TYPES ty_t_link TYPE STANDARD TABLE OF ty_s_link WITH EMPTY KEY.
+    TYPES ty_t_link TYPE STANDARD TABLE OF ty_s_link WITH DEFAULT KEY.
 
     TYPES:
       "! One column of the grid.
@@ -136,7 +136,7 @@ CLASS z2ui5_cl_cci_proj_gantt DEFINITION
         "! left, center or right
         align TYPE string,
       END OF ty_s_column.
-    TYPES ty_t_column TYPE STANDARD TABLE OF ty_s_column WITH EMPTY KEY.
+    TYPES ty_t_column TYPE STANDARD TABLE OF ty_s_column WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:ProjectGantt/&gt; into an existing view.
     "!
@@ -200,23 +200,56 @@ CLASS z2ui5_cl_cci_proj_gantt IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |tasks={ tasks }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |links={ links }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |columns={ columns }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |scale={ scale }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |progressScale={ progressscale }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |editable={ editable }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |todayMarker={ todaymarker }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |locale={ locale }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |gridWidth={ gridwidth }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |height={ height }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |width={ width }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |taskPress={ taskpress }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |taskChange={ taskchange }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |linkAdd={ linkadd }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |linkDelete={ linkdelete }|.
+    INSERT temp16 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `ProjectGantt`
-                                a    = VALUE #( ( |tasks={ tasks }| )
-                                                ( |links={ links }| )
-                                                ( |columns={ columns }| )
-                                                ( |scale={ scale }| )
-                                                ( |progressScale={ progressscale }| )
-                                                ( |editable={ editable }| )
-                                                ( |todayMarker={ todaymarker }| )
-                                                ( |locale={ locale }| )
-                                                ( |gridWidth={ gridwidth }| )
-                                                ( |height={ height }| )
-                                                ( |width={ width }| )
-                                                ( |taskPress={ taskpress }| )
-                                                ( |taskChange={ taskchange }| )
-                                                ( |linkAdd={ linkadd }| )
-                                                ( |linkDelete={ linkdelete }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
