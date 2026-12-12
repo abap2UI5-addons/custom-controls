@@ -31,3 +31,23 @@ export function loadUtil(overrides = {}, env = {}) {
   new Function("sap", source)(sap);
   return { ...result, ...overrides };
 }
+
+// The abap2UI5 frontend as Util.fireWhenIdle sees it, for `env.require`:
+// z2ui5/core/Context, whose context of every control holds `isBusy` and the
+// `onRoundtripEnd` list. land( ) is how the frontend ends a roundtrip
+// (View1._processAfterRendering): it walks the list as it stands - the
+// array itself, as Lib.runCallbacks does - then clears isBusy; the promise
+// settles one macrotask later, when a waiting event has gone out.
+export function frontend(seed = {}) {
+  const state = { isBusy: false, onRoundtripEnd: [], ...seed };
+  const Context = { of: () => ({ state }) };
+  return {
+    state,
+    require: (id) => (id === "z2ui5/core/Context" ? Context : undefined),
+    land() {
+      for (const fn of state.onRoundtripEnd) fn();
+      state.isBusy = false;
+      return new Promise((resolve) => setTimeout(resolve, 0));
+    },
+  };
+}

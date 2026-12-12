@@ -9,7 +9,9 @@
 // Deliberately NOT a dependency on z2ui5/core/Lib: that module is
 // frontend-internal and not part of the public contract, so a control shipped
 // outside the framework must not reach into it - a refactor there would break
-// the control silently.
+// the control silently. The one look at the frontend's state, whether a
+// roundtrip is in flight, is a guarded probe with a fallback, never a
+// dependency - see fireWhenIdle.
 sap.ui.define(["sap/ui/core/Element", "z2ui5_cci/cc/LibUrls"], (Element, LibUrls) => {
   "use strict";
 
@@ -41,6 +43,96 @@ sap.ui.define(["sap/ui/core/Element", "z2ui5_cci/cc/LibUrls"], (Element, LibUrls
       obj &&
         (typeof obj.isDestroyed === "function" ? obj.isDestroyed() : obj.bIsDestroyed),
     );
+
+  // A value as text: null and undefined are "", everything else String( ).
+  // For what a browser API or an app hands over and may leave out - an error
+  // message, a scanned code, an Excel address.
+  const toText = (val) => (val === undefined || val === null ? "" : String(val));
+
+  // The DOM of a control that draws nothing (ExcelBridge, NativeBridgeScan
+  // outside its shell): a hidden <span> under the control's id - enough for
+  // UI5 to find the control again to re-render it, and for onAfterRendering
+  // to run. For a renderer of apiVersion 2.
+  function renderInvisibleSpan(rm, control) {
+    rm.openStart("span", control);
+    rm.style("display", "none");
+    rm.openEnd();
+    rm.close("span");
+  }
+
+  // --- an event that arrives late ----------------------------------------------
+  // A control that fires an event whenever a browser API answers - a native
+  // scan, an Excel write, read or selection - may fire it while a roundtrip
+  // of abap2UI5 is in flight (a push, a timer tick, the press that started
+  // the operation). The frontend's event handler (eB) drops an event then,
+  // on its busy guard, and the value never reaches the backend. fireWhenIdle
+  // waits for that roundtrip instead.
+  //
+  // Whether one is in flight only the abap2UI5 frontend knows, and it
+  // publishes no contract for it. So this is the one place where this
+  // library looks at the frontend: z2ui5/core/Context, asked through
+  // sap.ui.require at the moment of firing and NEVER as a dependency - the
+  // state of the component that owns the control, its isBusy flag and its
+  // onRoundtripEnd list (what the frontend's own Lib.afterRoundtrip and
+  // cc/lib fireWhenIdle use, which this mirrors). Anything not in the shape
+  // expected - the module not loaded, a frontend that changed, a control
+  // outside a component - and the event is fired at once, as every other
+  // control of this library fires its events: the wait is lost, the control
+  // keeps working. Nothing is written into that state but this function's
+  // own callback, added to the list and taken off again.
+  const CORE_CONTEXT = "z2ui5/core/Context";
+
+  function roundtripState(owner) {
+    try {
+      if (typeof sap === "undefined" || !sap.ui || typeof sap.ui.require !== "function") {
+        return null;
+      }
+      const Context = sap.ui.require(CORE_CONTEXT);
+      const ctx = Context && typeof Context.of === "function" ? Context.of(owner) : null;
+      const state = ctx && ctx.state;
+      return state && typeof state.isBusy === "boolean" && Array.isArray(state.onRoundtripEnd)
+        ? state
+        : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // `fire` (the control's own fireXxx call) runs right away when no
+  // roundtrip is in flight, else one macrotask after that roundtrip landed -
+  // asked again then, so a roundtrip that started meanwhile is waited for
+  // too. The macrotask: the frontend runs onRoundtripEnd before it clears
+  // isBusy. `owner` destroyed meanwhile gets nothing. Returns a function that
+  // cancels the wait (for a newer value that replaces this one, or exit( )).
+  function fireWhenIdle(owner, fire) {
+    let cancel = () => {};
+    const attempt = () => {
+      cancel = () => {};
+      if (isDestroyed(owner)) return;
+      const state = roundtripState(owner);
+      if (state && state.isBusy) {
+        // a new list, never spliced: the frontend may be walking the old one
+        // at this very moment, and a splice would make it skip a callback
+        const drop = () => {
+          if (Array.isArray(state.onRoundtripEnd)) {
+            state.onRoundtripEnd = state.onRoundtripEnd.filter((fn) => fn !== landed);
+          }
+        };
+        const landed = () => {
+          drop();
+          if (isDestroyed(owner)) return;
+          const id = setTimeout(attempt, 0);
+          cancel = () => clearTimeout(id);
+        };
+        state.onRoundtripEnd.push(landed);
+        cancel = drop;
+        return;
+      }
+      fire();
+    };
+    attempt();
+    return () => cancel();
+  }
 
   // A bare number is treated as px, everything else is passed through.
   const toCssSize = (val) =>
@@ -451,6 +543,7 @@ sap.ui.define(["sap/ui/core/Element", "z2ui5_cci/cc/LibUrls"], (Element, LibUrls
     camelCase,
     camelKeys,
     coerce,
+    fireWhenIdle,
     hasCamera,
     isDestroyed,
     libUrl,
@@ -461,11 +554,13 @@ sap.ui.define(["sap/ui/core/Element", "z2ui5_cci/cc/LibUrls"], (Element, LibUrls
     ownerView,
     PURIFY,
     purify,
+    renderInvisibleSpan,
     resolveControl,
     toCssSize,
     toFlag,
     toList,
     toNumber,
+    toText,
     triggerFired,
     unwatchCamera,
     watchCamera,
