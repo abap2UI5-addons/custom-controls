@@ -36,7 +36,7 @@ CLASS z2ui5_cl_cci_sample_43 DEFINITION
         info TYPE string,
         icon TYPE string,
       END OF ty_s_file.
-    TYPES ty_t_file TYPE STANDARD TABLE OF ty_s_file WITH EMPTY KEY.
+    TYPES ty_t_file TYPE STANDARD TABLE OF ty_s_file WITH DEFAULT KEY.
 
     " ONLY bound data here - PUBLIC attributes are serialized every roundtrip
     DATA t_file    TYPE ty_t_file.
@@ -86,22 +86,54 @@ ENDCLASS.
 CLASS z2ui5_cl_cci_sample_43 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+      DATA temp1 TYPE z2ui5_cl_cci_sample_43=>ty_t_file.
+      DATA temp2 LIKE LINE OF temp1.
 
     me->client = client.
 
-    IF client->check_on_init( ).
-      t_file = VALUE #( ( key = `DOCX` name = `delivery-note-80004711.docx` info = `Word document`        icon = `sap-icon://doc-attachment` )
-                        ( key = `PNG`  name = `carton-crushed.png`          info = `Photo`                icon = `sap-icon://attachment-photo` )
-                        ( key = `GALLERY` name = `Photos of pallet 3`       info = `Two pictures`         icon = `sap-icon://camera` )
-                        ( key = `PDF`  name = `invoice-90004711.pdf`        info = `PDF`                  icon = `sap-icon://pdf-attachment` )
-                        ( key = `CSV`  name = `packing-list.csv`            info = `CSV`                  icon = `sap-icon://excel-attachment` )
-                        ( key = `JSON` name = `asn-180004711.json`          info = `JSON`                 icon = `sap-icon://attachment-text-file` )
-                        ( key = `BIN`  name = `scanner-log.bin`             info = `Unknown kind of file` icon = `sap-icon://document` ) ).
+    IF client->check_on_init( ) IS NOT INITIAL.
+      CLEAR temp1.
+      temp2-key = `DOCX`.
+      temp2-name = `delivery-note-80004711.docx`.
+      temp2-info = `Word document`.
+      temp2-icon = `sap-icon://doc-attachment`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `PNG`.
+      temp2-name = `carton-crushed.png`.
+      temp2-info = `Photo`.
+      temp2-icon = `sap-icon://attachment-photo`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `GALLERY`.
+      temp2-name = `Photos of pallet 3`.
+      temp2-info = `Two pictures`.
+      temp2-icon = `sap-icon://camera`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `PDF`.
+      temp2-name = `invoice-90004711.pdf`.
+      temp2-info = `PDF`.
+      temp2-icon = `sap-icon://pdf-attachment`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `CSV`.
+      temp2-name = `packing-list.csv`.
+      temp2-info = `CSV`.
+      temp2-icon = `sap-icon://excel-attachment`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `JSON`.
+      temp2-name = `asn-180004711.json`.
+      temp2-info = `JSON`.
+      temp2-icon = `sap-icon://attachment-text-file`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `BIN`.
+      temp2-name = `scanner-log.bin`.
+      temp2-info = `Unknown kind of file`.
+      temp2-icon = `sap-icon://document`.
+      INSERT temp2 INTO TABLE temp1.
+      t_file = temp1.
       open( `DOCX` ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -125,9 +157,18 @@ CLASS z2ui5_cl_cci_sample_43 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD open.
+    DATA temp3 TYPE string.
+    DATA temp4 TYPE z2ui5_cl_cci_sample_43=>ty_s_file.
+        DATA temp5 TYPE z2ui5_cl_cci_doc_preview=>ty_t_item.
+        DATA temp6 LIKE LINE OF temp5.
 
     CLEAR: value, mime_type, t_item.
-    file_name = VALUE #( t_file[ key = key ]-name OPTIONAL ).
+    CLEAR temp3.
+    READ TABLE t_file INTO temp4 WITH KEY key = key.
+    IF sy-subrc = 0.
+      temp3 = temp4-name.
+    ENDIF.
+    file_name = temp3.
     info = ``.
 
     CASE key.
@@ -139,8 +180,17 @@ CLASS z2ui5_cl_cci_sample_43 IMPLEMENTATION.
       WHEN `GALLERY`.
         " no value: the items are shown, as a gallery
         file_name = ``.
-        t_item = VALUE #( ( name = `carton-crushed.png` mime = z2ui5_cl_cci_doc_preview=>cs_mime-png value = png( ) )
-                          ( name = `pallet-3.svg`       value = svg( ) ) ).
+        CLEAR temp5.
+        CLEAR temp6.
+        temp6-name = `carton-crushed.png`.
+        temp6-mime = z2ui5_cl_cci_doc_preview=>cs_mime-png.
+        temp6-value = png( ).
+        INSERT temp6 INTO TABLE temp5.
+        CLEAR temp6.
+        temp6-name = `pallet-3.svg`.
+        temp6-value = svg( ).
+        INSERT temp6 INTO TABLE temp5.
+        t_item = temp5.
       WHEN `PDF`.
         value = pdf( ).
         mime_type = z2ui5_cl_cci_doc_preview=>cs_mime-pdf.
@@ -173,7 +223,8 @@ CLASS z2ui5_cl_cci_sample_43 IMPLEMENTATION.
   METHOD svg.
 
     " single quotes and no hash sign: the text goes into a data URL as it is
-    DATA(lv_svg) =
+    DATA lv_svg TYPE string.
+    lv_svg =
       `<svg xmlns='http://www.w3.org/2000/svg' width='480' height='320' viewBox='0 0 480 320'>` &&
       `<rect width='480' height='320' fill='rgb(226,229,232)'/>` &&
       `<rect y='260' width='480' height='60' fill='rgb(150,156,160)'/>` &&
@@ -225,9 +276,14 @@ CLASS z2ui5_cl_cci_sample_43 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA right TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -236,7 +292,7 @@ CLASS z2ui5_cl_cci_sample_43 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -245,7 +301,7 @@ CLASS z2ui5_cl_cci_sample_43 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - DocPreview` ).
 
-    DATA(box) = page->ele( `HBox`
+    box = page->ele( `HBox`
         )->a( n = `wrap`
               v = `Wrap`
         )->a( n = `class`
@@ -274,7 +330,7 @@ CLASS z2ui5_cl_cci_sample_43 IMPLEMENTATION.
                       v = client->_event( val = `OPEN`
                                           arg = `${KEY}` ) ).
 
-    DATA(right) = box->ele( `VBox`
+    right = box->ele( `VBox`
         )->a( n = `width`
               v = `46rem` ).
 

@@ -33,7 +33,7 @@ CLASS z2ui5_cl_cci_heatmap DEFINITION
         "! what is shown; initial shows the key
         text TYPE string,
       END OF ty_s_axis.
-    TYPES ty_t_axis TYPE STANDARD TABLE OF ty_s_axis WITH EMPTY KEY.
+    TYPES ty_t_axis TYPE STANDARD TABLE OF ty_s_axis WITH DEFAULT KEY.
     "! The value of a cell
     TYPES ty_value TYPE p LENGTH 12 DECIMALS 3.
     TYPES:
@@ -50,7 +50,7 @@ CLASS z2ui5_cl_cci_heatmap DEFINITION
         "! any CSS colour; overrides the colour of the heatmap
         color  TYPE string,
       END OF ty_s_cell.
-    TYPES ty_t_cell TYPE STANDARD TABLE OF ty_s_cell WITH EMPTY KEY.
+    TYPES ty_t_cell TYPE STANDARD TABLE OF ty_s_cell WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Heatmap/&gt; into an existing view.
     "!
@@ -101,18 +101,41 @@ CLASS z2ui5_cl_cci_heatmap IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |rows={ rows }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |columns={ columns }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |cells={ cells }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |min={ min }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |max={ max }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |color={ color }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |showValues={ showvalues }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |width={ width }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |cellHeight={ cellheight }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |cellPress={ cellpress }|.
+    INSERT temp11 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Heatmap`
-                                a    = VALUE #( ( |rows={ rows }| )
-                                                ( |columns={ columns }| )
-                                                ( |cells={ cells }| )
-                                                ( |min={ min }| )
-                                                ( |max={ max }| )
-                                                ( |color={ color }| )
-                                                ( |showValues={ showvalues }| )
-                                                ( |width={ width }| )
-                                                ( |cellHeight={ cellheight }| )
-                                                ( |cellPress={ cellpress }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

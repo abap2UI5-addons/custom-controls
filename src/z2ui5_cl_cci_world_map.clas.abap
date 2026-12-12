@@ -49,7 +49,7 @@ CLASS z2ui5_cl_cci_world_map DEFINITION
         "! the tooltip instead of the name
         tooltip TYPE string,
       END OF ty_s_marker.
-    TYPES ty_t_marker TYPE STANDARD TABLE OF ty_s_marker WITH EMPTY KEY.
+    TYPES ty_t_marker TYPE STANDARD TABLE OF ty_s_marker WITH DEFAULT KEY.
     TYPES:
       "! A line from one marker to another
       BEGIN OF ty_s_line,
@@ -68,7 +68,7 @@ CLASS z2ui5_cl_cci_world_map DEFINITION
         "! the dashes move along the line - goods on their way
         animate TYPE abap_bool,
       END OF ty_s_line.
-    TYPES ty_t_line TYPE STANDARD TABLE OF ty_s_line WITH EMPTY KEY.
+    TYPES ty_t_line TYPE STANDARD TABLE OF ty_s_line WITH DEFAULT KEY.
     TYPES:
       "! A country, coloured by its value or a colour of its own
       BEGIN OF ty_s_region,
@@ -82,7 +82,7 @@ CLASS z2ui5_cl_cci_world_map DEFINITION
         "! the tooltip instead of `name: value`
         tooltip TYPE string,
       END OF ty_s_region.
-    TYPES ty_t_region TYPE STANDARD TABLE OF ty_s_region WITH EMPTY KEY.
+    TYPES ty_t_region TYPE STANDARD TABLE OF ty_s_region WITH DEFAULT KEY.
 
     CONSTANTS:
       "! The maps that ship with this repository
@@ -174,29 +174,74 @@ CLASS z2ui5_cl_cci_world_map IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    DATA temp17 LIKE LINE OF temp1.
+    DATA temp18 LIKE LINE OF temp1.
+    DATA temp19 LIKE LINE OF temp1.
+    DATA temp20 LIKE LINE OF temp1.
+    DATA temp21 LIKE LINE OF temp1.
+    DATA temp22 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |markers={ markers }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |lines={ lines }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |regions={ regions }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |map={ map }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |legendTitle={ legendtitle }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |steps={ steps }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |min={ min }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |max={ max }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |colorLow={ colorlow }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |colorHigh={ colorhigh }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |regionColor={ regioncolor }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |focus={ focus }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |curvature={ curvature }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |zoomButtons={ zoombuttons }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |zoomOnScroll={ zoomonscroll }|.
+    INSERT temp16 INTO TABLE temp1.
+    temp17 = |width={ width }|.
+    INSERT temp17 INTO TABLE temp1.
+    temp18 = |height={ height }|.
+    INSERT temp18 INTO TABLE temp1.
+    temp19 = |libUrl={ liburl }|.
+    INSERT temp19 INTO TABLE temp1.
+    temp20 = |cssUrl={ cssurl }|.
+    INSERT temp20 INTO TABLE temp1.
+    temp21 = |markerPress={ markerpress }|.
+    INSERT temp21 INTO TABLE temp1.
+    temp22 = |regionPress={ regionpress }|.
+    INSERT temp22 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `WorldMap`
-                                a    = VALUE #( ( |markers={ markers }| )
-                                                ( |lines={ lines }| )
-                                                ( |regions={ regions }| )
-                                                ( |map={ map }| )
-                                                ( |legendTitle={ legendtitle }| )
-                                                ( |steps={ steps }| )
-                                                ( |min={ min }| )
-                                                ( |max={ max }| )
-                                                ( |colorLow={ colorlow }| )
-                                                ( |colorHigh={ colorhigh }| )
-                                                ( |regionColor={ regioncolor }| )
-                                                ( |focus={ focus }| )
-                                                ( |curvature={ curvature }| )
-                                                ( |zoomButtons={ zoombuttons }| )
-                                                ( |zoomOnScroll={ zoomonscroll }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |cssUrl={ cssurl }| )
-                                                ( |markerPress={ markerpress }| )
-                                                ( |regionPress={ regionpress }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

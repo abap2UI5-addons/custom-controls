@@ -37,7 +37,7 @@ CLASS z2ui5_cl_cci_sample_44 DEFINITION
         part     TYPE string,
         material TYPE string,
       END OF ty_s_material.
-    TYPES ty_t_material TYPE STANDARD TABLE OF ty_s_material WITH EMPTY KEY.
+    TYPES ty_t_material TYPE STANDARD TABLE OF ty_s_material WITH DEFAULT KEY.
 
     DATA client     TYPE REF TO z2ui5_if_client.
     " the material number per part - not bound, so not PUBLIC
@@ -66,7 +66,7 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model   = pump( ).
       variant = `blue`.
       housing = `solid`.
@@ -74,22 +74,45 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
       parts_style( ).
       info = `Loading the pump ...`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA lv_part TYPE string.
+        DATA temp1 TYPE z2ui5_cl_cci_model_viewer=>ty_s_part.
+        DATA temp2 TYPE z2ui5_cl_cci_model_viewer=>ty_s_part.
+        DATA ls_part LIKE temp1.
+        DATA temp3 TYPE z2ui5_cl_cci_sample_44=>ty_s_material.
+        DATA temp4 TYPE z2ui5_cl_cci_sample_44=>ty_s_material.
+        DATA ls_material LIKE temp3.
+        DATA lv_error TYPE string.
+          DATA temp5 TYPE string_table.
+          DATA ls_name LIKE LINE OF t_part_name.
+          DATA lt_names LIKE temp5.
+        DATA temp7 TYPE string.
+        DATA temp8 TYPE string.
 
     CASE client->get( )-event.
 
       WHEN `PART`.
-        DATA(lv_part) = client->get_event_arg( ).
-        DATA(ls_part) = VALUE #( t_part[ name = lv_part ] OPTIONAL ).
-        DATA(ls_material) = VALUE #( t_material[ part = lv_part ] OPTIONAL ).
+        lv_part = client->get_event_arg( ).
+        CLEAR temp1.
+        READ TABLE t_part INTO temp2 WITH KEY name = lv_part.
+        IF sy-subrc = 0.
+          temp1 = temp2.
+        ENDIF.
+        ls_part = temp1.
+        CLEAR temp3.
+        READ TABLE t_material INTO temp4 WITH KEY part = lv_part.
+        IF sy-subrc = 0.
+          temp3 = temp4.
+        ENDIF.
+        ls_material = temp3.
         IF ls_material IS INITIAL.
           info = |{ lv_part } - no spare part of its own.|.
         ELSE.
@@ -97,11 +120,15 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
         ENDIF.
 
       WHEN `LOADED`.
-        DATA(lv_error) = client->get_event_arg( ).
+        lv_error = client->get_event_arg( ).
         IF lv_error IS NOT INITIAL.
           info = |The model cannot be shown: { lv_error }|.
         ELSE.
-          DATA(lt_names) = VALUE string_table( FOR ls_name IN t_part_name ( ls_name-name ) ).
+          CLEAR temp5.
+          LOOP AT t_part_name INTO ls_name.
+            INSERT ls_name-name INTO TABLE temp5.
+          ENDLOOP.
+          lt_names = temp5.
           info = |{ lines( t_part_name ) } parts in the model: { concat_lines_of( table = lt_names
                                                                                 sep   = `, ` ) }. Click one.|.
         ENDIF.
@@ -111,15 +138,25 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
         info = |Motor in { variant }.|.
 
       WHEN `HOUSING`.
-        housing = SWITCH #( housing
-                            WHEN `solid` THEN `ghost`
-                            WHEN `ghost` THEN `hidden`
-                            ELSE `solid` ).
+        CASE housing.
+          WHEN `solid`.
+            temp7 = `ghost`.
+          WHEN `ghost`.
+            temp7 = `hidden`.
+          WHEN OTHERS.
+            temp7 = `solid`.
+        ENDCASE.
+        housing = temp7.
         parts_style( ).
-        info = SWITCH #( housing
-                         WHEN `ghost`  THEN `The housing is see-through - a click goes through it to the impeller.`
-                         WHEN `hidden` THEN `The housing is hidden.`
-                         ELSE `The housing is back.` ).
+        CASE housing.
+          WHEN `ghost`.
+            temp8 = `The housing is see-through - a click goes through it to the impeller.`.
+          WHEN `hidden`.
+            temp8 = `The housing is hidden.`.
+          WHEN OTHERS.
+            temp8 = `The housing is back.`.
+        ENDCASE.
+        info = temp8.
 
       WHEN `RESET`.
         reset = reset + 1.
@@ -130,55 +167,132 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
 
   METHOD parts_build.
 
-    t_part = VALUE #(
-      ( name = `Base`             label = `Base frame, welded steel` )
-      ( name = `Motor`            label = `Motor 5.5 kW, 1450 rpm` )
-      ( name = `Motor_Feet`       label = `Motor feet` )
-      ( name = `Coupling`         label = `Coupling with guard - worn, replace at next stop`
-                                  state = z2ui5_cl_cci_model_viewer=>cs_state-error )
-      ( name = `Pump_Bracket`     label = `Bearing bracket` )
-      ( name = `Impeller`         label = `Impeller, bronze, 250 mm` )
-      ( name = `Impeller_Housing` label = `Volute casing, cast iron` )
-      ( name = `Suction_Pipe`     label = `Suction nozzle DN 100` )
-      ( name = `Suction_Flange`   label = `Suction flange DN 100 PN 16` )
-      ( name = `Discharge_Pipe`   label = `Discharge nozzle DN 80` )
-      ( name = `Discharge_Flange` label = `Discharge flange DN 80 PN 16` ) ).
+    DATA temp9 TYPE z2ui5_cl_cci_model_viewer=>ty_t_part.
+    DATA temp10 LIKE LINE OF temp9.
+    DATA temp11 TYPE z2ui5_cl_cci_sample_44=>ty_t_material.
+    DATA temp12 LIKE LINE OF temp11.
+    CLEAR temp9.
+    CLEAR temp10.
+    temp10-name = `Base`.
+    temp10-label = `Base frame, welded steel`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Motor`.
+    temp10-label = `Motor 5.5 kW, 1450 rpm`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Motor_Feet`.
+    temp10-label = `Motor feet`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Coupling`.
+    temp10-label = `Coupling with guard - worn, replace at next stop`.
+    temp10-state = z2ui5_cl_cci_model_viewer=>cs_state-error.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Pump_Bracket`.
+    temp10-label = `Bearing bracket`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Impeller`.
+    temp10-label = `Impeller, bronze, 250 mm`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Impeller_Housing`.
+    temp10-label = `Volute casing, cast iron`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Suction_Pipe`.
+    temp10-label = `Suction nozzle DN 100`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Suction_Flange`.
+    temp10-label = `Suction flange DN 100 PN 16`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Discharge_Pipe`.
+    temp10-label = `Discharge nozzle DN 80`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-name = `Discharge_Flange`.
+    temp10-label = `Discharge flange DN 80 PN 16`.
+    INSERT temp10 INTO TABLE temp9.
+    t_part = temp9.
 
-    t_material = VALUE #( ( part = `Base`             material = `PUMP-100-01` )
-                          ( part = `Motor`            material = `MOT-5500-4P` )
-                          ( part = `Coupling`         material = `CPL-42-G` )
-                          ( part = `Pump_Bracket`     material = `PUMP-100-12` )
-                          ( part = `Impeller`         material = `IMP-250-BZ` )
-                          ( part = `Impeller_Housing` material = `PUMP-100-20` )
-                          ( part = `Suction_Flange`   material = `FLG-DN100-16` )
-                          ( part = `Discharge_Flange` material = `FLG-DN80-16` ) ).
+    CLEAR temp11.
+    temp12-part = `Base`.
+    temp12-material = `PUMP-100-01`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-part = `Motor`.
+    temp12-material = `MOT-5500-4P`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-part = `Coupling`.
+    temp12-material = `CPL-42-G`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-part = `Pump_Bracket`.
+    temp12-material = `PUMP-100-12`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-part = `Impeller`.
+    temp12-material = `IMP-250-BZ`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-part = `Impeller_Housing`.
+    temp12-material = `PUMP-100-20`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-part = `Suction_Flange`.
+    temp12-material = `FLG-DN100-16`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-part = `Discharge_Flange`.
+    temp12-material = `FLG-DN80-16`.
+    INSERT temp12 INTO TABLE temp11.
+    t_material = temp11.
 
   ENDMETHOD.
 
   METHOD parts_style.
 
-    ASSIGN t_part[ name = `Motor` ] TO FIELD-SYMBOL(<ls_motor>).
+    FIELD-SYMBOLS <ls_motor> TYPE z2ui5_cl_cci_model_viewer=>ty_s_part.
+      DATA temp13 TYPE z2ui5_cl_cci_model_viewer=>ty_s_part-color.
+    FIELD-SYMBOLS <ls_housing> TYPE z2ui5_cl_cci_model_viewer=>ty_s_part.
+      DATA temp14 TYPE z2ui5_cl_cci_model_viewer=>ty_opacity.
+      DATA temp1 TYPE xsdboolean.
+    READ TABLE t_part WITH KEY name = `Motor` ASSIGNING <ls_motor>.
     IF <ls_motor> IS ASSIGNED.
       " blue is the colour of the model itself
-      <ls_motor>-color = SWITCH #( variant
-                                   WHEN `green` THEN `#2e7d32`
-                                   WHEN `red`   THEN `#b71c1c`
-                                   ELSE `` ).
+      CASE variant.
+        WHEN `green`.
+          temp13 = `#2e7d32`.
+        WHEN `red`.
+          temp13 = `#b71c1c`.
+        WHEN OTHERS.
+          temp13 = ``.
+      ENDCASE.
+      <ls_motor>-color = temp13.
     ENDIF.
 
-    ASSIGN t_part[ name = `Impeller_Housing` ] TO FIELD-SYMBOL(<ls_housing>).
+    READ TABLE t_part WITH KEY name = `Impeller_Housing` ASSIGNING <ls_housing>.
     IF <ls_housing> IS ASSIGNED.
-      <ls_housing>-opacity = COND #( WHEN housing = `ghost` THEN '0.25' ELSE 0 ).
-      <ls_housing>-hidden  = xsdbool( housing = `hidden` ).
+      IF housing = `ghost`.
+        temp14 = '0.25'.
+      ELSE.
+        temp14 = 0.
+      ENDIF.
+      <ls_housing>-opacity = temp14.
+      temp1 = boolc( housing = `hidden` ).
+      <ls_housing>-hidden  = temp1.
     ENDIF.
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -187,7 +301,7 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -196,11 +310,11 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - ModelViewer` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `wrap`

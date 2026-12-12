@@ -48,12 +48,12 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
     ENDIF.
 
@@ -61,9 +61,16 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA take TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA sheets TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA plate TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA note TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(page) = view->ele( n  = `View`
+    page = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -80,7 +87,7 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - Ocr` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
                     )->a( n = `class`
                           v = `sapUiMediumMargin` ).
 
@@ -109,7 +116,7 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
                    )->a( n = `text`
                          v = `both` ).
 
-    DATA(take) = box->ele( `HBox`
+    take = box->ele( `HBox`
                      )->a( n = `class`
                            v = `sapUiSmallMarginTop` ).
 
@@ -168,13 +175,13 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
 
     " Something to read: a type plate and a delivery note, as large plain
     " text - photograph them from a second screen.
-    DATA(sheets) = box->ele( `HBox`
+    sheets = box->ele( `HBox`
                        )->a( n = `wrap`
                              v = `Wrap`
                        )->a( n = `class`
                              v = `sapUiMediumMarginTop` ).
 
-    DATA(plate) = sheets->ele( `Panel`
+    plate = sheets->ele( `Panel`
                         )->a( n = `headerText`
                               v = `Type plate - photograph it from a second screen`
                         )->a( n = `width`
@@ -205,7 +212,7 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
              )->a( n = `text`
                    v = `Built: 07.12.2026` ).
 
-    DATA(note) = sheets->ele( `Panel`
+    note = sheets->ele( `Panel`
                        )->a( n = `headerText`
                              v = `Delivery note - German, for the language deu`
                        )->a( n = `width`
@@ -264,7 +271,8 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
     " What an app would do with the text: take the fields it knows out of it.
     " The number after No. or Nr. - a serial or a document number - and the
     " first date, written as on the sheets above.
-    DATA(number) = match( val   = mv_text
+    DATA number TYPE string.
+    number = match( val   = mv_text
                           regex = `[Nn][OoRr]\.? *:? *[0-9][0-9A-Z-]*` ) ##REGEX_POSIX.
     mv_number = replace( val   = number
                          regex = `^[Nn][OoRr]\.? *:? *`
