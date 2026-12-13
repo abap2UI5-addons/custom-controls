@@ -36,7 +36,7 @@ CLASS z2ui5_cl_cci_sample_41 DEFINITION
     DATA t_task   TYPE z2ui5_cl_cci_proj_gantt=>ty_t_task.
     DATA t_link   TYPE z2ui5_cl_cci_proj_gantt=>ty_t_link.
     DATA t_column TYPE z2ui5_cl_cci_proj_gantt=>ty_t_column.
-    DATA t_log    TYPE STANDARD TABLE OF ty_s_log WITH EMPTY KEY.
+    DATA t_log    TYPE STANDARD TABLE OF ty_s_log WITH DEFAULT KEY.
     DATA scale    TYPE string.
     DATA info     TYPE string.
 
@@ -68,32 +68,50 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       plan( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA temp1 TYPE z2ui5_cl_cci_proj_gantt=>ty_s_task.
+        DATA temp2 TYPE z2ui5_cl_cci_proj_gantt=>ty_s_task.
+        DATA ls_task LIKE temp1.
+        DATA lv_id TYPE string.
+        DATA temp3 TYPE z2ui5_cl_cci_proj_gantt=>ty_s_task.
+        DATA temp4 TYPE z2ui5_cl_cci_proj_gantt=>ty_s_task.
+        DATA lv_start TYPE d.
+        DATA lv_text TYPE string.
 
     CASE client->get( )-event.
 
       WHEN `TASK`.
-        DATA(ls_task) = VALUE #( t_task[ id = client->get_event_arg( ) ] OPTIONAL ).
+        CLEAR temp1.
+        READ TABLE t_task INTO temp2 WITH KEY id = client->get_event_arg( ).
+        IF sy-subrc = 0.
+          temp1 = temp2.
+        ENDIF.
+        ls_task = temp1.
         info = |{ ls_task-text }: { ls_task-start }, { ls_task-progress } % done.|.
 
       WHEN `CHANGED`.
         " the table holds the new dates and progress already - the event
         " says which task changed and how
-        DATA(lv_id) = client->get_event_arg( ).
-        ls_task = VALUE #( t_task[ id = lv_id ] OPTIONAL ).
-        DATA(lv_start) = z2ui5_cl_cci_gantt=>to_date( ls_task-start ).
-        DATA(lv_text) = |starts { lv_start DATE = ISO }, ends { client->get_event_arg( 3 ) }|.
+        lv_id = client->get_event_arg( ).
+        CLEAR temp3.
+        READ TABLE t_task INTO temp4 WITH KEY id = lv_id.
+        IF sy-subrc = 0.
+          temp3 = temp4.
+        ENDIF.
+        ls_task = temp3.
+        lv_start = z2ui5_cl_cci_gantt=>to_date( ls_task-start ).
+        lv_text = |starts { lv_start DATE = ISO }, ends { client->get_event_arg( 3 ) }|.
         IF ls_task-end IS INITIAL AND ls_task-type <> z2ui5_cl_cci_proj_gantt=>cs_type-milestone.
           lv_text = |{ lv_text } ({ ls_task-duration } days)|.
         ENDIF.
@@ -114,15 +132,25 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
 
   METHOD add_log.
 
-    INSERT VALUE #( title       = title
-                    description = description ) INTO t_log INDEX 1.
+    DATA temp5 TYPE z2ui5_cl_cci_sample_41=>ty_s_log.
+    CLEAR temp5.
+    temp5-title = title.
+    temp5-description = description.
+    INSERT temp5 INTO t_log INDEX 1.
     info = |{ title }: { description }.|.
 
   ENDMETHOD.
 
   METHOD task_text.
 
-    result = VALUE #( t_task[ id = id ]-text OPTIONAL ).
+    DATA temp6 TYPE string.
+    DATA temp7 TYPE z2ui5_cl_cci_proj_gantt=>ty_s_task.
+    CLEAR temp6.
+    READ TABLE t_task INTO temp7 WITH KEY id = id.
+    IF sy-subrc = 0.
+      temp6 = temp7-text.
+    ENDIF.
+    result = temp6.
     IF result IS INITIAL.
       result = id.
     ENDIF.
@@ -130,52 +158,190 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD plan.
+    DATA temp8 TYPE d.
+    DATA temp1 TYPE d.
+    DATA lv_monday LIKE temp8.
+    DATA temp9 TYPE z2ui5_cl_cci_proj_gantt=>ty_t_task.
+    DATA temp10 LIKE LINE OF temp9.
+    DATA temp2 TYPE d.
+    DATA temp3 TYPE d.
+    DATA temp4 TYPE d.
+    DATA temp5 TYPE d.
+    DATA temp6 TYPE d.
+    DATA temp7 TYPE d.
+    DATA temp15 TYPE d.
+    DATA temp16 TYPE d.
+    DATA temp17 TYPE d.
+    DATA temp18 TYPE d.
+    DATA temp11 TYPE z2ui5_cl_cci_proj_gantt=>ty_t_link.
+    DATA temp12 LIKE LINE OF temp11.
+    DATA temp13 TYPE z2ui5_cl_cci_proj_gantt=>ty_t_column.
+    DATA temp14 LIKE LINE OF temp13.
 
     scale = z2ui5_cl_cci_proj_gantt=>cs_scale-day.
     info = `Drag a bar, stretch it, drag its progress or draw a link.`.
 
     " the Monday of this week: 1900-01-01 was a Monday
-    DATA(lv_monday) = CONV d( sy-datum - ( ( sy-datum - CONV d( '19000101' ) ) MOD 7 ) ).
+    temp1 = '19000101'.
+    temp8 = sy-datum - ( ( sy-datum - temp1 ) MOD 7 ).
+    lv_monday = temp8.
 
     " the phases have no dates: their bars span their tasks
-    t_task = VALUE #(
-      ( id = `P1` text = `Preparation` type = z2ui5_cl_cci_proj_gantt=>cs_type-project )
-      ( id = `T11` parent = `P1` text = `Inventory of devices` duration = 3 progress = 100
-        start = z2ui5_cl_cci_gantt=>date( lv_monday ) state = z2ui5_cl_cci_proj_gantt=>cs_state-success )
-      ( id = `T12` parent = `P1` text = `Build the client image` duration = 4 progress = 60
-        start = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 3 ) ) )
-      ( id = `P2` text = `Pilot` type = z2ui5_cl_cci_proj_gantt=>cs_type-project )
-      ( id = `T21` parent = `P2` text = `Pilot rollout, 20 users` duration = 3
-        start = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 7 ) ) )
-      ( id = `T22` parent = `P2` text = `Collect feedback` duration = 2
-        start = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 10 ) ) )
-      ( id = `M1` parent = `P2` text = `Pilot sign-off` type = z2ui5_cl_cci_proj_gantt=>cs_type-milestone
-        start = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 14 ) ) )
-      ( id = `P3` text = `Rollout` type = z2ui5_cl_cci_proj_gantt=>cs_type-project )
-      ( id = `T31` parent = `P3` text = `Wave 1 - head office`
-        start = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 14 ) )
-        end = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 17 ) ) )
-      ( id = `T32` parent = `P3` text = `Wave 2 - plants`
-        start = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 21 ) )
-        end = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 25 ) ) )
-      ( id = `T33` parent = `P3` text = `User training` duration = 3
-        start = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 14 ) ) state = z2ui5_cl_cci_proj_gantt=>cs_state-warning )
-      ( id = `M2` parent = `P3` text = `Go-live` type = z2ui5_cl_cci_proj_gantt=>cs_type-milestone
-        start = z2ui5_cl_cci_gantt=>date( CONV d( lv_monday + 28 ) ) state = z2ui5_cl_cci_proj_gantt=>cs_state-error ) ).
+    CLEAR temp9.
+    CLEAR temp10.
+    temp10-id = `P1`.
+    temp10-text = `Preparation`.
+    temp10-type = z2ui5_cl_cci_proj_gantt=>cs_type-project.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `T11`.
+    temp10-parent = `P1`.
+    temp10-text = `Inventory of devices`.
+    temp10-duration = 3.
+    temp10-progress = 100.
+    temp10-start = z2ui5_cl_cci_gantt=>date( lv_monday ).
+    temp10-state = z2ui5_cl_cci_proj_gantt=>cs_state-success.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `T12`.
+    temp10-parent = `P1`.
+    temp10-text = `Build the client image`.
+    temp10-duration = 4.
+    temp10-progress = 60.
+    temp2 = lv_monday + 3.
+    temp10-start = z2ui5_cl_cci_gantt=>date( temp2 ).
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `P2`.
+    temp10-text = `Pilot`.
+    temp10-type = z2ui5_cl_cci_proj_gantt=>cs_type-project.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `T21`.
+    temp10-parent = `P2`.
+    temp10-text = `Pilot rollout, 20 users`.
+    temp10-duration = 3.
+    temp3 = lv_monday + 7.
+    temp10-start = z2ui5_cl_cci_gantt=>date( temp3 ).
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `T22`.
+    temp10-parent = `P2`.
+    temp10-text = `Collect feedback`.
+    temp10-duration = 2.
+    temp4 = lv_monday + 10.
+    temp10-start = z2ui5_cl_cci_gantt=>date( temp4 ).
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `M1`.
+    temp10-parent = `P2`.
+    temp10-text = `Pilot sign-off`.
+    temp10-type = z2ui5_cl_cci_proj_gantt=>cs_type-milestone.
+    temp5 = lv_monday + 14.
+    temp10-start = z2ui5_cl_cci_gantt=>date( temp5 ).
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `P3`.
+    temp10-text = `Rollout`.
+    temp10-type = z2ui5_cl_cci_proj_gantt=>cs_type-project.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `T31`.
+    temp10-parent = `P3`.
+    temp10-text = `Wave 1 - head office`.
+    temp6 = lv_monday + 14.
+    temp10-start = z2ui5_cl_cci_gantt=>date( temp6 ).
+    temp7 = lv_monday + 17.
+    temp10-end = z2ui5_cl_cci_gantt=>date( temp7 ).
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `T32`.
+    temp10-parent = `P3`.
+    temp10-text = `Wave 2 - plants`.
+    temp15 = lv_monday + 21.
+    temp10-start = z2ui5_cl_cci_gantt=>date( temp15 ).
+    temp16 = lv_monday + 25.
+    temp10-end = z2ui5_cl_cci_gantt=>date( temp16 ).
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `T33`.
+    temp10-parent = `P3`.
+    temp10-text = `User training`.
+    temp10-duration = 3.
+    temp17 = lv_monday + 14.
+    temp10-start = z2ui5_cl_cci_gantt=>date( temp17 ).
+    temp10-state = z2ui5_cl_cci_proj_gantt=>cs_state-warning.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-id = `M2`.
+    temp10-parent = `P3`.
+    temp10-text = `Go-live`.
+    temp10-type = z2ui5_cl_cci_proj_gantt=>cs_type-milestone.
+    temp18 = lv_monday + 28.
+    temp10-start = z2ui5_cl_cci_gantt=>date( temp18 ).
+    temp10-state = z2ui5_cl_cci_proj_gantt=>cs_state-error.
+    INSERT temp10 INTO TABLE temp9.
+    t_task = temp9.
 
-    t_link = VALUE #( ( id = `L1` source = `T11` target = `T12` type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start )
-                      ( id = `L2` source = `T12` target = `T21` type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start )
-                      ( id = `L3` source = `T21` target = `T22` type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start )
-                      ( id = `L4` source = `T22` target = `M1`  type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start )
-                      ( id = `L5` source = `M1`  target = `T31` type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start )
-                      ( id = `L6` source = `T31` target = `T33` type = z2ui5_cl_cci_proj_gantt=>cs_link-start_to_start )
-                      ( id = `L7` source = `T31` target = `T32` type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start )
-                      ( id = `L8` source = `T32` target = `M2`  type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start ) ).
+    CLEAR temp11.
+    temp12-id = `L1`.
+    temp12-source = `T11`.
+    temp12-target = `T12`.
+    temp12-type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-id = `L2`.
+    temp12-source = `T12`.
+    temp12-target = `T21`.
+    temp12-type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-id = `L3`.
+    temp12-source = `T21`.
+    temp12-target = `T22`.
+    temp12-type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-id = `L4`.
+    temp12-source = `T22`.
+    temp12-target = `M1`.
+    temp12-type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-id = `L5`.
+    temp12-source = `M1`.
+    temp12-target = `T31`.
+    temp12-type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-id = `L6`.
+    temp12-source = `T31`.
+    temp12-target = `T33`.
+    temp12-type = z2ui5_cl_cci_proj_gantt=>cs_link-start_to_start.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-id = `L7`.
+    temp12-source = `T31`.
+    temp12-target = `T32`.
+    temp12-type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-id = `L8`.
+    temp12-source = `T32`.
+    temp12-target = `M2`.
+    temp12-type = z2ui5_cl_cci_proj_gantt=>cs_link-finish_to_start.
+    INSERT temp12 INTO TABLE temp11.
+    t_link = temp11.
 
-    t_column = VALUE #( ( name = z2ui5_cl_cci_proj_gantt=>cs_column-text width = 220 )
-                        ( name = z2ui5_cl_cci_proj_gantt=>cs_column-start )
-                        ( name = z2ui5_cl_cci_proj_gantt=>cs_column-duration )
-                        ( name = z2ui5_cl_cci_proj_gantt=>cs_column-progress title = `Done` ) ).
+    CLEAR temp13.
+    CLEAR temp14.
+    temp14-name = z2ui5_cl_cci_proj_gantt=>cs_column-text.
+    temp14-width = 220.
+    INSERT temp14 INTO TABLE temp13.
+    CLEAR temp14.
+    temp14-name = z2ui5_cl_cci_proj_gantt=>cs_column-start.
+    INSERT temp14 INTO TABLE temp13.
+    CLEAR temp14.
+    temp14-name = z2ui5_cl_cci_proj_gantt=>cs_column-duration.
+    INSERT temp14 INTO TABLE temp13.
+    CLEAR temp14.
+    temp14-name = z2ui5_cl_cci_proj_gantt=>cs_column-progress.
+    temp14-title = `Done`.
+    INSERT temp14 INTO TABLE temp13.
+    t_column = temp13.
 
     CLEAR t_log.
 
@@ -183,9 +349,15 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp15 TYPE string_table.
+    DATA temp19 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -194,7 +366,7 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -203,7 +375,7 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - ProjectGantt` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
@@ -238,6 +410,16 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
+    CLEAR temp15.
+    INSERT `${$parameters>/id}` INTO TABLE temp15.
+    INSERT `${$parameters>/start}` INTO TABLE temp15.
+    INSERT `${$parameters>/end}` INTO TABLE temp15.
+    INSERT `${$parameters>/progress}` INTO TABLE temp15.
+    CLEAR temp19.
+    INSERT `${$parameters>/id}` INTO TABLE temp19.
+    INSERT `${$parameters>/source}` INTO TABLE temp19.
+    INSERT `${$parameters>/target}` INTO TABLE temp19.
+    INSERT `${$parameters>/type}` INTO TABLE temp19.
     z2ui5_cl_cci_proj_gantt=>render(
         view       = box
         tasks      = client->_bind( t_task )
@@ -247,15 +429,9 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
         taskpress  = client->_event( val = `TASK`
                                      arg = `${$parameters>/id}` )
         taskchange = client->_event( val   = `CHANGED`
-                                     t_arg = VALUE #( ( `${$parameters>/id}` )
-                                                      ( `${$parameters>/start}` )
-                                                      ( `${$parameters>/end}` )
-                                                      ( `${$parameters>/progress}` ) ) )
+                                     t_arg = temp15 )
         linkadd    = client->_event( val   = `LINK_ADDED`
-                                     t_arg = VALUE #( ( `${$parameters>/id}` )
-                                                      ( `${$parameters>/source}` )
-                                                      ( `${$parameters>/target}` )
-                                                      ( `${$parameters>/type}` ) ) )
+                                     t_arg = temp19 )
         linkdelete = client->_event( val = `LINK_DELETED`
                                      arg = `${$parameters>/id}` ) ).
 

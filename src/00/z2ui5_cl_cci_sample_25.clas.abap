@@ -45,22 +45,28 @@ CLASS z2ui5_cl_cci_sample_25 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       per_row = 10.
       plan_build( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+      DATA temp1 TYPE i.
 
     IF client->get( )-event = `ROWS`.
-      per_row = COND #( WHEN per_row = 10 THEN 5 ELSE 10 ).
+      IF per_row = 10.
+        temp1 = 5.
+      ELSE.
+        temp1 = 10.
+      ENDIF.
+      per_row = temp1.
       plan_build( ).
       view_display( ).
     ENDIF.
@@ -70,31 +76,48 @@ CLASS z2ui5_cl_cci_sample_25 IMPLEMENTATION.
   METHOD plan_build.
 
     DATA lt_box TYPE z2ui5_cl_cci_floor_layout=>ty_t_box.
+      DATA temp2 TYPE z2ui5_cl_cci_floor_layout=>ty_s_box.
+      DATA temp3 TYPE z2ui5_cl_cci_floor_layout=>ty_s_box.
+      DATA temp4 TYPE z2ui5_cl_cci_floor_layout=>ty_s_box.
+    DATA temp5 TYPE z2ui5_cl_cci_band=>ty_t_band.
+    DATA temp6 LIKE LINE OF temp5.
+    DATA lt_band LIKE temp5.
+    DATA ls_box LIKE LINE OF lt_box.
+      DATA temp7 TYPE z2ui5_cl_cci_floor_plan=>ty_number.
+      DATA lv_fill LIKE temp7.
+      DATA temp8 TYPE z2ui5_cl_cci_floor_plan=>ty_s_item.
+      DATA temp1 TYPE z2ui5_cl_cci_floor_plan=>ty_number.
 
     " the hall: measured, six lanes side by side
     DO 6 TIMES.
-      INSERT VALUE #( key    = |H{ sy-index }|
-                      group  = `Hall`
-                      x      = 2 + ( sy-index - 1 ) * '3.3'
-                      y      = 4
-                      width  = 3
-                      height = 12
-                      placed = abap_true ) INTO TABLE lt_box.
+      CLEAR temp2.
+      temp2-key = |H{ sy-index }|.
+      temp2-group = `Hall`.
+      temp2-x = 2 + ( sy-index - 1 ) * '3.3'.
+      temp2-y = 4.
+      temp2-width = 3.
+      temp2-height = 12.
+      temp2-placed = abap_true.
+      INSERT temp2 INTO TABLE lt_box.
     ENDDO.
 
     " two storage types nobody has measured yet - sorted by group, as flow( )
     " starts a new block where the group changes
     DO 12 TIMES.
-      INSERT VALUE #( key    = |A{ sy-index }|
-                      group  = `Storage type 010`
-                      width  = 3
-                      height = 8 ) INTO TABLE lt_box.
+      CLEAR temp3.
+      temp3-key = |A{ sy-index }|.
+      temp3-group = `Storage type 010`.
+      temp3-width = 3.
+      temp3-height = 8.
+      INSERT temp3 INTO TABLE lt_box.
     ENDDO.
     DO 7 TIMES.
-      INSERT VALUE #( key    = |B{ sy-index }|
-                      group  = `Storage type 020`
-                      width  = 4
-                      height = 6 ) INTO TABLE lt_box.
+      CLEAR temp4.
+      temp4-key = |B{ sy-index }|.
+      temp4-group = `Storage type 020`.
+      temp4-width = 4.
+      temp4-height = 6.
+      INSERT temp4 INTO TABLE lt_box.
     ENDDO.
 
     lt_box = z2ui5_cl_cci_floor_layout=>flow( boxes     = lt_box
@@ -107,25 +130,39 @@ CLASS z2ui5_cl_cci_sample_25 IMPLEMENTATION.
                                                title_space = 2 ).
 
     " empty: no colour; nearly empty: a warning; above full: an error
-    DATA(lt_band) = VALUE z2ui5_cl_cci_band=>ty_t_band(
-        ( upto = 0      state = z2ui5_cl_cci_floor_plan=>cs_state-none )
-        ( upto = '0.2'  state = z2ui5_cl_cci_floor_plan=>cs_state-warning )
-        ( upto = 1      state = z2ui5_cl_cci_floor_plan=>cs_state-success ) ).
+    CLEAR temp5.
+    temp6-upto = 0.
+    temp6-state = z2ui5_cl_cci_floor_plan=>cs_state-none.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-upto = '0.2'.
+    temp6-state = z2ui5_cl_cci_floor_plan=>cs_state-warning.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-upto = 1.
+    temp6-state = z2ui5_cl_cci_floor_plan=>cs_state-success.
+    INSERT temp6 INTO TABLE temp5.
+    lt_band = temp5.
 
     CLEAR t_item.
-    LOOP AT lt_box INTO DATA(ls_box).
+    LOOP AT lt_box INTO ls_box.
       " no random numbers: the same picture on every system
-      DATA(lv_fill) = CONV z2ui5_cl_cci_floor_plan=>ty_number( ( ( sy-tabix * 37 ) MOD 115 ) / 100 ).
-      INSERT VALUE #( key    = ls_box-key
-                      x      = ls_box-x
-                      y      = ls_box-y
-                      width  = ls_box-width
-                      height = ls_box-height
-                      fill   = COND #( WHEN lv_fill > 1 THEN 1 ELSE lv_fill )
-                      state  = z2ui5_cl_cci_band=>state_by_bands( val   = lv_fill
-                                                                  bands = lt_band )
-                      title  = ls_box-key
-                      text   = |{ lv_fill * 100 DECIMALS = 0 } %| ) INTO TABLE t_item.
+      temp7 = ( ( sy-tabix * 37 ) MOD 115 ) / 100.
+      lv_fill = temp7.
+      CLEAR temp8.
+      temp8-key = ls_box-key.
+      temp8-x = ls_box-x.
+      temp8-y = ls_box-y.
+      temp8-width = ls_box-width.
+      temp8-height = ls_box-height.
+      IF lv_fill > 1.
+        temp1 = 1.
+      ELSE.
+        temp1 = lv_fill.
+      ENDIF.
+      temp8-fill = temp1.
+      temp8-state = z2ui5_cl_cci_band=>state_by_bands( val = lv_fill bands = lt_band ).
+      temp8-title = ls_box-key.
+      temp8-text = |{ lv_fill * 100 DECIMALS = 0 } %|.
+      INSERT temp8 INTO TABLE t_item.
     ENDLOOP.
 
     info = |The unmeasured lanes in rows of { per_row }.|.
@@ -134,9 +171,15 @@ CLASS z2ui5_cl_cci_sample_25 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp9 TYPE string.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -145,7 +188,7 @@ CLASS z2ui5_cl_cci_sample_25 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -154,19 +197,24 @@ CLASS z2ui5_cl_cci_sample_25 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - FloorPlan layout` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
+    IF per_row = 10.
+      temp9 = `Rows of 5`.
+    ELSE.
+      temp9 = `Rows of 10`.
+    ENDIF.
     bar->tag( `Button`
         )->a( n = `text`
-              v = COND string( WHEN per_row = 10 THEN `Rows of 5` ELSE `Rows of 10` )
+              v = temp9
         )->a( n = `press`
               v = client->_event( `ROWS` ) ).
     bar->tag( `Text`

@@ -18,7 +18,7 @@ CLASS z2ui5_cl_cci_sample_24 DEFINITION
         title    TYPE string,
         selected TYPE abap_bool,
       END OF ty_s_row.
-    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH DEFAULT KEY.
 
     DATA t_rows TYPE ty_t_row.
     DATA note   TYPE string.
@@ -35,30 +35,65 @@ ENDCLASS.
 CLASS z2ui5_cl_cci_sample_24 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+      DATA temp1 TYPE z2ui5_cl_cci_sample_24=>ty_t_row.
+      DATA temp2 LIKE LINE OF temp1.
+        DATA lv_index TYPE i.
+        DATA temp3 LIKE sy-subrc.
+        DATA temp5 LIKE sy-subrc.
+        DATA temp6 LIKE sy-tabix.
+            FIELD-SYMBOLS <temp3> LIKE LINE OF t_rows.
+            DATA temp4 LIKE sy-tabix.
 
     me->client = client.
 
-    IF client->check_on_init( ).
-      t_rows = VALUE #( ( title = `Hexagon nut M8` selected = abap_true )
-                        ( title = `Washer 8.4` )
-                        ( title = `Bolt M8 x 40` )
-                        ( title = `Spring ring` ) ).
+    IF client->check_on_init( ) IS NOT INITIAL.
+      CLEAR temp1.
+      CLEAR temp2.
+      temp2-title = `Hexagon nut M8`.
+      temp2-selected = abap_true.
+      INSERT temp2 INTO TABLE temp1.
+      CLEAR temp2.
+      temp2-title = `Washer 8.4`.
+      INSERT temp2 INTO TABLE temp1.
+      CLEAR temp2.
+      temp2-title = `Bolt M8 x 40`.
+      INSERT temp2 INTO TABLE temp1.
+      CLEAR temp2.
+      temp2-title = `Spring ring`.
+      INSERT temp2 INTO TABLE temp1.
+      t_rows = temp1.
       note = `Delete a character of this text: the list keeps its rows`.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       IF client->get( )-event = `DELETE`.
         " the selection is bound: the row that has it goes, the next one takes it
-        DATA(lv_index) = line_index( t_rows[ selected = abap_true ] ).
+        temp5 = sy-subrc.
+        temp6 = sy-tabix.
+        READ TABLE t_rows WITH KEY selected = abap_true TRANSPORTING NO FIELDS.
+        IF sy-subrc = 0.
+          temp3 = sy-tabix.
+        ELSE.
+          temp3 = 0.
+        ENDIF.
+        sy-subrc = temp5.
+        sy-tabix = temp6.
+        lv_index = temp3.
         IF lv_index > 0.
           DELETE t_rows INDEX lv_index.
           lv_index = nmin( val1 = lv_index
                            val2 = lines( t_rows ) ).
           IF lv_index > 0.
-            t_rows[ lv_index ]-selected = abap_true.
+            temp4 = sy-tabix.
+            READ TABLE t_rows INDEX lv_index ASSIGNING <temp3>.
+            sy-tabix = temp4.
+            IF sy-subrc <> 0.
+              ASSERT 1 = 0.
+            ENDIF.
+            <temp3>-selected = abap_true.
           ENDIF.
         ENDIF.
       ENDIF.
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
     ENDIF.
 
@@ -66,9 +101,12 @@ CLASS z2ui5_cl_cci_sample_24 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -77,7 +115,7 @@ CLASS z2ui5_cl_cci_sample_24 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
