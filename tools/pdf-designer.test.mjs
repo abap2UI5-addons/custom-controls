@@ -211,6 +211,13 @@ test("PdfDesigner: an image: its bytes, or a grey box for one that comes from th
   assert.deepEqual([back2[0].X, back2[0].Y, back2[0].IMAGE], [25, 11, PNG]);
   assert.equal(back2[1].IMAGE, "data:image/jpeg;base64,/9j/4AAQ");
   assert.equal(back2[1].SOURCE, "PHOTO");
+  // an SVG file is a picture as well; what is no picture is the grey box
+  const SVG = "data:image/svg+xml;base64,PHN2Zy8+";
+  const vector = toTemplate(PAGE, [{ ID: "1", TYPE: "IMAGE", NAME: "Logo", X: 20, Y: 10, W: 30, H: 12, IMAGE: SVG }], []);
+  assert.equal(vector.schemas[0][0].content, SVG);
+  assert.equal(toRows(vector, PAGE, [{ ID: "1", TYPE: "IMAGE", NAME: "Logo", X: 20, Y: 10, W: 30, H: 12, IMAGE: SVG }], [])[0].IMAGE, SVG);
+  const other = toTemplate(PAGE, [{ ID: "1", TYPE: "IMAGE", NAME: "Logo", X: 20, Y: 10, W: 30, H: 12, IMAGE: "data:text/html;base64,PGI+" }], []);
+  assert.match(other.schemas[0][0].content, /^data:image\/png;base64,/);
 });
 
 test("PdfDesigner: a barcode: Code 128 of the text with its values, GS1 as its digits", () => {
