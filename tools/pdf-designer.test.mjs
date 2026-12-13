@@ -60,6 +60,13 @@ test("PdfDesigner: the page: format, orientation and margins as pdfme's padding"
   // lower-case keys and an unknown format
   assert.equal(pageOf({ format: "letter" }).width, 215.9);
   assert.equal(pageOf({ FORMAT: "B5" }).width, 210);
+  // a size of its own, width x height in mm - a label - and turned like any other
+  assert.deepEqual(pageOf({ FORMAT: "80x62" }), { width: 80, height: 62, padding: [0, 0, 0, 0] });
+  assert.deepEqual(pageOf({ FORMAT: "105.5X148", ORIENTATION: "L" }), { width: 148, height: 105.5, padding: [0, 0, 0, 0] });
+  // what is no size is A4, as every other format without a name
+  for (const format of ["80x", "x62", "0x62", "80x62x10", "80 x 62", "-80x62"]) {
+    assert.equal(pageOf({ FORMAT: format }).width, 210, format);
+  }
 });
 
 test("PdfDesigner: what the canvas draws, and as what", () => {

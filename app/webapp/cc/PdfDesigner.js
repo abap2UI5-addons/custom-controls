@@ -193,12 +193,23 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
     return names;
   };
 
+  // The size of a format, portrait: one with a name, or a size of its own as
+  // the PDF classes take it - width x height in mm, "80x62" for a label. What
+  // is neither is A4.
+  function sizeOf(format) {
+    const name = String(format || "A4").toUpperCase();
+    if (FORMATS[name]) return FORMATS[name];
+    const own = /^(\d+(?:\.\d+)?)X(\d+(?:\.\d+)?)$/.exec(name);
+    if (own && Number(own[1]) > 0 && Number(own[2]) > 0) return [Number(own[1]), Number(own[2])];
+    return FORMATS.A4;
+  }
+
   function pageOf(page) {
     const low = {};
     Object.entries(page || {}).forEach(([key, value]) => {
       low[String(key).toUpperCase()] = value;
     });
-    const size = FORMATS[String(low.FORMAT || "A4").toUpperCase()] || FORMATS.A4;
+    const size = sizeOf(low.FORMAT);
     const landscape = String(low.ORIENTATION || "P").toUpperCase() === "L";
     return {
       width: landscape ? size[1] : size[0],
@@ -648,7 +659,8 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
   return Control.extend("z2ui5_cci.cc.PdfDesigner", {
     metadata: {
       properties: {
-        // the page: FORMAT (A3, A4, A5, LETTER, LEGAL), ORIENTATION (P, L)
+        // the page: FORMAT (A3, A4, A5, LETTER, LEGAL, or a size in mm as
+        // 80x62), ORIENTATION (P, L)
         // and MARGIN_LEFT, _TOP, _RIGHT, _BOTTOM in mm
         page: { type: "object", defaultValue: null },
         // rows of { ID, TYPE, NAME, EVERY_PAGE, X, Y, W, H, TEXT, FONT, SIZE,
