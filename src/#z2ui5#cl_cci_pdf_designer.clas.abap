@@ -56,8 +56,9 @@ CLASS /z2ui5/cl_cci_pdf_designer DEFINITION
 
     TYPES:
       "! The page the elements are drawn on. <em>format</em> is A3, A4 (the
-      "! default), A5, LETTER or LEGAL, <em>orientation</em> P (portrait, the
-      "! default) or L (landscape). The margins are millimetres; the canvas
+      "! default), A5, LETTER or LEGAL, or a size of its own in mm as
+      "! <em>80x62</em>, <em>orientation</em> P (portrait, the default) or L
+      "! (landscape). The margins are millimetres; the canvas
       "! shows them, it does not hold an element to them.
       BEGIN OF ty_s_page,
         format        TYPE string,
