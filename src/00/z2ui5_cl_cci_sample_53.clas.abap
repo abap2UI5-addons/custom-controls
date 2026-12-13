@@ -27,7 +27,7 @@ CLASS z2ui5_cl_cci_sample_53 DEFINITION
         currency TYPE string,
         since    TYPE string,
       END OF ty_s_doc.
-    TYPES ty_t_doc TYPE STANDARD TABLE OF ty_s_doc WITH EMPTY KEY.
+    TYPES ty_t_doc TYPE STANDARD TABLE OF ty_s_doc WITH DEFAULT KEY.
 
     CONSTANTS:
       BEGIN OF cs_kind,
@@ -79,20 +79,21 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       docs_build( ).
       kind = cs_kind-process.
       select( `CREDIT` ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA temp1 TYPE string.
 
     CASE client->get( )-event.
       WHEN `NODE`.
@@ -105,10 +106,15 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
       WHEN `KIND`.
         CLEAR: step, t_shown.
         source_build( ).
-        info      = SWITCH #( kind
-                              WHEN cs_kind-states    THEN `The states of a billing document - press one.`
-                              WHEN cs_kind-interface THEN `The EDI messages between a customer and the ERP.`
-                              WHEN cs_kind-plan      THEN `The rollout plan of the new credit check.` ).
+        CASE kind.
+          WHEN cs_kind-states.
+            temp1 = `The states of a billing document - press one.`.
+          WHEN cs_kind-interface.
+            temp1 = `The EDI messages between a customer and the ERP.`.
+          WHEN cs_kind-plan.
+            temp1 = `The rollout plan of the new credit check.`.
+        ENDCASE.
+        info      = temp1.
         info_type = `Information`.
         IF kind = cs_kind-process.
           select( `CREDIT` ).
@@ -126,19 +132,37 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD select.
+    DATA temp2 TYPE z2ui5_cl_cci_sample_53=>ty_t_doc.
+    DATA ls_doc LIKE LINE OF t_doc.
+    DATA temp4 TYPE string.
+    DATA lv_name LIKE temp4.
 
     step    = key.
-    t_shown = VALUE #( FOR ls_doc IN t_doc WHERE ( step = key ) ( ls_doc ) ).
+    CLEAR temp2.
+    LOOP AT t_doc INTO ls_doc WHERE step = key.
+      INSERT ls_doc INTO TABLE temp2.
+    ENDLOOP.
+    t_shown = temp2.
     source_build( ).
-    DATA(lv_name) = SWITCH string( key
-                                   WHEN `ORDER`    THEN `Sales order`
-                                   WHEN `CREDIT`   THEN `Credit check`
-                                   WHEN `CALL`     THEN `Call the customer`
-                                   WHEN `DELIVERY` THEN `Delivery`
-                                   WHEN `GOODS`    THEN `Goods issue`
-                                   WHEN `BILLING`  THEN `Billing`
-                                   WHEN `PAYMENT`  THEN `Payment`
-                                   ELSE key ).
+    CASE key.
+      WHEN `ORDER`.
+        temp4 = `Sales order`.
+      WHEN `CREDIT`.
+        temp4 = `Credit check`.
+      WHEN `CALL`.
+        temp4 = `Call the customer`.
+      WHEN `DELIVERY`.
+        temp4 = `Delivery`.
+      WHEN `GOODS`.
+        temp4 = `Goods issue`.
+      WHEN `BILLING`.
+        temp4 = `Billing`.
+      WHEN `PAYMENT`.
+        temp4 = `Payment`.
+      WHEN OTHERS.
+        temp4 = key.
+    ENDCASE.
+    lv_name = temp4.
     info = |{ lv_name }: { lines( t_shown ) } document(s) waiting.|.
     info_type = `Information`.
 
@@ -146,9 +170,15 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
 
   METHOD waiting.
 
-    number = REDUCE i( INIT n = 0
-                       FOR ls_doc IN t_doc WHERE ( step = key )
-                       NEXT n = n + 1 ).
+    DATA temp5 TYPE i.
+    DATA n TYPE i.
+    DATA ls_doc LIKE LINE OF t_doc.
+    n = 0.
+    LOOP AT t_doc INTO ls_doc WHERE step = key.
+      n = n + 1.
+    ENDLOOP.
+    temp5 = n.
+    number = temp5.
 
   ENDMETHOD.
 
@@ -160,91 +190,207 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD source_build.
+        DATA temp6 TYPE string_table.
+        DATA temp1 LIKE LINE OF temp6.
+        DATA temp2 LIKE LINE OF temp6.
+        DATA temp3 LIKE LINE OF temp6.
+        DATA temp4 LIKE LINE OF temp6.
+        DATA temp5 LIKE LINE OF temp6.
+        DATA temp7 LIKE LINE OF temp6.
+        DATA lt_line LIKE temp6.
+          DATA temp8 LIKE LINE OF lt_line.
+        DATA temp9 TYPE string_table.
+        DATA temp11 TYPE string_table.
+        DATA temp13 TYPE string_table.
 
     CASE kind.
       WHEN cs_kind-process.
-        DATA(lt_line) = VALUE string_table(
-          ( `flowchart LR` )
-          ( |  ORDER["Sales order ({ waiting( `ORDER` ) })"] --> CREDIT\{"Credit check ({ waiting( `CREDIT` ) })"\}| )
-          ( |  CREDIT -->\|released\| DELIVERY["Delivery ({ waiting( `DELIVERY` ) })"]| )
-          ( |  CREDIT -->\|blocked\| CALL["Call the customer ({ waiting( `CALL` ) })"]| )
-          ( `  CALL -.-> CREDIT` )
-          ( |  DELIVERY --> GOODS["Goods issue ({ waiting( `GOODS` ) })"]| )
-          ( |  GOODS --> BILLING["Billing ({ waiting( `BILLING` ) })"]| )
-          ( |  BILLING --> PAYMENT(["Payment ({ waiting( `PAYMENT` ) } open)"])| )
-          ( `  classDef selected stroke-width:4px` ) ).
+        CLEAR temp6.
+        INSERT `flowchart LR` INTO TABLE temp6.
+        temp1 = |  ORDER["Sales order ({ waiting( `ORDER` ) })"] --> CREDIT\{"Credit check ({ waiting( `CREDIT` ) })"\}|.
+        INSERT temp1 INTO TABLE temp6.
+        temp2 = |  CREDIT -->\|released\| DELIVERY["Delivery ({ waiting( `DELIVERY` ) })"]|.
+        INSERT temp2 INTO TABLE temp6.
+        temp3 = |  CREDIT -->\|blocked\| CALL["Call the customer ({ waiting( `CALL` ) })"]|.
+        INSERT temp3 INTO TABLE temp6.
+        INSERT `  CALL -.-> CREDIT` INTO TABLE temp6.
+        temp4 = |  DELIVERY --> GOODS["Goods issue ({ waiting( `GOODS` ) })"]|.
+        INSERT temp4 INTO TABLE temp6.
+        temp5 = |  GOODS --> BILLING["Billing ({ waiting( `BILLING` ) })"]|.
+        INSERT temp5 INTO TABLE temp6.
+        temp7 = |  BILLING --> PAYMENT(["Payment ({ waiting( `PAYMENT` ) } open)"])|.
+        INSERT temp7 INTO TABLE temp6.
+        INSERT `  classDef selected stroke-width:4px` INTO TABLE temp6.
+        lt_line = temp6.
         IF step IS NOT INITIAL.
-          INSERT |  class { step } selected| INTO TABLE lt_line.
+          temp8 = |  class { step } selected|.
+          INSERT temp8 INTO TABLE lt_line.
         ENDIF.
         source = text( lt_line ).
       WHEN cs_kind-states.
-        source = text( VALUE #(
-          ( `stateDiagram-v2` )
-          ( `  [*] --> Created` )
-          ( `  Created --> Released: price check ok` )
-          ( `  Created --> Blocked: price below floor` )
-          ( `  Blocked --> Released: approved` )
-          ( `  Released --> Posted: transferred to accounting` )
-          ( `  Posted --> Cleared: payment received` )
-          ( `  Posted --> Cancelled: credit memo` )
-          ( `  Cleared --> [*]` )
-          ( `  Cancelled --> [*]` ) ) ).
+        CLEAR temp9.
+        INSERT `stateDiagram-v2` INTO TABLE temp9.
+        INSERT `  [*] --> Created` INTO TABLE temp9.
+        INSERT `  Created --> Released: price check ok` INTO TABLE temp9.
+        INSERT `  Created --> Blocked: price below floor` INTO TABLE temp9.
+        INSERT `  Blocked --> Released: approved` INTO TABLE temp9.
+        INSERT `  Released --> Posted: transferred to accounting` INTO TABLE temp9.
+        INSERT `  Posted --> Cleared: payment received` INTO TABLE temp9.
+        INSERT `  Posted --> Cancelled: credit memo` INTO TABLE temp9.
+        INSERT `  Cleared --> [*]` INTO TABLE temp9.
+        INSERT `  Cancelled --> [*]` INTO TABLE temp9.
+        source = text( temp9 ).
       WHEN cs_kind-interface.
-        source = text( VALUE #(
-          ( `sequenceDiagram` )
-          ( `  participant C as Customer` )
-          ( `  participant E as ERP` )
-          ( `  participant W as Warehouse` )
-          ( `  C->>E: ORDERS - purchase order 4500017311` )
-          ( `  E-->>C: ORDRSP - order confirmation` )
-          ( `  E->>W: delivery 80004711` )
-          ( `  W-->>E: goods issue posted` )
-          ( `  E->>C: DESADV - dispatch advice` )
-          ( `  E->>C: INVOIC - invoice 90036022` )
-          ( `  Note over C,E: payment term 30 days net` ) ) ).
+        CLEAR temp11.
+        INSERT `sequenceDiagram` INTO TABLE temp11.
+        INSERT `  participant C as Customer` INTO TABLE temp11.
+        INSERT `  participant E as ERP` INTO TABLE temp11.
+        INSERT `  participant W as Warehouse` INTO TABLE temp11.
+        INSERT `  C->>E: ORDERS - purchase order 4500017311` INTO TABLE temp11.
+        INSERT `  E-->>C: ORDRSP - order confirmation` INTO TABLE temp11.
+        INSERT `  E->>W: delivery 80004711` INTO TABLE temp11.
+        INSERT `  W-->>E: goods issue posted` INTO TABLE temp11.
+        INSERT `  E->>C: DESADV - dispatch advice` INTO TABLE temp11.
+        INSERT `  E->>C: INVOIC - invoice 90036022` INTO TABLE temp11.
+        INSERT `  Note over C,E: payment term 30 days net` INTO TABLE temp11.
+        source = text( temp11 ).
       WHEN cs_kind-plan.
-        source = text( VALUE #(
-          ( `gantt` )
-          ( `  title Rollout of the new credit check` )
-          ( `  dateFormat YYYY-MM-DD` )
-          ( `  section Build` )
-          ( `  Rules in the credit segment :done, b1, 2025-01-06, 15d` )
-          ( `  Interface to the credit agency :active, b2, after b1, 20d` )
-          ( `  section Test` )
-          ( `  Integration test :t1, after b2, 10d` )
-          ( `  User acceptance with sales :t2, after t1, 10d` )
-          ( `  section Go-live` )
-          ( `  Sales org 1000 :milestone, g1, after t2, 0d` )
-          ( `  Sales org 2000 :g2, after g1, 14d` ) ) ).
+        CLEAR temp13.
+        INSERT `gantt` INTO TABLE temp13.
+        INSERT `  title Rollout of the new credit check` INTO TABLE temp13.
+        INSERT `  dateFormat YYYY-MM-DD` INTO TABLE temp13.
+        INSERT `  section Build` INTO TABLE temp13.
+        INSERT `  Rules in the credit segment :done, b1, 2025-01-06, 15d` INTO TABLE temp13.
+        INSERT `  Interface to the credit agency :active, b2, after b1, 20d` INTO TABLE temp13.
+        INSERT `  section Test` INTO TABLE temp13.
+        INSERT `  Integration test :t1, after b2, 10d` INTO TABLE temp13.
+        INSERT `  User acceptance with sales :t2, after t1, 10d` INTO TABLE temp13.
+        INSERT `  section Go-live` INTO TABLE temp13.
+        INSERT `  Sales org 1000 :milestone, g1, after t2, 0d` INTO TABLE temp13.
+        INSERT `  Sales org 2000 :g2, after g1, 14d` INTO TABLE temp13.
+        source = text( temp13 ).
     ENDCASE.
 
   ENDMETHOD.
 
   METHOD docs_build.
 
-    t_doc = VALUE #(
-      ( step = `ORDER` document = `SO 1000452` customer = `Kranich Verpackungen GmbH` amount = `12480.00` currency = `EUR` since = `2025-02-03` )
-      ( step = `ORDER` document = `SO 1000457` customer = `Baumann Logistik AG` amount = `3150.50` currency = `EUR` since = `2025-02-04` )
-      ( step = `CREDIT` document = `SO 1000431` customer = `Nordlicht Handel KG` amount = `48900.00` currency = `EUR` since = `2025-01-28` )
-      ( step = `CREDIT` document = `SO 1000440` customer = `Alpina Foods SA` amount = `21760.00` currency = `CHF` since = `2025-01-30` )
-      ( step = `CREDIT` document = `SO 1000449` customer = `Nordlicht Handel KG` amount = `7340.00` currency = `EUR` since = `2025-02-03` )
-      ( step = `CALL` document = `SO 1000418` customer = `Weber Maschinenbau OHG` amount = `15200.00` currency = `EUR` since = `2025-01-22` )
-      ( step = `DELIVERY` document = `DL 80004711` customer = `Baumann Logistik AG` amount = `9870.00` currency = `EUR` since = `2025-01-31` )
-      ( step = `DELIVERY` document = `DL 80004718` customer = `Kranich Verpackungen GmbH` amount = `4410.00` currency = `EUR` since = `2025-02-03` )
-      ( step = `GOODS` document = `DL 80004702` customer = `Alpina Foods SA` amount = `30120.00` currency = `CHF` since = `2025-01-29` )
-      ( step = `BILLING` document = `DL 80004695` customer = `Weber Maschinenbau OHG` amount = `6280.00` currency = `EUR` since = `2025-01-27` )
-      ( step = `BILLING` document = `DL 80004699` customer = `Baumann Logistik AG` amount = `11900.00` currency = `EUR` since = `2025-01-28` )
-      ( step = `PAYMENT` document = `INV 90036022` customer = `Nordlicht Handel KG` amount = `18350.00` currency = `EUR` since = `2025-01-15` )
-      ( step = `PAYMENT` document = `INV 90036029` customer = `Kranich Verpackungen GmbH` amount = `2240.00` currency = `EUR` since = `2025-01-17` )
-      ( step = `PAYMENT` document = `INV 90036031` customer = `Alpina Foods SA` amount = `40800.00` currency = `CHF` since = `2025-01-20` ) ).
+    DATA temp15 TYPE z2ui5_cl_cci_sample_53=>ty_t_doc.
+    DATA temp16 LIKE LINE OF temp15.
+    CLEAR temp15.
+    temp16-step = `ORDER`.
+    temp16-document = `SO 1000452`.
+    temp16-customer = `Kranich Verpackungen GmbH`.
+    temp16-amount = `12480.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-02-03`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `ORDER`.
+    temp16-document = `SO 1000457`.
+    temp16-customer = `Baumann Logistik AG`.
+    temp16-amount = `3150.50`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-02-04`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `CREDIT`.
+    temp16-document = `SO 1000431`.
+    temp16-customer = `Nordlicht Handel KG`.
+    temp16-amount = `48900.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-01-28`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `CREDIT`.
+    temp16-document = `SO 1000440`.
+    temp16-customer = `Alpina Foods SA`.
+    temp16-amount = `21760.00`.
+    temp16-currency = `CHF`.
+    temp16-since = `2025-01-30`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `CREDIT`.
+    temp16-document = `SO 1000449`.
+    temp16-customer = `Nordlicht Handel KG`.
+    temp16-amount = `7340.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-02-03`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `CALL`.
+    temp16-document = `SO 1000418`.
+    temp16-customer = `Weber Maschinenbau OHG`.
+    temp16-amount = `15200.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-01-22`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `DELIVERY`.
+    temp16-document = `DL 80004711`.
+    temp16-customer = `Baumann Logistik AG`.
+    temp16-amount = `9870.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-01-31`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `DELIVERY`.
+    temp16-document = `DL 80004718`.
+    temp16-customer = `Kranich Verpackungen GmbH`.
+    temp16-amount = `4410.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-02-03`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `GOODS`.
+    temp16-document = `DL 80004702`.
+    temp16-customer = `Alpina Foods SA`.
+    temp16-amount = `30120.00`.
+    temp16-currency = `CHF`.
+    temp16-since = `2025-01-29`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `BILLING`.
+    temp16-document = `DL 80004695`.
+    temp16-customer = `Weber Maschinenbau OHG`.
+    temp16-amount = `6280.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-01-27`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `BILLING`.
+    temp16-document = `DL 80004699`.
+    temp16-customer = `Baumann Logistik AG`.
+    temp16-amount = `11900.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-01-28`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `PAYMENT`.
+    temp16-document = `INV 90036022`.
+    temp16-customer = `Nordlicht Handel KG`.
+    temp16-amount = `18350.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-01-15`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `PAYMENT`.
+    temp16-document = `INV 90036029`.
+    temp16-customer = `Kranich Verpackungen GmbH`.
+    temp16-amount = `2240.00`.
+    temp16-currency = `EUR`.
+    temp16-since = `2025-01-17`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-step = `PAYMENT`.
+    temp16-document = `INV 90036031`.
+    temp16-customer = `Alpina Foods SA`.
+    temp16-amount = `40800.00`.
+    temp16-currency = `CHF`.
+    temp16-since = `2025-01-20`.
+    INSERT temp16 INTO TABLE temp15.
+    t_doc = temp15.
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA kinds TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp17 TYPE string.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -253,7 +399,7 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -263,11 +409,11 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
                   v = `abap2UI5 - Diagram`
             )->ele( `content` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(kinds) = box->ele( `SegmentedButton`
+    kinds = box->ele( `SegmentedButton`
         )->a( n = `selectedKey`
               v = client->_bind( kind )
         )->a( n = `selectionChange`
@@ -313,6 +459,11 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
                                   error      = client->_event( val = `ERROR`
                                                                arg = `${$parameters>/message}` ) ).
 
+    IF kind = cs_kind-process.
+      temp17 = `true`.
+    ELSE.
+      temp17 = `false`.
+    ENDIF.
     box->ele( `Table`
         )->a( n = `headerText`
               v = `Documents of the step`
@@ -321,7 +472,7 @@ CLASS z2ui5_cl_cci_sample_53 IMPLEMENTATION.
         )->a( n = `items`
               v = client->_bind( t_shown )
         )->a( n = `visible`
-              v = COND string( WHEN kind = cs_kind-process THEN `true` ELSE `false` )
+              v = temp17
         )->a( n = `class`
               v = `sapUiSmallMarginTop`
         )->ele( `columns`

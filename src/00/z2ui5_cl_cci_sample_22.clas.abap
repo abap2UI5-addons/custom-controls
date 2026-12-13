@@ -40,38 +40,66 @@ ENDCLASS.
 CLASS z2ui5_cl_cci_sample_22 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+      DATA temp1 TYPE z2ui5_cl_cci_heatmap=>ty_t_axis.
+      DATA temp2 LIKE LINE OF temp1.
+        DATA temp3 TYPE z2ui5_cl_cci_heatmap=>ty_s_axis.
 
     me->client = client.
 
-    IF client->check_on_init( ).
-      t_row = VALUE #( ( key = `1` text = `Monday` )
-                       ( key = `2` text = `Tuesday` )
-                       ( key = `3` text = `Wednesday` )
-                       ( key = `4` text = `Thursday` )
-                       ( key = `5` text = `Friday` )
-                       ( key = `6` text = `Saturday` ) ).
+    IF client->check_on_init( ) IS NOT INITIAL.
+      CLEAR temp1.
+      temp2-key = `1`.
+      temp2-text = `Monday`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `2`.
+      temp2-text = `Tuesday`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `3`.
+      temp2-text = `Wednesday`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `4`.
+      temp2-text = `Thursday`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `5`.
+      temp2-text = `Friday`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-key = `6`.
+      temp2-text = `Saturday`.
+      INSERT temp2 INTO TABLE temp1.
+      t_row = temp1.
       DO 14 TIMES.
-        INSERT VALUE #( key  = |{ sy-index + 5 }|
-                        text = |{ sy-index + 5 }h| ) INTO TABLE t_column.
+        CLEAR temp3.
+        temp3-key = |{ sy-index + 5 }|.
+        temp3-text = |{ sy-index + 5 }h|.
+        INSERT temp3 INTO TABLE t_column.
       ENDDO.
       cells_fill( ).
       info = `Click a cell.`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA lv_row TYPE string.
+        DATA temp4 TYPE z2ui5_cl_cci_heatmap=>ty_s_axis.
+        DATA temp5 TYPE z2ui5_cl_cci_heatmap=>ty_s_axis.
+        DATA ls_row LIKE temp4.
 
     CASE client->get( )-event.
 
       WHEN `CELL`.
-        DATA(lv_row) = client->get_event_arg( ).
-        DATA(ls_row) = VALUE #( t_row[ key = lv_row ] OPTIONAL ).
+        lv_row = client->get_event_arg( ).
+        CLEAR temp4.
+        READ TABLE t_row INTO temp5 WITH KEY key = lv_row.
+        IF sy-subrc = 0.
+          temp4 = temp5.
+        ENDIF.
+        ls_row = temp4.
         info = |{ ls_row-text }, { client->get_event_arg( 2 ) }h: { client->get_event_arg( 3 ) } warehouse tasks|.
 
       WHEN `WEEK`.
@@ -95,23 +123,37 @@ CLASS z2ui5_cl_cci_sample_22 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD cells_fill.
+    DATA ls_row LIKE LINE OF t_row.
+      DATA lv_day LIKE sy-tabix.
+      DATA ls_column LIKE LINE OF t_column.
+        DATA lv_hour TYPE i.
+        DATA temp6 TYPE i.
+        DATA lv_peak LIKE temp6.
+        DATA temp7 TYPE z2ui5_cl_cci_heatmap=>ty_s_cell.
 
     " no random numbers: the same picture on every system. A day has a
     " peak in the morning and one after lunch, Saturday ends at noon
     CLEAR t_cell.
-    LOOP AT t_row INTO DATA(ls_row).
-      DATA(lv_day) = sy-tabix.
-      LOOP AT t_column INTO DATA(ls_column).
-        DATA(lv_hour) = sy-tabix + 5.
+    LOOP AT t_row INTO ls_row.
+      lv_day = sy-tabix.
+      LOOP AT t_column INTO ls_column.
+        lv_hour = sy-tabix + 5.
         IF lv_day = 6 AND lv_hour > 12.
           CONTINUE.
         ENDIF.
-        DATA(lv_peak) = COND i( WHEN lv_hour BETWEEN 8 AND 10  THEN 55
-                                WHEN lv_hour BETWEEN 13 AND 15 THEN 40
-                                ELSE 12 ).
-        INSERT VALUE #( row    = ls_row-key
-                        column = ls_column-key
-                        value  = lv_peak + ( lv_day * 17 + lv_hour * 29 + week * 41 ) MOD 37 )
+        IF lv_hour BETWEEN 8 AND 10.
+          temp6 = 55.
+        ELSEIF lv_hour BETWEEN 13 AND 15.
+          temp6 = 40.
+        ELSE.
+          temp6 = 12.
+        ENDIF.
+        lv_peak = temp6.
+        CLEAR temp7.
+        temp7-row = ls_row-key.
+        temp7-column = ls_column-key.
+        temp7-value = lv_peak + ( lv_day * 17 + lv_hour * 29 + week * 41 ) MOD 37.
+        INSERT temp7
                INTO TABLE t_cell.
       ENDLOOP.
     ENDLOOP.
@@ -120,9 +162,15 @@ CLASS z2ui5_cl_cci_sample_22 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp8 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -131,7 +179,7 @@ CLASS z2ui5_cl_cci_sample_22 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -140,11 +188,11 @@ CLASS z2ui5_cl_cci_sample_22 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - Heatmap` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`
@@ -168,6 +216,10 @@ CLASS z2ui5_cl_cci_sample_22 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBegin` ).
 
+    CLEAR temp8.
+    INSERT `${$parameters>/row}` INTO TABLE temp8.
+    INSERT `${$parameters>/column}` INTO TABLE temp8.
+    INSERT `${$parameters>/value}` INTO TABLE temp8.
     z2ui5_cl_cci_heatmap=>render(
         view      = box
         rows      = client->_bind( t_row )
@@ -176,9 +228,7 @@ CLASS z2ui5_cl_cci_sample_22 IMPLEMENTATION.
         min       = client->_bind( scale_min )
         max       = client->_bind( scale_max )
         cellpress = client->_event( val   = `CELL`
-                                    t_arg = VALUE #( ( `${$parameters>/row}` )
-                                                     ( `${$parameters>/column}` )
-                                                     ( `${$parameters>/value}` ) ) ) ).
+                                    t_arg = temp8 ) ).
 
     client->view_display( view->stringify( ) ).
 

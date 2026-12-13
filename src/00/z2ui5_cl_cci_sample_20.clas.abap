@@ -33,23 +33,32 @@ ENDCLASS.
 CLASS z2ui5_cl_cci_sample_20 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+        DATA lv_status TYPE string.
+        DATA temp1 TYPE string.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       keep_awake = abap_true.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       IF client->get( )-event = `STATUS`.
-        DATA(lv_status) = client->get_event_arg( ).
-        client->message_toast_display( SWITCH #( lv_status
-            WHEN z2ui5_cl_cci_wake_lock=>cs_status-active      THEN `The screen stays on.`
-            WHEN z2ui5_cl_cci_wake_lock=>cs_status-released    THEN `The screen may dim again.`
-            WHEN z2ui5_cl_cci_wake_lock=>cs_status-unsupported THEN `This browser cannot keep the screen on (no Screen Wake Lock API, or no https).`
-            WHEN z2ui5_cl_cci_wake_lock=>cs_status-denied      THEN `The browser refused - battery saving mode?`
-            ELSE lv_status ) ).
+        lv_status = client->get_event_arg( ).
+        CASE lv_status.
+          WHEN z2ui5_cl_cci_wake_lock=>cs_status-active.
+            temp1 = `The screen stays on.`.
+          WHEN z2ui5_cl_cci_wake_lock=>cs_status-released.
+            temp1 = `The screen may dim again.`.
+          WHEN z2ui5_cl_cci_wake_lock=>cs_status-unsupported.
+            temp1 = `This browser cannot keep the screen on (no Screen Wake Lock API, or no https).`.
+          WHEN z2ui5_cl_cci_wake_lock=>cs_status-denied.
+            temp1 = `The browser refused - battery saving mode?`.
+          WHEN OTHERS.
+            temp1 = lv_status.
+        ENDCASE.
+        client->message_toast_display( temp1 ).
       ENDIF.
     ENDIF.
 
@@ -57,9 +66,14 @@ CLASS z2ui5_cl_cci_sample_20 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA row TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -68,7 +82,7 @@ CLASS z2ui5_cl_cci_sample_20 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -77,7 +91,7 @@ CLASS z2ui5_cl_cci_sample_20 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - WakeLock` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
@@ -85,7 +99,7 @@ CLASS z2ui5_cl_cci_sample_20 IMPLEMENTATION.
         )->a( n = `text`
               v = `While the switch is on, this device does not dim or lock its screen as long as the page is shown.` ).
 
-    DATA(row) = box->ele( `HBox`
+    row = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`

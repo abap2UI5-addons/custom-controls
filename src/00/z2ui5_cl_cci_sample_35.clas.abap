@@ -50,40 +50,63 @@ CLASS z2ui5_cl_cci_sample_35 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       hall_build( ).
       traffic_build( ).
       info = |{ lines( t_box ) } bays. Hover one for its stock, click it to select it.|.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA temp1 TYPE z2ui5_cl_cci_hall_3d=>ty_s_box.
+        DATA temp2 TYPE z2ui5_cl_cci_hall_3d=>ty_s_box.
+        DATA ls_box LIKE temp1.
+        DATA temp3 TYPE z2ui5_cl_cci_hall_3d=>ty_s_marker.
+        DATA temp4 TYPE z2ui5_cl_cci_hall_3d=>ty_s_marker.
+        DATA ls_marker LIKE temp3.
+        DATA temp5 TYPE string.
+          FIELD-SYMBOLS <ls_box> TYPE z2ui5_cl_cci_hall_3d=>ty_s_box.
 
     CASE client->get( )-event.
 
       WHEN `BOX`.
-        DATA(ls_box) = VALUE #( t_box[ key = client->get_event_arg( ) ] OPTIONAL ).
+        CLEAR temp1.
+        READ TABLE t_box INTO temp2 WITH KEY key = client->get_event_arg( ).
+        IF sy-subrc = 0.
+          temp1 = temp2.
+        ENDIF.
+        ls_box = temp1.
         info = |{ ls_box-title }: { ls_box-text }|.
 
       WHEN `MARKER`.
-        DATA(ls_marker) = VALUE #( t_marker[ key = client->get_event_arg( ) ] OPTIONAL ).
-        info = |Forklift { ls_marker-title } - { SWITCH string( ls_marker-state
-                 WHEN z2ui5_cl_cci_hall_3d=>cs_state-success THEN `on its way`
-                 WHEN z2ui5_cl_cci_hall_3d=>cs_state-error   THEN `waiting for repair`
-                 ELSE `idle` ) }.|.
+        CLEAR temp3.
+        READ TABLE t_marker INTO temp4 WITH KEY key = client->get_event_arg( ).
+        IF sy-subrc = 0.
+          temp3 = temp4.
+        ENDIF.
+        ls_marker = temp3.
+        CASE ls_marker-state.
+          WHEN z2ui5_cl_cci_hall_3d=>cs_state-success.
+            temp5 = `on its way`.
+          WHEN z2ui5_cl_cci_hall_3d=>cs_state-error.
+            temp5 = `waiting for repair`.
+          WHEN OTHERS.
+            temp5 = `idle`.
+        ENDCASE.
+        info = |Forklift { ls_marker-title } - { temp5 }.|.
 
       WHEN `NEXT`.
         moves = ( moves + 1 ) MOD 4.
         traffic_build( ).
         IF moves = 0.
           " the first forklift has put its pallet away
-          ASSIGN t_box[ key = `06-18` ] TO FIELD-SYMBOL(<ls_box>).
+          READ TABLE t_box WITH KEY key = `06-18` ASSIGNING <ls_box>.
           IF <ls_box> IS ASSIGNED.
             <ls_box>-fill  = 1.
             <ls_box>-state = z2ui5_cl_cci_hall_3d=>cs_state-error.
@@ -99,52 +122,107 @@ CLASS z2ui5_cl_cci_sample_35 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD hall_build.
+      DATA lv_row LIKE sy-index.
+      DATA lv_pair TYPE i.
+      DATA temp6 TYPE z2ui5_cl_cci_hall_3d=>ty_number.
+      DATA lv_y LIKE temp6.
+        DATA lv_bay LIKE sy-index.
+        DATA lv_hash TYPE i.
+        DATA temp7 TYPE i.
+        DATA lv_pallets LIKE temp7.
+        DATA lv_blocked TYPE abap_bool.
+        DATA temp3 TYPE xsdboolean.
+        DATA lv_key TYPE string.
+        DATA temp8 TYPE z2ui5_cl_cci_hall_3d=>ty_s_box.
+        DATA temp1 TYPE z2ui5_cl_cci_hall_3d=>ty_s_box-state.
+        DATA temp2 TYPE z2ui5_cl_cci_hall_3d=>ty_s_box-text.
+    DATA temp9 TYPE z2ui5_cl_cci_hall_3d=>ty_t_door.
+    DATA temp10 LIKE LINE OF temp9.
 
     " six double rows: two rows of racks back to back, an aisle behind them
     DO 12 TIMES.
-      DATA(lv_row) = sy-index.
-      DATA(lv_pair) = ( lv_row - 1 ) DIV 2.
-      DATA(lv_y) = CONV z2ui5_cl_cci_hall_3d=>ty_number( 4 + 6 * lv_pair + ( lv_row - 1 ) MOD 2 * '1.2' ).
+      lv_row = sy-index.
+      lv_pair = ( lv_row - 1 ) DIV 2.
+      temp6 = 4 + 6 * lv_pair + ( lv_row - 1 ) MOD 2 * '1.2'.
+      lv_y = temp6.
 
       DO 25 TIMES.
-        DATA(lv_bay) = sy-index.
+        lv_bay = sy-index.
         " a made-up stock: 0 to 4 pallets per bay, few of them full
-        DATA(lv_hash) = ( lv_row * 31 + lv_bay * 17 + lv_row * lv_bay * 7 ) MOD 23.
-        DATA(lv_pallets) = COND i( WHEN lv_hash < 4  THEN 0
-                                   WHEN lv_hash < 10 THEN 1
-                                   WHEN lv_hash < 15 THEN 2
-                                   WHEN lv_hash < 20 THEN 3
-                                   ELSE 4 ).
-        DATA(lv_blocked) = xsdbool( ( lv_row = 5 AND lv_bay BETWEEN 9 AND 10 ) OR ( lv_row = 10 AND lv_bay = 21 ) ).
-        DATA(lv_key) = |{ lv_row WIDTH = 2 ALIGN = RIGHT PAD = `0` }-{ lv_bay WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.
+        lv_hash = ( lv_row * 31 + lv_bay * 17 + lv_row * lv_bay * 7 ) MOD 23.
+        IF lv_hash < 4.
+          temp7 = 0.
+        ELSEIF lv_hash < 10.
+          temp7 = 1.
+        ELSEIF lv_hash < 15.
+          temp7 = 2.
+        ELSEIF lv_hash < 20.
+          temp7 = 3.
+        ELSE.
+          temp7 = 4.
+        ENDIF.
+        lv_pallets = temp7.
+        temp3 = boolc( ( lv_row = 5 AND lv_bay BETWEEN 9 AND 10 ) OR ( lv_row = 10 AND lv_bay = 21 ) ).
+        lv_blocked = temp3.
+        lv_key = |{ lv_row WIDTH = 2 ALIGN = RIGHT PAD = `0` }-{ lv_bay WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.
 
-        INSERT VALUE #( key      = lv_key
-                        x        = 4 + ( lv_bay - 1 ) * '2.2'
-                        y        = lv_y
-                        width    = '2.1'
-                        depth    = '1.2'
-                        height   = 6
-                        fill     = lv_pallets / 4
-                        state    = COND #( WHEN lv_blocked = abap_true THEN z2ui5_cl_cci_hall_3d=>cs_state-none
-                                           WHEN lv_pallets = 4 THEN z2ui5_cl_cci_hall_3d=>cs_state-error
-                                           WHEN lv_pallets = 3 THEN z2ui5_cl_cci_hall_3d=>cs_state-warning
-                                           ELSE z2ui5_cl_cci_hall_3d=>cs_state-success )
-                        title    = |Bay { lv_key }|
-                        text     = COND #( WHEN lv_blocked = abap_true THEN `blocked - rack inspection`
-                                           ELSE |{ lv_pallets } of 4 pallets| )
-                        disabled = lv_blocked ) INTO TABLE t_box.
+        CLEAR temp8.
+        temp8-key = lv_key.
+        temp8-x = 4 + ( lv_bay - 1 ) * '2.2'.
+        temp8-y = lv_y.
+        temp8-width = '2.1'.
+        temp8-depth = '1.2'.
+        temp8-height = 6.
+        temp8-fill = lv_pallets / 4.
+        IF lv_blocked = abap_true.
+          temp1 = z2ui5_cl_cci_hall_3d=>cs_state-none.
+        ELSEIF lv_pallets = 4.
+          temp1 = z2ui5_cl_cci_hall_3d=>cs_state-error.
+        ELSEIF lv_pallets = 3.
+          temp1 = z2ui5_cl_cci_hall_3d=>cs_state-warning.
+        ELSE.
+          temp1 = z2ui5_cl_cci_hall_3d=>cs_state-success.
+        ENDIF.
+        temp8-state = temp1.
+        temp8-title = |Bay { lv_key }|.
+        IF lv_blocked = abap_true.
+          temp2 = `blocked - rack inspection`.
+        ELSE.
+          temp2 = |{ lv_pallets } of 4 pallets|.
+        ENDIF.
+        temp8-text = temp2.
+        temp8-disabled = lv_blocked.
+        INSERT temp8 INTO TABLE t_box.
       ENDDO.
     ENDDO.
 
     " door 2 is busy, door 4 is closed for repair
-    t_door = VALUE #( y      = '43.4'
-                      width  = 4
-                      depth  = '0.6'
-                      height = '4.5'
-                      ( key = `D1` x = 6  title = `Door 1` state = z2ui5_cl_cci_hall_3d=>cs_state-information )
-                      ( key = `D2` x = 18 title = `Door 2` state = z2ui5_cl_cci_hall_3d=>cs_state-warning )
-                      ( key = `D3` x = 30 title = `Door 3` state = z2ui5_cl_cci_hall_3d=>cs_state-information )
-                      ( key = `D4` x = 42 title = `Door 4` state = z2ui5_cl_cci_hall_3d=>cs_state-error ) ).
+    CLEAR temp9.
+    temp10-y = '43.4'.
+    temp10-width = 4.
+    temp10-depth = '0.6'.
+    temp10-height = '4.5'.
+    temp10-key = `D1`.
+    temp10-x = 6.
+    temp10-title = `Door 1`.
+    temp10-state = z2ui5_cl_cci_hall_3d=>cs_state-information.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-key = `D2`.
+    temp10-x = 18.
+    temp10-title = `Door 2`.
+    temp10-state = z2ui5_cl_cci_hall_3d=>cs_state-warning.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-key = `D3`.
+    temp10-x = 30.
+    temp10-title = `Door 3`.
+    temp10-state = z2ui5_cl_cci_hall_3d=>cs_state-information.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-key = `D4`.
+    temp10-x = 42.
+    temp10-title = `Door 4`.
+    temp10-state = z2ui5_cl_cci_hall_3d=>cs_state-error.
+    INSERT temp10 INTO TABLE temp9.
+    t_door = temp9.
 
   ENDMETHOD.
 
@@ -152,40 +230,81 @@ CLASS z2ui5_cl_cci_sample_35 IMPLEMENTATION.
 
     " the way of forklift F1 from door 2 into the aisle behind rows 5 and 6,
     " to bay 06-18 - and how far along it the forklift is at each move
-    DATA(lt_way) = VALUE z2ui5_cl_cci_hall_3d=>ty_t_point( ( x = 20 y = 42 )
-                                                          ( x = 20 y = 40 )
-                                                          ( x = 61 y = 40 )
-                                                          ( x = 61 y = '20.2' )
-                                                          ( x = '42.5' y = '20.2' ) ).
-    DATA(ls_at) = lt_way[ moves + 2 ].
+    DATA temp11 TYPE z2ui5_cl_cci_hall_3d=>ty_t_point.
+    DATA temp12 LIKE LINE OF temp11.
+    DATA lt_way LIKE temp11.
+    DATA ls_at LIKE LINE OF lt_way.
+    FIELD-SYMBOLS <temp3> LIKE LINE OF lt_way.
+    DATA temp4 LIKE sy-tabix.
+    DATA temp13 TYPE z2ui5_cl_cci_hall_3d=>ty_t_marker.
+    DATA temp14 LIKE LINE OF temp13.
+    DATA temp15 TYPE z2ui5_cl_cci_hall_3d=>ty_t_route.
+    DATA temp16 LIKE LINE OF temp15.
+    CLEAR temp11.
+    temp12-x = 20.
+    temp12-y = 42.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-x = 20.
+    temp12-y = 40.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-x = 61.
+    temp12-y = 40.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-x = 61.
+    temp12-y = '20.2'.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-x = '42.5'.
+    temp12-y = '20.2'.
+    INSERT temp12 INTO TABLE temp11.
+    lt_way = temp11.
+    temp4 = sy-tabix.
+    READ TABLE lt_way INDEX moves + 2 ASSIGNING <temp3>.
+    sy-tabix = temp4.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    ls_at = <temp3>.
 
-    t_marker = VALUE #( ( key   = `F1`
-                          x     = ls_at-x
-                          y     = ls_at-y
-                          state = z2ui5_cl_cci_hall_3d=>cs_state-success
-                          title = `F1` )
-                        ( key   = `F2`
-                          x     = 2
-                          y     = 14 + moves * 4
-                          state = z2ui5_cl_cci_hall_3d=>cs_state-warning
-                          title = `F2` )
-                        ( key   = `F3`
-                          x     = 50
-                          y     = '32.2'
-                          state = z2ui5_cl_cci_hall_3d=>cs_state-error
-                          title = `F3` ) ).
+    CLEAR temp13.
+    temp14-key = `F1`.
+    temp14-x = ls_at-x.
+    temp14-y = ls_at-y.
+    temp14-state = z2ui5_cl_cci_hall_3d=>cs_state-success.
+    temp14-title = `F1`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-key = `F2`.
+    temp14-x = 2.
+    temp14-y = 14 + moves * 4.
+    temp14-state = z2ui5_cl_cci_hall_3d=>cs_state-warning.
+    temp14-title = `F2`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-key = `F3`.
+    temp14-x = 50.
+    temp14-y = '32.2'.
+    temp14-state = z2ui5_cl_cci_hall_3d=>cs_state-error.
+    temp14-title = `F3`.
+    INSERT temp14 INTO TABLE temp13.
+    t_marker = temp13.
 
-    t_route = VALUE #( ( key    = `F1`
-                         points = lt_way
-                         state  = z2ui5_cl_cci_hall_3d=>cs_state-information ) ).
+    CLEAR temp15.
+    temp16-key = `F1`.
+    temp16-points = lt_way.
+    temp16-state = z2ui5_cl_cci_hall_3d=>cs_state-information.
+    INSERT temp16 INTO TABLE temp15.
+    t_route = temp15.
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -194,7 +313,7 @@ CLASS z2ui5_cl_cci_sample_35 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -203,11 +322,11 @@ CLASS z2ui5_cl_cci_sample_35 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - Hall3D` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`

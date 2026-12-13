@@ -53,20 +53,22 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       company_build( ).
       collapsed = `HR`.
       info = `Click a person, or the badge under a manager.`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA temp1 TYPE string.
+        DATA ls_node LIKE LINE OF t_node.
 
     CASE client->get( )-event.
 
@@ -76,11 +78,16 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
 
       WHEN `TOGGLE`.
         " a boolean event parameter arrives as an ABAP flag, not as the text true
-        info = |{ COND #( WHEN client->get_event_arg( 2 ) = abap_true THEN `Folded` ELSE `Opened` ) } { client->get_event_arg( ) } - folded now: { collapsed }|.
+        IF client->get_event_arg( 2 ) = abap_true.
+          temp1 = `Folded`.
+        ELSE.
+          temp1 = `Opened`.
+        ENDIF.
+        info = |{ temp1 } { client->get_event_arg( ) } - folded now: { collapsed }|.
 
       WHEN `FIND`.
         CLEAR info.
-        LOOP AT t_node INTO DATA(ls_node).
+        LOOP AT t_node INTO ls_node.
           IF search IS NOT INITIAL AND ( to_upper( ls_node-name ) CS to_upper( search ) OR to_upper( ls_node-title ) CS to_upper( search ) ).
             selected = ls_node-key.
             details_show( ).
@@ -103,9 +110,26 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
 
   METHOD details_show.
 
-    DATA(ls_node) = VALUE #( t_node[ key = selected ] OPTIONAL ).
-    DATA(ls_manager) = VALUE #( t_node[ key = ls_node-parent ] OPTIONAL ).
-    DATA(lv_reports) = 0.
+    DATA temp2 TYPE z2ui5_cl_cci_org_chart=>ty_s_node.
+    DATA temp3 TYPE z2ui5_cl_cci_org_chart=>ty_s_node.
+    DATA ls_node LIKE temp2.
+    DATA temp4 TYPE z2ui5_cl_cci_org_chart=>ty_s_node.
+    DATA temp5 TYPE z2ui5_cl_cci_org_chart=>ty_s_node.
+    DATA ls_manager LIKE temp4.
+    DATA lv_reports TYPE i.
+    CLEAR temp2.
+    READ TABLE t_node INTO temp3 WITH KEY key = selected.
+    IF sy-subrc = 0.
+      temp2 = temp3.
+    ENDIF.
+    ls_node = temp2.
+    CLEAR temp4.
+    READ TABLE t_node INTO temp5 WITH KEY key = ls_node-parent.
+    IF sy-subrc = 0.
+      temp4 = temp5.
+    ENDIF.
+    ls_manager = temp4.
+    lv_reports = 0.
     LOOP AT t_node TRANSPORTING NO FIELDS WHERE parent = selected.
       lv_reports = lv_reports + 1.
     ENDLOOP.
@@ -127,41 +151,160 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
 
     " a picture as a data URL - an address of another host would be left out;
     " an SVG needs a width and a height, or the canvas draws it squeezed
-    DATA(lv_photo) = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E`
+    DATA lv_photo TYPE string.
+    DATA temp6 TYPE z2ui5_cl_cci_org_chart=>ty_t_node.
+    DATA temp7 LIKE LINE OF temp6.
+    lv_photo = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E`
                   && `%3Crect width='64' height='64' fill='%2390b4d8'/%3E%3Ccircle cx='32' cy='25' r='12' fill='%23fff'/%3E`
                   && `%3Cpath d='M10 64c2-15 12-22 22-22s20 7 22 22z' fill='%23fff'/%3E%3C/svg%3E`.
 
-    t_node = VALUE #(
-      ( key = `CEO`  name = `Anna Berg`      title = `Chief Executive Officer`  unit = `Board`
-        photo = lv_photo state = z2ui5_cl_cci_org_chart=>cs_state-information )
-      ( key = `ASS`  parent = `CEO`  name = `Jonas Weber`  title = `Executive Assistant` unit = `Board` assistant = abap_true )
-      ( key = `FIN`  parent = `CEO`  name = `Carl Dahl`    title = `Chief Financial Officer` unit = `Finance` )
-      ( key = `ACC`  parent = `FIN`  name = `Mia Hoffmann` title = `Head of Accounting`  unit = `Finance` )
-      ( key = `AP`   parent = `ACC`  name = `Lena Koch`    title = `Accounts Payable`    unit = `Accounting` )
-      ( key = `AR`   parent = `ACC`  name = `Tom Becker`   title = `Accounts Receivable` unit = `Accounting` )
-      ( key = `CTL`  parent = `FIN`  title = `Head of Controlling` unit = `Finance` vacant = abap_true
-        state = z2ui5_cl_cci_org_chart=>cs_state-warning )
-      ( key = `SAL`  parent = `CEO`  name = `Eva Falk`     title = `Head of Sales`       unit = `Sales` )
-      ( key = `EMEA` parent = `SAL`  name = `Paul Richter` title = `Sales Manager EMEA`  unit = `Sales` )
-      ( key = `AMER` parent = `SAL`  name = `Sara Lopez`   title = `Sales Manager Americas` unit = `Sales` )
-      ( key = `KAM`  parent = `EMEA` name = `Nils Brandt`  title = `Key Account Manager` unit = `Sales EMEA` )
-      ( key = `OPS`  parent = `CEO`  name = `Felix Wolf`   title = `Chief Operating Officer` unit = `Operations`
-        state = z2ui5_cl_cci_org_chart=>cs_state-error )
-      ( key = `WHN`  parent = `OPS`  name = `Ida Schulz`   title = `Warehouse Manager North` unit = `Operations`
-        state = z2ui5_cl_cci_org_chart=>cs_state-error )
-      ( key = `WHS`  parent = `OPS`  name = `Max Krause`   title = `Warehouse Manager South` unit = `Operations` )
-      ( key = `TRP`  parent = `OPS`  name = `Ole Hansen`   title = `Head of Transport`   unit = `Operations` )
-      ( key = `HR`   parent = `CEO`  name = `Rita Vogel`   title = `Head of HR`          unit = `Human Resources` )
-      ( key = `REC`  parent = `HR`   name = `Ben Lange`    title = `Recruiting`          unit = `Human Resources` )
-      ( key = `PAY`  parent = `HR`   name = `Julia Roth`   title = `Payroll`             unit = `Human Resources` ) ).
+    CLEAR temp6.
+    CLEAR temp7.
+    temp7-key = `CEO`.
+    temp7-name = `Anna Berg`.
+    temp7-title = `Chief Executive Officer`.
+    temp7-unit = `Board`.
+    temp7-photo = lv_photo.
+    temp7-state = z2ui5_cl_cci_org_chart=>cs_state-information.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `ASS`.
+    temp7-parent = `CEO`.
+    temp7-name = `Jonas Weber`.
+    temp7-title = `Executive Assistant`.
+    temp7-unit = `Board`.
+    temp7-assistant = abap_true.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `FIN`.
+    temp7-parent = `CEO`.
+    temp7-name = `Carl Dahl`.
+    temp7-title = `Chief Financial Officer`.
+    temp7-unit = `Finance`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `ACC`.
+    temp7-parent = `FIN`.
+    temp7-name = `Mia Hoffmann`.
+    temp7-title = `Head of Accounting`.
+    temp7-unit = `Finance`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `AP`.
+    temp7-parent = `ACC`.
+    temp7-name = `Lena Koch`.
+    temp7-title = `Accounts Payable`.
+    temp7-unit = `Accounting`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `AR`.
+    temp7-parent = `ACC`.
+    temp7-name = `Tom Becker`.
+    temp7-title = `Accounts Receivable`.
+    temp7-unit = `Accounting`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `CTL`.
+    temp7-parent = `FIN`.
+    temp7-title = `Head of Controlling`.
+    temp7-unit = `Finance`.
+    temp7-vacant = abap_true.
+    temp7-state = z2ui5_cl_cci_org_chart=>cs_state-warning.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `SAL`.
+    temp7-parent = `CEO`.
+    temp7-name = `Eva Falk`.
+    temp7-title = `Head of Sales`.
+    temp7-unit = `Sales`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `EMEA`.
+    temp7-parent = `SAL`.
+    temp7-name = `Paul Richter`.
+    temp7-title = `Sales Manager EMEA`.
+    temp7-unit = `Sales`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `AMER`.
+    temp7-parent = `SAL`.
+    temp7-name = `Sara Lopez`.
+    temp7-title = `Sales Manager Americas`.
+    temp7-unit = `Sales`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `KAM`.
+    temp7-parent = `EMEA`.
+    temp7-name = `Nils Brandt`.
+    temp7-title = `Key Account Manager`.
+    temp7-unit = `Sales EMEA`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `OPS`.
+    temp7-parent = `CEO`.
+    temp7-name = `Felix Wolf`.
+    temp7-title = `Chief Operating Officer`.
+    temp7-unit = `Operations`.
+    temp7-state = z2ui5_cl_cci_org_chart=>cs_state-error.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `WHN`.
+    temp7-parent = `OPS`.
+    temp7-name = `Ida Schulz`.
+    temp7-title = `Warehouse Manager North`.
+    temp7-unit = `Operations`.
+    temp7-state = z2ui5_cl_cci_org_chart=>cs_state-error.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `WHS`.
+    temp7-parent = `OPS`.
+    temp7-name = `Max Krause`.
+    temp7-title = `Warehouse Manager South`.
+    temp7-unit = `Operations`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `TRP`.
+    temp7-parent = `OPS`.
+    temp7-name = `Ole Hansen`.
+    temp7-title = `Head of Transport`.
+    temp7-unit = `Operations`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `HR`.
+    temp7-parent = `CEO`.
+    temp7-name = `Rita Vogel`.
+    temp7-title = `Head of HR`.
+    temp7-unit = `Human Resources`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `REC`.
+    temp7-parent = `HR`.
+    temp7-name = `Ben Lange`.
+    temp7-title = `Recruiting`.
+    temp7-unit = `Human Resources`.
+    INSERT temp7 INTO TABLE temp6.
+    CLEAR temp7.
+    temp7-key = `PAY`.
+    temp7-parent = `HR`.
+    temp7-name = `Julia Roth`.
+    temp7-title = `Payroll`.
+    temp7-unit = `Human Resources`.
+    INSERT temp7 INTO TABLE temp6.
+    t_node = temp6.
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp8 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -170,7 +313,7 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -179,11 +322,11 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - OrgChart` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`
@@ -233,6 +376,9 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
+    CLEAR temp8.
+    INSERT `${$parameters>/key}` INTO TABLE temp8.
+    INSERT `${$parameters>/collapsed}` INTO TABLE temp8.
     z2ui5_cl_cci_org_chart=>render(
         view        = box
         nodes       = client->_bind( t_node )
@@ -242,8 +388,7 @@ CLASS z2ui5_cl_cci_sample_39 IMPLEMENTATION.
         nodepress   = client->_event( val = `NODE`
                                       arg = `${$parameters>/key}` )
         toggle      = client->_event( val   = `TOGGLE`
-                                      t_arg = VALUE #( ( `${$parameters>/key}` )
-                                                       ( `${$parameters>/collapsed}` ) ) ) ).
+                                      t_arg = temp8 ) ).
 
     client->view_display( view->stringify( ) ).
 
