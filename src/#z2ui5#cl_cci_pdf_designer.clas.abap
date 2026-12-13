@@ -93,8 +93,9 @@ CLASS /z2ui5/cl_cci_pdf_designer DEFINITION
       "! and the width (mm, 0 shares what is left) can be changed on the
       "! canvas, align is one of cs_align.</li>
       "! <li><em>image</em> of an image: its bytes as a data URI
-      "! (data:image/png;base64,...); without one the canvas draws a grey
-      "! square. A picture the user puts on it there comes back here.</li>
+      "! (data:image/png;base64,... - a PNG, a JPEG or an SVG file);
+      "! without one the canvas draws a grey square. A picture the user
+      "! puts on it there comes back here.</li>
       "! <li><em>text</em> of a barcode: what it encodes, drawn in its
       "! <em>symbology</em> (cs_symbology; empty is Code 128) with the values
       "! in the place of its placeholders; GS1 data in the notation (00)... of
