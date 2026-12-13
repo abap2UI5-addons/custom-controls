@@ -57,7 +57,9 @@ sap.ui.define(["sap/ui/core/Control", "z2ui5_cci/cc/Util", "z2ui5_cci/cc/LibUrls
   const NO_IMAGE =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAAAAADhZOFXAAAADklEQVR4nGO4CwUMlDEAxbE3QUfnw0sAAAAASUVORK5CYII=";
 
-  const imageOf = (value) => (/^data:image\/(png|jpeg);base64,/.test(String(value || "")) ? String(value) : "");
+  // a PNG, a JPEG or an SVG file - what the PDF classes print as an image
+  const imageOf = (value) =>
+    /^data:image\/(png|jpeg|svg\+xml);base64,/.test(String(value || "")) ? String(value) : "";
   const NUMBERS = new Set(["X", "Y", "W", "H", "SIZE", "ANGLE", "OPACITY", "RADIUS"]);
 
   // a REPEAT element on the canvas: the room of one block
