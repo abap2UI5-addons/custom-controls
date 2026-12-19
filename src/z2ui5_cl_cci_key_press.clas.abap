@@ -57,12 +57,23 @@ CLASS z2ui5_cl_cci_key_press IMPLEMENTATION.
 
     " an attribute the caller left empty is dropped by tag( ) - it would
     " override the control's own default with an empty string
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |keys={ keys }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |within={ within }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |inputs={ inputs }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |press={ press }|.
+    INSERT temp5 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `KeyPress`
-                                a    = VALUE #( ( |keys={ keys }| )
-                                                ( |within={ within }| )
-                                                ( |inputs={ inputs }| )
-                                                ( |press={ press }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

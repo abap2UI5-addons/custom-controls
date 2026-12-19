@@ -44,25 +44,34 @@ CLASS z2ui5_cl_cci_sample_28 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       data_fill( ).
       info = `Click a marker or a country.`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA lv_key TYPE string.
+        DATA temp1 TYPE z2ui5_cl_cci_world_map=>ty_s_marker.
+        DATA temp2 TYPE z2ui5_cl_cci_world_map=>ty_s_marker.
+        DATA ls_marker LIKE temp1.
 
     CASE client->get( )-event.
 
       WHEN `MARKER`.
-        DATA(lv_key) = client->get_event_arg( ).
-        DATA(ls_marker) = VALUE #( t_marker[ key = lv_key ] OPTIONAL ).
+        lv_key = client->get_event_arg( ).
+        CLEAR temp1.
+        READ TABLE t_marker INTO temp2 WITH KEY key = lv_key.
+        IF sy-subrc = 0.
+          temp1 = temp2.
+        ENDIF.
+        ls_marker = temp1.
         info = |Marker { lv_key }: { ls_marker-tooltip }|.
 
       WHEN `REGION`.
@@ -87,54 +96,191 @@ CLASS z2ui5_cl_cci_sample_28 IMPLEMENTATION.
 
   METHOD data_fill.
 
-    t_marker = VALUE #(
-      ( key = `HAM` name = `Plant Hamburg` lat = '53.55' lon = '9.99' state = `Success` size = 8
-        tooltip = `Plant Hamburg - running` )
-      ( key = `MUC` name = `Plant Munich` lat = '48.14' lon = '11.58' state = `Success` size = 8
-        tooltip = `Plant Munich - running` )
-      ( key = `RTM` name = `DC Rotterdam` lat = '51.92' lon = '4.48'
-        state = COND #( WHEN month MOD 2 = 0 THEN `Error` ELSE `Warning` )
-        tooltip = |DC Rotterdam - backlog { 120 + month * 35 } pallets| )
-      ( key = `WAW` name = `DC Warsaw` lat = '52.23' lon = '21.01' state = `Warning`
-        tooltip = `DC Warsaw - one dock closed` )
-      ( key = `MIL` name = `DC Milan` lat = '45.46' lon = '9.19' state = `Information`
-        tooltip = `DC Milan` )
-      ( key = `CHI` name = `DC Chicago` lat = '41.88' lon = '-87.63' state = `Success`
-        tooltip = `DC Chicago` )
-      ( key = `SHA` name = `Supplier Shanghai` lat = '31.23' lon = '121.47' color = `#945ecf`
-        tooltip = `Supplier Shanghai` ) ).
+    DATA temp3 TYPE z2ui5_cl_cci_world_map=>ty_t_marker.
+    DATA temp4 LIKE LINE OF temp3.
+    DATA temp1 TYPE z2ui5_cl_cci_world_map=>ty_s_marker-state.
+    DATA temp5 TYPE z2ui5_cl_cci_world_map=>ty_t_line.
+    DATA temp6 LIKE LINE OF temp5.
+    DATA temp7 TYPE z2ui5_cl_cci_world_map=>ty_t_region.
+    DATA temp8 LIKE LINE OF temp7.
+    CLEAR temp3.
+    CLEAR temp4.
+    temp4-key = `HAM`.
+    temp4-name = `Plant Hamburg`.
+    temp4-lat = '53.55'.
+    temp4-lon = '9.99'.
+    temp4-state = `Success`.
+    temp4-size = 8.
+    temp4-tooltip = `Plant Hamburg - running`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-key = `MUC`.
+    temp4-name = `Plant Munich`.
+    temp4-lat = '48.14'.
+    temp4-lon = '11.58'.
+    temp4-state = `Success`.
+    temp4-size = 8.
+    temp4-tooltip = `Plant Munich - running`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-key = `RTM`.
+    temp4-name = `DC Rotterdam`.
+    temp4-lat = '51.92'.
+    temp4-lon = '4.48'.
+    IF month MOD 2 = 0.
+      temp1 = `Error`.
+    ELSE.
+      temp1 = `Warning`.
+    ENDIF.
+    temp4-state = temp1.
+    temp4-tooltip = |DC Rotterdam - backlog { 120 + month * 35 } pallets|.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-key = `WAW`.
+    temp4-name = `DC Warsaw`.
+    temp4-lat = '52.23'.
+    temp4-lon = '21.01'.
+    temp4-state = `Warning`.
+    temp4-tooltip = `DC Warsaw - one dock closed`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-key = `MIL`.
+    temp4-name = `DC Milan`.
+    temp4-lat = '45.46'.
+    temp4-lon = '9.19'.
+    temp4-state = `Information`.
+    temp4-tooltip = `DC Milan`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-key = `CHI`.
+    temp4-name = `DC Chicago`.
+    temp4-lat = '41.88'.
+    temp4-lon = '-87.63'.
+    temp4-state = `Success`.
+    temp4-tooltip = `DC Chicago`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-key = `SHA`.
+    temp4-name = `Supplier Shanghai`.
+    temp4-lat = '31.23'.
+    temp4-lon = '121.47'.
+    temp4-color = `#945ecf`.
+    temp4-tooltip = `Supplier Shanghai`.
+    INSERT temp4 INTO TABLE temp3.
+    t_marker = temp3.
 
-    t_line = VALUE #(
-      ( from = `HAM` to = `RTM` state = `Information` width = 2 )
-      ( from = `HAM` to = `WAW` state = `Information` width = 2 )
-      ( from = `MUC` to = `MIL` state = `Information` width = 2 )
-      ( from = `HAM` to = `CHI` color = `#5b738b` width = 2 dash = `6 4` )
-      ( from = `SHA` to = `HAM` color = `#945ecf` width = 3 animate = abap_true ) ).
+    CLEAR temp5.
+    CLEAR temp6.
+    temp6-from = `HAM`.
+    temp6-to = `RTM`.
+    temp6-state = `Information`.
+    temp6-width = 2.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-from = `HAM`.
+    temp6-to = `WAW`.
+    temp6-state = `Information`.
+    temp6-width = 2.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-from = `MUC`.
+    temp6-to = `MIL`.
+    temp6-state = `Information`.
+    temp6-width = 2.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-from = `HAM`.
+    temp6-to = `CHI`.
+    temp6-color = `#5b738b`.
+    temp6-width = 2.
+    temp6-dash = `6 4`.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-from = `SHA`.
+    temp6-to = `HAM`.
+    temp6-color = `#945ecf`.
+    temp6-width = 3.
+    temp6-animate = abap_true.
+    INSERT temp6 INTO TABLE temp5.
+    t_line = temp5.
 
-    t_region = VALUE #(
-      ( code = `DE` value = 1250 + month * 40 )
-      ( code = `FR` value = 860 - month * 30 )
-      ( code = `NL` value = 410 )
-      ( code = `BE` value = 220 )
-      ( code = `PL` value = 540 + month * 60 )
-      ( code = `IT` value = 610 )
-      ( code = `ES` value = 380 )
-      ( code = `AT` value = 300 )
-      ( code = `CH` value = 260 )
-      ( code = `GB` value = 720 )
-      ( code = `SE` value = 180 )
-      ( code = `US` value = 1480 )
-      ( code = `CA` value = 310 )
-      ( code = `CN` value = 990 )
-      ( code = `RU` state = `Error` tooltip = `Russia - no deliveries` ) ).
+    CLEAR temp7.
+    CLEAR temp8.
+    temp8-code = `DE`.
+    temp8-value = 1250 + month * 40.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `FR`.
+    temp8-value = 860 - month * 30.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `NL`.
+    temp8-value = 410.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `BE`.
+    temp8-value = 220.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `PL`.
+    temp8-value = 540 + month * 60.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `IT`.
+    temp8-value = 610.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `ES`.
+    temp8-value = 380.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `AT`.
+    temp8-value = 300.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `CH`.
+    temp8-value = 260.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `GB`.
+    temp8-value = 720.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `SE`.
+    temp8-value = 180.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `US`.
+    temp8-value = 1480.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `CA`.
+    temp8-value = 310.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `CN`.
+    temp8-value = 990.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-code = `RU`.
+    temp8-state = `Error`.
+    temp8-tooltip = `Russia - no deliveries`.
+    INSERT temp8 INTO TABLE temp7.
+    t_region = temp7.
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp9 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -143,7 +289,7 @@ CLASS z2ui5_cl_cci_sample_28 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -152,11 +298,11 @@ CLASS z2ui5_cl_cci_sample_28 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - WorldMap` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`
@@ -187,6 +333,10 @@ CLASS z2ui5_cl_cci_sample_28 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBegin` ).
 
+    CLEAR temp9.
+    INSERT `${$parameters>/code}` INTO TABLE temp9.
+    INSERT `${$parameters>/name}` INTO TABLE temp9.
+    INSERT `${$parameters>/value}` INTO TABLE temp9.
     z2ui5_cl_cci_world_map=>render(
         view        = box
         markers     = client->_bind( t_marker )
@@ -199,9 +349,7 @@ CLASS z2ui5_cl_cci_sample_28 IMPLEMENTATION.
         markerpress = client->_event( val = `MARKER`
                                       arg = `${$parameters>/key}` )
         regionpress = client->_event( val   = `REGION`
-                                      t_arg = VALUE #( ( `${$parameters>/code}` )
-                                                       ( `${$parameters>/name}` )
-                                                       ( `${$parameters>/value}` ) ) ) ).
+                                      t_arg = temp9 ) ).
 
     client->view_display( view->stringify( ) ).
 

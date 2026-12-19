@@ -76,19 +76,21 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       kind = `SWISS`.
       kind_apply( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA lv_qrr TYPE string.
+        DATA lv_rf TYPE string.
 
     CASE client->get( )-event.
 
@@ -99,7 +101,7 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
         code_build( ).
 
       WHEN `QRR`.
-        DATA(lv_qrr) = z2ui5_cl_cci_payment_qr=>qrr_create( reference ).
+        lv_qrr = z2ui5_cl_cci_payment_qr=>qrr_create( reference ).
         IF lv_qrr IS INITIAL.
           info = `A QR reference is made of up to 26 digits.`.
         ELSE.
@@ -108,7 +110,7 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
         ENDIF.
 
       WHEN `RF`.
-        DATA(lv_rf) = z2ui5_cl_cci_payment_qr=>creditor_reference( reference ).
+        lv_rf = z2ui5_cl_cci_payment_qr=>creditor_reference( reference ).
         IF lv_rf IS INITIAL.
           info = `A creditor reference is made of up to 21 letters and digits.`.
         ELSE.
@@ -123,8 +125,12 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
   METHOD kind_apply.
 
     " each kind starts with the example of its standard
-    swiss = xsdbool( kind = `SWISS` ).
-    epc   = xsdbool( swiss = abap_false ).
+    DATA temp1 TYPE xsdboolean.
+    DATA temp2 TYPE xsdboolean.
+    temp1 = boolc( kind = `SWISS` ).
+    swiss = temp1.
+    temp2 = boolc( swiss = abap_false ).
+    epc   = temp2.
     IF swiss = abap_true.
       name        = `Muster Krankenkasse`.
       street      = `Musterstrasse`.
@@ -154,44 +160,59 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
 
   METHOD creditor.
 
-    result = VALUE #( name        = name
-                      street      = street
-                      building    = building
-                      postal_code = postal_code
-                      town        = town
-                      country     = country ).
+    CLEAR result.
+    result-name = name.
+    result-street = street.
+    result-building = building.
+    result-postal_code = postal_code.
+    result-town = town.
+    result-country = country.
 
   ENDMETHOD.
 
   METHOD code_build.
 
     DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+      DATA temp1 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+      DATA temp3 TYPE z2ui5_cl_cci_payment_qr=>ty_s_address.
+      DATA temp4 TYPE z2ui5_cl_cci_payment_qr=>ty_s_address.
+      DATA temp2 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
 
     IF swiss = abap_true.
       bcid = z2ui5_cl_cci_payment_qr=>cs_bcid-swiss.
       " the debtor in Seldwyla too - a made-up address
+      CLEAR temp1.
+      temp1-iban = iban.
+      temp1-creditor = creditor( ).
+      temp1-amount = amount.
+      temp1-currency = currency.
+      CLEAR temp3.
+      temp3-name = debtor.
+      temp3-street = `Musterstrasse`.
+      temp3-building = `1`.
+      temp3-postal_code = `8000`.
+      temp3-town = `Seldwyla`.
+      temp3-country = `CH`.
+      IF debtor IS NOT INITIAL.
+        temp4 = temp3.
+      ELSE.
+        CLEAR temp4.
+      ENDIF.
+      temp1-debtor = temp4.
+      temp1-reference = reference.
+      temp1-message = text.
       ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload(
-          VALUE #( iban      = iban
-                   creditor  = creditor( )
-                   amount    = amount
-                   currency  = currency
-                   debtor    = COND #( WHEN debtor IS NOT INITIAL
-                                       THEN VALUE #( name        = debtor
-                                                     street      = `Musterstrasse`
-                                                     building    = `1`
-                                                     postal_code = `8000`
-                                                     town        = `Seldwyla`
-                                                     country     = `CH` ) )
-                   reference = reference
-                   message   = text ) ).
+          temp1 ).
     ELSE.
       bcid = z2ui5_cl_cci_payment_qr=>cs_bcid-epc.
-      ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( bic       = bic
-                                                                 name      = name
-                                                                 iban      = iban
-                                                                 amount    = amount
-                                                                 reference = reference
-                                                                 text      = text ) ).
+      CLEAR temp2.
+      temp2-bic = bic.
+      temp2-name = name.
+      temp2-iban = iban.
+      temp2-amount = amount.
+      temp2-reference = reference.
+      temp2-text = text.
+      ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp2 ).
     ENDIF.
 
     payload   = ls_result-payload.
@@ -225,9 +246,15 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA flex TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA content TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA result TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -240,7 +267,7 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -267,11 +294,11 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
                     )->a( n = `text`
                           v = `EPC QR code (SEPA)` ).
 
-    DATA(flex) = page->ele( `FlexBox`
+    flex = page->ele( `FlexBox`
         )->a( n = `wrap`
               v = `Wrap` ).
 
-    DATA(content) = flex->ele( n  = `SimpleForm`
+    content = flex->ele( n  = `SimpleForm`
                                ns = `form`
         )->a( n = `editable`
               v = `true`
@@ -388,7 +415,7 @@ CLASS z2ui5_cl_cci_sample_37 IMPLEMENTATION.
         )->a( n = `press`
               v = client->_event( `BUILD` ) ).
 
-    DATA(result) = flex->ele( `VBox`
+    result = flex->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin`
         )->a( n = `width`

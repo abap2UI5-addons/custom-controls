@@ -35,7 +35,7 @@ CLASS z2ui5_cl_cci_sample_38 DEFINITION
         "! in thousands of euros
         amount TYPE i,
       END OF ty_s_amount.
-    TYPES ty_t_amount TYPE STANDARD TABLE OF ty_s_amount WITH EMPTY KEY.
+    TYPES ty_t_amount TYPE STANDARD TABLE OF ty_s_amount WITH DEFAULT KEY.
 
     DATA client   TYPE REF TO z2ui5_if_client.
     " the amount of every opportunity - not bound, so not PUBLIC
@@ -59,28 +59,57 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       pipeline_build( ).
       info = `Drag an opportunity to the next step.`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA temp1 TYPE z2ui5_cl_cci_kanban=>ty_s_card.
+        DATA temp2 TYPE z2ui5_cl_cci_kanban=>ty_s_card.
+        DATA ls_card LIKE temp1.
+        DATA temp3 TYPE z2ui5_cl_cci_kanban=>ty_s_column.
+        DATA temp4 TYPE z2ui5_cl_cci_kanban=>ty_s_column.
+        DATA ls_from LIKE temp3.
+        DATA temp5 TYPE z2ui5_cl_cci_kanban=>ty_s_column.
+        DATA temp6 TYPE z2ui5_cl_cci_kanban=>ty_s_column.
+        DATA ls_to LIKE temp5.
+        DATA temp7 TYPE i.
+        DATA lv_position TYPE i.
+        DATA temp8 TYPE z2ui5_cl_cci_kanban=>ty_s_card.
+        DATA temp9 TYPE z2ui5_cl_cci_kanban=>ty_s_card.
 
     CASE client->get( )-event.
 
       WHEN `MOVE`.
         " t_card holds the new order already - the arguments say what happened
-        DATA(ls_card) = VALUE #( t_card[ key = client->get_event_arg( ) ] OPTIONAL ).
-        DATA(ls_from) = VALUE #( t_column[ key = client->get_event_arg( 2 ) ] OPTIONAL ).
-        DATA(ls_to) = VALUE #( t_column[ key = client->get_event_arg( 3 ) ] OPTIONAL ).
-        DATA(lv_position) = CONV i( client->get_event_arg( 4 ) ) + 1.
+        CLEAR temp1.
+        READ TABLE t_card INTO temp2 WITH KEY key = client->get_event_arg( ).
+        IF sy-subrc = 0.
+          temp1 = temp2.
+        ENDIF.
+        ls_card = temp1.
+        CLEAR temp3.
+        READ TABLE t_column INTO temp4 WITH KEY key = client->get_event_arg( 2 ).
+        IF sy-subrc = 0.
+          temp3 = temp4.
+        ENDIF.
+        ls_from = temp3.
+        CLEAR temp5.
+        READ TABLE t_column INTO temp6 WITH KEY key = client->get_event_arg( 3 ).
+        IF sy-subrc = 0.
+          temp5 = temp6.
+        ENDIF.
+        ls_to = temp5.
+        temp7 = client->get_event_arg( 4 ).
+        lv_position = temp7 + 1.
         IF ls_from-key = ls_to-key.
           info = |{ ls_card-title }: now number { lv_position } in { ls_to-title }.|.
         ELSE.
@@ -92,7 +121,12 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
         ENDIF.
 
       WHEN `CARD`.
-        ls_card = VALUE #( t_card[ key = client->get_event_arg( ) ] OPTIONAL ).
+        CLEAR temp8.
+        READ TABLE t_card INTO temp9 WITH KEY key = client->get_event_arg( ).
+        IF sy-subrc = 0.
+          temp8 = temp9.
+        ENDIF.
+        ls_card = temp8.
         info = |{ ls_card-title }, { ls_card-subtitle }: { ls_card-info }|.
 
       WHEN `RESET`.
@@ -105,41 +139,168 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
 
   METHOD pipeline_build.
 
-    t_column = VALUE #(
-      ( key = `LEAD`  title = `Lead` )
-      ( key = `QUAL`  title = `Qualified` )
-      ( key = `OFFER` title = `Offer`       limit = 3 state = z2ui5_cl_cci_kanban=>cs_state-information )
-      ( key = `NEGO`  title = `Negotiation` limit = 2 state = z2ui5_cl_cci_kanban=>cs_state-warning )
-      ( key = `WON`   title = `Won`         state = z2ui5_cl_cci_kanban=>cs_state-success )
-      ( key = `LOST`  title = `Lost`        state = z2ui5_cl_cci_kanban=>cs_state-error collapsed = abap_true ) ).
+    DATA temp10 TYPE z2ui5_cl_cci_kanban=>ty_t_column.
+    DATA temp11 LIKE LINE OF temp10.
+    DATA temp12 TYPE z2ui5_cl_cci_kanban=>ty_t_card.
+    DATA temp13 LIKE LINE OF temp12.
+    DATA temp14 TYPE z2ui5_cl_cci_sample_38=>ty_t_amount.
+    DATA temp15 LIKE LINE OF temp14.
+    CLEAR temp10.
+    CLEAR temp11.
+    temp11-key = `LEAD`.
+    temp11-title = `Lead`.
+    INSERT temp11 INTO TABLE temp10.
+    CLEAR temp11.
+    temp11-key = `QUAL`.
+    temp11-title = `Qualified`.
+    INSERT temp11 INTO TABLE temp10.
+    CLEAR temp11.
+    temp11-key = `OFFER`.
+    temp11-title = `Offer`.
+    temp11-limit = 3.
+    temp11-state = z2ui5_cl_cci_kanban=>cs_state-information.
+    INSERT temp11 INTO TABLE temp10.
+    CLEAR temp11.
+    temp11-key = `NEGO`.
+    temp11-title = `Negotiation`.
+    temp11-limit = 2.
+    temp11-state = z2ui5_cl_cci_kanban=>cs_state-warning.
+    INSERT temp11 INTO TABLE temp10.
+    CLEAR temp11.
+    temp11-key = `WON`.
+    temp11-title = `Won`.
+    temp11-state = z2ui5_cl_cci_kanban=>cs_state-success.
+    INSERT temp11 INTO TABLE temp10.
+    CLEAR temp11.
+    temp11-key = `LOST`.
+    temp11-title = `Lost`.
+    temp11-state = z2ui5_cl_cci_kanban=>cs_state-error.
+    temp11-collapsed = abap_true.
+    INSERT temp11 INTO TABLE temp10.
+    t_column = temp10.
 
-    t_card = VALUE #(
-      ( key = `OP1`  column = `LEAD`  title = `Forklift fleet`     subtitle = `Nordhafen Logistik` tags = `Fleet, North` )
-      ( key = `OP2`  column = `LEAD`  title = `Cold store racking` subtitle = `Frisch & Co.`       tags = `Racking` )
-      ( key = `OP3`  column = `QUAL`  title = `Scanner roll-out`   subtitle = `Isar Bau GmbH`      tags = `Devices, South` )
-      ( key = `OP4`  column = `QUAL`  title = `Yard management`    subtitle = `Rheinport AG` )
-      ( key = `OP5`  column = `OFFER` title = `Pick-by-voice`      subtitle = `Alpen Pharma`       tags = `Pilot` )
-      ( key = `OP6`  column = `OFFER` title = `Dock door sensors`  subtitle = `Westfalen Food` )
-      ( key = `OP7`  column = `OFFER` title = `Pallet shuttle`     subtitle = `Elbe Chemie`        tags = `Automation` )
-      ( key = `OP8`  column = `NEGO`  title = `Service contract`   subtitle = `Nordhafen Logistik` state = z2ui5_cl_cci_kanban=>cs_state-warning
-        text = `Price review requested by purchasing.` )
-      ( key = `OP9`  column = `NEGO`  title = `Conveyor upgrade`   subtitle = `Saale Papier` )
-      ( key = `OP10` column = `NEGO`  title = `WMS licences`       subtitle = `Bodensee Textil`    tags = `Software` )
-      ( key = `OP11` column = `WON`   title = `Label printers`     subtitle = `Frisch & Co.`       disabled = abap_true )
-      ( key = `OP12` column = `LOST`  title = `Tank monitoring`    subtitle = `Elbe Chemie` ) ).
+    CLEAR temp12.
+    CLEAR temp13.
+    temp13-key = `OP1`.
+    temp13-column = `LEAD`.
+    temp13-title = `Forklift fleet`.
+    temp13-subtitle = `Nordhafen Logistik`.
+    temp13-tags = `Fleet, North`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP2`.
+    temp13-column = `LEAD`.
+    temp13-title = `Cold store racking`.
+    temp13-subtitle = `Frisch & Co.`.
+    temp13-tags = `Racking`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP3`.
+    temp13-column = `QUAL`.
+    temp13-title = `Scanner roll-out`.
+    temp13-subtitle = `Isar Bau GmbH`.
+    temp13-tags = `Devices, South`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP4`.
+    temp13-column = `QUAL`.
+    temp13-title = `Yard management`.
+    temp13-subtitle = `Rheinport AG`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP5`.
+    temp13-column = `OFFER`.
+    temp13-title = `Pick-by-voice`.
+    temp13-subtitle = `Alpen Pharma`.
+    temp13-tags = `Pilot`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP6`.
+    temp13-column = `OFFER`.
+    temp13-title = `Dock door sensors`.
+    temp13-subtitle = `Westfalen Food`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP7`.
+    temp13-column = `OFFER`.
+    temp13-title = `Pallet shuttle`.
+    temp13-subtitle = `Elbe Chemie`.
+    temp13-tags = `Automation`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP8`.
+    temp13-column = `NEGO`.
+    temp13-title = `Service contract`.
+    temp13-subtitle = `Nordhafen Logistik`.
+    temp13-state = z2ui5_cl_cci_kanban=>cs_state-warning.
+    temp13-text = `Price review requested by purchasing.`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP9`.
+    temp13-column = `NEGO`.
+    temp13-title = `Conveyor upgrade`.
+    temp13-subtitle = `Saale Papier`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP10`.
+    temp13-column = `NEGO`.
+    temp13-title = `WMS licences`.
+    temp13-subtitle = `Bodensee Textil`.
+    temp13-tags = `Software`.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP11`.
+    temp13-column = `WON`.
+    temp13-title = `Label printers`.
+    temp13-subtitle = `Frisch & Co.`.
+    temp13-disabled = abap_true.
+    INSERT temp13 INTO TABLE temp12.
+    CLEAR temp13.
+    temp13-key = `OP12`.
+    temp13-column = `LOST`.
+    temp13-title = `Tank monitoring`.
+    temp13-subtitle = `Elbe Chemie`.
+    INSERT temp13 INTO TABLE temp12.
+    t_card = temp12.
 
-    t_amount = VALUE #( ( key = `OP1`  amount = 180 )
-                        ( key = `OP2`  amount = 95 )
-                        ( key = `OP3`  amount = 42 )
-                        ( key = `OP4`  amount = 120 )
-                        ( key = `OP5`  amount = 64 )
-                        ( key = `OP6`  amount = 28 )
-                        ( key = `OP7`  amount = 310 )
-                        ( key = `OP8`  amount = 75 )
-                        ( key = `OP9`  amount = 230 )
-                        ( key = `OP10` amount = 55 )
-                        ( key = `OP11` amount = 18 )
-                        ( key = `OP12` amount = 40 ) ).
+    CLEAR temp14.
+    temp15-key = `OP1`.
+    temp15-amount = 180.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP2`.
+    temp15-amount = 95.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP3`.
+    temp15-amount = 42.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP4`.
+    temp15-amount = 120.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP5`.
+    temp15-amount = 64.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP6`.
+    temp15-amount = 28.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP7`.
+    temp15-amount = 310.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP8`.
+    temp15-amount = 75.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP9`.
+    temp15-amount = 230.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP10`.
+    temp15-amount = 55.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP11`.
+    temp15-amount = 18.
+    INSERT temp15 INTO TABLE temp14.
+    temp15-key = `OP12`.
+    temp15-amount = 40.
+    INSERT temp15 INTO TABLE temp14.
+    t_amount = temp14.
 
     totals_update( ).
 
@@ -147,8 +308,24 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
 
   METHOD totals_update.
 
-    LOOP AT t_card REFERENCE INTO DATA(lr_card).
-      DATA(lv_amount) = VALUE #( t_amount[ key = lr_card->key ]-amount OPTIONAL ).
+    DATA temp16 LIKE LINE OF t_card.
+    DATA lr_card LIKE REF TO temp16.
+      DATA temp17 TYPE z2ui5_cl_cci_sample_38=>ty_s_amount-amount.
+      DATA temp18 TYPE z2ui5_cl_cci_sample_38=>ty_s_amount.
+      DATA lv_amount LIKE temp17.
+    DATA temp19 LIKE LINE OF t_column.
+    DATA lr_column LIKE REF TO temp19.
+      DATA lv_sum TYPE i.
+      DATA ls_card LIKE LINE OF t_card.
+        DATA temp20 TYPE z2ui5_cl_cci_sample_38=>ty_s_amount-amount.
+        DATA temp21 TYPE z2ui5_cl_cci_sample_38=>ty_s_amount.
+    LOOP AT t_card REFERENCE INTO lr_card.
+      CLEAR temp17.
+      READ TABLE t_amount INTO temp18 WITH KEY key = lr_card->key.
+      IF sy-subrc = 0.
+        temp17 = temp18-amount.
+      ENDIF.
+      lv_amount = temp17.
       lr_card->info = |EUR { lv_amount }k|.
       CASE lr_card->column.
         WHEN `WON`.
@@ -162,10 +339,15 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
       ENDCASE.
     ENDLOOP.
 
-    LOOP AT t_column REFERENCE INTO DATA(lr_column).
-      DATA(lv_sum) = 0.
-      LOOP AT t_card INTO DATA(ls_card) WHERE column = lr_column->key.
-        lv_sum = lv_sum + VALUE #( t_amount[ key = ls_card-key ]-amount OPTIONAL ).
+    LOOP AT t_column REFERENCE INTO lr_column.
+      lv_sum = 0.
+      LOOP AT t_card INTO ls_card WHERE column = lr_column->key.
+        CLEAR temp20.
+        READ TABLE t_amount INTO temp21 WITH KEY key = ls_card-key.
+        IF sy-subrc = 0.
+          temp20 = temp21-amount.
+        ENDIF.
+        lv_sum = lv_sum + temp20.
       ENDLOOP.
       lr_column->info = |EUR { lv_sum }k|.
     ENDLOOP.
@@ -174,9 +356,15 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp22 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -185,7 +373,7 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -194,11 +382,11 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - Kanban` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`
@@ -217,16 +405,18 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBegin` ).
 
+    CLEAR temp22.
+    INSERT `${$parameters>/key}` INTO TABLE temp22.
+    INSERT `${$parameters>/from}` INTO TABLE temp22.
+    INSERT `${$parameters>/to}` INTO TABLE temp22.
+    INSERT `${$parameters>/index}` INTO TABLE temp22.
     z2ui5_cl_cci_kanban=>render(
         view      = box
         columns   = client->_bind( t_column )
         cards     = client->_bind( t_card )
         height    = `560px`
         cardmove  = client->_event( val   = `MOVE`
-                                    t_arg = VALUE #( ( `${$parameters>/key}` )
-                                                     ( `${$parameters>/from}` )
-                                                     ( `${$parameters>/to}` )
-                                                     ( `${$parameters>/index}` ) ) )
+                                    t_arg = temp22 )
         cardpress = client->_event( val = `CARD`
                                     arg = `${$parameters>/key}` ) ).
 
