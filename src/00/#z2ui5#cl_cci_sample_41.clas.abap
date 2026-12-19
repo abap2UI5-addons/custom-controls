@@ -89,7 +89,7 @@ CLASS /z2ui5/cl_cci_sample_41 IMPLEMENTATION.
         DATA lv_start TYPE d.
         DATA lv_text TYPE string.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `TASK`.
         CLEAR temp1.

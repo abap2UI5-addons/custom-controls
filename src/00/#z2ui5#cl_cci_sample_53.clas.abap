@@ -95,7 +95,7 @@ CLASS /z2ui5/cl_cci_sample_53 IMPLEMENTATION.
   METHOD on_event.
         DATA temp1 TYPE string.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `NODE`.
         IF kind = cs_kind-process.
           select( client->get_event_arg( ) ).

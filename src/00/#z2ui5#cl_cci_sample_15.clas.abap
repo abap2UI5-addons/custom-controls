@@ -232,7 +232,7 @@ CLASS /z2ui5/cl_cci_sample_15 IMPLEMENTATION.
           DATA temp2 LIKE sy-tabix.
         DATA temp3 TYPE string.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `SCAN`.
         on_scan( ).
       WHEN `CAMERA`.

@@ -60,7 +60,7 @@ CLASS /z2ui5/cl_cci_sample_25 IMPLEMENTATION.
   METHOD on_event.
       DATA temp1 TYPE i.
 
-    IF client->get( )-event = `ROWS`.
+    IF client->get_event( ) = `ROWS`.
       IF per_row = 10.
         temp1 = 5.
       ELSE.

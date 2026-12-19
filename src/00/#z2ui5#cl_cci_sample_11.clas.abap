@@ -325,7 +325,7 @@ CLASS /z2ui5/cl_cci_sample_11 IMPLEMENTATION.
           DATA row LIKE LINE OF t_code.
           DATA labels LIKE temp7.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `MODE`.
         " each mode has its own thing to scan below, with its own count

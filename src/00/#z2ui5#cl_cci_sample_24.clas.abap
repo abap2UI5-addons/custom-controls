@@ -65,7 +65,7 @@ CLASS /z2ui5/cl_cci_sample_24 IMPLEMENTATION.
       note = `Delete a character of this text: the list keeps its rows`.
       view_display( ).
     ELSEIF client->check_on_event( ) IS NOT INITIAL.
-      IF client->get( )-event = `DELETE`.
+      IF client->get_event( ) = `DELETE`.
         " the selection is bound: the row that has it goes, the next one takes it
         temp5 = sy-subrc.
         temp6 = sy-tabix.

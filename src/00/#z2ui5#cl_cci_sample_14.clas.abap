@@ -31,7 +31,7 @@ CLASS /z2ui5/cl_cci_sample_14 IMPLEMENTATION.
     IF client->check_on_init( ) IS NOT INITIAL.
       view_display( ).
     ELSEIF client->check_on_event( ) IS NOT INITIAL.
-      IF client->get( )-event = `PRESSED`.
+      IF client->get_event( ) = `PRESSED`.
         client->message_toast_display( `A button in the overflow menu - the clock kept ticking.` ).
       ENDIF.
     ELSEIF client->check_on_navigated( ) IS NOT INITIAL.

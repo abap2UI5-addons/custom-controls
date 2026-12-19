@@ -133,7 +133,7 @@ CLASS /z2ui5/cl_cci_sample_42 IMPLEMENTATION.
         DATA lr_plan LIKE REF TO temp6.
         DATA temp7 TYPE string.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `CHANGE`.
         " t_plan holds the new values already, the row totals too - t_change

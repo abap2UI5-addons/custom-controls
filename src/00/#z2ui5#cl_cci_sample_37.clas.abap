@@ -92,7 +92,7 @@ CLASS /z2ui5/cl_cci_sample_37 IMPLEMENTATION.
         DATA lv_qrr TYPE string.
         DATA lv_rf TYPE string.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `KIND`.
         kind_apply( ).

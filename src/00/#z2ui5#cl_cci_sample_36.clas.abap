@@ -71,7 +71,7 @@ CLASS /z2ui5/cl_cci_sample_36 IMPLEMENTATION.
   METHOD on_event.
       DATA temp1 TYPE xsdboolean.
 
-    IF client->get( )-event = `SPREAD`.
+    IF client->get_event( ) = `SPREAD`.
       temp1 = boolc( mv_violin = abap_false ).
       mv_violin = temp1.
       spread_build( ).

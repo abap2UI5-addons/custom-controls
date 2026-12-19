@@ -67,7 +67,7 @@ CLASS /z2ui5/cl_cci_sample_32 IMPLEMENTATION.
         DATA ls_node LIKE temp1.
         DATA temp3 TYPE string.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `NODE`.
         CLEAR temp1.

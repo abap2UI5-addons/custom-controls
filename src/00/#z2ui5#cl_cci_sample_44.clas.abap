@@ -97,7 +97,7 @@ CLASS /z2ui5/cl_cci_sample_44 IMPLEMENTATION.
         DATA temp7 TYPE string.
         DATA temp8 TYPE string.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `PART`.
         lv_part = client->get_event_arg( ).

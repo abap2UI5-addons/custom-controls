@@ -44,7 +44,7 @@ CLASS /z2ui5/cl_cci_sample_20 IMPLEMENTATION.
     ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
     ELSEIF client->check_on_event( ) IS NOT INITIAL.
-      IF client->get( )-event = `STATUS`.
+      IF client->get_event( ) = `STATUS`.
         lv_status = client->get_event_arg( ).
         CASE lv_status.
           WHEN /z2ui5/cl_cci_wake_lock=>cs_status-active.

@@ -179,7 +179,7 @@ CLASS /z2ui5/cl_cci_sample_17 IMPLEMENTATION.
         FIELD-SYMBOLS <item> LIKE LINE OF t_item.
           DATA temp1 TYPE xsdboolean.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `MOVED`.
         " t_item already carries the positions the CONTROL wrote into the model

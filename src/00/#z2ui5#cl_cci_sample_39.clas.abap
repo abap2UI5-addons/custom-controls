@@ -70,7 +70,7 @@ CLASS /z2ui5/cl_cci_sample_39 IMPLEMENTATION.
         DATA temp1 TYPE string.
         DATA ls_node LIKE LINE OF t_node.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `NODE`.
         selected = client->get_event_arg( ).

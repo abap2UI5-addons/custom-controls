@@ -87,7 +87,7 @@ CLASS /z2ui5/cl_cci_sample_33 IMPLEMENTATION.
           DATA temp8 TYPE string.
           DATA temp9 TYPE /z2ui5/cl_cci_gantt=>ty_s_task.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `SCENARIO`.
         IF scenario = `PRODUCTION`.

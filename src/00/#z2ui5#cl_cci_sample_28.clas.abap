@@ -62,7 +62,7 @@ CLASS /z2ui5/cl_cci_sample_28 IMPLEMENTATION.
         DATA temp2 TYPE /z2ui5/cl_cci_world_map=>ty_s_marker.
         DATA ls_marker LIKE temp1.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `MARKER`.
         lv_key = client->get_event_arg( ).

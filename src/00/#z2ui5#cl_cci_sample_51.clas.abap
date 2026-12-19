@@ -89,7 +89,7 @@ CLASS /z2ui5/cl_cci_sample_51 IMPLEMENTATION.
         DATA temp4 LIKE LINE OF t_finding.
         DATA lr_finding LIKE REF TO temp4.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `FINDING`.
         select( client->get_event_arg( ) ).
       WHEN `PICK`.

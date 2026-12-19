@@ -197,7 +197,7 @@ CLASS /z2ui5/cl_cci_sample_02 IMPLEMENTATION.
   METHOD on_event.
       DATA temp1 TYPE /z2ui5/cl_cci_sample_02=>ty_s_log.
 
-    IF client->get( )-event = `EXPORTED`.
+    IF client->get_event( ) = `EXPORTED`.
       " status already carries what the CONTROL wrote into the model
       CLEAR temp1.
       temp1-text = |export { lines( t_log ) + 1 }: { status }|.

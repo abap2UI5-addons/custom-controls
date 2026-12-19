@@ -79,7 +79,7 @@ CLASS /z2ui5/cl_cci_sample_48 IMPLEMENTATION.
         DATA lv_out LIKE temp3.
         DATA temp4 TYPE /z2ui5/cl_cci_flow_editor=>ty_s_node.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `CHANGE`.
         lv_key = client->get_event_arg( 2 ).

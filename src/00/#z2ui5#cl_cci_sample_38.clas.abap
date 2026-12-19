@@ -86,7 +86,7 @@ CLASS /z2ui5/cl_cci_sample_38 IMPLEMENTATION.
         DATA temp8 TYPE /z2ui5/cl_cci_kanban=>ty_s_card.
         DATA temp9 TYPE /z2ui5/cl_cci_kanban=>ty_s_card.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `MOVE`.
         " t_card holds the new order already - the arguments say what happened

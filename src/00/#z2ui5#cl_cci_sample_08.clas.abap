@@ -120,9 +120,15 @@ CLASS /z2ui5/cl_cci_sample_08 IMPLEMENTATION.
                             v = `None` ).
 
     table->ele( `columns`
-        )->ele( `Column` )->tag( `Text` )->a( n = `text` v = `Animated`
+        )->ele( `Column`
+            )->tag( `Text`
+                )->a( n = `text`
+                      v = `Animated`
         )->end(
-        )->ele( `Column` )->tag( `Text` )->a( n = `text` v = `Class`
+        )->ele( `Column`
+            )->tag( `Text`
+                )->a( n = `text`
+                      v = `Class`
         )->end( ).
 
     " The rows are built here, in ABAP, instead of binding the table to
@@ -152,7 +158,7 @@ CLASS /z2ui5/cl_cci_sample_08 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `REPLAY`.
+    IF client->get_event( ) = `REPLAY`.
       " a full view_display( ), not a model update: the browser plays a CSS
       " animation when the class arrives on a fresh element
       view_display( ).

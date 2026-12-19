@@ -145,7 +145,7 @@ CLASS /z2ui5/cl_cci_sample_18 IMPLEMENTATION.
           DATA temp3 TYPE string.
         DATA temp4 TYPE string.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `LANE`.
         " selected already carries what the CONTROL wrote into the model

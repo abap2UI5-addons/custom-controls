@@ -73,7 +73,7 @@ CLASS /z2ui5/cl_cci_sample_35 IMPLEMENTATION.
         DATA temp5 TYPE string.
           FIELD-SYMBOLS <ls_box> TYPE /z2ui5/cl_cci_hall_3d=>ty_s_box.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `BOX`.
         CLEAR temp1.

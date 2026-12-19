@@ -90,7 +90,7 @@ CLASS /z2ui5/cl_cci_sample_22 IMPLEMENTATION.
         DATA temp5 TYPE /z2ui5/cl_cci_heatmap=>ty_s_axis.
         DATA ls_row LIKE temp4.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `CELL`.
         lv_row = client->get_event_arg( ).

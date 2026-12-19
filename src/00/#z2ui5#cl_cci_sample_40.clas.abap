@@ -89,7 +89,7 @@ CLASS /z2ui5/cl_cci_sample_40 IMPLEMENTATION.
         DATA lv_number TYPE string.
         DATA temp7 TYPE /z2ui5/cl_cci_scheduler=>ty_s_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `ORDER`.
         CLEAR temp1.

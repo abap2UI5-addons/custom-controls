@@ -202,7 +202,7 @@ CLASS /z2ui5/cl_cci_sample_07 IMPLEMENTATION.
           FIELD-SYMBOLS <temp2> LIKE LINE OF t_collection.
           DATA temp3 LIKE sy-tabix.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `COLLECTION`.
         " switching the collection brings an icon that exists in it

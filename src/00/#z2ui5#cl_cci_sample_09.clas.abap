@@ -168,7 +168,7 @@ CLASS /z2ui5/cl_cci_sample_09 IMPLEMENTATION.
         DATA temp3 TYPE string_table.
         DATA ls_area LIKE LINE OF t_area.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `AREA`.
         " selected already carries what the CONTROL wrote into the model
