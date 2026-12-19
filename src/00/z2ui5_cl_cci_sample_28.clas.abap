@@ -58,7 +58,7 @@ CLASS z2ui5_cl_cci_sample_28 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `MARKER`.
         DATA(lv_key) = client->get_event_arg( ).

@@ -125,7 +125,7 @@ CLASS z2ui5_cl_cci_sample_13 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `REFRESH`.
+    IF client->get_event( ) = `REFRESH`.
       " status, latency and quality already carry what the browser
       " measured - bound data is written back before the handler runs -
       " and the changed info reaches the view without a call: the

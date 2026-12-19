@@ -66,7 +66,7 @@ CLASS z2ui5_cl_cci_sample_23 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `LANE`.
         " any forklift may go

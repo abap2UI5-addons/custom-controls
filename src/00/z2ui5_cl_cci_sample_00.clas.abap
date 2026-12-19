@@ -198,7 +198,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `LAUNCH`.
+    IF client->get_event( ) = `LAUNCH`.
       on_launch( ).
     ENDIF.
 

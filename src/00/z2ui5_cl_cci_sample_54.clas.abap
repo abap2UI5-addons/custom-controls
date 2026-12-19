@@ -242,7 +242,7 @@ CLASS z2ui5_cl_cci_sample_54 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `RECOGNIZED`.
         " mv_text already holds the text here - bound data is written back

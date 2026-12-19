@@ -57,7 +57,7 @@ CLASS z2ui5_cl_cci_sample_21 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `SPEAK`.
         IF status = z2ui5_cl_cci_speech=>cs_status-unsupported.

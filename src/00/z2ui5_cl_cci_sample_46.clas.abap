@@ -91,7 +91,7 @@ CLASS z2ui5_cl_cci_sample_46 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `COMPARE`.
         compare( ).
       WHEN `SOURCE`.

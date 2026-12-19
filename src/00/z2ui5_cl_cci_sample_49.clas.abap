@@ -60,7 +60,7 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `CHANGE`.
         IF client->get_event_arg( ) = z2ui5_cl_cci_mind_map=>cs_change-remove AND client->get_event_arg( 2 ) = selected.
           CLEAR selected.

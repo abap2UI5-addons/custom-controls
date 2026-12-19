@@ -65,7 +65,7 @@ CLASS z2ui5_cl_cci_sample_30 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `PRESS`.
         info = |{ client->get_event_arg( ) }: { client->get_event_arg( 2 ) }|.
       WHEN `DAY`.

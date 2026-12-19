@@ -134,7 +134,7 @@ CLASS z2ui5_cl_cci_sample_18 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `LANE`.
         " selected already carries what the CONTROL wrote into the model
