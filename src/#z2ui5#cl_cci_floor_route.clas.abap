@@ -381,7 +381,7 @@ CLASS /z2ui5/cl_cci_floor_route IMPLEMENTATION.
       DATA temp11 TYPE f.
       DATA temp39 TYPE f.
       DATA temp12 TYPE f.
-    DATA temp3 TYPE xsdboolean.
+    DATA temp14 TYPE xsdboolean.
     LOOP AT items INTO ls_item WHERE width > 0 AND height > 0.
       temp35 = ls_item-x.
       temp9 = ls_item-y.
@@ -432,8 +432,8 @@ CLASS /z2ui5/cl_cci_floor_route IMPLEMENTATION.
                   y = temp12 ).
     ENDIF.
 
-    temp3 = boolc( mv_x2 > mv_x1 OR mv_y2 > mv_y1 ).
-    result = temp3.
+    temp14 = boolc( mv_x2 > mv_x1 OR mv_y2 > mv_y1 ).
+    result = temp14.
 
   ENDMETHOD.
 
@@ -508,7 +508,7 @@ CLASS /z2ui5/cl_cci_floor_route IMPLEMENTATION.
     DATA temp42 TYPE /z2ui5/cl_cci_floor_plan=>ty_s_item.
     DATA temp43 TYPE /z2ui5/cl_cci_floor_plan=>ty_s_item.
     DATA ls_item LIKE temp42.
-    DATA temp4 TYPE xsdboolean.
+    DATA temp15 TYPE xsdboolean.
 
     IF key IS INITIAL.
       result = end_at_point( point ).
@@ -530,8 +530,8 @@ CLASS /z2ui5/cl_cci_floor_route IMPLEMENTATION.
     result-at-y  = ls_item-y + ls_item-height / 2.
     result-cells = ring_of( span_of( ls_item ) ).
     " walled in on every side: no way to it
-    temp4 = boolc( result-cells IS NOT INITIAL ).
-    result-ok    = temp4.
+    temp15 = boolc( result-cells IS NOT INITIAL ).
+    result-ok    = temp15.
 
   ENDMETHOD.
 
