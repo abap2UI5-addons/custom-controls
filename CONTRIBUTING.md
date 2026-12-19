@@ -11,13 +11,17 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs the gates below. CI runs two more: `npm run build`
+`npm run check` runs the gates below. CI runs four more: `npm run build`
 (`npm run vendor`, then `npm run app2abap`) must leave `src/`, `app/webapp/`
 and `LICENSES-THIRD-PARTY.txt` unchanged - it rewrites the tree, so it is not
 part of `check`, though `npm test` compares the same files without writing
 them. And `npm run check:702`: a scratch copy of `src/` in `build/702`,
 downported and linted with `.github/abaplint/abap_702.jsonc` (`src/` is not
-touched; it fetches the 7.02 dependencies and takes a minute). If you changed
+touched; it fetches the 7.02 dependencies and takes a minute). And
+`npm run test:unit`: the ABAP Unit tests of the classes that compute, run in
+the transpiled backend without an SAP system (a new test class goes into its
+file list in `package.json`). And `npm run rename`: the namespace rename
+check (see AGENTS.md, "Namespace rename"). If you changed
 `app/webapp/cc/`, `tools/libs.json` or a library version, run `npm run build`
 and commit the result - `src/01/` is generated, never edited.
 
