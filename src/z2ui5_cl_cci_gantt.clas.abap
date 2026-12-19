@@ -93,8 +93,8 @@ CLASS z2ui5_cl_cci_gantt DEFINITION
     "! z2ui5_cl_cci=>bool( ).
     "!
     "! @parameter view             | the builder positioned at the parent element
-    "! @parameter tasks            | bind of a ty_t_task table - _bind_edit to
-    "!                               read moves back
+    "! @parameter tasks            | bind of a ty_t_task table - client-&gt;_bind( )
+    "!                               is two-way, moves are written back
     "! @parameter rows             | bind of a ty_t_row table; without it
     "!                               every task is a line of its own
     "! @parameter viewmode         | a value of cs_view_mode, default Day
