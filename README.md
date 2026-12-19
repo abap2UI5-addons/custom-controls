@@ -751,8 +751,11 @@ JavaScript - that separates a problem of this repository from one of the app.
 1. write `app/webapp/cc/<Name>.js` (a `sap.ui.core.Control` under `z2ui5_cci.cc.<Name>`)
 2. a third-party library goes into `package.json` and `tools/libs.json`
 3. `npm run build` regenerates `LibUrls.js`, the licence file and `src/01`
-4. add a builder class `z2ui5_cl_cci_<name>` with a `render( )` method
-5. add a sample and a row in `z2ui5_cl_cci_sample_00`
+4. add a builder class `z2ui5_cl_cci_<name>` with a `render( )` method - at
+   most 25 characters, so that the namespace rename still fits (see
+   [AGENTS.md](AGENTS.md#namespace-rename))
+5. add a sample, a row in `z2ui5_cl_cci_sample_00` and an entry under
+   [Features](#features)
 
 ## Layout
 
