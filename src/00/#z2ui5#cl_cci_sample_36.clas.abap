@@ -70,7 +70,7 @@ CLASS /z2ui5/cl_cci_sample_36 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `SPREAD`.
+    IF client->get_event( ) = `SPREAD`.
       mv_violin = xsdbool( mv_violin = abap_false ).
       spread_build( ).
     ENDIF.

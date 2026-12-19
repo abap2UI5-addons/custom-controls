@@ -75,7 +75,7 @@ CLASS /z2ui5/cl_cci_sample_40 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `ORDER`.
         DATA(ls_event) = VALUE #( t_event[ key = client->get_event_arg( ) ] OPTIONAL ).

@@ -70,7 +70,7 @@ CLASS /z2ui5/cl_cci_sample_47 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `PHOTO`.
         IF photo IS INITIAL.
           photo_info = `No photo`.

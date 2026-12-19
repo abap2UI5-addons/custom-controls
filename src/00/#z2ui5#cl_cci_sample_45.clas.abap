@@ -94,7 +94,7 @@ CLASS /z2ui5/cl_cci_sample_45 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `RECALC`.
         formulas_build( ).
@@ -106,7 +106,7 @@ CLASS /z2ui5/cl_cci_sample_45 IMPLEMENTATION.
         own_info = |KaTeX cannot read it: { client->get_event_arg( ) }|.
 
       WHEN `PRESET_MARGIN` OR `PRESET_RIEMANN` OR `PRESET_EULER` OR `PRESET_NORMAL` OR `PRESET_PROOF`.
-        preset_set( client->get( )-event ).
+        preset_set( client->get_event( ) ).
 
     ENDCASE.
 

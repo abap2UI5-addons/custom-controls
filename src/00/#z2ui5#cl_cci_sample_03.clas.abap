@@ -178,7 +178,7 @@ CLASS /z2ui5/cl_cci_sample_03 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `SUBMIT`.
         " raising the trigger is the whole call - the control validates while

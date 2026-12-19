@@ -162,7 +162,7 @@ CLASS /z2ui5/cl_cci_sample_06 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `TOUR`.
         mode    = /z2ui5/cl_cci_driverjs=>cs_mode-tour.

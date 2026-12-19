@@ -80,7 +80,7 @@ CLASS /z2ui5/cl_cci_sample_51 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `FINDING`.
         select( client->get_event_arg( ) ).
       WHEN `PICK`.

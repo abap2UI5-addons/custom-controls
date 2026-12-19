@@ -67,7 +67,7 @@ CLASS /z2ui5/cl_cci_sample_22 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `CELL`.
         DATA(lv_row) = client->get_event_arg( ).
