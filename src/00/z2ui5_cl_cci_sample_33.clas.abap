@@ -100,7 +100,7 @@ CLASS z2ui5_cl_cci_sample_33 IMPLEMENTATION.
         DATA(lv_other) = overlap( lv_key ).
         IF lv_other IS NOT INITIAL.
           DATA(lv_line) = COND string( WHEN scenario = `DOCK` THEN `door` ELSE `work centre` ).
-          info = |{ info } It overlaps { VALUE #( t_task[ key = lv_other ]-name OPTIONAL ) } at the same { lv_line }.|.
+          info = |{ info } It overlaps { VALUE string( t_task[ key = lv_other ]-name OPTIONAL ) } at the same { lv_line }.|.
         ENDIF.
 
       WHEN `PROGRESS`.
