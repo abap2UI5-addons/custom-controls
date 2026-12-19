@@ -191,7 +191,7 @@ CLASS /z2ui5/cl_cci_sample_02 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `EXPORTED`.
+    IF client->get_event( ) = `EXPORTED`.
       " status already carries what the CONTROL wrote into the model
       INSERT VALUE #( text = |export { lines( t_log ) + 1 }: { status }| )
              INTO TABLE t_log.

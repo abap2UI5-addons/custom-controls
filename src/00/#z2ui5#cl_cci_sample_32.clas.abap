@@ -63,7 +63,7 @@ CLASS /z2ui5/cl_cci_sample_32 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `NODE`.
         DATA(ls_node) = VALUE #( t_node[ key = client->get_event_arg( ) ] OPTIONAL ).

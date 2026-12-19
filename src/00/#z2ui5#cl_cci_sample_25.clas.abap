@@ -59,7 +59,7 @@ CLASS /z2ui5/cl_cci_sample_25 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `ROWS`.
+    IF client->get_event( ) = `ROWS`.
       per_row = COND #( WHEN per_row = 10 THEN 5 ELSE 10 ).
       plan_build( ).
       view_display( ).

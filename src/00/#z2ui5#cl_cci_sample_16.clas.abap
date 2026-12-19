@@ -127,7 +127,7 @@ CLASS /z2ui5/cl_cci_sample_16 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `NEXT`.
+    IF client->get_event( ) = `NEXT`.
       " a walk through 0..100 that looks random enough for a demo and needs
       " no class that is missing in one of the ABAP flavours
       value = ( value * 37 + 11 ) MOD 101.

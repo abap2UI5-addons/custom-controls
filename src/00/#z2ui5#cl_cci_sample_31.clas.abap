@@ -65,7 +65,7 @@ CLASS /z2ui5/cl_cci_sample_31 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `PRESS`.
         info = |{ client->get_event_arg( ) } is { client->get_event_arg( 2 ) } % full.|.
       WHEN `HOUR`.
