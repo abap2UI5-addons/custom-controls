@@ -49,7 +49,7 @@ CLASS z2ui5_cl_cci_panorama DEFINITION
         "! a value of cs_state
         state TYPE string,
       END OF ty_s_hot_spot.
-    TYPES ty_t_hot_spot TYPE STANDARD TABLE OF ty_s_hot_spot WITH EMPTY KEY.
+    TYPES ty_t_hot_spot TYPE STANDARD TABLE OF ty_s_hot_spot WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Panorama/&gt; into an existing view.
     "!
@@ -101,21 +101,50 @@ CLASS z2ui5_cl_cci_panorama IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |src={ src }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |pitch={ pitch }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |yaw={ yaw }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |hfov={ hfov }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |autoRotate={ auto_rotate }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |hotSpots={ hot_spots }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |hotSpotPress={ hot_spot_press }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |pick={ pick }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |error={ error }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |width={ width }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |height={ height }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |libUrl={ liburl }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |cssUrl={ cssurl }|.
+    INSERT temp14 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Panorama`
-                                a    = VALUE #( ( |src={ src }| )
-                                                ( |pitch={ pitch }| )
-                                                ( |yaw={ yaw }| )
-                                                ( |hfov={ hfov }| )
-                                                ( |autoRotate={ auto_rotate }| )
-                                                ( |hotSpots={ hot_spots }| )
-                                                ( |hotSpotPress={ hot_spot_press }| )
-                                                ( |pick={ pick }| )
-                                                ( |error={ error }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |cssUrl={ cssurl }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

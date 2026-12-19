@@ -32,7 +32,7 @@ CLASS z2ui5_cl_cci_sample_26 DEFINITION
       END OF ty_s_lane.
 
     " ONLY bound data here - PUBLIC attributes are serialized every roundtrip
-    DATA t_lane TYPE STANDARD TABLE OF ty_s_lane WITH EMPTY KEY.
+    DATA t_lane TYPE STANDARD TABLE OF ty_s_lane WITH DEFAULT KEY.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -52,12 +52,12 @@ CLASS z2ui5_cl_cci_sample_26 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       lanes_fill( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -75,54 +75,82 @@ CLASS z2ui5_cl_cci_sample_26 IMPLEMENTATION.
   METHOD lanes_fill.
 
     DATA lt_moves TYPE z2ui5_cl_cci_band=>ty_t_value.
+      DATA temp1 TYPE z2ui5_cl_cci_band=>ty_number.
+      DATA lv_fill LIKE temp1.
+      DATA temp2 TYPE z2ui5_cl_cci_band=>ty_number.
+      DATA lv_free LIKE temp2.
+      DATA lv_moves TYPE i.
+      DATA lv_lane TYPE string.
+      DATA temp3 TYPE z2ui5_cl_cci_sample_26=>ty_s_lane.
+      DATA temp4 TYPE z2ui5_cl_cci_band=>ty_s_value.
+    DATA lt_level TYPE z2ui5_cl_cci_band=>ty_t_level.
+    FIELD-SYMBOLS <ls_lane> LIKE LINE OF t_lane.
+      DATA temp5 TYPE z2ui5_cl_cci_band=>ty_s_level.
+      DATA temp6 TYPE z2ui5_cl_cci_band=>ty_s_level.
+      DATA ls_level LIKE temp5.
+      DATA temp7 TYPE z2ui5_cl_cci_sample_26=>ty_s_lane-level_state.
 
     CLEAR t_lane.
     DO 9 TIMES.
       " no random numbers: the same picture on every system
-      DATA(lv_fill)  = CONV z2ui5_cl_cci_band=>ty_number( ( ( sy-index * 29 + day * 17 ) MOD 120 ) / 100 ).
-      DATA(lv_free)  = CONV z2ui5_cl_cci_band=>ty_number( ( ( sy-index * 13 + day * 7 ) MOD 40 ) / 100 ).
-      DATA(lv_moves) = ( sy-index * 11 + day * 5 ) MOD 23 - 3.
+      temp1 = ( ( sy-index * 29 + day * 17 ) MOD 120 ) / 100.
+      lv_fill = temp1.
+      temp2 = ( ( sy-index * 13 + day * 7 ) MOD 40 ) / 100.
+      lv_free = temp2.
+      lv_moves = ( sy-index * 11 + day * 5 ) MOD 23 - 3.
       IF lv_moves < 0.
         lv_moves = 0.
       ENDIF.
-      DATA(lv_lane) = |L{ sy-index }|.
+      lv_lane = |L{ sy-index }|.
 
-      INSERT VALUE #( lane       = lv_lane
-                      fill       = |{ lv_fill * 100 DECIMALS = 0 } %|
-                      fill_state = z2ui5_cl_cci_band=>state( val     = lv_fill
-                                                             warning = '0.8'
-                                                             error   = 1 )
-                      free       = |{ lv_free * 100 DECIMALS = 0 } %|
-                      " free room: the less the worse
-                      free_state = z2ui5_cl_cci_band=>state( val        = lv_free
-                                                             warning    = '0.2'
-                                                             error      = '0.1'
-                                                             low_is_bad = abap_true )
-                      moves      = |{ lv_moves }| ) INTO TABLE t_lane.
-      INSERT VALUE #( key   = lv_lane
-                      value = lv_moves ) INTO TABLE lt_moves.
+      CLEAR temp3.
+      temp3-lane = lv_lane.
+      temp3-fill = |{ lv_fill * 100 DECIMALS = 0 } %|.
+      temp3-fill_state = z2ui5_cl_cci_band=>state( val = lv_fill warning = '0.8' error = 1 ).
+      temp3-free = |{ lv_free * 100 DECIMALS = 0 } %|.
+      temp3-free_state = z2ui5_cl_cci_band=>state( val = lv_free warning = '0.2' error = '0.1' low_is_bad = abap_true ).
+      temp3-moves = |{ lv_moves }|.
+      INSERT temp3 INTO TABLE t_lane.
+      CLEAR temp4.
+      temp4-key = lv_lane.
+      temp4-value = lv_moves.
+      INSERT temp4 INTO TABLE lt_moves.
     ENDDO.
 
-    DATA(lt_level) = z2ui5_cl_cci_band=>levels( lt_moves ).
-    LOOP AT t_lane ASSIGNING FIELD-SYMBOL(<ls_lane>).
-      DATA(ls_level) = VALUE #( lt_level[ key = <ls_lane>-lane ] OPTIONAL ).
+    lt_level = z2ui5_cl_cci_band=>levels( lt_moves ).
+    LOOP AT t_lane ASSIGNING <ls_lane>.
+      CLEAR temp5.
+      READ TABLE lt_level INTO temp6 WITH KEY key = <ls_lane>-lane.
+      IF sy-subrc = 0.
+        temp5 = temp6.
+      ENDIF.
+      ls_level = temp5.
       IF ls_level IS INITIAL.
         CONTINUE.
       ENDIF.
       <ls_lane>-level       = |{ ls_level-level } of 3|.
-      <ls_lane>-level_state = SWITCH #( ls_level-level
-                                        WHEN 3 THEN z2ui5_cl_cci_floor_plan=>cs_state-error
-                                        WHEN 2 THEN z2ui5_cl_cci_floor_plan=>cs_state-warning
-                                        ELSE z2ui5_cl_cci_floor_plan=>cs_state-information ).
+      CASE ls_level-level.
+        WHEN 3.
+          temp7 = z2ui5_cl_cci_floor_plan=>cs_state-error.
+        WHEN 2.
+          temp7 = z2ui5_cl_cci_floor_plan=>cs_state-warning.
+        WHEN OTHERS.
+          temp7 = z2ui5_cl_cci_floor_plan=>cs_state-information.
+      ENDCASE.
+      <ls_lane>-level_state = temp7.
     ENDLOOP.
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA table TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA columns TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(page) = view->ele( n  = `View`
+    page = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -137,7 +165,7 @@ CLASS z2ui5_cl_cci_sample_26 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - bands and levels` ).
 
-    DATA(table) = page->ele( `Table`
+    table = page->ele( `Table`
         )->a( n = `items`
               v = client->_bind( t_lane )
         )->a( n = `width`
@@ -157,7 +185,7 @@ CLASS z2ui5_cl_cci_sample_26 IMPLEMENTATION.
                 )->a( n = `press`
                       v = client->_event( `DAY` ) ).
 
-    DATA(columns) = table->ele( `columns` ).
+    columns = table->ele( `columns` ).
     columns->ele( `Column`
         )->tag( `Text`
             )->a( n = `text`
