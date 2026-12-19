@@ -69,7 +69,7 @@ CLASS z2ui5_cl_cci_sample_52 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `COMPLETE`.
         score( ).
         mode = z2ui5_cl_cci_survey=>cs_mode-display.

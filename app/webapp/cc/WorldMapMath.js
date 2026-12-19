@@ -3,7 +3,7 @@
 //
 // Pure functions of plain rows: the markers and lines, the bands of the
 // choropleth with their colours and the legend, the text of a tooltip.
-// tools/world-map.test.mjs checks them without a browser.
+// tools/micro-chart-world-map.test.mjs checks them without a browser.
 sap.ui.define(["z2ui5_cci/cc/StateColors"], (StateColors) => {
   "use strict";
 

@@ -81,7 +81,7 @@ CLASS z2ui5_cl_cci_sample_41 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `TASK`.
         DATA(ls_task) = VALUE #( t_task[ id = client->get_event_arg( ) ] OPTIONAL ).

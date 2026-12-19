@@ -43,7 +43,7 @@ Requirements:
 
 Install with [abapGit](https://abapgit.org): first abap2UI5, then this
 repository - `main`, or `702` for NetWeaver 7.02 - 7.40. Nothing else is needed;
-the package `src/01` holds about 15 MB of generated library classes.
+the package `src/01` holds about 40 MB of generated library classes.
 
 Start with **`?app_start=z2ui5_cl_cci_sample_00`** - the overview lists every
 control and opens its demo.
@@ -751,8 +751,11 @@ JavaScript - that separates a problem of this repository from one of the app.
 1. write `app/webapp/cc/<Name>.js` (a `sap.ui.core.Control` under `z2ui5_cci.cc.<Name>`)
 2. a third-party library goes into `package.json` and `tools/libs.json`
 3. `npm run build` regenerates `LibUrls.js`, the licence file and `src/01`
-4. add a builder class `z2ui5_cl_cci_<name>` with a `render( )` method
-5. add a sample and a row in `z2ui5_cl_cci_sample_00`
+4. add a builder class `z2ui5_cl_cci_<name>` with a `render( )` method - at
+   most 25 characters, so that the namespace rename still fits (see
+   [AGENTS.md](AGENTS.md#namespace-rename))
+5. add a sample, a row in `z2ui5_cl_cci_sample_00` and an entry under
+   [Features](#features)
 
 ## Layout
 

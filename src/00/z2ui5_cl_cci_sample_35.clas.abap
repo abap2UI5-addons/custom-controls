@@ -65,7 +65,7 @@ CLASS z2ui5_cl_cci_sample_35 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `BOX`.
         DATA(ls_box) = VALUE #( t_box[ key = client->get_event_arg( ) ] OPTIONAL ).

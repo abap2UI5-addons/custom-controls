@@ -20,7 +20,8 @@
 //     raised with key, start and end;
 //   * drag the progress handle (`progressEditable`) - PROGRESS of the row,
 //     and `progressChange` with key and progress.
-// Bind `tasks` two-way (client->_bind_edit) to read what the user changed.
+// Bind `tasks` with client->_bind( ) - always two-way - to read what the user
+// changed.
 //
 // What frappe-gantt draws as HTML - the name on a bar, the popup - comes
 // escaped from here; the popup is the control's own and writes text only.

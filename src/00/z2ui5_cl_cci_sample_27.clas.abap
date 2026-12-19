@@ -63,7 +63,7 @@ CLASS z2ui5_cl_cci_sample_27 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `UPDATE`.
+    IF client->get_event( ) = `UPDATE`.
       mv_run = mv_run + 1.
       charts_build( ).
     ENDIF.

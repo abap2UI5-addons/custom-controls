@@ -3,7 +3,7 @@
 // A shape in a box of 100 x 150 units: the outline, the area inside it that
 // fills up, and - for a rack - the shelves. The fill is the share of `max`
 // the value stands for, 0 to 1, drawn from the bottom. Pure functions:
-// tools/fill-level.test.mjs checks them without a browser.
+// tools/bands-fill-level.test.mjs checks them without a browser.
 sap.ui.define(["z2ui5_cci/cc/Bands"], (Bands) => {
   "use strict";
 

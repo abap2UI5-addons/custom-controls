@@ -73,7 +73,7 @@ CLASS z2ui5_cl_cci_sample_38 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `MOVE`.
         " t_card holds the new order already - the arguments say what happened

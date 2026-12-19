@@ -3,7 +3,7 @@
 // Everything is computed in a box of 100 x 100 units that the SVG stretches
 // over the control (preserveAspectRatio none, strokes that do not scale), so
 // the chart fills a table cell of any width. Pure functions of plain values:
-// tools/micro-chart.test.mjs checks them without a browser.
+// tools/micro-chart-world-map.test.mjs checks them without a browser.
 sap.ui.define(["z2ui5_cci/cc/Bands"], (Bands) => {
   "use strict";
 

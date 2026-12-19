@@ -13,8 +13,8 @@
 //                     band; above the last band `above` (Error).
 //
 // A band is a row of z2ui5_cl_cci_band=>ty_t_band as abap2UI5 sends it:
-// { UPTO, STATE }. tools/bands.test.mjs holds the cases of the ABAP Unit
-// tests of z2ui5_cl_cci_band.
+// { UPTO, STATE }. tools/bands-fill-level.test.mjs holds the cases of the
+// ABAP Unit tests of z2ui5_cl_cci_band.
 sap.ui.define([], () => {
   "use strict";
 

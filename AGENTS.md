@@ -199,6 +199,10 @@ JavaScript checks are this repository's own jobs in the same workflow:
   (`npm test` there); only `main` deploys to GitHub Pages
 * `bump-deps` (monthly; the template pin moves only with the
   `DEPS_TOKEN` secret)
+* `build-namespace` - on every push to `main` and after `ci-702`: the
+  `/Z2UI5/` variants of the delivery branches (`standard-#z2ui5#` from
+  `main`, `702-#z2ui5#` from `702`, `cloud-#z2ui5#` from `main`), built by
+  the rename below. Never commit to them by hand.
 
 * `ci` also runs `check / rename`, the namespace rename check
   (`npm run rename`, see "Namespace rename" below); `build-rename` (manual)

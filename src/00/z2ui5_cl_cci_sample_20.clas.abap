@@ -42,7 +42,7 @@ CLASS z2ui5_cl_cci_sample_20 IMPLEMENTATION.
     ELSEIF client->check_on_navigated( ).
       view_display( ).
     ELSEIF client->check_on_event( ).
-      IF client->get( )-event = `STATUS`.
+      IF client->get_event( ) = `STATUS`.
         DATA(lv_status) = client->get_event_arg( ).
         client->message_toast_display( SWITCH #( lv_status
             WHEN z2ui5_cl_cci_wake_lock=>cs_status-active      THEN `The screen stays on.`

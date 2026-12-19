@@ -68,7 +68,7 @@ CLASS z2ui5_cl_cci_sample_29 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `PRESS`.
+    IF client->get_event( ) = `PRESS`.
       info = |{ client->get_event_arg( ) }: { client->get_event_arg( 2 ) }|.
     ENDIF.
 

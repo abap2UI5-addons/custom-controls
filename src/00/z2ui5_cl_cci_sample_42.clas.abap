@@ -116,7 +116,7 @@ CLASS z2ui5_cl_cci_sample_42 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `CHANGE`.
         " t_plan holds the new values already, the row totals too - t_change

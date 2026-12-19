@@ -84,7 +84,7 @@ CLASS z2ui5_cl_cci_sample_44 IMPLEMENTATION.
 
   METHOD on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `PART`.
         DATA(lv_part) = client->get_event_arg( ).

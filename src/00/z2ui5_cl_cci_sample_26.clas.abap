@@ -65,7 +65,7 @@ CLASS z2ui5_cl_cci_sample_26 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get( )-event = `DAY`.
+    IF client->get_event( ) = `DAY`.
       day = day + 1.
       lanes_fill( ).
     ENDIF.

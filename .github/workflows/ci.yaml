@@ -26,8 +26,9 @@ name: ci
 # The abap2UI5-linter's headless view render is deliberately off: it
 # validates views against the UI5 metadata snapshot, which does not know
 # z2ui5_cci.cc.SignaturePad - a custom control is invisible to it by
-# definition. The ABAP Unit tests of z2ui5_cl_cci_floor_route run as a step
-# of the js job (npm run test:unit), so no unit job.
+# definition. The ABAP Unit tests of the classes that compute (floor_route,
+# floor_layout, band, chartjs_cfg, gantt, payment_qr) run as a step of the js
+# job (npm run test:unit), so no unit job.
 
 on:
   push:
@@ -101,15 +102,17 @@ jobs:
         run: for f in app/webapp/cc/*.js; do node --check "$f"; done
       - name: unit tests
         run: npm test
-      # the one class that computes (z2ui5_cl_cci_floor_route), transpiled
-      # and run without an SAP system
+      # the classes that compute (the test classes listed in test:unit of
+      # package.json), transpiled and run without an SAP system
       - name: ABAP Unit tests
         run: npm run test:unit
       # The ImageMapster overlay is geometry, and geometry needs a layout
       # engine: this drives the control in headless Chromium and checks that a
       # click at a point in the picture lands on the region drawn there, before
-      # and after a resize. It also loads the script the core serves for a
-      # control list by a script tag. ubuntu-latest ships a Chromium; the
+      # and after a resize. It also drives the other controls whose
+      # behaviour needs a browser (the list is in CONTRIBUTING.md) and loads
+      # the script the core serves for a control list by a script tag.
+      # ubuntu-latest ships a Chromium; the
       # runner skips itself when there is none rather than failing.
       - name: overlay browser check
         run: npm run check:browser
