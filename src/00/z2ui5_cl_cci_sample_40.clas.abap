@@ -92,7 +92,7 @@ CLASS z2ui5_cl_cci_sample_40 IMPLEMENTATION.
                |{ lv_start_date DATE = ISO } { lv_start_time TIME = ISO } to { ls_event-end }.|.
         DATA(lv_other) = overlap( lv_key ).
         IF lv_other IS NOT INITIAL.
-          info = |{ info } It overlaps { lv_other } { VALUE #( t_event[ key = lv_other ]-title OPTIONAL ) }.|.
+          info = |{ info } It overlaps { lv_other } { VALUE string( t_event[ key = lv_other ]-title OPTIONAL ) }.|.
         ENDIF.
 
       WHEN `SELECTED`.
