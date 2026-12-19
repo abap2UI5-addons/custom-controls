@@ -115,9 +115,15 @@ CLASS z2ui5_cl_cci_sample_08 IMPLEMENTATION.
                             v = `None` ).
 
     table->ele( `columns`
-        )->ele( `Column` )->tag( `Text` )->a( n = `text` v = `Animated`
+        )->ele( `Column`
+            )->tag( `Text`
+                )->a( n = `text`
+                      v = `Animated`
         )->end(
-        )->ele( `Column` )->tag( `Text` )->a( n = `text` v = `Class`
+        )->ele( `Column`
+            )->tag( `Text`
+                )->a( n = `text`
+                      v = `Class`
         )->end( ).
 
     " The rows are built here, in ABAP, instead of binding the table to
