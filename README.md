@@ -43,7 +43,7 @@ Requirements:
 
 Install with [abapGit](https://abapgit.org): first abap2UI5, then this
 repository - `main`, or `702` for NetWeaver 7.02 - 7.40. Nothing else is needed;
-the package `src/01` holds about 15 MB of generated library classes.
+the package `src/01` holds about 40 MB of generated library classes.
 
 Start with **`?app_start=z2ui5_cl_cci_sample_00`** - the overview lists every
 control and opens its demo.
