@@ -15,7 +15,8 @@
 form validation, product tours, Font Awesome, Markdown, a rich text editor, a
 gauge, a floor plan, a world map, a document flow, a Gantt chart, photo markup,
 a warehouse hall in 3D, a Kanban board, an org chart, a scheduler, a project
-plan, a data grid, a document preview, a 3D model viewer, text recognition (OCR) and more. Each one is
+plan, a data grid, a document preview, a 3D model viewer, text recognition (OCR),
+text analysis (people, places, dates and amounts in an English text) and more. Each one is
 a builder class with one `render( )` method.
 
 **Live demo: [abap2ui5-addons.github.io/custom-controls](https://abap2ui5-addons.github.io/custom-controls/)**
@@ -657,6 +658,44 @@ Reads the printed text of a photo - a type plate, a delivery note, a label - int
 - **Demo app:** Ocr - [`z2ui5_cl_cci_sample_54`](src/00/z2ui5_cl_cci_sample_54.clas.abap)
 
 <img width="1250" height="900" alt="The Ocr sample" src="img/ocr.png" />
+
+### Nlp
+
+What is in an English text - an order that comes in as an e-mail, a note on a service order, a complaint: people, places, organisations, dates, amounts, percentages, phone numbers, e-mail addresses, URLs and the patterns of your app, marked in the text and written back as rows ABAP reads.
+
+```abap
+z2ui5_cl_cci_nlp=>render( view     = box
+                          value    = client->_bind( mv_text )
+                          entities = client->_bind( mt_entity )    " z2ui5_cl_cci_nlp=>ty_t_entity
+                          patterns = client->_bind( mt_pattern )   " z2ui5_cl_cci_nlp=>ty_t_pattern
+                          analyzed = client->_event( `ANALYZED` ) ).
+```
+
+A row has the kind, the text, its normal form, its place in the text, the
+value of an amount, a percentage or a number (`$4,500` -> `4500`) and, for a
+date, its first and last moment as ISO 8601 - "next Friday" counted from
+`today`, which is the browser's unless you pass one. A pattern is a match in
+[the syntax of compromise](https://compromise.cool/): name `Item`, match
+`[<qty>#Value] #Plural of [<material>#Noun+]` gives a row `Item` for
+`20 pallets of concrete` and rows `Item.qty` and `Item.material` for its
+named groups, with the index of their hit. `terms`, bound where it is
+wanted, is every word with its root (pallets: pallet, shipped: ship) and its
+tags. `analyzed` fires when the rows hold something new - the rows ABAP sends
+back fire nothing - and `entityPress` when a mark is pressed.
+
+> **English, by rules, in the browser.** compromise reads English with rules
+> and word lists, not with a language model: it is quick (an e-mail in a few
+> hundredths of a second, a page of 400 words in a tenth to a third on a desktop),
+> gives the same answer every time and asks no server - the
+> text never leaves the browser. It is not always right - a name it does not
+> know, an unusual sentence - and a text in another language gives little. A
+> range reads as compromise reads it: "by Friday" ends on the Thursday.
+
+- **Class:** [`z2ui5_cl_cci_nlp`](src/z2ui5_cl_cci_nlp.clas.abap)
+- **JS library:** compromise (MIT) with efrt and suffix-thumb (MIT); compromise-dates (MIT) with spacetime and spacetime-holiday (Apache-2.0)
+- **Demo app:** Nlp - [`z2ui5_cl_cci_sample_55`](src/00/z2ui5_cl_cci_sample_55.clas.abap)
+
+<img width="1250" height="900" alt="The Nlp sample" src="img/nlp.png" />
 
 ### ExcelBridge
 
