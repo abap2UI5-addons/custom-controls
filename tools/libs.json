@@ -1079,6 +1079,50 @@
           "file": "tools/notices/tessdata-best.txt"
         }
       ]
+    },
+    {
+      "key": "compromise",
+      "id": "nlp",
+      "_comment": [
+        "compromise, the English text analysis of the control Nlp. The UMD build sets 'nlp'; it works by rules, needs no model file and asks no other host."
+      ],
+      "package": "compromise",
+      "file": "builds/compromise.js",
+      "target": "compromise.js",
+      "kind": "js",
+      "notice": "The build carries efrt (the packed word lists) and suffix-thumb (the word endings), both by the author of compromise under the MIT License - the texts follow.",
+      "noticeFiles": [
+        {
+          "title": "efrt - MIT - https://github.com/spencermountain/efrt",
+          "file": "tools/notices/efrt.txt"
+        },
+        {
+          "title": "suffix-thumb - MIT - https://github.com/spencermountain/suffix-thumb",
+          "file": "tools/notices/suffix-thumb.txt"
+        }
+      ]
+    },
+    {
+      "key": "compromiseDates",
+      "id": "nlpdat",
+      "_comment": [
+        "Its plugin for dates ('next Friday', 'January 15') with spacetime built in. The UMD build sets 'compromiseDates'; Nlp loads it only when Date is asked for."
+      ],
+      "package": "compromise-dates",
+      "file": "builds/compromise-dates.min.js",
+      "target": "compromise_dates.js",
+      "kind": "js",
+      "notice": "The build carries spacetime (dates and time zones) and spacetime-holiday (the days of holidays), both by the author of compromise under the Apache License 2.0 - the texts follow.",
+      "noticeFiles": [
+        {
+          "title": "spacetime - Apache License 2.0 - https://github.com/spencermountain/spacetime",
+          "file": "tools/notices/spacetime.txt"
+        },
+        {
+          "title": "spacetime-holiday - Apache License 2.0 - https://github.com/spencermountain/spacetime/tree/master/plugins/holiday",
+          "file": "tools/notices/spacetime-holiday.txt"
+        }
+      ]
     }
   ],
   "fontAwesome": {

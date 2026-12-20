@@ -109,6 +109,8 @@ sap.ui.define([], () => {
     tesseractCore: "lib/tesseract_core.js",
     tesseractEng: "lib/tesseract_eng.js",
     tesseractDeu: "lib/tesseract_deu.js",
+    compromise: "lib/compromise.js",
+    compromiseDates: "lib/compromise_dates.js",
 
     // name -> the hash of the text the system serves under it. It travels
     // as z2ui5-version, which lets the core answer with
@@ -211,6 +213,8 @@ sap.ui.define([], () => {
       "lib/tesseract_core.js": "13a05e344a0025b4",
       "lib/tesseract_eng.js": "a19fbd0b7bce82a8",
       "lib/tesseract_deu.js": "4142111f0843005c",
+      "lib/compromise.js": "63b19853f6ac1f16",
+      "lib/compromise_dates.js": "676044c5122a8922",
     },
   };
 });
