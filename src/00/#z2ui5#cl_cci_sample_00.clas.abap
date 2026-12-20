@@ -257,7 +257,7 @@ CLASS /z2ui5/cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _54.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _55.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -593,6 +593,12 @@ CLASS /z2ui5/cl_cci_sample_00 IMPLEMENTATION.
     temp4-description = `Reads the printed text of a photo - a type plate, a delivery note - into a string, in the browser`.
     temp4-library = `tesseract.js`.
     temp4-app = |{ demo }54|.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Nlp`.
+    temp4-module = `z2ui5_cci/cc/Nlp`.
+    temp4-description = `What is in an English text - people, places, dates, amounts, your own patterns - as rows for ABAP`.
+    temp4-library = `compromise`.
+    temp4-app = |{ demo }55|.
     INSERT temp4 INTO TABLE temp3.
     t_controls = temp3.
 
