@@ -79,23 +79,56 @@ CLASS z2ui5_cl_cci_diff_view IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |oldValue={ oldvalue }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |newValue={ newvalue }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |oldName={ oldname }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |newName={ newname }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |diff={ diff }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |layout={ layout }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |context={ context }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |wordLevel={ wordlevel }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |added={ added }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |deleted={ deleted }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |width={ width }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |height={ height }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |libUrl={ liburl }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |cssUrl={ cssurl }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |purifyUrl={ purifyurl }|.
+    INSERT temp16 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `DiffView`
-                                a    = VALUE #( ( |oldValue={ oldvalue }| )
-                                                ( |newValue={ newvalue }| )
-                                                ( |oldName={ oldname }| )
-                                                ( |newName={ newname }| )
-                                                ( |diff={ diff }| )
-                                                ( |layout={ layout }| )
-                                                ( |context={ context }| )
-                                                ( |wordLevel={ wordlevel }| )
-                                                ( |added={ added }| )
-                                                ( |deleted={ deleted }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |cssUrl={ cssurl }| )
-                                                ( |purifyUrl={ purifyurl }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

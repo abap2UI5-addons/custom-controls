@@ -91,25 +91,62 @@ CLASS z2ui5_cl_cci_fill_level IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    DATA temp17 LIKE LINE OF temp1.
+    DATA temp18 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |value={ value }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |max={ max }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |shape={ shape }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |levels={ levels }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |label={ label }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |bands={ bands }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |above={ above }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |warning={ warning }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |error={ error }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |lowIsBad={ lowisbad }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |state={ state }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |color={ color }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |showValue={ showvalue }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |animate={ animate }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |width={ width }|.
+    INSERT temp16 INTO TABLE temp1.
+    temp17 = |height={ height }|.
+    INSERT temp17 INTO TABLE temp1.
+    temp18 = |press={ press }|.
+    INSERT temp18 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `FillLevel`
-                                a    = VALUE #( ( |value={ value }| )
-                                                ( |max={ max }| )
-                                                ( |shape={ shape }| )
-                                                ( |levels={ levels }| )
-                                                ( |label={ label }| )
-                                                ( |bands={ bands }| )
-                                                ( |above={ above }| )
-                                                ( |warning={ warning }| )
-                                                ( |error={ error }| )
-                                                ( |lowIsBad={ lowisbad }| )
-                                                ( |state={ state }| )
-                                                ( |color={ color }| )
-                                                ( |showValue={ showvalue }| )
-                                                ( |animate={ animate }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |press={ press }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
