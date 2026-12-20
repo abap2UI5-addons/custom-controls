@@ -1132,6 +1132,9 @@ async function panorama() {
   await until(() => (c._viewer && c._viewer.isLoaded()) || !!view.querySelector("[role=alert]"), 8000);
   const alert = view.querySelector("[role=alert]");
   if (alert) {
+    // the note is there at once, the event follows on the next task (_fail
+    // fires it from a setTimeout, after the model update it may sit in)
+    await until(() => events.some((e) => e[0] === "error"), 1000);
     assert(/WebGL/.test(alert.textContent) && events.some((e) => e[0] === "error"),
       "Panorama: without WebGL (this Chromium has none) the control says so (" + alert.textContent + ")");
   } else {
