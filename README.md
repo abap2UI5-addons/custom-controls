@@ -695,7 +695,7 @@ back fire nothing - and `entityPress` when a mark is pressed.
 - **JS library:** compromise (MIT) with efrt and suffix-thumb (MIT); compromise-dates (MIT) with spacetime and spacetime-holiday (Apache-2.0)
 - **Demo app:** Nlp - [`z2ui5_cl_cci_sample_55`](src/00/z2ui5_cl_cci_sample_55.clas.abap)
 
-<img width="1250" height="900" alt="The Nlp sample" src="img/nlp.png" />
+<img width="1000" height="691" alt="The Nlp sample: an order e-mail marked, a mark pressed, the draft ABAP filled, a text of its own typed and marked" src="img/nlp.gif" />
 
 ### ExcelBridge
 
