@@ -37,7 +37,7 @@ CLASS z2ui5_cl_cci_floor_layout DEFINITION
         "! abap_true: x and y are known and stay; abap_false: flow( ) sets them
         placed TYPE abap_bool,
       END OF ty_s_box.
-    TYPES ty_t_box TYPE STANDARD TABLE OF ty_s_box WITH EMPTY KEY.
+    TYPES ty_t_box TYPE STANDARD TABLE OF ty_s_box WITH DEFAULT KEY.
 
     "! The boxes, those without a place put below the placed ones.
     "!
@@ -112,20 +112,42 @@ CLASS z2ui5_cl_cci_floor_layout IMPLEMENTATION.
 
     DATA lv_deep  TYPE ty_number.
     DATA lv_group TYPE string.
+    DATA temp46 LIKE sy-subrc.
+    DATA ls_bounds TYPE z2ui5_cl_cci_floor_layout=>ty_s_bounds.
+    DATA temp47 TYPE ty_number.
+    DATA lv_x0 LIKE temp47.
+    DATA temp48 TYPE ty_number.
+    DATA lv_y LIKE temp48.
+    DATA lv_x LIKE lv_x0.
+    DATA lv_col TYPE i.
+    DATA lv_first LIKE abap_true.
+    FIELD-SYMBOLS <ls_box> LIKE LINE OF result.
 
     result = boxes.
-    IF NOT line_exists( result[ placed = abap_false ] ).
+    READ TABLE result WITH KEY placed = abap_false TRANSPORTING NO FIELDS.
+    temp46 = sy-subrc.
+    IF NOT temp46 = 0.
       RETURN.
     ENDIF.
 
-    DATA(ls_bounds) = bounds( result ).
-    DATA(lv_x0) = COND ty_number( WHEN ls_bounds-any = abap_true THEN ls_bounds-left ELSE start-x ).
-    DATA(lv_y)  = COND ty_number( WHEN ls_bounds-any = abap_true THEN ls_bounds-bottom + group_gap ELSE start-y ).
-    DATA(lv_x)  = lv_x0.
-    DATA(lv_col)   = 0.
-    DATA(lv_first) = abap_true.
+    ls_bounds = bounds( result ).
+    IF ls_bounds-any = abap_true.
+      temp47 = ls_bounds-left.
+    ELSE.
+      temp47 = start-x.
+    ENDIF.
+    lv_x0 = temp47.
+    IF ls_bounds-any = abap_true.
+      temp48 = ls_bounds-bottom + group_gap.
+    ELSE.
+      temp48 = start-y.
+    ENDIF.
+    lv_y = temp48.
+    lv_x = lv_x0.
+    lv_col   = 0.
+    lv_first = abap_true.
 
-    LOOP AT result ASSIGNING FIELD-SYMBOL(<ls_box>) WHERE placed = abap_false.
+    LOOP AT result ASSIGNING <ls_box> WHERE placed = abap_false.
 
       IF lv_first = abap_false.
         IF <ls_box>-group <> lv_group.
@@ -158,27 +180,60 @@ CLASS z2ui5_cl_cci_floor_layout IMPLEMENTATION.
 
   METHOD areas.
 
-    LOOP AT boxes INTO DATA(ls_box).
+    DATA ls_box LIKE LINE OF boxes.
+      DATA temp49 TYPE ty_number.
+      DATA lv_left LIKE temp49.
+      DATA temp50 TYPE ty_number.
+      DATA lv_top LIKE temp50.
+      DATA temp51 TYPE ty_number.
+      DATA lv_right LIKE temp51.
+      DATA temp52 TYPE ty_number.
+      DATA lv_bottom LIKE temp52.
+      DATA lv_index TYPE i.
+      DATA temp3 LIKE sy-subrc.
+        DATA temp53 TYPE z2ui5_cl_cci_floor_plan=>ty_s_area.
+      DATA ls_area LIKE LINE OF result.
+      FIELD-SYMBOLS <temp4> LIKE LINE OF result.
+      DATA temp5 LIKE sy-tabix.
+    LOOP AT boxes INTO ls_box.
 
-      DATA(lv_left)   = CONV ty_number( ls_box-x - margin ).
-      DATA(lv_top)    = CONV ty_number( ls_box-y - margin - title_space ).
-      DATA(lv_right)  = CONV ty_number( ls_box-x + ls_box-width + margin ).
-      DATA(lv_bottom) = CONV ty_number( ls_box-y + ls_box-height + margin ).
+      temp49 = ls_box-x - margin.
+      lv_left = temp49.
+      temp50 = ls_box-y - margin - title_space.
+      lv_top = temp50.
+      temp51 = ls_box-x + ls_box-width + margin.
+      lv_right = temp51.
+      temp52 = ls_box-y + ls_box-height + margin.
+      lv_bottom = temp52.
 
-      DATA(lv_index) = line_index( result[ key = ls_box-group ] ).
+      READ TABLE result WITH KEY key = ls_box-group TRANSPORTING NO FIELDS.
+      IF sy-subrc = 0.
+        temp3 = sy-tabix.
+      ELSE.
+        temp3 = 0.
+      ENDIF.
+      lv_index = temp3.
       IF lv_index = 0.
-        INSERT VALUE #( key    = ls_box-group
-                        title  = ls_box-group
-                        x      = lv_left
-                        y      = lv_top
-                        width  = lv_right - lv_left
-                        height = lv_bottom - lv_top ) INTO TABLE result.
+        CLEAR temp53.
+        temp53-key = ls_box-group.
+        temp53-title = ls_box-group.
+        temp53-x = lv_left.
+        temp53-y = lv_top.
+        temp53-width = lv_right - lv_left.
+        temp53-height = lv_bottom - lv_top.
+        INSERT temp53 INTO TABLE result.
         CONTINUE.
       ENDIF.
 
       " grow the outline: right and bottom edge first - they need the old
       " corner
-      DATA(ls_area) = result[ lv_index ].
+      temp5 = sy-tabix.
+      READ TABLE result INDEX lv_index ASSIGNING <temp4>.
+      sy-tabix = temp5.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      ls_area = <temp4>.
       IF ls_area-x + ls_area-width > lv_right.
         lv_right = ls_area-x + ls_area-width.
       ENDIF.
@@ -205,7 +260,8 @@ CLASS z2ui5_cl_cci_floor_layout IMPLEMENTATION.
 
     " plain comparisons: nmin and nmax lose the decimals in the transpiled
     " runtime the unit tests run on
-    LOOP AT boxes INTO DATA(ls_box) WHERE placed = abap_true.
+    DATA ls_box LIKE LINE OF boxes.
+    LOOP AT boxes INTO ls_box WHERE placed = abap_true.
       IF result-any = abap_false OR ls_box-x < result-left.
         result-left = ls_box-x.
       ENDIF.

@@ -70,23 +70,31 @@ ENDCLASS.
 CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+      DATA temp1 TYPE z2ui5_cl_cci_formula=>ty_t_macro.
+      DATA temp2 LIKE LINE OF temp1.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       annual_demand = 12000.
       order_cost    = 85.
       holding       = 420.
       service       = `95`.
       preset_set( `PRESET_MARGIN` ).
       CLEAR own_info.
-      t_macro    = VALUE #( ( name = `\EUR` definition = `\,\text{EUR}` )
-                            ( name = `\pcs` definition = `\,\text{pcs}` ) ).
+      CLEAR temp1.
+      temp2-name = `\EUR`.
+      temp2-definition = `\,\text{EUR}`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-name = `\pcs`.
+      temp2-definition = `\,\text{pcs}`.
+      INSERT temp2 INTO TABLE temp1.
+      t_macro    = temp1.
       formulas_build( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -116,29 +124,45 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
 
     " the Riemann hypothesis: every zero of the zeta function inside the
     " critical strip has the real part 1/2 - the sum itself holds right of it
-    DATA(lv_riemann) = `\zeta(s) = 0,\; 0 < \operatorname{Re}(s) < 1 \;\Rightarrow\; \operatorname{Re}(s) = \tfrac{1}{2}`.
+    DATA lv_riemann TYPE string.
+    DATA temp3 TYPE string.
+    DATA temp4 TYPE string.
+    lv_riemann = `\zeta(s) = 0,\; 0 < \operatorname{Re}(s) < 1 \;\Rightarrow\; \operatorname{Re}(s) = \tfrac{1}{2}`.
 
-    own = SWITCH #( event
-                    WHEN `PRESET_RIEMANN` THEN `\begin{gathered} \zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s} \quad (\operatorname{Re}(s) > 1) \\[6pt] `
-                                               && lv_riemann && ` \end{gathered}`
-                    WHEN `PRESET_EULER`   THEN `e^{i\pi} + 1 = 0`
-                    WHEN `PRESET_NORMAL`  THEN `f(x) = \frac{1}{\sigma\sqrt{2\pi}} \, e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}`
-                    WHEN `PRESET_PROOF`   THEN `\begin{gathered} ` && lv_riemann
-                                               && ` \\[6pt] \text{Proof: } \texttt{sy-subrc} = 0 \quad \blacksquare \end{gathered}`
-                    ELSE `\text{Margin} = \frac{\text{Revenue} - \text{COGS}}{\text{Revenue}} \cdot 100\,\%` ).
+    CASE event.
+      WHEN `PRESET_RIEMANN`.
+        temp3 = `\begin{gathered} \zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s} \quad (\operatorname{Re}(s) > 1) \\[6pt] ` && lv_riemann && ` \end{gathered}`.
+      WHEN `PRESET_EULER`.
+        temp3 = `e^{i\pi} + 1 = 0`.
+      WHEN `PRESET_NORMAL`.
+        temp3 = `f(x) = \frac{1}{\sigma\sqrt{2\pi}} \, e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}`.
+      WHEN `PRESET_PROOF`.
+        temp3 = `\begin{gathered} ` && lv_riemann && ` \\[6pt] \text{Proof: } \texttt{sy-subrc} = 0 \quad \blacksquare \end{gathered}`.
+      WHEN OTHERS.
+        temp3 = `\text{Margin} = \frac{\text{Revenue} - \text{COGS}}{\text{Revenue}} \cdot 100\,\%`.
+    ENDCASE.
+    own = temp3.
 
-    own_info = SWITCH #( event
-                         WHEN `PRESET_RIEMANN` THEN `The Riemann hypothesis - open since 1859.`
-                         WHEN `PRESET_EULER`   THEN `Euler's identity.`
-                         WHEN `PRESET_NORMAL`  THEN `The density of the normal distribution.`
-                         WHEN `PRESET_PROOF`   THEN `Proved, the ABAP way.`
-                         ELSE `The margin in per cent.` ).
+    CASE event.
+      WHEN `PRESET_RIEMANN`.
+        temp4 = `The Riemann hypothesis - open since 1859.`.
+      WHEN `PRESET_EULER`.
+        temp4 = `Euler's identity.`.
+      WHEN `PRESET_NORMAL`.
+        temp4 = `The density of the normal distribution.`.
+      WHEN `PRESET_PROOF`.
+        temp4 = `Proved, the ABAP way.`.
+      WHEN OTHERS.
+        temp4 = `The margin in per cent.`.
+    ENDCASE.
+    own_info = temp4.
 
   ENDMETHOD.
 
   METHOD presets_display.
 
-    DATA(row) = box->ele( `HBox`
+    DATA row TYPE REF TO z2ui5_cl_ui5_view_builder.
+    row = box->ele( `HBox`
         )->a( n = `wrap`
               v = `Wrap`
         )->a( n = `class`
@@ -184,9 +208,11 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
 
   METHOD tex_number.
 
-    DATA(lv_digits) = |{ abs( val ) }|.
+    DATA lv_digits TYPE string.
+      DATA lv_len TYPE i.
+    lv_digits = |{ abs( val ) }|.
     WHILE strlen( lv_digits ) > 3.
-      DATA(lv_len) = strlen( lv_digits ) - 3.
+      lv_len = strlen( lv_digits ) - 3.
       result = |\\,{ substring( val = lv_digits
                                 off = lv_len ) }{ result }|.
       lv_digits = substring( val = lv_digits
@@ -200,16 +226,38 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD formulas_build.
+    DATA temp5 TYPE string.
+    DATA lv_z LIKE temp5.
+    DATA temp6 TYPE f.
+    DATA lv_radicand TYPE f.
+    DATA temp7 TYPE i.
+    DATA lv_eoq LIKE temp7.
+    DATA lv_cents TYPE i.
+    DATA lv_h TYPE string.
+    DATA lv_sigma TYPE i.
+    DATA lv_lead TYPE i.
+    DATA temp8 TYPE i.
+    DATA temp1 TYPE f.
+    DATA temp2 TYPE f.
+    DATA lv_safety LIKE temp8.
+    DATA lv_week TYPE i.
+    DATA lv_reorder TYPE i.
 
     IF service <> `90` AND service <> `98` AND service <> `99`.
       service = `95`.
     ENDIF.
     " the z value of the normal distribution for the service level
-    DATA(lv_z) = SWITCH string( service
-                                WHEN `90` THEN `1.28`
-                                WHEN `98` THEN `2.05`
-                                WHEN `99` THEN `2.33`
-                                ELSE `1.65` ).
+    CASE service.
+      WHEN `90`.
+        temp5 = `1.28`.
+      WHEN `98`.
+        temp5 = `2.05`.
+      WHEN `99`.
+        temp5 = `2.33`.
+      WHEN OTHERS.
+        temp5 = `1.65`.
+    ENDCASE.
+    lv_z = temp5.
 
     IF annual_demand <= 0.
       annual_demand = 1.
@@ -222,19 +270,24 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
     ENDIF.
 
     " EOQ = sqrt( 2 D S / H ), H in cents
-    DATA(lv_radicand) = CONV f( annual_demand ) * 200 * order_cost / holding.
-    DATA(lv_eoq) = CONV i( sqrt( lv_radicand ) ).
-    DATA(lv_cents) = holding MOD 100.
-    DATA(lv_h) = |{ holding DIV 100 }.{ lv_cents WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.
+    temp6 = annual_demand.
+    lv_radicand = temp6 * 200 * order_cost / holding.
+    temp7 = sqrt( lv_radicand ).
+    lv_eoq = temp7.
+    lv_cents = holding MOD 100.
+    lv_h = |{ holding DIV 100 }.{ lv_cents WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.
 
     " safety stock = z * sigma * sqrt( L ): 40 pcs a week, 4 weeks
-    DATA(lv_sigma) = 40.
-    DATA(lv_lead) = 4.
-    DATA(lv_safety) = CONV i( CONV f( lv_z ) * lv_sigma * sqrt( CONV f( lv_lead ) ) ).
+    lv_sigma = 40.
+    lv_lead = 4.
+    temp1 = lv_z.
+    temp2 = lv_lead.
+    temp8 = temp1 * lv_sigma * sqrt( temp2 ).
+    lv_safety = temp8.
 
     " reorder point = mean weekly demand * L + safety stock
-    DATA(lv_week) = annual_demand / 52.
-    DATA(lv_reorder) = lv_week * lv_lead + lv_safety.
+    lv_week = annual_demand / 52.
+    lv_reorder = lv_week * lv_lead + lv_safety.
 
     tex_eoq = |Q^* = \\sqrt\{\\frac\{2DS\}\{H\}\} = \\sqrt\{\\frac\{2 \\cdot { tex_number( annual_demand ) }\\pcs \\cdot |
            && |{ order_cost }\\EUR\}\{{ lv_h }\\EUR\}\} \\approx \\mathbf\{{ tex_number( lv_eoq ) }\}\\pcs|.
@@ -252,9 +305,17 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA inputs TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA cell TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA segments TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA line TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -263,7 +324,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -272,7 +333,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - Formula` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
@@ -282,13 +343,13 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
-    DATA(inputs) = box->ele( `HBox`
+    inputs = box->ele( `HBox`
         )->a( n = `wrap`
               v = `Wrap`
         )->a( n = `alignItems`
               v = `End` ).
 
-    DATA(cell) = inputs->ele( `VBox`
+    cell = inputs->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMarginEnd` ).
     cell->tag( `Label`
@@ -346,7 +407,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
     cell->tag( `Label`
         )->a( n = `text`
               v = `Service level` ).
-    DATA(segments) = cell->ele( `SegmentedButton`
+    segments = cell->ele( `SegmentedButton`
         )->a( n = `width`
               v = `16rem`
         )->a( n = `selectedKey`
@@ -408,7 +469,7 @@ CLASS z2ui5_cl_cci_sample_45 IMPLEMENTATION.
                                   macros = client->_bind( t_macro )
                                   size   = `1.3rem` ).
 
-    DATA(line) = box->ele( `HBox`
+    line = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`
