@@ -13,8 +13,7 @@
     },
     {
       "url": "https://github.com/abap2UI5/abap2UI5",
-      // main on purpose, as in abaplint.jsonc - abap2UI5 CONVENTIONS §9
-      "branch": "main",
+      "branch": "1.153.0",
       "folder": "/abap2UI5",
       "files": "/src/**/*.*"
     }

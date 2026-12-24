@@ -8,9 +8,7 @@
       // for dependency resolution (z2ui5_if_app, z2ui5_if_client,
       // z2ui5_cl_ui5_view_builder)
       "url": "https://github.com/abap2UI5/abap2UI5",
-      // main on purpose, declared rather than left off - without the key
-      // abaplint clones the default branch silently (abap2UI5 CONVENTIONS §9)
-      "branch": "main",
+      "branch": "1.153.0",
       "files": "/src/**/*.*"
     },
     {
