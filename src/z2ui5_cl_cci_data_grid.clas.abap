@@ -87,7 +87,7 @@ CLASS z2ui5_cl_cci_data_grid DEFINITION
         "! in the browser on every edit, never edited itself
         sum_of        TYPE string,
       END OF ty_s_column.
-    TYPES ty_t_column TYPE STANDARD TABLE OF ty_s_column WITH EMPTY KEY.
+    TYPES ty_t_column TYPE STANDARD TABLE OF ty_s_column WITH DEFAULT KEY.
 
     TYPES:
       "! One cell the user changed.
@@ -101,7 +101,7 @@ CLASS z2ui5_cl_cci_data_grid DEFINITION
         "! the value now, as text - the row holds it in its own type
         new   TYPE string,
       END OF ty_s_change.
-    TYPES ty_t_change TYPE STANDARD TABLE OF ty_s_change WITH EMPTY KEY.
+    TYPES ty_t_change TYPE STANDARD TABLE OF ty_s_change WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:DataGrid/&gt; into an existing view.
     "!
@@ -170,22 +170,53 @@ CLASS z2ui5_cl_cci_data_grid IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |columns={ columns }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |rows={ rows }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |changes={ changes }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |groupBy={ groupby }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |selectionMode={ selectionmode }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |selectedField={ selectedfield }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |editable={ editable }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |addRows={ addrows }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |language={ language }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |height={ height }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |width={ width }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |change={ change }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |selectionChange={ selectionchange }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |rowPress={ rowpress }|.
+    INSERT temp15 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `DataGrid`
-                                a    = VALUE #( ( |columns={ columns }| )
-                                                ( |rows={ rows }| )
-                                                ( |changes={ changes }| )
-                                                ( |groupBy={ groupby }| )
-                                                ( |selectionMode={ selectionmode }| )
-                                                ( |selectedField={ selectedfield }| )
-                                                ( |editable={ editable }| )
-                                                ( |addRows={ addrows }| )
-                                                ( |language={ language }| )
-                                                ( |height={ height }| )
-                                                ( |width={ width }| )
-                                                ( |change={ change }| )
-                                                ( |selectionChange={ selectionchange }| )
-                                                ( |rowPress={ rowpress }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

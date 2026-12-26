@@ -79,7 +79,7 @@ CLASS z2ui5_cl_cci_scheduler DEFINITION
         "! any CSS colour; overrides the colour of the state
         color  TYPE string,
       END OF ty_s_resource.
-    TYPES ty_t_resource TYPE STANDARD TABLE OF ty_s_resource WITH EMPTY KEY.
+    TYPES ty_t_resource TYPE STANDARD TABLE OF ty_s_resource WITH DEFAULT KEY.
 
     TYPES:
       "! One entry.
@@ -106,7 +106,7 @@ CLASS z2ui5_cl_cci_scheduler DEFINITION
         "! cannot be dragged or stretched
         readonly TYPE abap_bool,
       END OF ty_s_event.
-    TYPES ty_t_event TYPE STANDARD TABLE OF ty_s_event WITH EMPTY KEY.
+    TYPES ty_t_event TYPE STANDARD TABLE OF ty_s_event WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Scheduler/&gt; into an existing view.
     "!
@@ -187,28 +187,71 @@ CLASS z2ui5_cl_cci_scheduler IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    DATA temp17 LIKE LINE OF temp1.
+    DATA temp18 LIKE LINE OF temp1.
+    DATA temp19 LIKE LINE OF temp1.
+    DATA temp20 LIKE LINE OF temp1.
+    DATA temp21 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |events={ events }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |resources={ resources }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |view={ viewname }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |date={ date }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |viewButtons={ viewbuttons }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |slotDuration={ slotduration }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |slotWidth={ slotwidth }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |minTime={ mintime }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |maxTime={ maxtime }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |firstDay={ firstday }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |locale={ locale }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |editable={ editable }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |selectable={ selectable }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |nowIndicator={ nowindicator }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |height={ height }|.
+    INSERT temp16 INTO TABLE temp1.
+    temp17 = |width={ width }|.
+    INSERT temp17 INTO TABLE temp1.
+    temp18 = |eventPress={ eventpress }|.
+    INSERT temp18 INTO TABLE temp1.
+    temp19 = |eventChange={ eventchange }|.
+    INSERT temp19 INTO TABLE temp1.
+    temp20 = |select={ select }|.
+    INSERT temp20 INTO TABLE temp1.
+    temp21 = |datesChange={ dateschange }|.
+    INSERT temp21 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Scheduler`
-                                a    = VALUE #( ( |events={ events }| )
-                                                ( |resources={ resources }| )
-                                                ( |view={ viewname }| )
-                                                ( |date={ date }| )
-                                                ( |viewButtons={ viewbuttons }| )
-                                                ( |slotDuration={ slotduration }| )
-                                                ( |slotWidth={ slotwidth }| )
-                                                ( |minTime={ mintime }| )
-                                                ( |maxTime={ maxtime }| )
-                                                ( |firstDay={ firstday }| )
-                                                ( |locale={ locale }| )
-                                                ( |editable={ editable }| )
-                                                ( |selectable={ selectable }| )
-                                                ( |nowIndicator={ nowindicator }| )
-                                                ( |height={ height }| )
-                                                ( |width={ width }| )
-                                                ( |eventPress={ eventpress }| )
-                                                ( |eventChange={ eventchange }| )
-                                                ( |select={ select }| )
-                                                ( |datesChange={ dateschange }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

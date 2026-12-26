@@ -64,15 +64,32 @@ CLASS z2ui5_cl_cci_diagram IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |source={ source }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |width={ width }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |height={ height }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |libUrl={ liburl }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |katexUrl={ katexurl }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |nodePress={ node_press }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |error={ error }|.
+    INSERT temp8 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Diagram`
-                                a    = VALUE #( ( |source={ source }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |katexUrl={ katexurl }| )
-                                                ( |nodePress={ node_press }| )
-                                                ( |error={ error }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
