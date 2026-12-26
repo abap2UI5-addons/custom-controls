@@ -139,16 +139,23 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
 
   METHOD preset_set.
 
-    DATA temp5 TYPE string.
+    " CASE, not SWITCH: the 7.02 downport writes each branch of a SWITCH on one
+    " line, and these texts are longer than the 255 characters a line may have
     CASE event.
       WHEN `PRESET_SERVICE`.
-        temp5 = |Our forklift in the Chicago warehouse broke down on Monday morning. Please send a technician | && |tomorrow - Tom Miller from Great Lakes Logistics will meet him at gate 3. Our contract covers | && |2 visits a year at $180 per hour. Reach Tom at (312) 555-0199 or tom.miller@example.com.|.
+        text = |Our forklift in the Chicago warehouse broke down on Monday morning. Please send a technician |
+            && |tomorrow - Tom Miller from Great Lakes Logistics will meet him at gate 3. Our contract covers |
+            && |2 visits a year at $180 per hour. Reach Tom at (312) 555-0199 or tom.miller@example.com.|.
       WHEN `PRESET_MEETING`.
-        temp5 = |Call with Acme Corp on December 18: Sarah Lee confirmed 500 boxes of screws and 40 rolls of | && |tape for the plant in Houston, delivery on January 8. The price stays at $2.40 per box, with a | && |3% discount for payment within 10 days. Next call in two weeks.|.
+        text = |Call with Acme Corp on December 18: Sarah Lee confirmed 500 boxes of screws and 40 rolls of |
+            && |tape for the plant in Houston, delivery on January 8. The price stays at $2.40 per box, with a |
+            && |3% discount for payment within 10 days. Next call in two weeks.|.
       WHEN OTHERS.
-        temp5 = |Hello Mr. Brooks,\n\nplease deliver 20 pallets of concrete and 4 tons of sand to | && |our site in Denver next Friday. We agreed on a total of $4,500 with a 12% discount.| && |\n\nIf anything is unclear, call me at (303) 555-0147 or write to | && |jane.doe@example.com.\n\nBest regards,\nJane Doe\nSummit Builders Inc.|.
+        text = |Hello Mr. Brooks,\n\nplease deliver 20 pallets of concrete and 4 tons of sand to |
+            && |our site in Denver next Friday. We agreed on a total of $4,500 with a 12% discount.|
+            && |\n\nIf anything is unclear, call me at (303) 555-0147 or write to |
+            && |jane.doe@example.com.\n\nBest regards,\nJane Doe\nSummit Builders Inc.|.
     ENDCASE.
-    text = temp5.
     CLEAR info.
 
   ENDMETHOD.
@@ -167,16 +174,16 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
 
   METHOD draft_build.
     DATA ls_money TYPE /z2ui5/cl_cci_nlp=>ty_s_entity.
-    DATA temp6 TYPE string.
+    DATA temp5 TYPE string.
     DATA ls_percent TYPE /z2ui5/cl_cci_nlp=>ty_s_entity.
-    DATA temp7 TYPE string.
+    DATA temp6 TYPE string.
     DATA ls_first_item TYPE /z2ui5/cl_cci_nlp=>ty_s_entity.
     DATA ls_date LIKE LINE OF t_entity.
     DATA ls_hit LIKE LINE OF t_entity.
-      DATA temp8 TYPE ty_s_item.
-      DATA ls_item LIKE temp8.
+      DATA temp7 TYPE ty_s_item.
+      DATA ls_item LIKE temp7.
       DATA ls_group LIKE LINE OF t_entity.
-            DATA temp9 TYPE /z2ui5/cl_cci_sample_55=>ty_s_item-quantity.
+            DATA temp8 TYPE /z2ui5/cl_cci_sample_55=>ty_s_item-quantity.
 
     " the company that writes, else the first person; the one who signs
     " last is the contact
@@ -192,18 +199,18 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
 
     ls_money = first_of( /z2ui5/cl_cci_nlp=>cs_kind-money ).
     IF ls_money IS NOT INITIAL.
-      temp6 = |{ ls_money-number } ({ ls_money-text })|.
+      temp5 = |{ ls_money-number } ({ ls_money-text })|.
+    ELSE.
+      CLEAR temp5.
+    ENDIF.
+    amount = temp5.
+    ls_percent = first_of( /z2ui5/cl_cci_nlp=>cs_kind-percent ).
+    IF ls_percent IS NOT INITIAL.
+      temp6 = |{ ls_percent-number } %|.
     ELSE.
       CLEAR temp6.
     ENDIF.
-    amount = temp6.
-    ls_percent = first_of( /z2ui5/cl_cci_nlp=>cs_kind-percent ).
-    IF ls_percent IS NOT INITIAL.
-      temp7 = |{ ls_percent-number } %|.
-    ELSE.
-      CLEAR temp7.
-    ENDIF.
-    discount = temp7.
+    discount = temp6.
 
     " the delivery date: the first date after the first item - the date of
     " the call in a note comes before what was ordered - else the first
@@ -224,17 +231,17 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
     " an item per hit of the pattern, from its groups
     CLEAR t_item.
     LOOP AT t_entity INTO ls_hit WHERE kind = `Item`.
-      CLEAR temp8.
-      ls_item = temp8.
+      CLEAR temp7.
+      ls_item = temp7.
       LOOP AT t_entity INTO ls_group WHERE index = ls_hit-index.
         CASE ls_group-kind.
           WHEN `Item.qty`.
             IF ls_group-number IS NOT INITIAL.
-              temp9 = ls_group-number.
+              temp8 = ls_group-number.
             ELSE.
-              temp9 = ls_group-text.
+              temp8 = ls_group-text.
             ENDIF.
-            ls_item-quantity = temp9.
+            ls_item-quantity = temp8.
           WHEN `Item.unit`.
             ls_item-unit = ls_group-normal.
           WHEN `Item.material`.
@@ -288,12 +295,12 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
     DATA page TYPE REF TO /z2ui5/cl_ui5_view_builder.
     DATA box TYPE REF TO /z2ui5/cl_ui5_view_builder.
     DATA row TYPE REF TO /z2ui5/cl_ui5_view_builder.
-    DATA temp10 TYPE string_table.
+    DATA temp9 TYPE string_table.
     DATA form TYPE REF TO /z2ui5/cl_ui5_view_builder.
-    DATA temp12 TYPE string_table.
-    DATA temp14 TYPE string_table.
+    DATA temp11 TYPE string_table.
+    DATA temp13 TYPE string_table.
     DATA panel TYPE REF TO /z2ui5/cl_ui5_view_builder.
-    DATA temp16 TYPE string_table.
+    DATA temp15 TYPE string_table.
     view = /z2ui5/cl_ui5_view_builder=>factory( ).
 
     root = view->ele( n  = `View`
@@ -378,10 +385,10 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
               v = `What compromise found - press a mark`
         )->a( n = `class`
               v = `sapUiMediumMarginTop sapUiSmallMarginBottom` ).
-    CLEAR temp10.
-    INSERT `${$parameters>/kind}` INTO TABLE temp10.
-    INSERT `${$parameters>/text}` INTO TABLE temp10.
-    INSERT `${$parameters>/offset}` INTO TABLE temp10.
+    CLEAR temp9.
+    INSERT `${$parameters>/kind}` INTO TABLE temp9.
+    INSERT `${$parameters>/text}` INTO TABLE temp9.
+    INSERT `${$parameters>/offset}` INTO TABLE temp9.
     /z2ui5/cl_cci_nlp=>render( view        = box
                               value       = client->_bind( text )
                               entities    = client->_bind( t_entity )
@@ -390,7 +397,7 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
                               today       = client->_bind( today )
                               analyzed    = client->_event( `ANALYZED` )
                               entitypress = client->_event( val   = `ENTITY`
-                                                            t_arg = temp10 )
+                                                            t_arg = temp9 )
                               error       = client->_event( val = `NLP_ERROR`
                                                             arg = `${$parameters>/message}` ) ).
     box->tag( `Text`
@@ -461,27 +468,27 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
             )->a( n = `text`
                   v = client->_bind( discount ) ).
 
-    CLEAR temp12.
-    INSERT `quantity` INTO TABLE temp12.
-    INSERT `unit` INTO TABLE temp12.
-    INSERT `material` INTO TABLE temp12.
+    CLEAR temp11.
+    INSERT `quantity` INTO TABLE temp11.
+    INSERT `unit` INTO TABLE temp11.
+    INSERT `material` INTO TABLE temp11.
     table_display( box    = box
                    header = `Items - the groups qty, unit and material of the pattern`
                    items  = client->_bind( t_item )
-                   fields = temp12 ).
+                   fields = temp11 ).
 
-    CLEAR temp14.
-    INSERT `kind` INTO TABLE temp14.
-    INSERT `text` INTO TABLE temp14.
-    INSERT `normal` INTO TABLE temp14.
-    INSERT `number` INTO TABLE temp14.
-    INSERT `start` INTO TABLE temp14.
-    INSERT `end` INTO TABLE temp14.
-    INSERT `index` INTO TABLE temp14.
+    CLEAR temp13.
+    INSERT `kind` INTO TABLE temp13.
+    INSERT `text` INTO TABLE temp13.
+    INSERT `normal` INTO TABLE temp13.
+    INSERT `number` INTO TABLE temp13.
+    INSERT `start` INTO TABLE temp13.
+    INSERT `end` INTO TABLE temp13.
+    INSERT `index` INTO TABLE temp13.
     table_display( box    = box
                    header = `The rows as ABAP reads them`
                    items  = client->_bind( t_entity )
-                   fields = temp14 ).
+                   fields = temp13 ).
 
     panel = box->ele( `Panel`
         )->a( n = `headerText`
@@ -491,15 +498,15 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginTop`
         )->ele( `content` ).
-    CLEAR temp16.
-    INSERT `sentence` INTO TABLE temp16.
-    INSERT `text` INTO TABLE temp16.
-    INSERT `root` INTO TABLE temp16.
-    INSERT `tags` INTO TABLE temp16.
+    CLEAR temp15.
+    INSERT `sentence` INTO TABLE temp15.
+    INSERT `text` INTO TABLE temp15.
+    INSERT `root` INTO TABLE temp15.
+    INSERT `tags` INTO TABLE temp15.
     table_display( box    = panel
                    header = ``
                    items  = client->_bind( t_term )
-                   fields = temp16 ).
+                   fields = temp15 ).
 
     client->view_display( view->stringify( ) ).
 
