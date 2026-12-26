@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/katex.css - katex@0.19.1 dist/katex.min.css
+* lib/katex.css - katex@0.19.2 dist/katex.min.css
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * The published stylesheet, non-ASCII characters as CSS escapes.
-* Served as z2ui5-name=lib/katex.css, hash f01ddc6975a5ca29.
+* Served as z2ui5-name=lib/katex.css, hash 6e6988fdc370b3c0.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* katex 0.19.1  -  MIT
+* katex 0.19.2  -  MIT
 * https://katex.org
 * ============================================================================
 *
@@ -168,7 +168,7 @@ CLASS z2ui5_cl_cci_lib_katexcss IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! katex 0.19.1 - MIT` && |\n| &&
+    result = `/*! katex 0.19.2 - MIT` && |\n| &&
              ` * Copyright (c) 2013-2020 Khan Academy and other contributors` && |\n| &&
              ` * Copyright (c) 2009-2010, Design Science, Inc. (<www.mathjax.org>)` && |\n| &&
              ` * Copyright (c) 2014-2018 Khan Academy (<www.khanacademy.org>),` && |\n| &&
@@ -1946,7 +1946,7 @@ CLASS z2ui5_cl_cci_lib_katexcss IMPLEMENTATION.
              `O/McFnpx/frsUqdKkf931Z0yWbDly5XHI5+Ti5uHlU8CvUJFiASVKlSlXISikUpVqNWrVqdegUZNmLVqFtQVmDk9a7FO3ksf/fJECiyzhIx/7xG2fpcwKq6yxzgabbLHNDrt40+H02C8hsRW+Wu2suWlm1Vnrjc50i95ks7bz6AZlGUWVGr1m9MnRFsaOnZ4JCkNfPnT` &&
              `low+e1VV+aSYvqUr4yvHhK6NOq5v1Yv+0F+5einqz3gi0buUInA0FhfhZvkH/zqu3rwp4J00MziHl2/9QlVt5qfbzmIuDcx7+ySkP+Y9RtLYh4TzAWTirHgMOsFYT327dh/NtXY8OUow4wtDCOFeMRvcZJ9ibAsqbaztuP4bThH9oyp0L0kyPoNOlyH9S6Xob7uFSse4` &&
              `CAAA=") format("woff2")}.katex{font:normal 1.21em KaTeX_Main,math,Times New Roman,serif;line-height:1.2;position:relative;text-indent:0;text-rendering:auto}.katex *{-ms-high-contrast-adjust:none!impor` &&
-             `tant;border-color:currentColor}.katex .katex-version:after{content:"0.19.1"}.katex .katex-mathml{border:0;-webkit-clip-path:inset(50%);clip-path:inset(50%);height:1px;overflow:hidden;padding:0;positio` &&
+             `tant;border-color:currentColor}.katex .katex-version:after{content:"0.19.2"}.katex .katex-mathml{border:0;-webkit-clip-path:inset(50%);clip-path:inset(50%);height:1px;overflow:hidden;padding:0;positio` &&
              `n:absolute;width:1px}.katex .katex-html>.katex-newline{display:block}.katex .katex-base{position:relative;white-space:nowrap;width:-webkit-min-content;width:-moz-min-content;width:min-content}.katex .` &&
              `katex-base,.katex .katex-strut{display:inline-block}.katex .textbf{font-weight:700}.katex .textit{font-style:italic}.katex .textrm{font-family:KaTeX_Main}.katex .textsf{font-family:KaTeX_SansSerif}.ka` &&
              `tex .texttt{font-family:KaTeX_Typewriter}.katex .mathnormal{font-family:KaTeX_Math;font-style:italic}.katex .mathit{font-family:KaTeX_Main;font-style:italic}.katex .mathrm{font-style:normal}.katex .ma` &&

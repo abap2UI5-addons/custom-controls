@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/dhtmlx_gantt.css - dhtmlx-gantt@10.1.1 codebase/dhtmlxgantt.css
+* lib/dhtmlx_gantt.css - dhtmlx-gantt@10.1.2 codebase/dhtmlxgantt.css
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * The published stylesheet, non-ASCII characters as CSS escapes.
-* Served as z2ui5-name=lib/dhtmlx_gantt.css, hash 8963c506c8d49ba8.
+* Served as z2ui5-name=lib/dhtmlx_gantt.css, hash 1978d43f2e62f61e.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* dhtmlx-gantt 10.1.1  -  MIT
+* dhtmlx-gantt 10.1.2  -  MIT
 * https://dhtmlx.com/docs/products/dhtmlxGantt/
 * ============================================================================
 *
@@ -70,7 +70,7 @@ CLASS z2ui5_cl_cci_lib_dhxgcss IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! dhtmlx-gantt 10.1.1 - MIT` && |\n| &&
+    result = `/*! dhtmlx-gantt 10.1.2 - MIT` && |\n| &&
              ` * Copyright (c) 2026 XB Software` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
