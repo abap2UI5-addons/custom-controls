@@ -127,19 +127,23 @@ CLASS /z2ui5/cl_cci_sample_55 IMPLEMENTATION.
 
   METHOD preset_set.
 
-    text = SWITCH #( event
-                     WHEN `PRESET_SERVICE`
-                     THEN |Our forklift in the Chicago warehouse broke down on Monday morning. Please send a technician |
-                       && |tomorrow - Tom Miller from Great Lakes Logistics will meet him at gate 3. Our contract covers |
-                       && |2 visits a year at $180 per hour. Reach Tom at (312) 555-0199 or tom.miller@example.com.|
-                     WHEN `PRESET_MEETING`
-                     THEN |Call with Acme Corp on December 18: Sarah Lee confirmed 500 boxes of screws and 40 rolls of |
-                       && |tape for the plant in Houston, delivery on January 8. The price stays at $2.40 per box, with a |
-                       && |3% discount for payment within 10 days. Next call in two weeks.|
-                     ELSE |Hello Mr. Brooks,\n\nplease deliver 20 pallets of concrete and 4 tons of sand to |
-                       && |our site in Denver next Friday. We agreed on a total of $4,500 with a 12% discount.|
-                       && |\n\nIf anything is unclear, call me at (303) 555-0147 or write to |
-                       && |jane.doe@example.com.\n\nBest regards,\nJane Doe\nSummit Builders Inc.| ).
+    " CASE, not SWITCH: the 7.02 downport writes each branch of a SWITCH on one
+    " line, and these texts are longer than the 255 characters a line may have
+    CASE event.
+      WHEN `PRESET_SERVICE`.
+        text = |Our forklift in the Chicago warehouse broke down on Monday morning. Please send a technician |
+            && |tomorrow - Tom Miller from Great Lakes Logistics will meet him at gate 3. Our contract covers |
+            && |2 visits a year at $180 per hour. Reach Tom at (312) 555-0199 or tom.miller@example.com.|.
+      WHEN `PRESET_MEETING`.
+        text = |Call with Acme Corp on December 18: Sarah Lee confirmed 500 boxes of screws and 40 rolls of |
+            && |tape for the plant in Houston, delivery on January 8. The price stays at $2.40 per box, with a |
+            && |3% discount for payment within 10 days. Next call in two weeks.|.
+      WHEN OTHERS.
+        text = |Hello Mr. Brooks,\n\nplease deliver 20 pallets of concrete and 4 tons of sand to |
+            && |our site in Denver next Friday. We agreed on a total of $4,500 with a 12% discount.|
+            && |\n\nIf anything is unclear, call me at (303) 555-0147 or write to |
+            && |jane.doe@example.com.\n\nBest regards,\nJane Doe\nSummit Builders Inc.|.
+    ENDCASE.
     CLEAR info.
 
   ENDMETHOD.
