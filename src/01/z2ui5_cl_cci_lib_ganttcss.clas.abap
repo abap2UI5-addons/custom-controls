@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/frappe_gantt.css - frappe-gantt@1.2.2 dist/frappe-gantt.css
+* lib/frappe_gantt.css - frappe-gantt@1.4.2 dist/frappe-gantt.css
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * The published stylesheet, non-ASCII characters as CSS escapes.
-* Served as z2ui5-name=lib/frappe_gantt.css, hash ba9968233a8aafd6.
+* Served as z2ui5-name=lib/frappe_gantt.css, hash a696a9d767c41e8c.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* frappe-gantt 1.2.2  -  MIT
+* frappe-gantt 1.4.2  -  MIT
 * https://github.com/frappe/gantt
 * ============================================================================
 *
@@ -67,7 +67,7 @@ CLASS z2ui5_cl_cci_lib_ganttcss IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! frappe-gantt 1.2.2 - MIT` && |\n| &&
+    result = `/*! frappe-gantt 1.4.2 - MIT` && |\n| &&
              ` * Copyright (c) 2024 Frappe Technologies Pvt. Ltd.` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&

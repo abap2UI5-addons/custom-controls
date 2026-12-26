@@ -40,9 +40,9 @@
   },
   "devDependencies": {
     "@abap2ui5/linter": "^0.13.2",
-    "@abaplint/cli": "^2.120.149",
+    "@abaplint/cli": "^2.120.154",
     "@dagrejs/dagre": "3.1.5",
-    "@event-calendar/build": "5.23.0",
+    "@event-calendar/build": "5.24.2",
     "@fortawesome/fontawesome-free": "7.3.1",
     "@pdfme/schemas": "6.2.8",
     "@pdfme/ui": "6.2.8",
@@ -56,12 +56,12 @@
     "buffer": "6.0.3",
     "bwip-js": "4.11.4",
     "canvas-gauges": "2.1.7",
-    "chart.js": "4.6.3",
+    "chart.js": "4.6.4",
     "chartjs-chart-funnel": "4.2.5",
     "chartjs-chart-geo": "4.3.6",
-    "chartjs-chart-matrix": "3.1.0",
-    "chartjs-chart-sankey": "0.25.1",
-    "chartjs-chart-treemap": "5.0.2",
+    "chartjs-chart-matrix": "3.1.1",
+    "chartjs-chart-sankey": "0.25.2",
+    "chartjs-chart-treemap": "5.0.3",
     "chartjs-chart-venn": "4.3.7",
     "chartjs-chart-wordcloud": "4.4.5",
     "chartjs-plugin-annotation": "3.1.0",
@@ -74,21 +74,21 @@
     "cropperjs": "2.3.1",
     "cytoscape": "3.35.1",
     "cytoscape-dagre": "4.1.0",
-    "dhtmlx-gantt": "10.1.1",
-    "diff2html": "3.8.16",
+    "dhtmlx-gantt": "10.1.2",
+    "diff2html": "3.8.30",
     "docx-preview": "0.4.1",
-    "dompurify": "3.5.1",
+    "dompurify": "3.5.2",
     "drawflow": "0.0.60",
     "driver.js": "1.14.0",
     "esbuild": "0.28.2",
-    "frappe-gantt": "1.2.2",
+    "frappe-gantt": "1.4.2",
     "gridstack": "14.1.1",
-    "jsvectormap": "1.7.0",
+    "jsvectormap": "1.7.1",
     "jszip": "3.10.2",
-    "katex": "0.19.1",
+    "katex": "0.19.2",
     "konva": "10.14.0",
-    "marked": "18.4.1",
-    "mind-elixir": "6.0.3",
+    "marked": "18.4.4",
+    "mind-elixir": "6.0.4",
     "pannellum": "2.5.7",
     "sortablejs": "1.15.7",
     "suneditor": "3.4.3",
@@ -96,7 +96,7 @@
     "terser": "^5.51.4",
     "tesseract.js": "7.0.0",
     "tesseract.js-core": "7.0.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "viewerjs": "1.15.2",
     "world-atlas": "2.0.2",
     "zxing-wasm": "3.1.9"
@@ -110,7 +110,12 @@
   },
   "dependencies": {
     "mermaid": "12.4.1",
-    "survey-core": "3.3.1",
-    "survey-js-ui": "3.3.1"
+    "survey-core": "3.5.0",
+    "survey-js-ui": "3.5.0"
+  },
+  "updateDeps": {
+    "skip": {
+      "mermaid": "13 is a rewrite the Diagram control is not adapted to: nodes carry data-id instead of the id DiagramMath.nodeKey reads (no nodePress), $$ math $$ is not drawn by KaTeX, and its THIRD_PARTY_NOTICES would have to go into tools/libs.json"
+    }
   }
 }

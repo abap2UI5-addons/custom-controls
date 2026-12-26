@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/jsvectormap_world_merc.js - jsvectormap@1.7.0 dist/maps/world-merc.js
+* lib/jsvectormap_world_merc.js - jsvectormap@1.7.1 dist/maps/world-merc.js
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * A terser print of the published file, without comments and layout.
-* Served as z2ui5-name=lib/jsvectormap_world_merc.js, hash 0716cdd8734e838f.
+* Served as z2ui5-name=lib/jsvectormap_world_merc.js, hash bf6b6f863406d99d.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* jsvectormap 1.7.0  -  MIT
+* jsvectormap 1.7.1  -  MIT
 * https://jvm-docs.vercel.app
 * ============================================================================
 *
@@ -70,7 +70,7 @@ CLASS z2ui5_cl_cci_lib_jvmmerc IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! jsvectormap 1.7.0 - MIT` && |\n| &&
+    result = `/*! jsvectormap 1.7.1 - MIT` && |\n| &&
              ` * Copyright (c) 2020 Mustafa Omar` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&

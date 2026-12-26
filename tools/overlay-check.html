@@ -904,6 +904,9 @@ async function mindMap() {
   host.innerHTML = renderHtml(def, c);
   def.onAfterRendering.call(c);
   await until(() => doc.querySelectorAll("#mm-map .me-tpc").length >= 5, 3000);
+  // the topics are there before Mind Elixir's init( ) is through: it waits for
+  // document.fonts.ready and only then takes selections and keys
+  await until(() => !!c._mind?.selection, 3000);
   const map = doc.getElementById("mm-map");
   const tpc = (key) => map.querySelector(".me-tpc[data-nodeid='me" + key + "']");
   assert(!!tpc("ROOT") && !!tpc("MAC1") && !tpc("MIL1"), "MindMap: the tree drawn from the rows, a collapsed topic folded (" + map.querySelectorAll(".me-tpc").length + " topics)");
