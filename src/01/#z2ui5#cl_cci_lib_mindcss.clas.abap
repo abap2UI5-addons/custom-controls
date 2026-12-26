@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/mind_elixir.css - mind-elixir@6.0.3 dist/MindElixir.css
+* lib/mind_elixir.css - mind-elixir@6.0.4 dist/MindElixir.css
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * The published stylesheet, non-ASCII characters as CSS escapes.
-* Served as z2ui5-name=lib/mind_elixir.css, hash f4dbc551a0e99496.
+* Served as z2ui5-name=lib/mind_elixir.css, hash 50228001331acc0a.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* mind-elixir 6.0.3  -  MIT
+* mind-elixir 6.0.4  -  MIT
 * https://mind-elixir.com/
 * ============================================================================
 *
@@ -70,7 +70,7 @@ CLASS /z2ui5/cl_cci_lib_mindcss IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! mind-elixir 6.0.3 - MIT` && |\n| &&
+    result = `/*! mind-elixir 6.0.4 - MIT` && |\n| &&
              ` * Copyright (c) 2019 DjZhou` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
