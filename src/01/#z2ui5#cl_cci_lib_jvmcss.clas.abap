@@ -1,15 +1,15 @@
 * =====================================================================
 * GENERATED FILE - DO NOT EDIT
-* lib/jsvectormap.css - jsvectormap@1.7.0 dist/jsvectormap.min.css
+* lib/jsvectormap.css - jsvectormap@1.7.1 dist/jsvectormap.min.css
 * Licence: MIT - the text is in LICENSES-THIRD-PARTY.txt of
 * abap2UI5-addons/custom-controls.
 * The published stylesheet, non-ASCII characters as CSS escapes.
-* Served as z2ui5-name=lib/jsvectormap.css, hash c6f89085948b8ab6.
+* Served as z2ui5-name=lib/jsvectormap.css, hash f2f57ecf2e937452.
 *
 * The copyright notices and licence texts of what this file carries:
 *
 * ============================================================================
-* jsvectormap 1.7.0  -  MIT
+* jsvectormap 1.7.1  -  MIT
 * https://jvm-docs.vercel.app
 * ============================================================================
 *
@@ -70,7 +70,7 @@ CLASS /z2ui5/cl_cci_lib_jvmcss IMPLEMENTATION.
 
   METHOD part_01.
 
-    result = `/*! jsvectormap 1.7.0 - MIT` && |\n| &&
+    result = `/*! jsvectormap 1.7.1 - MIT` && |\n| &&
              ` * Copyright (c) 2020 Mustafa Omar` && |\n| &&
              ` * The licence texts: the header of the ABAP class that serves this file, and` && |\n| &&
              ` * LICENSES-THIRD-PARTY.txt of https://github.com/abap2UI5-addons/custom-controls */` && |\n| &&
