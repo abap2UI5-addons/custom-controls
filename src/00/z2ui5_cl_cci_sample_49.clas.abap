@@ -45,14 +45,14 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       direction = z2ui5_cl_cci_mind_map=>cs_direction-side.
       map_build( ).
       info_build( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -87,11 +87,18 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
 
   METHOD mark.
 
-    IF selected IS INITIAL OR line_exists( t_row[ key = selected parent = `` ] ).
+    DATA temp1 LIKE sy-subrc.
+    DATA temp2 LIKE LINE OF t_row.
+    DATA lr_row LIKE REF TO temp2.
+    IF NOT ( selected IS INITIAL ).
+      READ TABLE t_row WITH KEY key = selected parent = `` TRANSPORTING NO FIELDS.
+      temp1 = sy-subrc.
+    ENDIF.
+    IF selected IS INITIAL OR temp1 = 0.
       client->message_toast_display( `Select a cause first.` ).
       RETURN.
     ENDIF.
-    LOOP AT t_row REFERENCE INTO DATA(lr_row) WHERE key = selected.
+    LOOP AT t_row REFERENCE INTO lr_row WHERE key = selected.
       lr_row->state = state.
     ENDLOOP.
     info_build( ).
@@ -100,14 +107,36 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
 
   METHOD info_build.
 
-    DATA(lv_confirmed) = REDUCE i( INIT n = 0
-                                   FOR ls_row IN t_row WHERE ( state = z2ui5_cl_cci_mind_map=>cs_state-error )
-                                   NEXT n = n + 1 ).
-    DATA(lv_out) = REDUCE i( INIT n = 0
-                             FOR ls_row IN t_row WHERE ( state = z2ui5_cl_cci_mind_map=>cs_state-success )
-                             NEXT n = n + 1 ).
+    DATA temp1 TYPE i.
+    DATA temp4 TYPE i.
+    DATA temp2 LIKE LINE OF t_row.
+    DATA lv_confirmed LIKE temp1.
+    DATA temp3 TYPE i.
+    DATA n TYPE i.
+    DATA ls_row LIKE LINE OF t_row.
+    DATA lv_out LIKE temp3.
+    DATA temp5 TYPE z2ui5_cl_cci_mind_map=>ty_s_row-topic.
+    DATA temp6 TYPE z2ui5_cl_cci_mind_map=>ty_s_row.
+    DATA lv_topic LIKE temp5.
+    temp4 = 0.
+    LOOP AT t_row INTO temp2 WHERE state = z2ui5_cl_cci_mind_map=>cs_state-error.
+      temp4 = temp4 + 1.
+    ENDLOOP.
+    temp1 = temp4.
+    lv_confirmed = temp1.
+    n = 0.
+    LOOP AT t_row INTO ls_row WHERE state = z2ui5_cl_cci_mind_map=>cs_state-success.
+      n = n + 1.
+    ENDLOOP.
+    temp3 = n.
+    lv_out = temp3.
     info = |{ lines( t_row ) } topics, { lv_confirmed } confirmed, { lv_out } ruled out|.
-    DATA(lv_topic) = VALUE #( t_row[ key = selected ]-topic OPTIONAL ).
+    CLEAR temp5.
+    READ TABLE t_row INTO temp6 WITH KEY key = selected.
+    IF sy-subrc = 0.
+      temp5 = temp6-topic.
+    ENDIF.
+    lv_topic = temp5.
     IF lv_topic IS NOT INITIAL.
       info = |{ info } - selected: { lv_topic }|.
     ENDIF.
@@ -116,32 +145,115 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
 
   METHOD map_build.
 
-    t_row = VALUE #(
-      ( key = `ROOT` topic = `Complaint Q-2024-0815: valve V-300 leaks` )
-      ( key = `MAN` parent = `ROOT` topic = `Man` )
-      ( key = `MAN1` parent = `MAN` topic = `New shift at assembly line 2` tags = `since March` )
-      ( key = `MAN2` parent = `MAN` topic = `Torque not trained` )
-      ( key = `MAC` parent = `ROOT` topic = `Machine` )
-      ( key = `MAC1` parent = `MAC` topic = `Torque wrench out of calibration` state = z2ui5_cl_cci_mind_map=>cs_state-error tags = `confirmed` )
-      ( key = `MAC2` parent = `MAC` topic = `Press P-12 worn` )
-      ( key = `MAT` parent = `ROOT` topic = `Material` )
-      ( key = `MAT1` parent = `MAT` topic = `O-ring from a second supplier` tags = `batch 2024-11` )
-      ( key = `MAT2` parent = `MAT` topic = `Housing porous` state = z2ui5_cl_cci_mind_map=>cs_state-success )
-      ( key = `MET` parent = `ROOT` topic = `Method` )
-      ( key = `MET1` parent = `MET` topic = `Leak test skipped at rush orders` )
-      ( key = `MEA` parent = `ROOT` topic = `Measurement` )
-      ( key = `MEA1` parent = `MEA` topic = `Test pressure 6 bar instead of 10` )
-      ( key = `MIL` parent = `ROOT` topic = `Milieu` collapsed = abap_true )
-      ( key = `MIL1` parent = `MIL` topic = `Cold warehouse in January` )
-      ( key = `MIL2` parent = `MIL` topic = `Dust at the assembly bench` ) ).
+    DATA temp7 TYPE z2ui5_cl_cci_mind_map=>ty_t_row.
+    DATA temp8 LIKE LINE OF temp7.
+    CLEAR temp7.
+    CLEAR temp8.
+    temp8-key = `ROOT`.
+    temp8-topic = `Complaint Q-2024-0815: valve V-300 leaks`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAN`.
+    temp8-parent = `ROOT`.
+    temp8-topic = `Man`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAN1`.
+    temp8-parent = `MAN`.
+    temp8-topic = `New shift at assembly line 2`.
+    temp8-tags = `since March`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAN2`.
+    temp8-parent = `MAN`.
+    temp8-topic = `Torque not trained`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAC`.
+    temp8-parent = `ROOT`.
+    temp8-topic = `Machine`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAC1`.
+    temp8-parent = `MAC`.
+    temp8-topic = `Torque wrench out of calibration`.
+    temp8-state = z2ui5_cl_cci_mind_map=>cs_state-error.
+    temp8-tags = `confirmed`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAC2`.
+    temp8-parent = `MAC`.
+    temp8-topic = `Press P-12 worn`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAT`.
+    temp8-parent = `ROOT`.
+    temp8-topic = `Material`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAT1`.
+    temp8-parent = `MAT`.
+    temp8-topic = `O-ring from a second supplier`.
+    temp8-tags = `batch 2024-11`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MAT2`.
+    temp8-parent = `MAT`.
+    temp8-topic = `Housing porous`.
+    temp8-state = z2ui5_cl_cci_mind_map=>cs_state-success.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MET`.
+    temp8-parent = `ROOT`.
+    temp8-topic = `Method`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MET1`.
+    temp8-parent = `MET`.
+    temp8-topic = `Leak test skipped at rush orders`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MEA`.
+    temp8-parent = `ROOT`.
+    temp8-topic = `Measurement`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MEA1`.
+    temp8-parent = `MEA`.
+    temp8-topic = `Test pressure 6 bar instead of 10`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MIL`.
+    temp8-parent = `ROOT`.
+    temp8-topic = `Milieu`.
+    temp8-collapsed = abap_true.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MIL1`.
+    temp8-parent = `MIL`.
+    temp8-topic = `Cold warehouse in January`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MIL2`.
+    temp8-parent = `MIL`.
+    temp8-topic = `Dust at the assembly bench`.
+    INSERT temp8 INTO TABLE temp7.
+    t_row = temp7.
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA directions TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp9 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -150,7 +262,7 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -159,11 +271,11 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - MindMap` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `wrap`
@@ -171,7 +283,7 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
-    DATA(directions) = bar->ele( `SegmentedButton`
+    directions = bar->ele( `SegmentedButton`
         )->a( n = `selectedKey`
               v = client->_bind( direction )
         )->a( n = `selectionChange`
@@ -223,12 +335,14 @@ CLASS z2ui5_cl_cci_sample_49 IMPLEMENTATION.
             )->a( n = `press`
                   v = client->_event( `RESET` ) ).
 
+    CLEAR temp9.
+    INSERT `${$parameters>/kind}` INTO TABLE temp9.
+    INSERT `${$parameters>/key}` INTO TABLE temp9.
     z2ui5_cl_cci_mind_map=>render( view      = box
                                    rows      = client->_bind( t_row )
                                    direction = client->_bind( direction )
                                    change    = client->_event( val   = `CHANGE`
-                                                               t_arg = VALUE #( ( `${$parameters>/kind}` )
-                                                                                ( `${$parameters>/key}` ) ) )
+                                                               t_arg = temp9 )
                                    select    = client->_event( val = `SELECT`
                                                                arg = `${$parameters>/key}` )
                                    height    = `30rem` ).

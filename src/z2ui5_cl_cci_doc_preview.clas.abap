@@ -47,7 +47,7 @@ CLASS z2ui5_cl_cci_doc_preview DEFINITION
         "! the picture as a data: URL or as base64
         value TYPE string,
       END OF ty_s_item.
-    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.
+    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:DocPreview/&gt; into an existing view.
     "!
@@ -99,18 +99,41 @@ CLASS z2ui5_cl_cci_doc_preview IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |value={ value }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |mimeType={ mimetype }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |fileName={ filename }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |items={ items }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |showHeader={ showheader }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |noDataText={ nodatatext }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |height={ height }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |width={ width }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |loaded={ loaded }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |error={ error }|.
+    INSERT temp11 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `DocPreview`
-                                a    = VALUE #( ( |value={ value }| )
-                                                ( |mimeType={ mimetype }| )
-                                                ( |fileName={ filename }| )
-                                                ( |items={ items }| )
-                                                ( |showHeader={ showheader }| )
-                                                ( |noDataText={ nodatatext }| )
-                                                ( |height={ height }| )
-                                                ( |width={ width }| )
-                                                ( |loaded={ loaded }| )
-                                                ( |error={ error }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
