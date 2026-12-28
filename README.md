@@ -697,6 +697,45 @@ back fire nothing - and `entityPress` when a mark is pressed.
 
 <img width="1000" height="782" alt="The Nlp sample: the three texts from the buttons on top, a mark pressed, the draft ABAP filled, a text of its own typed and marked" src="img/nlp.gif" />
 
+### Scene3D
+
+A 3D scene from ABAP tables: whatever is built of boxes and cylinders - a production line, a machine and its parts, a truck at a dock. Every row is one solid with its place, size and colour; parts of one group are hovered, pressed and moved together, and labels float above a place. A part whose row changes glides to where it is now - the exploded view of an assembly is a changed table - and a group travels along the points of a path, once or in a loop, without a roundtrip per frame. Turned, zoomed and panned with the mouse or two fingers; `partpress` and `labelpress` report the group and the label.
+
+Where [Hall3D](#hall3d) knows what a warehouse is - racks, levels, doors, routes - Scene3D knows nothing: it draws what the table says.
+
+- **Class:** [`z2ui5_cl_cci_scene_3d`](src/z2ui5_cl_cci_scene_3d.clas.abap)
+- **JS library:** three.js (MIT)
+- **Demo app:** Scene3D - [`z2ui5_cl_cci_sample_56`](src/00/z2ui5_cl_cci_sample_56.clas.abap)
+
+<img width="760" height="560" alt="The Scene3D sample: a filling line with a tank, a filler, a conveyor and a palletiser, and a pump taken apart" src="img/scene-3d.png" />
+
+### CargoLoad
+
+A load floor in 3D that the user loads by hand: the floor of a truck, a container, a pallet or a shelf as a grid of cells, and the items of a table on it or on the dock beside it. An item is dragged onto the floor, to another place, onto another item or back - with the mouse, a finger or the keyboard (Tab, the arrow keys, T to turn, Delete to unload). The place is written into the bound table and `change` says what happened; a drop that is not allowed puts the item back and `reject` says why: outside the floor, the place taken, the payload exceeded, nothing below that carries it. A dot marks the centre of mass.
+
+The rules are in ABAP as well: `refusal( )` checks a place the way the control does - the table that comes back is input -, `balance( )` gives the weight, the load on the two ends, the centre of mass and the covered share of the floor, and `plan( )` loads what waits, from the front or balanced around the middle.
+
+- **Class:** [`z2ui5_cl_cci_cargo_load`](src/z2ui5_cl_cci_cargo_load.clas.abap)
+- **JS library:** three.js (MIT)
+- **Demo app:** CargoLoad - [`z2ui5_cl_cci_sample_57`](src/00/z2ui5_cl_cci_sample_57.clas.abap)
+
+<img width="760" height="521" alt="The CargoLoad sample: a trailer loaded with nine pallets around its middle, three more waiting on the dock" src="img/cargo-load.png" />
+
+### ImageInspect
+
+A picture inspected in the browser: the control looks at the pixels of a photo, an upload or a drawing, frames what it finds, writes the findings into a bound table and raises `inspect`. The picture stays in the browser; ABAP gets the rows and decides what they mean. Two modes: `compare` finds where the picture differs from a reference - a scratch, a missing screw - and `count` finds the things of one colour and tells the ones that carry a mark of another colour - cartons on a table and the red stickers on the damaged ones.
+
+> **Arithmetic on pixels, not a trained model.** It needs an even light, the
+> same view as the reference and things that stand apart; it says where a
+> picture differs, not what it shows. A picture of another origin may not be
+> read by the browser - the control then raises `error`.
+
+- **Class:** [`z2ui5_cl_cci_img_inspect`](src/z2ui5_cl_cci_img_inspect.clas.abap)
+- **JS library:** none - a canvas and its pixels
+- **Demo app:** ImageInspect - [`z2ui5_cl_cci_sample_58`](src/00/z2ui5_cl_cci_sample_58.clas.abap)
+
+<img width="760" height="290" alt="The ImageInspect sample: a scratched flange with the region framed, and six cartons counted, one of them marked" src="img/image-inspect.png" />
+
 ### ExcelBridge
 
 For an app in the task pane of an Excel add-in: writes a bound table into the workbook - as an Excel table, at a cell, the selection or a new sheet - and reads the user's selection into a bound table; reports every new selection if asked. Strings stay text, numbers numbers, ISO dates become Excel dates; more than `maxcells` cells (at most 100000) are refused. Office.js is the add-in's host page's: in a plain browser the control is an invisible placeholder and write and read fire `onerror`.
