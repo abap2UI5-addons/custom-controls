@@ -41,7 +41,7 @@ CLASS /z2ui5/cl_cci_bundle DEFINITION
   PROTECTED SECTION.
   PRIVATE SECTION.
 
-    CONSTANTS c_controls_hash TYPE string VALUE `7246d644ffb0bf71`.
+    CONSTANTS c_controls_hash TYPE string VALUE `d327e9b0de0bbd21`.
 
     CLASS-METHODS controls
       IMPORTING
@@ -222,7 +222,7 @@ CLASS /z2ui5/cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/world_atlas_countries_110m.js`.
         result = `90d1bf525bfcce45`.
       WHEN `lib/chartjs_chart_sankey.js`.
-        result = `c90e0425f2ccffb9`.
+        result = `00f1a6081183590f`.
       WHEN `lib/chartjs_chart_treemap.js`.
         result = `02587a922a4446cc`.
       WHEN `lib/chartjs_chart_matrix.js`.
@@ -332,7 +332,7 @@ CLASS /z2ui5/cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/jsvectormap_world_merc.js`.
         result = `bf6b6f863406d99d`.
       WHEN `lib/pdfme.js`.
-        result = `099b33e8f2fa65ec`.
+        result = `226d8171a07e78dd`.
       WHEN `lib/fontawesome.css`.
         result = `c61c98c30f265774`.
       WHEN `lib/cytoscape.js`.
@@ -355,9 +355,9 @@ CLASS /z2ui5/cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/konva.js`.
         result = `5328c448be01aaa0`.
       WHEN `lib/event_calendar.js`.
-        result = `e413444047291a1f`.
+        result = `a2ba5f45ee1c41a3`.
       WHEN `lib/event_calendar.css`.
-        result = `661d3df49eb050ad`.
+        result = `2873b59ae7cd224b`.
       WHEN `lib/dhtmlx_gantt.js`.
         result = `9c98e94d1ebefdf9`.
       WHEN `lib/dhtmlx_gantt.css`.
@@ -379,13 +379,13 @@ CLASS /z2ui5/cl_cci_bundle IMPLEMENTATION.
       WHEN `lib/viewer.css`.
         result = `8632d04e1ef12a96`.
       WHEN `lib/katex.js`.
-        result = `1fe544984925c00a`.
+        result = `1f7c3a5aa4d2caf2`.
       WHEN `lib/katex.css`.
-        result = `6e6988fdc370b3c0`.
+        result = `70782eb15ed00f77`.
       WHEN `lib/diff2html.js`.
-        result = `7725c66ffe8c43fe`.
+        result = `a548ade627c97e43`.
       WHEN `lib/diff2html.css`.
-        result = `c5c32930a25953bd`.
+        result = `a78c8731083b5259`.
       WHEN `lib/cropper.js`.
         result = `8544df3f82d2adbc`.
       WHEN `lib/compressor.js`.
