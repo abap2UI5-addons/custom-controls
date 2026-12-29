@@ -257,7 +257,7 @@ CLASS /z2ui5/cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _55.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _58.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -599,6 +599,24 @@ CLASS /z2ui5/cl_cci_sample_00 IMPLEMENTATION.
     temp4-description = `What is in an English text - people, places, dates, amounts, your own patterns - as rows for ABAP`.
     temp4-library = `compromise`.
     temp4-app = |{ demo }55|.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Scene3D`.
+    temp4-module = `z2ui5_cci/cc/Scene3D`.
+    temp4-description = `A 3D scene from a table of boxes and cylinders - a line, a machine taken apart; parts glide and travel`.
+    temp4-library = `three.js`.
+    temp4-app = |{ demo }56|.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `CargoLoad`.
+    temp4-module = `z2ui5_cci/cc/CargoLoad`.
+    temp4-description = `A load floor in 3D loaded by drag and drop - pallets stacked and turned; ABAP checks, balances and plans`.
+    temp4-library = `three.js`.
+    temp4-app = |{ demo }57|.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `ImageInspect`.
+    temp4-module = `z2ui5_cci/cc/ImageInspect`.
+    temp4-description = `A picture inspected in the browser - where it differs from a reference, how many things are on it`.
+    temp4-library = `none`.
+    temp4-app = |{ demo }58|.
     INSERT temp4 INTO TABLE temp3.
     t_controls = temp3.
 
