@@ -74,7 +74,7 @@ CLASS z2ui5_cl_cci_gantt DEFINITION
         "! from each of them
         depends   TYPE string,
       END OF ty_s_task.
-    TYPES ty_t_task TYPE STANDARD TABLE OF ty_s_task WITH EMPTY KEY.
+    TYPES ty_t_task TYPE STANDARD TABLE OF ty_s_task WITH DEFAULT KEY.
 
     TYPES:
       "! One line of the chart: a work centre, a door, a resource.
@@ -85,7 +85,7 @@ CLASS z2ui5_cl_cci_gantt DEFINITION
         "! a second, smaller line under it
         info TYPE string,
       END OF ty_s_row.
-    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Gantt/&gt; into an existing view.
     "!
@@ -207,24 +207,59 @@ CLASS z2ui5_cl_cci_gantt IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    DATA temp17 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |tasks={ tasks }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |rows={ rows }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |viewMode={ viewmode }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |editable={ editable }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |progressEditable={ progresseditable }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |popup={ popup }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |scrollTo={ scrollto }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |snapAt={ snapat }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |barHeight={ barheight }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |columnWidth={ columnwidth }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |rowHeaderWidth={ rowheaderwidth }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |language={ language }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |width={ width }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |taskPress={ taskpress }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |dateChange={ datechange }|.
+    INSERT temp16 INTO TABLE temp1.
+    temp17 = |progressChange={ progresschange }|.
+    INSERT temp17 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Gantt`
-                                a    = VALUE #( ( |tasks={ tasks }| )
-                                                ( |rows={ rows }| )
-                                                ( |viewMode={ viewmode }| )
-                                                ( |editable={ editable }| )
-                                                ( |progressEditable={ progresseditable }| )
-                                                ( |popup={ popup }| )
-                                                ( |scrollTo={ scrollto }| )
-                                                ( |snapAt={ snapat }| )
-                                                ( |barHeight={ barheight }| )
-                                                ( |columnWidth={ columnwidth }| )
-                                                ( |rowHeaderWidth={ rowheaderwidth }| )
-                                                ( |language={ language }| )
-                                                ( |width={ width }| )
-                                                ( |taskPress={ taskpress }| )
-                                                ( |dateChange={ datechange }| )
-                                                ( |progressChange={ progresschange }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
@@ -243,9 +278,11 @@ CLASS z2ui5_cl_cci_gantt IMPLEMENTATION.
   METHOD digits.
 
     DATA lv_offset TYPE i.
-    DATA(lv_length) = strlen( val ).
+    DATA lv_length TYPE i.
+      DATA lv_char TYPE string.
+    lv_length = strlen( val ).
     WHILE lv_length > lv_offset.
-      DATA(lv_char) = substring( val = val
+      lv_char = substring( val = val
                                  off = lv_offset
                                  len = 1 ).
       IF lv_char CO `0123456789`.
@@ -258,7 +295,8 @@ CLASS z2ui5_cl_cci_gantt IMPLEMENTATION.
 
   METHOD to_date.
 
-    DATA(lv_digits) = digits( val ).
+    DATA lv_digits TYPE string.
+    lv_digits = digits( val ).
     IF strlen( lv_digits ) < 8.
       RETURN.
     ENDIF.
@@ -268,11 +306,13 @@ CLASS z2ui5_cl_cci_gantt IMPLEMENTATION.
 
   METHOD to_time.
 
-    DATA(lv_digits) = digits( val ).
+    DATA lv_digits TYPE string.
+    DATA lv_time TYPE string.
+    lv_digits = digits( val ).
     IF strlen( lv_digits ) < 12.
       RETURN.
     ENDIF.
-    DATA(lv_time) = substring( val = lv_digits
+    lv_time = substring( val = lv_digits
                                off = 8 ) && `000000`.
     result = lv_time(6).
 

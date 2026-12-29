@@ -80,20 +80,47 @@ CLASS z2ui5_cl_cci_terminal IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |output={ output }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |outputId={ outputid }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |outputState={ outputstate }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |prompt={ prompt }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |editable={ editable }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |command={ command }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |fontSize={ fontsize }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |screenReader={ screenreader }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |width={ width }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |height={ height }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |libUrl={ liburl }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |cssUrl={ cssurl }|.
+    INSERT temp13 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Terminal`
-                                a    = VALUE #( ( |output={ output }| )
-                                                ( |outputId={ outputid }| )
-                                                ( |outputState={ outputstate }| )
-                                                ( |prompt={ prompt }| )
-                                                ( |editable={ editable }| )
-                                                ( |command={ command }| )
-                                                ( |fontSize={ fontsize }| )
-                                                ( |screenReader={ screenreader }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |cssUrl={ cssurl }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

@@ -69,7 +69,8 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
 
   METHOD crlf.
 
-    LOOP AT lines INTO DATA(lv_line).
+    DATA lv_line LIKE LINE OF lines.
+    LOOP AT lines INTO lv_line.
       IF sy-tabix > 1.
         result = |{ result }\r\n|.
       ENDIF.
@@ -80,12 +81,13 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
 
   METHOD creditor.
 
-    result = VALUE #( name        = `Max Muster & Soehne (sample company)`
-                      street      = `Musterstrasse`
-                      building    = `123`
-                      postal_code = `8000`
-                      town        = `Seldwyla`
-                      country     = `CH` ).
+    CLEAR result.
+    result-name = `Max Muster & Soehne (sample company)`.
+    result-street = `Musterstrasse`.
+    result-building = `123`.
+    result-postal_code = `8000`.
+    result-town = `Seldwyla`.
+    result-country = `CH`.
 
   ENDMETHOD.
 
@@ -93,20 +95,28 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
 
     FIELD-SYMBOLS <lv_character> TYPE ty_character.
 
-    DATA(lv_bytes) = val.
+    DATA lv_bytes LIKE val.
+    DATA temp1 TYPE xsdboolean.
+    lv_bytes = val.
     IF cl_abap_char_utilities=>endian = 'L'.
       lv_bytes(1) = val+1(1).
       lv_bytes+1(1) = val(1).
     ENDIF.
     ASSIGN lv_bytes TO <lv_character> CASTING.
-    cl_abap_unit_assert=>assert_true( xsdbool( <lv_character> IS ASSIGNED ) ).
+    temp1 = boolc( <lv_character> IS ASSIGNED ).
+    cl_abap_unit_assert=>assert_true( temp1 ).
     result = <lv_character>.
 
   ENDMETHOD.
 
   METHOD has_message.
 
-    result = xsdbool( line_exists( val-messages[ field = field ] ) ).
+    DATA temp1 LIKE sy-subrc.
+    DATA temp2 TYPE xsdboolean.
+    READ TABLE val-messages WITH KEY field = field TRANSPORTING NO FIELDS.
+    temp1 = sy-subrc.
+    temp2 = boolc( temp1 = 0 ).
+    result = temp2.
 
   ENDMETHOD.
 
@@ -190,6 +200,7 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD utf8_bytes_beyond_ascii.
+    DATA lv_emoji TYPE string.
 
     " the umlauts: two bytes each - M, u umlaut, nchen
     cl_abap_unit_assert=>assert_equals(
@@ -203,7 +214,7 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
         exp = 7
         act = z2ui5_cl_cci_payment_qr=>utf8_length( |EUR { char( '20AC' ) }| ) ).
     " an emoji (U+1F600) is a surrogate pair - two characters, four bytes
-    DATA(lv_emoji) = |{ char( 'D83D' ) }{ char( 'DE00' ) }|.
+    lv_emoji = |{ char( 'D83D' ) }{ char( 'DE00' ) }|.
     cl_abap_unit_assert=>assert_equals( exp = 2
                                         act = strlen( lv_emoji ) ).
     cl_abap_unit_assert=>assert_equals( exp = 6
@@ -230,11 +241,17 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
     " BCD 002 1 SCT, no BIC, the name, the IBAN, no amount, purpose or
     " reference: 51 bytes before the text. 93 euro signs (279 bytes) and
     " one letter make 331 - counted two bytes each, the signs fit 140 more
-    DATA(lv_euros) = repeat( val = char( '20AC' )
+    DATA lv_euros TYPE string.
+    DATA temp2 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    DATA temp3 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    lv_euros = repeat( val = char( '20AC' )
                              occ = 93 ).
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name = `Red Cross`
-                                                                     iban = `DE89370400440532013000`
-                                                                     text = |{ lv_euros }a| ) ).
+    CLEAR temp2.
+    temp2-name = `Red Cross`.
+    temp2-iban = `DE89370400440532013000`.
+    temp2-text = |{ lv_euros }a|.
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp2 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
     cl_abap_unit_assert=>assert_equals( exp = 331
@@ -243,9 +260,11 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
                                         act = strlen( ls_result-payload ) ).
 
     " one byte more
-    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name = `Red Cross`
-                                                               iban = `DE89370400440532013000`
-                                                               text = |{ lv_euros }ab| ) ).
+    CLEAR temp3.
+    temp3-name = `Red Cross`.
+    temp3-iban = `DE89370400440532013000`.
+    temp3-text = |{ lv_euros }ab|.
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp3 ).
     cl_abap_unit_assert=>assert_initial( ls_result-payload ).
     cl_abap_unit_assert=>assert_true( has_message( val   = ls_result
                                                    field = `` ) ).
@@ -254,13 +273,17 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
 
   METHOD epc_version_1.
 
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( version   = `001`
-                                                                     bic       = `BHBLDEHHXXX`
-                                                                     name      = `Franz Mustermann`
-                                                                     iban      = `DE71 1102 2033 0123 4567 89`
-                                                                     amount    = '12.30'
-                                                                     purpose   = `GDDS`
-                                                                     reference = `RF18539007547034` ) ).
+    DATA temp4 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    CLEAR temp4.
+    temp4-version = `001`.
+    temp4-bic = `BHBLDEHHXXX`.
+    temp4-name = `Franz Mustermann`.
+    temp4-iban = `DE71 1102 2033 0123 4567 89`.
+    temp4-amount = '12.30'.
+    temp4-purpose = `GDDS`.
+    temp4-reference = `RF18539007547034`.
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp4 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
     " the last populated element is not followed by a line feed
@@ -273,10 +296,15 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
   METHOD epc_version_2.
 
     " version 002 is the default and needs no BIC
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name   = `Francois D'Alsace S.A.`
-                                                                     iban   = `FR1420041010050500013M02606`
-                                                                     amount = '12.30'
-                                                                     text   = `Client:Marie Louise La Lune` ) ).
+    DATA temp5 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    DATA temp6 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    CLEAR temp5.
+    temp5-name = `Francois D'Alsace S.A.`.
+    temp5-iban = `FR1420041010050500013M02606`.
+    temp5-amount = '12.30'.
+    temp5-text = `Client:Marie Louise La Lune`.
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp5 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
     cl_abap_unit_assert=>assert_equals(
@@ -284,9 +312,11 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
         act = ls_result-payload ).
 
     " no amount: the payer enters it
-    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name        = `Red Cross`
-                                                               iban        = `DE89370400440532013000`
-                                                               information = `Thank you` ) ).
+    CLEAR temp6.
+    temp6-name = `Red Cross`.
+    temp6-iban = `DE89370400440532013000`.
+    temp6-information = `Thank you`.
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp6 ).
     cl_abap_unit_assert=>assert_equals( exp = |BCD\n002\n1\nSCT\n\nRed Cross\nDE89370400440532013000\n\n\n\n\nThank you|
                                         act = ls_result-payload ).
 
@@ -294,12 +324,18 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
 
   METHOD epc_refused.
 
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( version   = `001`
-                                                                     iban      = `DE89370400440532013001`
-                                                                     amount    = '1000000000.00'
-                                                                     purpose   = `GOODS`
-                                                                     reference = `RF19539007547034`
-                                                                     text      = `Invoice 4711` ) ).
+    DATA temp7 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    DATA temp8 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    DATA temp9 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    CLEAR temp7.
+    temp7-version = `001`.
+    temp7-iban = `DE89370400440532013001`.
+    temp7-amount = '1000000000.00'.
+    temp7-purpose = `GOODS`.
+    temp7-reference = `RF19539007547034`.
+    temp7-text = `Invoice 4711`.
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp7 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-payload ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
@@ -318,14 +354,18 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `text` ) ).
 
-    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name = `A`
-                                                               iban = `DE89370400440532013000`
-                                                               bic  = `BHBLDE` ) ).
+    CLEAR temp8.
+    temp8-name = `A`.
+    temp8-iban = `DE89370400440532013000`.
+    temp8-bic = `BHBLDE`.
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp8 ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `bic` ) ).
 
-    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name = |Line one\nline two|
-                                                               iban = `DE89370400440532013000` ) ).
+    CLEAR temp9.
+    temp9-name = |Line one\nline two|.
+    temp9-iban = `DE89370400440532013000`.
+    ls_result = z2ui5_cl_cci_payment_qr=>epc_payload( temp9 ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `name` ) ).
 
@@ -334,29 +374,61 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
   METHOD swiss_qr_reference.
 
     " example 1, table 17
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload(
-        VALUE #( iban      = `CH64 3196 1000 0044 2155 7`
-                 creditor  = creditor( )
-                 amount    = 50
-                 currency  = `CHF`
-                 debtor    = VALUE #( name        = `Simon Muster`
-                                      street      = `Musterstrasse`
-                                      building    = `1`
-                                      postal_code = `8000`
-                                      town        = `Seldwyla`
-                                      country     = `CH` )
-                 reference = `00 00082 07791 22585 74212 86694`
-                 message   = `Payment of travel` ) ).
+    DATA temp10 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    DATA temp11 TYPE string_table.
+    CLEAR temp10.
+    temp10-iban = `CH64 3196 1000 0044 2155 7`.
+    temp10-creditor = creditor( ).
+    temp10-amount = 50.
+    temp10-currency = `CHF`.
+    CLEAR temp10-debtor.
+    temp10-debtor-name = `Simon Muster`.
+    temp10-debtor-street = `Musterstrasse`.
+    temp10-debtor-building = `1`.
+    temp10-debtor-postal_code = `8000`.
+    temp10-debtor-town = `Seldwyla`.
+    temp10-debtor-country = `CH`.
+    temp10-reference = `00 00082 07791 22585 74212 86694`.
+    temp10-message = `Payment of travel`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload(
+        temp10 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
+    CLEAR temp11.
+    INSERT `SPC` INTO TABLE temp11.
+    INSERT `0200` INTO TABLE temp11.
+    INSERT `1` INTO TABLE temp11.
+    INSERT `CH6431961000004421557` INTO TABLE temp11.
+    INSERT `S` INTO TABLE temp11.
+    INSERT `Max Muster & Soehne (sample company)` INTO TABLE temp11.
+    INSERT `Musterstrasse` INTO TABLE temp11.
+    INSERT `123` INTO TABLE temp11.
+    INSERT `8000` INTO TABLE temp11.
+    INSERT `Seldwyla` INTO TABLE temp11.
+    INSERT `CH` INTO TABLE temp11.
+    INSERT `` INTO TABLE temp11.
+    INSERT `` INTO TABLE temp11.
+    INSERT `` INTO TABLE temp11.
+    INSERT `` INTO TABLE temp11.
+    INSERT `` INTO TABLE temp11.
+    INSERT `` INTO TABLE temp11.
+    INSERT `` INTO TABLE temp11.
+    INSERT `50.00` INTO TABLE temp11.
+    INSERT `CHF` INTO TABLE temp11.
+    INSERT `S` INTO TABLE temp11.
+    INSERT `Simon Muster` INTO TABLE temp11.
+    INSERT `Musterstrasse` INTO TABLE temp11.
+    INSERT `1` INTO TABLE temp11.
+    INSERT `8000` INTO TABLE temp11.
+    INSERT `Seldwyla` INTO TABLE temp11.
+    INSERT `CH` INTO TABLE temp11.
+    INSERT `QRR` INTO TABLE temp11.
+    INSERT `000008207791225857421286694` INTO TABLE temp11.
+    INSERT `Payment of travel` INTO TABLE temp11.
+    INSERT `EPD` INTO TABLE temp11.
     cl_abap_unit_assert=>assert_equals(
-        exp = crlf( VALUE #( ( `SPC` ) ( `0200` ) ( `1` ) ( `CH6431961000004421557` )
-                             ( `S` ) ( `Max Muster & Soehne (sample company)` ) ( `Musterstrasse` ) ( `123` )
-                             ( `8000` ) ( `Seldwyla` ) ( `CH` )
-                             ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` )
-                             ( `50.00` ) ( `CHF` )
-                             ( `S` ) ( `Simon Muster` ) ( `Musterstrasse` ) ( `1` ) ( `8000` ) ( `Seldwyla` ) ( `CH` )
-                             ( `QRR` ) ( `000008207791225857421286694` ) ( `Payment of travel` ) ( `EPD` ) ) )
+        exp = crlf( temp11 )
         act = ls_result-payload ).
 
   ENDMETHOD.
@@ -364,33 +436,68 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
   METHOD swiss_billing_and_procedure.
 
     " example 2, table 18 - the reference type given
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload(
-        VALUE #( iban             = `CH4431999123000889012`
-                 creditor         = creditor( )
-                 amount           = '1949.75'
-                 debtor           = VALUE #( name        = `Simon Muster`
-                                             street      = `Musterstrasse`
-                                             building    = `1`
-                                             postal_code = `8000`
-                                             town        = `Seldwyla`
-                                             country     = `CH` )
-                 reference_type   = `QRR`
-                 reference        = `210000000003139471430009017`
-                 message          = `Order from 15.10.2020`
-                 bill_information = `//S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30`
-                 alternatives     = VALUE #( ( `eBill/B/simon.muster@example.com` ) ) ) ).
+    DATA temp13 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA temp1 TYPE string_table.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    DATA temp14 TYPE string_table.
+    CLEAR temp13.
+    temp13-iban = `CH4431999123000889012`.
+    temp13-creditor = creditor( ).
+    temp13-amount = '1949.75'.
+    CLEAR temp13-debtor.
+    temp13-debtor-name = `Simon Muster`.
+    temp13-debtor-street = `Musterstrasse`.
+    temp13-debtor-building = `1`.
+    temp13-debtor-postal_code = `8000`.
+    temp13-debtor-town = `Seldwyla`.
+    temp13-debtor-country = `CH`.
+    temp13-reference_type = `QRR`.
+    temp13-reference = `210000000003139471430009017`.
+    temp13-message = `Order from 15.10.2020`.
+    temp13-bill_information = `//S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30`.
+    CLEAR temp1.
+    INSERT `eBill/B/simon.muster@example.com` INTO TABLE temp1.
+    temp13-alternatives = temp1.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload(
+        temp13 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
+    CLEAR temp14.
+    INSERT `SPC` INTO TABLE temp14.
+    INSERT `0200` INTO TABLE temp14.
+    INSERT `1` INTO TABLE temp14.
+    INSERT `CH4431999123000889012` INTO TABLE temp14.
+    INSERT `S` INTO TABLE temp14.
+    INSERT `Max Muster & Soehne (sample company)` INTO TABLE temp14.
+    INSERT `Musterstrasse` INTO TABLE temp14.
+    INSERT `123` INTO TABLE temp14.
+    INSERT `8000` INTO TABLE temp14.
+    INSERT `Seldwyla` INTO TABLE temp14.
+    INSERT `CH` INTO TABLE temp14.
+    INSERT `` INTO TABLE temp14.
+    INSERT `` INTO TABLE temp14.
+    INSERT `` INTO TABLE temp14.
+    INSERT `` INTO TABLE temp14.
+    INSERT `` INTO TABLE temp14.
+    INSERT `` INTO TABLE temp14.
+    INSERT `` INTO TABLE temp14.
+    INSERT `1949.75` INTO TABLE temp14.
+    INSERT `CHF` INTO TABLE temp14.
+    INSERT `S` INTO TABLE temp14.
+    INSERT `Simon Muster` INTO TABLE temp14.
+    INSERT `Musterstrasse` INTO TABLE temp14.
+    INSERT `1` INTO TABLE temp14.
+    INSERT `8000` INTO TABLE temp14.
+    INSERT `Seldwyla` INTO TABLE temp14.
+    INSERT `CH` INTO TABLE temp14.
+    INSERT `QRR` INTO TABLE temp14.
+    INSERT `210000000003139471430009017` INTO TABLE temp14.
+    INSERT `Order from 15.10.2020` INTO TABLE temp14.
+    INSERT `EPD` INTO TABLE temp14.
+    INSERT `//S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30` INTO TABLE temp14.
+    INSERT `eBill/B/simon.muster@example.com` INTO TABLE temp14.
     cl_abap_unit_assert=>assert_equals(
-        exp = crlf( VALUE #( ( `SPC` ) ( `0200` ) ( `1` ) ( `CH4431999123000889012` )
-                             ( `S` ) ( `Max Muster & Soehne (sample company)` ) ( `Musterstrasse` ) ( `123` )
-                             ( `8000` ) ( `Seldwyla` ) ( `CH` )
-                             ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` )
-                             ( `1949.75` ) ( `CHF` )
-                             ( `S` ) ( `Simon Muster` ) ( `Musterstrasse` ) ( `1` ) ( `8000` ) ( `Seldwyla` ) ( `CH` )
-                             ( `QRR` ) ( `210000000003139471430009017` ) ( `Order from 15.10.2020` ) ( `EPD` )
-                             ( `//S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30` )
-                             ( `eBill/B/simon.muster@example.com` ) ) )
+        exp = crlf( temp14 )
         act = ls_result-payload ).
 
   ENDMETHOD.
@@ -398,23 +505,55 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
   METHOD swiss_donation.
 
     " example 3, table 19: no amount, no debtor, no reference
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload(
-        VALUE #( iban     = `CH52 0483 5012 3456 7100 0`
-                 creditor = VALUE #( name        = `Muster Stiftung (sample foundation)`
-                                     street      = `P.O. box`
-                                     postal_code = `3001`
-                                     town        = `Bern`
-                                     country     = `CH` ) ) ).
+    DATA temp16 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    DATA temp17 TYPE string_table.
+    CLEAR temp16.
+    temp16-iban = `CH52 0483 5012 3456 7100 0`.
+    CLEAR temp16-creditor.
+    temp16-creditor-name = `Muster Stiftung (sample foundation)`.
+    temp16-creditor-street = `P.O. box`.
+    temp16-creditor-postal_code = `3001`.
+    temp16-creditor-town = `Bern`.
+    temp16-creditor-country = `CH`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload(
+        temp16 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
+    CLEAR temp17.
+    INSERT `SPC` INTO TABLE temp17.
+    INSERT `0200` INTO TABLE temp17.
+    INSERT `1` INTO TABLE temp17.
+    INSERT `CH5204835012345671000` INTO TABLE temp17.
+    INSERT `S` INTO TABLE temp17.
+    INSERT `Muster Stiftung (sample foundation)` INTO TABLE temp17.
+    INSERT `P.O. box` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `3001` INTO TABLE temp17.
+    INSERT `Bern` INTO TABLE temp17.
+    INSERT `CH` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `CHF` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `NON` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `` INTO TABLE temp17.
+    INSERT `EPD` INTO TABLE temp17.
     cl_abap_unit_assert=>assert_equals(
-        exp = crlf( VALUE #( ( `SPC` ) ( `0200` ) ( `1` ) ( `CH5204835012345671000` )
-                             ( `S` ) ( `Muster Stiftung (sample foundation)` ) ( `P.O. box` ) ( `` )
-                             ( `3001` ) ( `Bern` ) ( `CH` )
-                             ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` )
-                             ( `` ) ( `CHF` )
-                             ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` )
-                             ( `NON` ) ( `` ) ( `` ) ( `EPD` ) ) )
+        exp = crlf( temp17 )
         act = ls_result-payload ).
 
   ENDMETHOD.
@@ -422,43 +561,81 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
   METHOD swiss_creditor_reference.
 
     " example 5, table 21: a creditor in Liechtenstein, a creditor reference
-    DATA(ls_creditor) = creditor( ).
+    DATA ls_creditor TYPE z2ui5_cl_cci_payment_qr=>ty_s_address.
+    DATA temp19 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    DATA temp20 TYPE string_table.
+    DATA temp22 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    ls_creditor = creditor( ).
     ls_creditor-postal_code = `9490`.
     ls_creditor-town        = `Vaduz`.
     ls_creditor-country     = `LI`.
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload(
-        VALUE #( iban      = `CH5800791123000889012`
-                 creditor  = ls_creditor
-                 amount    = '199.95'
-                 debtor    = VALUE #( name        = `Sarah Beispiel`
-                                      street      = `Musterstrasse`
-                                      building    = `1`
-                                      postal_code = `8000`
-                                      town        = `Seldwyla`
-                                      country     = `CH` )
-                 reference = `RF18 5390 0754 7034` ) ).
+    CLEAR temp19.
+    temp19-iban = `CH5800791123000889012`.
+    temp19-creditor = ls_creditor.
+    temp19-amount = '199.95'.
+    CLEAR temp19-debtor.
+    temp19-debtor-name = `Sarah Beispiel`.
+    temp19-debtor-street = `Musterstrasse`.
+    temp19-debtor-building = `1`.
+    temp19-debtor-postal_code = `8000`.
+    temp19-debtor-town = `Seldwyla`.
+    temp19-debtor-country = `CH`.
+    temp19-reference = `RF18 5390 0754 7034`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload(
+        temp19 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
+    CLEAR temp20.
+    INSERT `SPC` INTO TABLE temp20.
+    INSERT `0200` INTO TABLE temp20.
+    INSERT `1` INTO TABLE temp20.
+    INSERT `CH5800791123000889012` INTO TABLE temp20.
+    INSERT `S` INTO TABLE temp20.
+    INSERT `Max Muster & Soehne (sample company)` INTO TABLE temp20.
+    INSERT `Musterstrasse` INTO TABLE temp20.
+    INSERT `123` INTO TABLE temp20.
+    INSERT `9490` INTO TABLE temp20.
+    INSERT `Vaduz` INTO TABLE temp20.
+    INSERT `LI` INTO TABLE temp20.
+    INSERT `` INTO TABLE temp20.
+    INSERT `` INTO TABLE temp20.
+    INSERT `` INTO TABLE temp20.
+    INSERT `` INTO TABLE temp20.
+    INSERT `` INTO TABLE temp20.
+    INSERT `` INTO TABLE temp20.
+    INSERT `` INTO TABLE temp20.
+    INSERT `199.95` INTO TABLE temp20.
+    INSERT `CHF` INTO TABLE temp20.
+    INSERT `S` INTO TABLE temp20.
+    INSERT `Sarah Beispiel` INTO TABLE temp20.
+    INSERT `Musterstrasse` INTO TABLE temp20.
+    INSERT `1` INTO TABLE temp20.
+    INSERT `8000` INTO TABLE temp20.
+    INSERT `Seldwyla` INTO TABLE temp20.
+    INSERT `CH` INTO TABLE temp20.
+    INSERT `SCOR` INTO TABLE temp20.
+    INSERT `RF18539007547034` INTO TABLE temp20.
+    INSERT `` INTO TABLE temp20.
+    INSERT `EPD` INTO TABLE temp20.
     cl_abap_unit_assert=>assert_equals(
-        exp = crlf( VALUE #( ( `SPC` ) ( `0200` ) ( `1` ) ( `CH5800791123000889012` )
-                             ( `S` ) ( `Max Muster & Soehne (sample company)` ) ( `Musterstrasse` ) ( `123` )
-                             ( `9490` ) ( `Vaduz` ) ( `LI` )
-                             ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` ) ( `` )
-                             ( `199.95` ) ( `CHF` )
-                             ( `S` ) ( `Sarah Beispiel` ) ( `Musterstrasse` ) ( `1` ) ( `8000` ) ( `Seldwyla` ) ( `CH` )
-                             ( `SCOR` ) ( `RF18539007547034` ) ( `` ) ( `EPD` ) ) )
+        exp = crlf( temp20 )
         act = ls_result-payload ).
 
     " in EUR: an IBAN with a creditor reference is fine
-    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( VALUE #( iban      = `CH5800791123000889012`
-                                                                 creditor  = creditor( )
-                                                                 currency  = `EUR`
-                                                                 reference = `RF18539007547034` ) ).
+    CLEAR temp22.
+    temp22-iban = `CH5800791123000889012`.
+    temp22-creditor = creditor( ).
+    temp22-currency = `EUR`.
+    temp22-reference = `RF18539007547034`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( temp22 ).
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
 
   ENDMETHOD.
 
   METHOD swiss_guideline_bad_rf.
+    DATA temp23 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
 
     " example 4, table 20 of the guideline prints RF720191230100405JSH0438 -
     " its check digits do not fit (modulo 97 gives 49, not 1), so it is
@@ -468,9 +645,11 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( exp = `RF240191230100405JSH0438`
                                         act = z2ui5_cl_cci_payment_qr=>creditor_reference( `0191230100405JSH0438` ) ).
 
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload( VALUE #( iban      = `CH5800791123000889012`
-                                                                       creditor  = creditor( )
-                                                                       reference = `RF720191230100405JSH0438` ) ).
+    CLEAR temp23.
+    temp23-iban = `CH5800791123000889012`.
+    temp23-creditor = creditor( ).
+    temp23-reference = `RF720191230100405JSH0438`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( temp23 ).
     cl_abap_unit_assert=>assert_initial( ls_result-payload ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `reference` ) ).
@@ -480,37 +659,50 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
   METHOD swiss_account_and_reference.
 
     " a QR-IBAN with a creditor reference
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload( VALUE #( iban           = `CH4431999123000889012`
-                                                                       creditor       = creditor( )
-                                                                       reference_type = `SCOR`
-                                                                       reference      = `RF18539007547034` ) ).
+    DATA temp24 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    DATA temp25 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA temp26 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA temp27 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    CLEAR temp24.
+    temp24-iban = `CH4431999123000889012`.
+    temp24-creditor = creditor( ).
+    temp24-reference_type = `SCOR`.
+    temp24-reference = `RF18539007547034`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( temp24 ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `reference_type` ) ).
 
     " a QR reference with an IBAN
-    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( VALUE #( iban           = `CH5800791123000889012`
-                                                                 creditor       = creditor( )
-                                                                 reference_type = `QRR`
-                                                                 reference      = `210000000003139471430009017` ) ).
+    CLEAR temp25.
+    temp25-iban = `CH5800791123000889012`.
+    temp25-creditor = creditor( ).
+    temp25-reference_type = `QRR`.
+    temp25-reference = `210000000003139471430009017`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( temp25 ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `reference_type` ) ).
 
     " a QR-IBAN in EUR (2.4: CHF only), a QR reference that does not fit
-    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( VALUE #( iban      = `CH4431999123000889012`
-                                                                 creditor  = creditor( )
-                                                                 currency  = `EUR`
-                                                                 reference = `210000000003139471430009018` ) ).
+    CLEAR temp26.
+    temp26-iban = `CH4431999123000889012`.
+    temp26-creditor = creditor( ).
+    temp26-currency = `EUR`.
+    temp26-reference = `210000000003139471430009018`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( temp26 ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `currency` ) ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `reference` ) ).
 
     " a German IBAN, a currency that is not allowed, NON with a reference
-    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( VALUE #( iban           = `DE89370400440532013000`
-                                                                 creditor       = creditor( )
-                                                                 currency       = `USD`
-                                                                 reference_type = `NON`
-                                                                 reference      = `4711` ) ).
+    CLEAR temp27.
+    temp27-iban = `DE89370400440532013000`.
+    temp27-creditor = creditor( ).
+    temp27-currency = `USD`.
+    temp27-reference_type = `NON`.
+    temp27-reference = `4711`.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( temp27 ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
                                                    field  = `iban` ) ).
     cl_abap_unit_assert=>assert_true( has_message( val    = ls_result
@@ -523,17 +715,26 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
 
   METHOD swiss_address_and_texts.
 
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload(
-        VALUE #( iban             = `CH5800791123000889012`
-                 creditor         = VALUE #( name    = `Muster AG`
-                                             country = `Switzerland` )
-                 debtor           = VALUE #( name = `Sarah Beispiel` )
-                 amount           = '-1.00'
-                 message          = repeat( val = `x`
-                                            occ = 100 )
-                 bill_information = repeat( val = `y`
-                                            occ = 41 )
-                 alternatives     = VALUE #( ( `a` ) ( `b` ) ( `c` ) ) ) ).
+    DATA temp28 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA temp3 TYPE string_table.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    CLEAR temp28.
+    temp28-iban = `CH5800791123000889012`.
+    CLEAR temp28-creditor.
+    temp28-creditor-name = `Muster AG`.
+    temp28-creditor-country = `Switzerland`.
+    CLEAR temp28-debtor.
+    temp28-debtor-name = `Sarah Beispiel`.
+    temp28-amount = '-1.00'.
+    temp28-message = repeat( val = `x` occ = 100 ).
+    temp28-bill_information = repeat( val = `y` occ = 41 ).
+    CLEAR temp3.
+    INSERT `a` INTO TABLE temp3.
+    INSERT `b` INTO TABLE temp3.
+    INSERT `c` INTO TABLE temp3.
+    temp28-alternatives = temp3.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload(
+        temp28 ).
 
     cl_abap_unit_assert=>assert_initial( ls_result-payload ).
     " a structured address needs the postal code and the town
@@ -559,16 +760,29 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
   METHOD swiss_character_set.
 
     " umlauts, the euro sign and the S with comma below are Latin
-    DATA(ls_swiss) = VALUE z2ui5_cl_cci_payment_qr=>ty_s_swiss(
-        iban     = `CH5800791123000889012`
-        creditor = VALUE #( name        = |M{ char( '00FC' ) }ller { char( '0218' ) }tefan|
-                            postal_code = `8000`
-                            town        = |Z{ char( '00FC' ) }rich|
-                            country     = `CH` )
-        amount   = 50
-        currency = `EUR`
-        message  = |{ char( '20AC' ) } 50 for { char( '0141' ) }{ char( '00F3' ) }d{ char( '017A' ) }| ).
-    DATA(ls_result) = z2ui5_cl_cci_payment_qr=>swiss_payload( ls_swiss ).
+    DATA temp29 TYPE z2ui5_cl_cci_payment_qr=>ty_s_swiss.
+    DATA ls_swiss LIKE temp29.
+    DATA ls_result TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    FIELD-SYMBOLS <temp30> LIKE LINE OF ls_result-messages.
+    DATA temp31 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp32> LIKE LINE OF ls_result-messages.
+    DATA temp33 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp34> LIKE LINE OF ls_result-messages.
+    DATA temp35 LIKE sy-tabix.
+    DATA temp36 TYPE z2ui5_cl_cci_payment_qr=>ty_s_epc.
+    DATA ls_epc TYPE z2ui5_cl_cci_payment_qr=>ty_s_result.
+    CLEAR temp29.
+    temp29-iban = `CH5800791123000889012`.
+    CLEAR temp29-creditor.
+    temp29-creditor-name = |M{ char( '00FC' ) }ller { char( '0218' ) }tefan|.
+    temp29-creditor-postal_code = `8000`.
+    temp29-creditor-town = |Z{ char( '00FC' ) }rich|.
+    temp29-creditor-country = `CH`.
+    temp29-amount = 50.
+    temp29-currency = `EUR`.
+    temp29-message = |{ char( '20AC' ) } 50 for { char( '0141' ) }{ char( '00F3' ) }d{ char( '017A' ) }|.
+    ls_swiss = temp29.
+    ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( ls_swiss ).
     cl_abap_unit_assert=>assert_initial( ls_result-messages ).
     cl_abap_unit_assert=>assert_not_initial( ls_result-payload ).
 
@@ -578,16 +792,36 @@ CLASS ltcl_payment_qr IMPLEMENTATION.
     ls_swiss-message = |Thanks { char( 'D83D' ) }{ char( 'DE00' ) }|.
     ls_result = z2ui5_cl_cci_payment_qr=>swiss_payload( ls_swiss ).
     cl_abap_unit_assert=>assert_initial( ls_result-payload ).
+    temp31 = sy-tabix.
+    READ TABLE ls_result-messages WITH KEY field = `creditor-name` ASSIGNING <temp30>.
+    sy-tabix = temp31.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `Only Latin characters - not U+0416`
-                                        act = ls_result-messages[ field = `creditor-name` ]-text ).
+                                        act = <temp30>-text ).
+    temp33 = sy-tabix.
+    READ TABLE ls_result-messages WITH KEY field = `creditor-town` ASSIGNING <temp32>.
+    sy-tabix = temp33.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `Only Latin characters - not U+03A9`
-                                        act = ls_result-messages[ field = `creditor-town` ]-text ).
+                                        act = <temp32>-text ).
+    temp35 = sy-tabix.
+    READ TABLE ls_result-messages WITH KEY field = `message` ASSIGNING <temp34>.
+    sy-tabix = temp35.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `Only Latin characters - not U+D83D U+DE00`
-                                        act = ls_result-messages[ field = `message` ]-text ).
+                                        act = <temp34>-text ).
 
     " the EPC QR code takes all of UTF-8
-    DATA(ls_epc) = z2ui5_cl_cci_payment_qr=>epc_payload( VALUE #( name = |Ivan { char( '0416' ) }ukov|
-                                                                  iban = `DE89370400440532013000` ) ).
+    CLEAR temp36.
+    temp36-name = |Ivan { char( '0416' ) }ukov|.
+    temp36-iban = `DE89370400440532013000`.
+    ls_epc = z2ui5_cl_cci_payment_qr=>epc_payload( temp36 ).
     cl_abap_unit_assert=>assert_initial( ls_epc-messages ).
 
   ENDMETHOD.

@@ -104,7 +104,7 @@ CLASS z2ui5_cl_cci_floor_plan DEFINITION
         "! third line
         info     TYPE string,
       END OF ty_s_item.
-    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.
+    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH DEFAULT KEY.
 
     TYPES:
       "! An outline behind the items - a hall, a zone - with its name in the
@@ -117,14 +117,14 @@ CLASS z2ui5_cl_cci_floor_plan DEFINITION
         height TYPE ty_number,
         title  TYPE string,
       END OF ty_s_area.
-    TYPES ty_t_area TYPE STANDARD TABLE OF ty_s_area WITH EMPTY KEY.
+    TYPES ty_t_area TYPE STANDARD TABLE OF ty_s_area WITH DEFAULT KEY.
     TYPES:
       "! A point of the plan, in plan units
       BEGIN OF ty_s_point,
         x TYPE ty_number,
         y TYPE ty_number,
       END OF ty_s_point.
-    TYPES ty_t_point TYPE STANDARD TABLE OF ty_s_point WITH EMPTY KEY.
+    TYPES ty_t_point TYPE STANDARD TABLE OF ty_s_point WITH DEFAULT KEY.
     TYPES:
       "! A line above the items: a way, a move. Not clickable. It runs along
       "! <em>points</em> when there are at least two, else straight from
@@ -154,7 +154,7 @@ CLASS z2ui5_cl_cci_floor_plan DEFINITION
         "! a word about the line, shown at its middle
         title  TYPE string,
       END OF ty_s_line.
-    TYPES ty_t_line TYPE STANDARD TABLE OF ty_s_line WITH EMPTY KEY.
+    TYPES ty_t_line TYPE STANDARD TABLE OF ty_s_line WITH DEFAULT KEY.
     TYPES:
       "! A dot of a fixed size above the items: what is AT a place and moves.
       "! It sits at the centre of the item <em>at</em> names, else at (x, y).
@@ -176,7 +176,7 @@ CLASS z2ui5_cl_cci_floor_plan DEFINITION
         "! takes no click
         disabled TYPE abap_bool,
       END OF ty_s_marker.
-    TYPES ty_t_marker TYPE STANDARD TABLE OF ty_s_marker WITH EMPTY KEY.
+    TYPES ty_t_marker TYPE STANDARD TABLE OF ty_s_marker WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:FloorPlan/&gt; into an existing view.
     "!
@@ -239,22 +239,53 @@ CLASS z2ui5_cl_cci_floor_plan IMPLEMENTATION.
 
     " an attribute the caller left empty is dropped by tag( ) - it would
     " override the control's own default with an empty string
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |items={ items }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |areas={ areas }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |selectedKeys={ selectedkeys }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |highlightKeys={ highlightkeys }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |fitKeys={ fitkeys }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |selectionMode={ selectionmode }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |showControls={ showcontrols }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |zoomable={ zoomable }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |width={ width }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |height={ height }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |itemPress={ itempress }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |lines={ lines }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |markers={ markers }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |markerPress={ markerpress }|.
+    INSERT temp15 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `FloorPlan`
-                                a    = VALUE #( ( |items={ items }| )
-                                                ( |areas={ areas }| )
-                                                ( |selectedKeys={ selectedkeys }| )
-                                                ( |highlightKeys={ highlightkeys }| )
-                                                ( |fitKeys={ fitkeys }| )
-                                                ( |selectionMode={ selectionmode }| )
-                                                ( |showControls={ showcontrols }| )
-                                                ( |zoomable={ zoomable }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |itemPress={ itempress }| )
-                                                ( |lines={ lines }| )
-                                                ( |markers={ markers }| )
-                                                ( |markerPress={ markerpress }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

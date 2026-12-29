@@ -60,7 +60,7 @@ CLASS z2ui5_cl_cci_nlp DEFINITION
         "! a match in the syntax of compromise, e.g. `#Value #Plural of #Noun+`
         match TYPE string,
       END OF ty_s_pattern.
-    TYPES ty_t_pattern TYPE STANDARD TABLE OF ty_s_pattern WITH EMPTY KEY.
+    TYPES ty_t_pattern TYPE STANDARD TABLE OF ty_s_pattern WITH DEFAULT KEY.
 
     TYPES:
       "! What was found - written back by the control.
@@ -84,7 +84,7 @@ CLASS z2ui5_cl_cci_nlp DEFINITION
         "! the first, second ... of its kind; a group the index of its hit
         index  TYPE i,
       END OF ty_s_entity.
-    TYPES ty_t_entity TYPE STANDARD TABLE OF ty_s_entity WITH EMPTY KEY.
+    TYPES ty_t_entity TYPE STANDARD TABLE OF ty_s_entity WITH DEFAULT KEY.
 
     TYPES:
       "! A word - written back where terms is bound.
@@ -101,7 +101,7 @@ CLASS z2ui5_cl_cci_nlp DEFINITION
         offset   TYPE i,
         length   TYPE i,
       END OF ty_s_term.
-    TYPES ty_t_term TYPE STANDARD TABLE OF ty_s_term WITH EMPTY KEY.
+    TYPES ty_t_term TYPE STANDARD TABLE OF ty_s_term WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Nlp/&gt; into an existing view.
     "!
@@ -161,23 +161,56 @@ CLASS z2ui5_cl_cci_nlp IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |value={ value }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |entities={ entities }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |terms={ terms }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |kinds={ kinds }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |patterns={ patterns }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |today={ today }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |highlight={ highlight }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |labels={ labels }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |legend={ legend }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |width={ width }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |libUrl={ liburl }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |datesUrl={ datesurl }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |analyzed={ analyzed }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |entityPress={ entitypress }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |error={ error }|.
+    INSERT temp16 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Nlp`
-                                a    = VALUE #( ( |value={ value }| )
-                                                ( |entities={ entities }| )
-                                                ( |terms={ terms }| )
-                                                ( |kinds={ kinds }| )
-                                                ( |patterns={ patterns }| )
-                                                ( |today={ today }| )
-                                                ( |highlight={ highlight }| )
-                                                ( |labels={ labels }| )
-                                                ( |legend={ legend }| )
-                                                ( |width={ width }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |datesUrl={ datesurl }| )
-                                                ( |analyzed={ analyzed }| )
-                                                ( |entityPress={ entitypress }| )
-                                                ( |error={ error }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

@@ -43,13 +43,13 @@ CLASS z2ui5_cl_cci_sample_21 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       text = `Bin 12-04-03, six pieces.`.
       lang = `en-US`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -86,9 +86,14 @@ CLASS z2ui5_cl_cci_sample_21 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -99,7 +104,7 @@ CLASS z2ui5_cl_cci_sample_21 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -108,7 +113,7 @@ CLASS z2ui5_cl_cci_sample_21 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - Speech` ).
 
-    DATA(form) = page->ele( n  = `SimpleForm`
+    form = page->ele( n  = `SimpleForm`
                             ns = `form`
         )->a( n = `editable`
               v = `true`
@@ -145,7 +150,7 @@ CLASS z2ui5_cl_cci_sample_21 IMPLEMENTATION.
         )->a( n = `text`
               v = client->_bind( heard ) ).
 
-    DATA(bar) = page->ele( `footer`
+    bar = page->ele( `footer`
         )->ele( `OverflowToolbar` ).
 
     bar->tag( `ToolbarSpacer` ).

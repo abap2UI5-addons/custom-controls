@@ -47,27 +47,38 @@ CLASS z2ui5_cl_cci_sample_56 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       scene_build( ).
       paths_build( ).
       info = `Hover a station for its state, click it to select it.`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA temp1 TYPE z2ui5_cl_cci_scene_3d=>ty_s_part.
+        DATA temp2 TYPE z2ui5_cl_cci_scene_3d=>ty_s_part.
+        DATA ls_part LIKE temp1.
+        DATA ls_titled LIKE LINE OF t_part.
+        DATA temp3 TYPE string.
+        DATA temp4 TYPE string.
 
     CASE client->get_event( ).
 
       WHEN `PART` OR `LABEL`.
         selected = client->get_event_arg( ).
-        DATA(ls_part) = VALUE #( t_part[ group = selected ] OPTIONAL ).
-        LOOP AT t_part INTO DATA(ls_titled) WHERE group = selected AND title IS NOT INITIAL.
+        CLEAR temp1.
+        READ TABLE t_part INTO temp2 WITH KEY group = selected.
+        IF sy-subrc = 0.
+          temp1 = temp2.
+        ENDIF.
+        ls_part = temp1.
+        LOOP AT t_part INTO ls_titled WHERE group = selected AND title IS NOT INITIAL.
           ls_part = ls_titled.
           EXIT.
         ENDLOOP.
@@ -76,14 +87,22 @@ CLASS z2ui5_cl_cci_sample_56 IMPLEMENTATION.
       WHEN `EXPLODE`.
         " the button is bound: exploded already says what the user chose
         scene_build( ).
-        info = COND #( WHEN exploded = abap_true THEN `The pump taken apart: motor, coupling, seal, casing.`
-                       ELSE `The pump assembled.` ).
+        IF exploded = abap_true.
+          temp3 = `The pump taken apart: motor, coupling, seal, casing.`.
+        ELSE.
+          temp3 = `The pump assembled.`.
+        ENDIF.
+        info = temp3.
 
       WHEN `STOP`.
         scene_build( ).
         paths_build( ).
-        info = COND #( WHEN stopped = abap_true THEN `Line stopped - the filler reports a fault.`
-                       ELSE `Line running.` ).
+        IF stopped = abap_true.
+          temp4 = `Line stopped - the filler reports a fault.`.
+        ELSE.
+          temp4 = `Line running.`.
+        ENDIF.
+        info = temp4.
 
     ENDCASE.
 
@@ -91,87 +110,376 @@ CLASS z2ui5_cl_cci_sample_56 IMPLEMENTATION.
 
   METHOD scene_build.
 
-    DATA(lv_filler) = COND string( WHEN stopped = abap_true THEN z2ui5_cl_cci_scene_3d=>cs_state-error
-                                   ELSE z2ui5_cl_cci_scene_3d=>cs_state-success ).
+    DATA temp5 TYPE string.
+    DATA lv_filler LIKE temp5.
+    DATA temp6 TYPE z2ui5_cl_cci_scene_3d=>ty_number.
+    DATA lv_gap LIKE temp6.
+    DATA temp7 TYPE z2ui5_cl_cci_scene_3d=>ty_t_part.
+    DATA temp8 LIKE LINE OF temp7.
+    DATA temp1 TYPE z2ui5_cl_cci_scene_3d=>ty_s_part-text.
+    DATA temp9 TYPE z2ui5_cl_cci_scene_3d=>ty_t_label.
+    DATA temp10 LIKE LINE OF temp9.
+    IF stopped = abap_true.
+      temp5 = z2ui5_cl_cci_scene_3d=>cs_state-error.
+    ELSE.
+      temp5 = z2ui5_cl_cci_scene_3d=>cs_state-success.
+    ENDIF.
+    lv_filler = temp5.
     " how far the parts of the pump stand apart
-    DATA(lv_gap) = COND z2ui5_cl_cci_scene_3d=>ty_number( WHEN exploded = abap_true THEN '1.2' ELSE 0 ).
+    IF exploded = abap_true.
+      temp6 = '1.2'.
+    ELSE.
+      temp6 = 0.
+    ENDIF.
+    lv_gap = temp6.
 
-    t_part = VALUE #(
-        " the tank on four legs, and the pipe from it to the filler
-        ( key = `TANK` group = `TANK` shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder
-          x = 2 y = 3 elevation = 1 width = 4 depth = 4 height = 5
-          color = `#5b738b` title = `Tank T1` text = `18 400 l of 25 000 l` )
-        ( key = `TANK-L1` group = `TANK` x = '2.3' y = '3.3' width = '0.3' depth = '0.3' height = 1 color = `#354a5f` )
-        ( key = `TANK-L2` group = `TANK` x = '5.4' y = '3.3' width = '0.3' depth = '0.3' height = 1 color = `#354a5f` )
-        ( key = `TANK-L3` group = `TANK` x = '2.3' y = '6.4' width = '0.3' depth = '0.3' height = 1 color = `#354a5f` )
-        ( key = `TANK-L4` group = `TANK` x = '5.4' y = '6.4' width = '0.3' depth = '0.3' height = 1 color = `#354a5f` )
-        ( key = `PIPE` group = `TANK` shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder
-          axis = z2ui5_cl_cci_scene_3d=>cs_axis-x
-          x = 6 y = '4.8' elevation = '3.2' width = 4 depth = '0.4' height = '0.4' color = `#89919a` )
+    CLEAR temp7.
+    CLEAR temp8.
+    temp8-key = `TANK`.
+    temp8-group = `TANK`.
+    temp8-shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder.
+    temp8-x = 2.
+    temp8-y = 3.
+    temp8-elevation = 1.
+    temp8-width = 4.
+    temp8-depth = 4.
+    temp8-height = 5.
+    temp8-color = `#5b738b`.
+    temp8-title = `Tank T1`.
+    temp8-text = `18 400 l of 25 000 l`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `TANK-L1`.
+    temp8-group = `TANK`.
+    temp8-x = '2.3'.
+    temp8-y = '3.3'.
+    temp8-width = '0.3'.
+    temp8-depth = '0.3'.
+    temp8-height = 1.
+    temp8-color = `#354a5f`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `TANK-L2`.
+    temp8-group = `TANK`.
+    temp8-x = '5.4'.
+    temp8-y = '3.3'.
+    temp8-width = '0.3'.
+    temp8-depth = '0.3'.
+    temp8-height = 1.
+    temp8-color = `#354a5f`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `TANK-L3`.
+    temp8-group = `TANK`.
+    temp8-x = '2.3'.
+    temp8-y = '6.4'.
+    temp8-width = '0.3'.
+    temp8-depth = '0.3'.
+    temp8-height = 1.
+    temp8-color = `#354a5f`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `TANK-L4`.
+    temp8-group = `TANK`.
+    temp8-x = '5.4'.
+    temp8-y = '6.4'.
+    temp8-width = '0.3'.
+    temp8-depth = '0.3'.
+    temp8-height = 1.
+    temp8-color = `#354a5f`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `PIPE`.
+    temp8-group = `TANK`.
+    temp8-shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder.
+    temp8-axis = z2ui5_cl_cci_scene_3d=>cs_axis-x.
+    temp8-x = 6.
+    temp8-y = '4.8'.
+    temp8-elevation = '3.2'.
+    temp8-width = 4.
+    temp8-depth = '0.4'.
+    temp8-height = '0.4'.
+    temp8-color = `#89919a`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `FILLER`.
+    temp8-group = `FILLER`.
+    temp8-x = 10.
+    temp8-y = 3.
+    temp8-width = 3.
+    temp8-depth = 4.
+    temp8-height = 4.
+    temp8-state = lv_filler.
+    temp8-opacity = '0.45'.
+    temp8-title = `Filler F2`.
+    IF stopped = abap_true.
+      temp1 = `fault - nozzle blocked`.
+    ELSE.
+      temp1 = `running - 42 cartons a minute`.
+    ENDIF.
+    temp8-text = temp1.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `NOZZLE`.
+    temp8-group = `FILLER`.
+    temp8-shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder.
+    temp8-x = '11.2'.
+    temp8-y = '4.7'.
+    temp8-elevation = '1.8'.
+    temp8-width = '0.6'.
+    temp8-depth = '0.6'.
+    temp8-height = '1.6'.
+    temp8-state = lv_filler.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `BELT`.
+    temp8-group = `BELT`.
+    temp8-x = 8.
+    temp8-y = '4.4'.
+    temp8-elevation = '0.8'.
+    temp8-width = 16.
+    temp8-depth = '1.2'.
+    temp8-height = '0.2'.
+    temp8-color = `#32363a`.
+    temp8-title = `Conveyor C1`.
+    temp8-text = `16 m, 0.5 m/s`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `BELT-L1`.
+    temp8-group = `BELT`.
+    temp8-x = '8.2'.
+    temp8-y = '4.6'.
+    temp8-width = '0.2'.
+    temp8-depth = '0.8'.
+    temp8-height = '0.8'.
+    temp8-color = `#6a6d70`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `BELT-L2`.
+    temp8-group = `BELT`.
+    temp8-x = '15.9'.
+    temp8-y = '4.6'.
+    temp8-width = '0.2'.
+    temp8-depth = '0.8'.
+    temp8-height = '0.8'.
+    temp8-color = `#6a6d70`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `BELT-L3`.
+    temp8-group = `BELT`.
+    temp8-x = '23.6'.
+    temp8-y = '4.6'.
+    temp8-width = '0.2'.
+    temp8-depth = '0.8'.
+    temp8-height = '0.8'.
+    temp8-color = `#6a6d70`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `CARTON-1`.
+    temp8-x = '8.2'.
+    temp8-y = '4.6'.
+    temp8-elevation = 1.
+    temp8-width = '0.8'.
+    temp8-depth = '0.8'.
+    temp8-height = '0.7'.
+    temp8-color = `#c98b4f`.
+    temp8-title = `Carton`.
+    temp8-text = `on the belt`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `CARTON-2`.
+    temp8-x = '8.2'.
+    temp8-y = '4.6'.
+    temp8-elevation = 1.
+    temp8-width = '0.8'.
+    temp8-depth = '0.8'.
+    temp8-height = '0.7'.
+    temp8-color = `#c98b4f`.
+    temp8-title = `Carton`.
+    temp8-text = `on the belt`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `CARTON-3`.
+    temp8-x = '8.2'.
+    temp8-y = '4.6'.
+    temp8-elevation = 1.
+    temp8-width = '0.8'.
+    temp8-depth = '0.8'.
+    temp8-height = '0.7'.
+    temp8-color = `#c98b4f`.
+    temp8-title = `Carton`.
+    temp8-text = `on the belt`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `PAL`.
+    temp8-group = `PAL`.
+    temp8-x = 24.
+    temp8-y = 3.
+    temp8-width = 3.
+    temp8-depth = 4.
+    temp8-height = 3.
+    temp8-state = z2ui5_cl_cci_scene_3d=>cs_state-information.
+    temp8-title = `Palletiser P1`.
+    temp8-text = `pallet 7 of 12`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `PAL-ARM`.
+    temp8-group = `PAL`.
+    temp8-x = 25.
+    temp8-y = '4.5'.
+    temp8-elevation = 3.
+    temp8-width = '0.5'.
+    temp8-depth = '0.5'.
+    temp8-height = '2.5'.
+    temp8-state = z2ui5_cl_cci_scene_3d=>cs_state-information.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `PALLET`.
+    temp8-group = `PAL`.
+    temp8-x = '24.5'.
+    temp8-y = 8.
+    temp8-width = 2.
+    temp8-depth = '1.6'.
+    temp8-height = '0.2'.
+    temp8-color = `#ad7a45`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `STACK`.
+    temp8-group = `PAL`.
+    temp8-x = '24.6'.
+    temp8-y = '8.1'.
+    temp8-elevation = '0.2'.
+    temp8-width = '1.8'.
+    temp8-depth = '1.4'.
+    temp8-height = '1.4'.
+    temp8-color = `#c98b4f`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `BASE`.
+    temp8-group = `BASE`.
+    temp8-x = 3.
+    temp8-y = 11.
+    temp8-width = 8.
+    temp8-depth = 2.
+    temp8-height = '0.3'.
+    temp8-color = `#6a6d70`.
+    temp8-title = `Pump base`.
+    temp8-text = `steel`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `MOTOR`.
+    temp8-group = `MOTOR`.
+    temp8-shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder.
+    temp8-axis = z2ui5_cl_cci_scene_3d=>cs_axis-x.
+    temp8-x = '3.4' - lv_gap.
+    temp8-y = '11.3'.
+    temp8-elevation = '0.5' + lv_gap / 2.
+    temp8-width = '2.6'.
+    temp8-depth = '1.4'.
+    temp8-height = '1.4'.
+    temp8-color = `#0a6ed1`.
+    temp8-title = `Motor`.
+    temp8-text = `5.5 kW, material M-205`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `COUPLING`.
+    temp8-group = `COUPLING`.
+    temp8-shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder.
+    temp8-axis = z2ui5_cl_cci_scene_3d=>cs_axis-x.
+    temp8-x = 6.
+    temp8-y = '11.7'.
+    temp8-elevation = '0.9' + lv_gap.
+    temp8-width = '0.7'.
+    temp8-depth = '0.6'.
+    temp8-height = '0.6'.
+    temp8-color = `#89919a`.
+    temp8-title = `Coupling`.
+    temp8-text = `material K-014`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `SEAL`.
+    temp8-group = `SEAL`.
+    temp8-shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder.
+    temp8-axis = z2ui5_cl_cci_scene_3d=>cs_axis-x.
+    temp8-x = '6.7' + lv_gap / 2.
+    temp8-y = '11.5'.
+    temp8-elevation = '0.7' + lv_gap * 2.
+    temp8-width = '0.3'.
+    temp8-depth = 1.
+    temp8-height = 1.
+    temp8-color = `#e9730c`.
+    temp8-title = `Seal`.
+    temp8-text = `material D-330 - replace after 8 000 h`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `CASING`.
+    temp8-group = `CASING`.
+    temp8-shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder.
+    temp8-axis = z2ui5_cl_cci_scene_3d=>cs_axis-x.
+    temp8-x = 7 + lv_gap.
+    temp8-y = '11.1'.
+    temp8-elevation = '0.3' + lv_gap / 2.
+    temp8-width = '1.6'.
+    temp8-depth = '1.8'.
+    temp8-height = '1.8'.
+    temp8-color = `#107e3e`.
+    temp8-title = `Casing`.
+    temp8-text = `cast iron, material G-100`.
+    INSERT temp8 INTO TABLE temp7.
+    CLEAR temp8.
+    temp8-key = `OUTLET`.
+    temp8-group = `CASING`.
+    temp8-shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder.
+    temp8-x = '7.5' + lv_gap.
+    temp8-y = '11.7'.
+    temp8-elevation = '1.9' + lv_gap / 2.
+    temp8-width = '0.6'.
+    temp8-depth = '0.6'.
+    temp8-height = 1.
+    temp8-color = `#107e3e`.
+    INSERT temp8 INTO TABLE temp7.
+    t_part = temp7.
 
-        " the filler: a housing one looks into, and the nozzle above the belt
-        ( key = `FILLER` group = `FILLER` x = 10 y = 3 width = 3 depth = 4 height = 4
-          state = lv_filler opacity = '0.45' title = `Filler F2`
-          text = COND #( WHEN stopped = abap_true THEN `fault - nozzle blocked` ELSE `running - 42 cartons a minute` ) )
-        ( key = `NOZZLE` group = `FILLER` shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder
-          x = '11.2' y = '4.7' elevation = '1.8' width = '0.6' depth = '0.6' height = '1.6' state = lv_filler )
-
-        " the conveyor on its legs
-        ( key = `BELT` group = `BELT` x = 8 y = '4.4' elevation = '0.8' width = 16 depth = '1.2' height = '0.2'
-          color = `#32363a` title = `Conveyor C1` text = `16 m, 0.5 m/s` )
-        ( key = `BELT-L1` group = `BELT` x = '8.2' y = '4.6' width = '0.2' depth = '0.8' height = '0.8' color = `#6a6d70` )
-        ( key = `BELT-L2` group = `BELT` x = '15.9' y = '4.6' width = '0.2' depth = '0.8' height = '0.8' color = `#6a6d70` )
-        ( key = `BELT-L3` group = `BELT` x = '23.6' y = '4.6' width = '0.2' depth = '0.8' height = '0.8' color = `#6a6d70` )
-
-        " three cartons - where the paths take them from
-        ( key = `CARTON-1` x = '8.2' y = '4.6' elevation = 1 width = '0.8' depth = '0.8' height = '0.7'
-          color = `#c98b4f` title = `Carton` text = `on the belt` )
-        ( key = `CARTON-2` x = '8.2' y = '4.6' elevation = 1 width = '0.8' depth = '0.8' height = '0.7'
-          color = `#c98b4f` title = `Carton` text = `on the belt` )
-        ( key = `CARTON-3` x = '8.2' y = '4.6' elevation = 1 width = '0.8' depth = '0.8' height = '0.7'
-          color = `#c98b4f` title = `Carton` text = `on the belt` )
-
-        " the palletiser at the end of the belt, with a pallet in front of it
-        ( key = `PAL` group = `PAL` x = 24 y = 3 width = 3 depth = 4 height = 3
-          state = z2ui5_cl_cci_scene_3d=>cs_state-information title = `Palletiser P1` text = `pallet 7 of 12` )
-        ( key = `PAL-ARM` group = `PAL` x = 25 y = '4.5' elevation = 3 width = '0.5' depth = '0.5' height = '2.5'
-          state = z2ui5_cl_cci_scene_3d=>cs_state-information )
-        ( key = `PALLET` group = `PAL` x = '24.5' y = 8 width = 2 depth = '1.6' height = '0.2' color = `#ad7a45` )
-        ( key = `STACK` group = `PAL` x = '24.6' y = '8.1' elevation = '0.2' width = '1.8' depth = '1.4' height = '1.4'
-          color = `#c98b4f` )
-
-        " the pump on its base, along the plan's x: motor, coupling, seal and
-        " casing - moved apart for the exploded view
-        ( key = `BASE` group = `BASE` x = 3 y = 11 width = 8 depth = 2 height = '0.3'
-          color = `#6a6d70` title = `Pump base` text = `steel` )
-        ( key = `MOTOR` group = `MOTOR` shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder
-          axis = z2ui5_cl_cci_scene_3d=>cs_axis-x
-          x = '3.4' - lv_gap y = '11.3' elevation = '0.5' + lv_gap / 2 width = '2.6' depth = '1.4' height = '1.4'
-          color = `#0a6ed1` title = `Motor` text = `5.5 kW, material M-205` )
-        ( key = `COUPLING` group = `COUPLING` shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder
-          axis = z2ui5_cl_cci_scene_3d=>cs_axis-x
-          x = 6 y = '11.7' elevation = '0.9' + lv_gap width = '0.7' depth = '0.6' height = '0.6'
-          color = `#89919a` title = `Coupling` text = `material K-014` )
-        ( key = `SEAL` group = `SEAL` shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder
-          axis = z2ui5_cl_cci_scene_3d=>cs_axis-x
-          x = '6.7' + lv_gap / 2 y = '11.5' elevation = '0.7' + lv_gap * 2 width = '0.3' depth = 1 height = 1
-          color = `#e9730c` title = `Seal` text = `material D-330 - replace after 8 000 h` )
-        ( key = `CASING` group = `CASING` shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder
-          axis = z2ui5_cl_cci_scene_3d=>cs_axis-x
-          x = 7 + lv_gap y = '11.1' elevation = '0.3' + lv_gap / 2 width = '1.6' depth = '1.8' height = '1.8'
-          color = `#107e3e` title = `Casing` text = `cast iron, material G-100` )
-        ( key = `OUTLET` group = `CASING` shape = z2ui5_cl_cci_scene_3d=>cs_shape-cylinder
-          x = '7.5' + lv_gap y = '11.7' elevation = '1.9' + lv_gap / 2 width = '0.6' depth = '0.6' height = 1
-          color = `#107e3e` ) ).
-
-    t_label = VALUE #( ( key = `TANK`   x = 4      y = 5   elevation = '6.3' title = `Tank` )
-                       ( key = `FILLER` x = '11.5' y = 5   elevation = '4.3' title = `Filler` state = lv_filler )
-                       ( key = `PAL`    x = '25.5' y = 5   elevation = '5.8' title = `Palletiser` )
-                       ( key = `CASING` x = 7      y = 12  elevation = '3.2' title = `Pump` ) ).
+    CLEAR temp9.
+    CLEAR temp10.
+    temp10-key = `TANK`.
+    temp10-x = 4.
+    temp10-y = 5.
+    temp10-elevation = '6.3'.
+    temp10-title = `Tank`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-key = `FILLER`.
+    temp10-x = '11.5'.
+    temp10-y = 5.
+    temp10-elevation = '4.3'.
+    temp10-title = `Filler`.
+    temp10-state = lv_filler.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-key = `PAL`.
+    temp10-x = '25.5'.
+    temp10-y = 5.
+    temp10-elevation = '5.8'.
+    temp10-title = `Palletiser`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-key = `CASING`.
+    temp10-x = 7.
+    temp10-y = 12.
+    temp10-elevation = '3.2'.
+    temp10-title = `Pump`.
+    INSERT temp10 INTO TABLE temp9.
+    t_label = temp9.
 
   ENDMETHOD.
 
   METHOD paths_build.
+    DATA temp11 TYPE z2ui5_cl_cci_scene_3d=>ty_t_point.
+    DATA temp12 LIKE LINE OF temp11.
+    DATA lt_way LIKE temp11.
+    DATA temp13 TYPE z2ui5_cl_cci_scene_3d=>ty_t_path.
+    DATA temp14 LIKE LINE OF temp13.
 
     CLEAR t_path.
     IF stopped = abap_true.
@@ -179,22 +487,51 @@ CLASS z2ui5_cl_cci_sample_56 IMPLEMENTATION.
     ENDIF.
 
     " along the belt, one carton four seconds behind the other
-    DATA(lt_way) = VALUE z2ui5_cl_cci_scene_3d=>ty_t_point( ( x = '8.6'  y = 5 elevation = 1 )
-                                                           ( x = '23.4' y = 5 elevation = 1 ) ).
-    t_path = VALUE #( duration = 12
-                      loop     = abap_true
-                      points   = lt_way
-                      ( key = `CARTON-1` )
-                      ( key = `CARTON-2` delay = 4 )
-                      ( key = `CARTON-3` delay = 8 ) ).
+    CLEAR temp11.
+    temp12-x = '8.6'.
+    temp12-y = 5.
+    temp12-elevation = 1.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-x = '23.4'.
+    temp12-y = 5.
+    temp12-elevation = 1.
+    INSERT temp12 INTO TABLE temp11.
+    lt_way = temp11.
+    CLEAR temp13.
+    CLEAR temp14.
+    temp14-duration = 12.
+    temp14-loop = abap_true.
+    temp14-points = lt_way.
+    temp14-key = `CARTON-1`.
+    INSERT temp14 INTO TABLE temp13.
+    CLEAR temp14.
+    temp14-duration = 12.
+    temp14-loop = abap_true.
+    temp14-points = lt_way.
+    temp14-key = `CARTON-2`.
+    temp14-delay = 4.
+    INSERT temp14 INTO TABLE temp13.
+    CLEAR temp14.
+    temp14-duration = 12.
+    temp14-loop = abap_true.
+    temp14-points = lt_way.
+    temp14-key = `CARTON-3`.
+    temp14-delay = 8.
+    INSERT temp14 INTO TABLE temp13.
+    t_path = temp13.
 
   ENDMETHOD.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -203,7 +540,7 @@ CLASS z2ui5_cl_cci_sample_56 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -212,11 +549,11 @@ CLASS z2ui5_cl_cci_sample_56 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - Scene3D` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `class`
