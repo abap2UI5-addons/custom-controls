@@ -64,20 +64,32 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       items_build( ).
       totals_build( ).
       info = `Drag a pallet onto the trailer - or let ABAP plan the load.`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+        DATA temp1 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item.
+        DATA temp2 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item.
+        DATA ls_item LIKE temp1.
+        DATA lt_plan LIKE t_item.
+        FIELD-SYMBOLS <ls_plan> LIKE LINE OF lt_plan.
+        DATA temp3 TYPE string.
+        DATA temp4 TYPE i.
+        DATA n TYPE i.
+        DATA ls_left LIKE LINE OF t_item.
+        DATA lv_left LIKE temp4.
+        DATA temp5 TYPE string.
+        FIELD-SYMBOLS <ls_item> LIKE LINE OF t_item.
 
     CASE client->get_event( ).
 
@@ -89,31 +101,46 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
         info = |Pallet { client->get_event_arg( ) }: { reason_text( client->get_event_arg( 2 ) ) }|.
 
       WHEN `SELECT`.
-        DATA(ls_item) = VALUE #( t_item[ key = client->get_event_arg( ) ] OPTIONAL ).
+        CLEAR temp1.
+        READ TABLE t_item INTO temp2 WITH KEY key = client->get_event_arg( ).
+        IF sy-subrc = 0.
+          temp1 = temp2.
+        ENDIF.
+        ls_item = temp1.
         info = |{ ls_item-title }: { ls_item-text }|.
 
       WHEN `FRONT` OR `BALANCED`.
-        DATA(lt_plan) = t_item.
-        LOOP AT lt_plan ASSIGNING FIELD-SYMBOL(<ls_plan>).
+        lt_plan = t_item.
+        LOOP AT lt_plan ASSIGNING <ls_plan>.
           <ls_plan>-loaded = abap_false.
           <ls_plan>-on = ``.
         ENDLOOP.
+        IF client->get_event( ) = `BALANCED`.
+          temp3 = z2ui5_cl_cci_cargo_load=>cs_strategy-balanced.
+        ELSE.
+          temp3 = z2ui5_cl_cci_cargo_load=>cs_strategy-front.
+        ENDIF.
         t_item = z2ui5_cl_cci_cargo_load=>plan(
             items      = lt_plan
             floorwidth = c_width
             floordepth = c_depth
             payload    = c_payload
-            strategy   = COND #( WHEN client->get_event( ) = `BALANCED`
-                                 THEN z2ui5_cl_cci_cargo_load=>cs_strategy-balanced
-                                 ELSE z2ui5_cl_cci_cargo_load=>cs_strategy-front ) ).
-        DATA(lv_left) = REDUCE i( INIT n = 0
-                                  FOR ls_left IN t_item WHERE ( loaded = abap_false )
-                                  NEXT n = n + 1 ).
-        info = COND #( WHEN lv_left = 0 THEN `Everything is loaded.`
-                       ELSE |{ lv_left } pallets stay on the dock - the payload is reached.| ).
+            strategy   = temp3 ).
+        n = 0.
+        LOOP AT t_item INTO ls_left WHERE loaded = abap_false.
+          n = n + 1.
+        ENDLOOP.
+        temp4 = n.
+        lv_left = temp4.
+        IF lv_left = 0.
+          temp5 = `Everything is loaded.`.
+        ELSE.
+          temp5 = |{ lv_left } pallets stay on the dock - the payload is reached.|.
+        ENDIF.
+        info = temp5.
 
       WHEN `UNLOAD`.
-        LOOP AT t_item ASSIGNING FIELD-SYMBOL(<ls_item>).
+        LOOP AT t_item ASSIGNING <ls_item>.
           <ls_item>-loaded = abap_false.
           <ls_item>-on = ``.
         ENDLOOP.
@@ -127,14 +154,20 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
 
   METHOD on_change.
 
-    IF NOT line_exists( t_item[ key = key ] ).
+    DATA temp6 LIKE sy-subrc.
+    FIELD-SYMBOLS <ls_item> TYPE z2ui5_cl_cci_cargo_load=>ty_s_item.
+      DATA lv_reason TYPE string.
+    DATA temp7 TYPE string.
+    READ TABLE t_item WITH KEY key = key TRANSPORTING NO FIELDS.
+    temp6 = sy-subrc.
+    IF NOT temp6 = 0.
       RETURN.
     ENDIF.
-    ASSIGN t_item[ key = key ] TO FIELD-SYMBOL(<ls_item>).
+    READ TABLE t_item WITH KEY key = key ASSIGNING <ls_item>.
 
     " what comes back from the browser is input - the rules decide again
     IF <ls_item>-loaded = abap_true.
-      DATA(lv_reason) = z2ui5_cl_cci_cargo_load=>refusal( items      = t_item
+      lv_reason = z2ui5_cl_cci_cargo_load=>refusal( items      = t_item
                                                           item       = <ls_item>
                                                           floorwidth = c_width
                                                           floordepth = c_depth
@@ -147,45 +180,90 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
       ENDIF.
     ENDIF.
 
-    info = SWITCH #( action
-                     WHEN z2ui5_cl_cci_cargo_load=>cs_action-load THEN |Pallet { key } loaded.|
-                     WHEN z2ui5_cl_cci_cargo_load=>cs_action-stack THEN |Pallet { key } stands on { <ls_item>-on }.|
-                     WHEN z2ui5_cl_cci_cargo_load=>cs_action-turn THEN |Pallet { key } turned.|
-                     WHEN z2ui5_cl_cci_cargo_load=>cs_action-unload THEN |Pallet { key } is back on the dock.|
-                     ELSE |Pallet { key } moved to { <ls_item>-x } / { <ls_item>-y }.| ).
+    CASE action.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_action-load.
+        temp7 = |Pallet { key } loaded.|.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_action-stack.
+        temp7 = |Pallet { key } stands on { <ls_item>-on }.|.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_action-turn.
+        temp7 = |Pallet { key } turned.|.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_action-unload.
+        temp7 = |Pallet { key } is back on the dock.|.
+      WHEN OTHERS.
+        temp7 = |Pallet { key } moved to { <ls_item>-x } / { <ls_item>-y }.|.
+    ENDCASE.
+    info = temp7.
 
   ENDMETHOD.
 
   METHOD reason_text.
 
-    result = SWITCH #( reason
-                       WHEN z2ui5_cl_cci_cargo_load=>cs_reason-covered THEN `another pallet stands on it.`
-                       WHEN z2ui5_cl_cci_cargo_load=>cs_reason-payload THEN `the payload of 6 t would be exceeded.`
-                       WHEN z2ui5_cl_cci_cargo_load=>cs_reason-support THEN `the pallet below cannot carry it.`
-                       WHEN z2ui5_cl_cci_cargo_load=>cs_reason-outside THEN `that is outside the load floor.`
-                       WHEN z2ui5_cl_cci_cargo_load=>cs_reason-occupied THEN `the place is taken.`
-                       ELSE reason ).
+    DATA temp8 TYPE string.
+    CASE reason.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_reason-covered.
+        temp8 = `another pallet stands on it.`.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_reason-payload.
+        temp8 = `the payload of 6 t would be exceeded.`.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_reason-support.
+        temp8 = `the pallet below cannot carry it.`.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_reason-outside.
+        temp8 = `that is outside the load floor.`.
+      WHEN z2ui5_cl_cci_cargo_load=>cs_reason-occupied.
+        temp8 = `the place is taken.`.
+      WHEN OTHERS.
+        temp8 = reason.
+    ENDCASE.
+    result = temp8.
 
   ENDMETHOD.
 
   METHOD items_build.
+      DATA lv_half TYPE abap_bool.
+      DATA temp5 TYPE xsdboolean.
+      DATA lv_weight TYPE i.
+      DATA temp9 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item.
+      DATA temp1 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item-width.
+      DATA temp2 TYPE z2ui5_cl_cci_cargo_load=>ty_number.
+      DATA temp3 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item-state.
+      DATA temp4 TYPE string.
 
     CLEAR t_item.
 
     DO 12 TIMES.
       " every third pallet is a half one, the weights differ
-      DATA(lv_half) = xsdbool( sy-index MOD 3 = 0 ).
-      DATA(lv_weight) = 320 + ( sy-index * 137 ) MOD 480.
-      INSERT VALUE #( key    = |P{ sy-index }|
-                      width  = COND #( WHEN lv_half = abap_true THEN 2 ELSE 3 )
-                      depth  = 2
-                      height = COND #( WHEN sy-index MOD 4 = 0 THEN '1.5' ELSE 2 )
-                      weight = lv_weight
-                      state  = COND #( WHEN lv_weight > 650 THEN z2ui5_cl_cci_cargo_load=>cs_state-warning
-                                       ELSE z2ui5_cl_cci_cargo_load=>cs_state-information )
-                      title  = |Pallet P{ sy-index }|
-                      text   = |{ lv_weight } kg, { COND string( WHEN lv_half = abap_true THEN `half pallet`
-                                                                ELSE `full pallet` ) }| )
+      temp5 = boolc( sy-index MOD 3 = 0 ).
+      lv_half = temp5.
+      lv_weight = 320 + ( sy-index * 137 ) MOD 480.
+      CLEAR temp9.
+      temp9-key = |P{ sy-index }|.
+      IF lv_half = abap_true.
+        temp1 = 2.
+      ELSE.
+        temp1 = 3.
+      ENDIF.
+      temp9-width = temp1.
+      temp9-depth = 2.
+      IF sy-index MOD 4 = 0.
+        temp2 = '1.5'.
+      ELSE.
+        temp2 = 2.
+      ENDIF.
+      temp9-height = temp2.
+      temp9-weight = lv_weight.
+      IF lv_weight > 650.
+        temp3 = z2ui5_cl_cci_cargo_load=>cs_state-warning.
+      ELSE.
+        temp3 = z2ui5_cl_cci_cargo_load=>cs_state-information.
+      ENDIF.
+      temp9-state = temp3.
+      temp9-title = |Pallet P{ sy-index }|.
+      IF lv_half = abap_true.
+        temp4 = `half pallet`.
+      ELSE.
+        temp4 = `full pallet`.
+      ENDIF.
+      temp9-text = |{ lv_weight } kg, { temp4 }|.
+      INSERT temp9
              INTO TABLE t_item.
     ENDDO.
 
@@ -193,15 +271,24 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
 
   METHOD totals_build.
 
-    DATA(ls_balance) = z2ui5_cl_cci_cargo_load=>balance( items      = t_item
+    DATA ls_balance TYPE z2ui5_cl_cci_cargo_load=>ty_s_balance.
+    DATA temp10 TYPE z2ui5_cl_cci_cargo_load=>ty_number.
+    DATA lv_nearly LIKE temp10.
+    DATA temp11 TYPE string.
+    ls_balance = z2ui5_cl_cci_cargo_load=>balance( items      = t_item
                                                          floorwidth = c_width
                                                          floordepth = c_depth ).
 
     weight_text = |{ ls_balance-weight DECIMALS = 0 } of { c_payload DECIMALS = 0 } kg, { ls_balance-count } pallets|.
     " nine tenths of the payload
-    DATA(lv_nearly) = CONV z2ui5_cl_cci_cargo_load=>ty_number( c_payload * 9 / 10 ).
-    weight_state = COND #( WHEN ls_balance-weight > lv_nearly THEN z2ui5_cl_cci_cargo_load=>cs_state-warning
-                           ELSE z2ui5_cl_cci_cargo_load=>cs_state-success ).
+    temp10 = c_payload * 9 / 10.
+    lv_nearly = temp10.
+    IF ls_balance-weight > lv_nearly.
+      temp11 = z2ui5_cl_cci_cargo_load=>cs_state-warning.
+    ELSE.
+      temp11 = z2ui5_cl_cci_cargo_load=>cs_state-success.
+    ENDIF.
+    weight_state = temp11.
     ends_text = |{ ls_balance-front DECIMALS = 0 } kg / { ls_balance-rear DECIMALS = 0 } kg|.
     fill_text = |{ ls_balance-fill } %|.
 
@@ -209,9 +296,16 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp12 TYPE string_table.
+    DATA temp5 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -220,7 +314,7 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -229,11 +323,11 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - CargoLoad` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `wrap`
@@ -298,6 +392,12 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
         )->a( n = `class`
               v = `sapUiSmallMarginBottom` ).
 
+    CLEAR temp12.
+    INSERT `${$parameters>/key}` INTO TABLE temp12.
+    INSERT `${$parameters>/action}` INTO TABLE temp12.
+    CLEAR temp5.
+    INSERT `${$parameters>/key}` INTO TABLE temp5.
+    INSERT `${$parameters>/reason}` INTO TABLE temp5.
     z2ui5_cl_cci_cargo_load=>render(
         view        = box
         items       = client->_bind( t_item )
@@ -308,11 +408,9 @@ CLASS z2ui5_cl_cci_sample_57 IMPLEMENTATION.
         title       = `Trailer with pallets`
         height      = `520px`
         change      = client->_event( val   = `CHANGE`
-                                      t_arg = VALUE #( ( `${$parameters>/key}` )
-                                                       ( `${$parameters>/action}` ) ) )
+                                      t_arg = temp12 )
         reject      = client->_event( val   = `REJECT`
-                                      t_arg = VALUE #( ( `${$parameters>/key}` )
-                                                       ( `${$parameters>/reason}` ) ) )
+                                      t_arg = temp5 )
         select      = client->_event( val = `SELECT`
                                       arg = `${$parameters>/key}` ) ).
 

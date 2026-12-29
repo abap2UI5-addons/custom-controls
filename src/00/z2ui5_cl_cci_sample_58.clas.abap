@@ -65,7 +65,7 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       part_ref = part_picture( abap_false ).
       part_src = part_picture( abap_true ).
       parcel_src = parcel_picture( abap_true ).
@@ -74,15 +74,26 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
       parcel_result = `Counting ...`.
       parcel_state = `None`.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
   ENDMETHOD.
 
   METHOD on_event.
+          FIELD-SYMBOLS <temp1> LIKE LINE OF t_deviation.
+          DATA temp2 LIKE sy-tabix.
+          FIELD-SYMBOLS <temp2> LIKE LINE OF t_deviation.
+          DATA temp5 LIKE sy-tabix.
+          FIELD-SYMBOLS <temp3> LIKE LINE OF t_deviation.
+          DATA temp6 LIKE sy-tabix.
+        DATA temp3 TYPE i.
+        DATA n TYPE i.
+        DATA ls_parcel LIKE LINE OF t_parcel.
+        DATA lv_marked LIKE temp3.
+        DATA temp4 TYPE string.
 
     CASE client->get_event( ).
 
@@ -98,8 +109,26 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
           part_result = `Pass - no deviation from the reference. The lot is released.`.
           part_state = `Success`.
         ELSE.
+          temp2 = sy-tabix.
+          READ TABLE t_deviation INDEX 1 ASSIGNING <temp1>.
+          sy-tabix = temp2.
+          IF sy-subrc <> 0.
+            ASSERT 1 = 0.
+          ENDIF.
+          temp5 = sy-tabix.
+          READ TABLE t_deviation INDEX 1 ASSIGNING <temp2>.
+          sy-tabix = temp5.
+          IF sy-subrc <> 0.
+            ASSERT 1 = 0.
+          ENDIF.
+          temp6 = sy-tabix.
+          READ TABLE t_deviation INDEX 1 ASSIGNING <temp3>.
+          sy-tabix = temp6.
+          IF sy-subrc <> 0.
+            ASSERT 1 = 0.
+          ENDIF.
           part_result = |Review - { lines( t_deviation ) } region differs, | &&
-                        |{ t_deviation[ 1 ]-pixels } pixels at { t_deviation[ 1 ]-x } / { t_deviation[ 1 ]-y }. | &&
+                        |{ <temp1>-pixels } pixels at { <temp2>-x } / { <temp3>-y }. | &&
                         |The lot is held.|.
           part_state = `Error`.
         ENDIF.
@@ -111,11 +140,19 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
         parcel_src = parcel_picture( abap_false ).
 
       WHEN `PARCELS`.
-        DATA(lv_marked) = REDUCE i( INIT n = 0
-                                    FOR ls_parcel IN t_parcel WHERE ( marked = abap_true )
-                                    NEXT n = n + 1 ).
+        n = 0.
+        LOOP AT t_parcel INTO ls_parcel WHERE marked = abap_true.
+          n = n + 1.
+        ENDLOOP.
+        temp3 = n.
+        lv_marked = temp3.
         parcel_result = |{ lines( t_parcel ) } cartons counted, { lv_marked } marked as damaged.|.
-        parcel_state = COND #( WHEN lv_marked > 0 THEN `Warning` ELSE `Success` ).
+        IF lv_marked > 0.
+          temp4 = `Warning`.
+        ELSE.
+          temp4 = `Success`.
+        ENDIF.
+        parcel_state = temp4.
 
       WHEN `ERROR`.
         client->message_box_display( client->get_event_arg( ) ).
@@ -137,7 +174,8 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
 
   METHOD part_picture.
 
-    DATA(lv_shapes) = `<rect width="480" height="270" fill="#e9f2fb"/>` &&
+    DATA lv_shapes TYPE string.
+    lv_shapes = `<rect width="480" height="270" fill="#e9f2fb"/>` &&
                       `<circle cx="240" cy="135" r="116" fill="#334966"/>` &&
                       `<circle cx="240" cy="135" r="111" fill="#839bb4"/>` &&
                       `<circle cx="240" cy="135" r="102" fill="#b6cbda"/>` &&
@@ -165,11 +203,14 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
 
   METHOD parcel_picture.
 
-    DATA(lv_shapes) = `<rect width="480" height="270" fill="#eff5fc"/>`.
+    DATA lv_shapes TYPE string.
+      DATA lv_x TYPE i.
+      DATA lv_y TYPE i.
+    lv_shapes = `<rect width="480" height="270" fill="#eff5fc"/>`.
 
     DO 6 TIMES.
-      DATA(lv_x) = 26 + ( ( sy-index - 1 ) MOD 3 ) * 150.
-      DATA(lv_y) = 24 + ( ( sy-index - 1 ) DIV 3 ) * 124.
+      lv_x = 26 + ( ( sy-index - 1 ) MOD 3 ) * 150.
+      lv_y = 24 + ( ( sy-index - 1 ) DIV 3 ) * 124.
       lv_shapes = lv_shapes &&
                   |<rect x="{ lv_x }" y="{ lv_y }" width="124" height="94" fill="#b0763e"/>| &&
                   |<rect x="{ lv_x }" y="{ lv_y }" width="124" height="86" fill="#da9c5e"/>| &&
@@ -187,9 +228,17 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA row TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA left TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA left_bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA right TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA right_bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -198,7 +247,7 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -207,14 +256,14 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - ImageInspect` ).
 
-    DATA(row) = page->ele( `HBox`
+    row = page->ele( `HBox`
         )->a( n = `wrap`
               v = `Wrap`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
     " ---- compare ---------------------------------------------------------
-    DATA(left) = row->ele( `VBox`
+    left = row->ele( `VBox`
         )->a( n = `width`
               v = `30rem`
         )->a( n = `class`
@@ -224,7 +273,7 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
         )->a( n = `text`
               v = `Compare with a reference` ).
 
-    DATA(left_bar) = left->ele( `HBox`
+    left_bar = left->ele( `HBox`
         )->a( n = `class`
               v = `sapUiTinyMarginTopBottom` ).
     left_bar->tag( `Button`
@@ -259,7 +308,7 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
               v = `sapUiTinyMarginTop` ).
 
     " ---- count -----------------------------------------------------------
-    DATA(right) = row->ele( `VBox`
+    right = row->ele( `VBox`
         )->a( n = `width`
               v = `30rem`
         )->a( n = `class`
@@ -269,7 +318,7 @@ CLASS z2ui5_cl_cci_sample_58 IMPLEMENTATION.
         )->a( n = `text`
               v = `Count and tell the marked ones` ).
 
-    DATA(right_bar) = right->ele( `HBox`
+    right_bar = right->ele( `HBox`
         )->a( n = `class`
               v = `sapUiTinyMarginTopBottom` ).
     right_bar->tag( `Button`

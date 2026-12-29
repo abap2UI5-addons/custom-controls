@@ -92,22 +92,53 @@ CLASS z2ui5_cl_cci_image_crop IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |value={ value }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |aspectRatio={ aspectratio }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |maxWidth={ maxwidth }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |maxHeight={ maxheight }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |maxBytes={ maxbytes }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |mimeType={ mimetype }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |quality={ quality }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |capture={ capture }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |editable={ editable }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |change={ change }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |width={ width }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |height={ height }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |libUrl={ liburl }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |compressorUrl={ compressorurl }|.
+    INSERT temp15 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `ImageCrop`
-                                a    = VALUE #( ( |value={ value }| )
-                                                ( |aspectRatio={ aspectratio }| )
-                                                ( |maxWidth={ maxwidth }| )
-                                                ( |maxHeight={ maxheight }| )
-                                                ( |maxBytes={ maxbytes }| )
-                                                ( |mimeType={ mimetype }| )
-                                                ( |quality={ quality }| )
-                                                ( |capture={ capture }| )
-                                                ( |editable={ editable }| )
-                                                ( |change={ change }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |compressorUrl={ compressorurl }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
