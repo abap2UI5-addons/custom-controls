@@ -65,11 +65,20 @@ CLASS z2ui5_cl_cci_wake_lock IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |active={ active }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |status={ status }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |change={ change }|.
+    INSERT temp4 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `WakeLock`
-                                a    = VALUE #( ( |active={ active }| )
-                                                ( |status={ status }| )
-                                                ( |change={ change }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

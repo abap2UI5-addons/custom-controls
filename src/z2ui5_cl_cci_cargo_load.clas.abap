@@ -115,7 +115,7 @@ CLASS z2ui5_cl_cci_cargo_load DEFINITION
         "! second line of the tooltip
         text   TYPE string,
       END OF ty_s_item.
-    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.
+    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH DEFAULT KEY.
 
     TYPES:
       "! The load as a whole.
@@ -273,11 +273,19 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
 
   METHOD balance.
 
-    DATA(lv_along) = CONV ty_number( 0 ).
-    DATA(lv_across) = CONV ty_number( 0 ).
-    DATA(lv_area) = 0.
+    DATA temp84 TYPE ty_number.
+    DATA lv_along LIKE temp84.
+    DATA temp85 TYPE ty_number.
+    DATA lv_across LIKE temp85.
+    DATA lv_area TYPE i.
+    DATA ls_item LIKE LINE OF items.
+    temp84 = 0.
+    lv_along = temp84.
+    temp85 = 0.
+    lv_across = temp85.
+    lv_area = 0.
 
-    LOOP AT items INTO DATA(ls_item) WHERE loaded = abap_true.
+    LOOP AT items INTO ls_item WHERE loaded = abap_true.
       result-count = result-count + 1.
       result-weight = result-weight + ls_item-weight.
       lv_along = lv_along + ls_item-weight * ( 2 * ls_item-x + ls_item-width ) / 2.
@@ -308,12 +316,21 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
 
   METHOD level.
 
-    DATA(lv_key) = key.
+    DATA lv_key LIKE key.
+      DATA temp86 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item-on.
+      DATA temp87 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item.
+      DATA lv_below LIKE temp86.
+    lv_key = key.
 
     " a stack is a few items high; the limit ends a chain that runs in a circle
     WHILE result < 99.
       result = result + 1.
-      DATA(lv_below) = VALUE #( items[ key = lv_key ]-on OPTIONAL ).
+      CLEAR temp86.
+      READ TABLE items INTO temp87 WITH KEY key = lv_key.
+      IF sy-subrc = 0.
+        temp86 = temp87-on.
+      ENDIF.
+      lv_below = temp86.
       IF lv_below IS INITIAL.
         RETURN.
       ENDIF.
@@ -324,11 +341,17 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
 
   METHOD place.
 
-    DATA(lv_best) = CONV ty_number( 0 ).
+    DATA temp88 TYPE ty_number.
+    DATA lv_best LIKE temp88.
+      DATA ls_try LIKE item.
+          DATA temp89 TYPE ty_number.
+          DATA lv_score LIKE temp89.
+    temp88 = 0.
+    lv_best = temp88.
 
     " as it stands, then turned by a quarter
     DO 2 TIMES.
-      DATA(ls_try) = item.
+      ls_try = item.
       ls_try-on = ``.
       ls_try-loaded = abap_true.
       IF sy-index = 2.
@@ -344,11 +367,13 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
         ls_try-y = 0.
         WHILE ls_try-y + ls_try-depth <= floordepth.
           " how far from the front, or from the middle of the floor
-          DATA(lv_score) = COND ty_number(
-              WHEN strategy = cs_strategy-balanced
-              THEN abs( 2 * ls_try-x + ls_try-width - floorwidth ) * 5
-                   + abs( 2 * ls_try-y + ls_try-depth - floordepth ) / 2
-              ELSE ls_try-x * 1000 + ls_try-y ).
+          IF strategy = cs_strategy-balanced.
+            temp89 = abs( 2 * ls_try-x + ls_try-width - floorwidth ) * 5
++ abs( 2 * ls_try-y + ls_try-depth - floordepth ) / 2.
+          ELSE.
+            temp89 = ls_try-x * 1000 + ls_try-y.
+          ENDIF.
+          lv_score = temp89.
           IF ( result-loaded = abap_false OR lv_score < lv_best )
              AND refusal( items      = items
                           item       = ls_try
@@ -373,21 +398,35 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
         index  TYPE i,
         weight TYPE ty_number,
       END OF ty_s_job.
-    DATA lt_job TYPE STANDARD TABLE OF ty_s_job WITH EMPTY KEY.
+    DATA lt_job TYPE STANDARD TABLE OF ty_s_job WITH DEFAULT KEY.
+    DATA ls_item LIKE LINE OF result.
+      DATA temp90 TYPE ty_s_job.
+    DATA ls_job LIKE LINE OF lt_job.
+      DATA ls_placed TYPE z2ui5_cl_cci_cargo_load=>ty_s_item.
+      FIELD-SYMBOLS <temp6> LIKE LINE OF result.
+      DATA temp7 LIKE sy-tabix.
 
     result = items.
 
-    LOOP AT result INTO DATA(ls_item) WHERE loaded = abap_false.
-      INSERT VALUE #( index  = sy-tabix
-                      weight = ls_item-weight ) INTO TABLE lt_job.
+    LOOP AT result INTO ls_item WHERE loaded = abap_false.
+      CLEAR temp90.
+      temp90-index = sy-tabix.
+      temp90-weight = ls_item-weight.
+      INSERT temp90 INTO TABLE lt_job.
     ENDLOOP.
     IF strategy = cs_strategy-balanced.
       SORT lt_job STABLE BY weight DESCENDING.
     ENDIF.
 
-    LOOP AT lt_job INTO DATA(ls_job).
-      DATA(ls_placed) = place( items      = result
-                               item       = result[ ls_job-index ]
+    LOOP AT lt_job INTO ls_job.
+      temp7 = sy-tabix.
+      READ TABLE result INDEX ls_job-index ASSIGNING <temp6>.
+      sy-tabix = temp7.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      ls_placed = place( items      = result
+                               item       = <temp6>
                                floorwidth = floorwidth
                                floordepth = floordepth
                                payload    = payload
@@ -401,17 +440,31 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
 
   METHOD refusal.
 
-    DATA(lt_other) = items.
+    DATA lt_other LIKE items.
+    DATA temp91 LIKE sy-subrc.
+      DATA lv_weight LIKE item-weight.
+      DATA ls_other LIKE LINE OF lt_other.
+      DATA temp92 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item.
+      DATA temp93 TYPE z2ui5_cl_cci_cargo_load=>ty_s_item.
+      DATA ls_base LIKE temp92.
+      DATA temp94 LIKE sy-subrc.
+    DATA lv_right TYPE z2ui5_cl_cci_cargo_load=>ty_s_item-x.
+    DATA lv_front TYPE z2ui5_cl_cci_cargo_load=>ty_s_item-y.
+      DATA lv_other_right TYPE z2ui5_cl_cci_cargo_load=>ty_s_item-x.
+      DATA lv_other_front TYPE z2ui5_cl_cci_cargo_load=>ty_s_item-y.
+    lt_other = items.
     DELETE lt_other WHERE key = item-key OR loaded = abap_false.
 
-    IF line_exists( lt_other[ on = item-key ] ).
+    READ TABLE lt_other WITH KEY on = item-key TRANSPORTING NO FIELDS.
+    temp91 = sy-subrc.
+    IF temp91 = 0.
       result = cs_reason-covered.
       RETURN.
     ENDIF.
 
     IF payload > 0.
-      DATA(lv_weight) = item-weight.
-      LOOP AT lt_other INTO DATA(ls_other).
+      lv_weight = item-weight.
+      LOOP AT lt_other INTO ls_other.
         lv_weight = lv_weight + ls_other-weight.
       ENDLOOP.
       IF lv_weight > payload.
@@ -422,9 +475,18 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
 
     IF item-on IS NOT INITIAL.
       " fully carried by one item, alone on it, and not higher than allowed
-      DATA(ls_base) = VALUE #( lt_other[ key = item-on ] OPTIONAL ).
+      CLEAR temp92.
+      READ TABLE lt_other INTO temp93 WITH KEY key = item-on.
+      IF sy-subrc = 0.
+        temp92 = temp93.
+      ENDIF.
+      ls_base = temp92.
+      IF NOT ( ls_base-key IS INITIAL ).
+        READ TABLE lt_other WITH KEY on = item-on TRANSPORTING NO FIELDS.
+        temp94 = sy-subrc.
+      ENDIF.
       IF ls_base-key IS INITIAL
-         OR line_exists( lt_other[ on = item-on ] )
+         OR temp94 = 0
          OR item-x <> ls_base-x
          OR item-y <> ls_base-y
          OR item-width > ls_base-width
@@ -436,8 +498,8 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    DATA(lv_right) = item-x + item-width.
-    DATA(lv_front) = item-y + item-depth.
+    lv_right = item-x + item-width.
+    lv_front = item-y + item-depth.
 
     IF item-x < 0
        OR item-y < 0
@@ -448,8 +510,8 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
     ENDIF.
 
     LOOP AT lt_other INTO ls_other WHERE on IS INITIAL.
-      DATA(lv_other_right) = ls_other-x + ls_other-width.
-      DATA(lv_other_front) = ls_other-y + ls_other-depth.
+      lv_other_right = ls_other-x + ls_other-width.
+      lv_other_front = ls_other-y + ls_other-depth.
       IF item-x < lv_other_right
          AND lv_right > ls_other-x
          AND item-y < lv_other_front
@@ -463,26 +525,65 @@ CLASS z2ui5_cl_cci_cargo_load IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp95 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp8 LIKE LINE OF temp95.
+    DATA temp9 LIKE LINE OF temp95.
+    DATA temp10 LIKE LINE OF temp95.
+    DATA temp11 LIKE LINE OF temp95.
+    DATA temp12 LIKE LINE OF temp95.
+    DATA temp13 LIKE LINE OF temp95.
+    DATA temp14 LIKE LINE OF temp95.
+    DATA temp15 LIKE LINE OF temp95.
+    DATA temp16 LIKE LINE OF temp95.
+    DATA temp17 LIKE LINE OF temp95.
+    DATA temp18 LIKE LINE OF temp95.
+    DATA temp19 LIKE LINE OF temp95.
+    DATA temp20 LIKE LINE OF temp95.
+    DATA temp21 LIKE LINE OF temp95.
+    DATA temp22 LIKE LINE OF temp95.
+    DATA temp23 LIKE LINE OF temp95.
+    DATA temp24 LIKE LINE OF temp95.
+    DATA temp25 LIKE LINE OF temp95.
+    CLEAR temp95.
+    temp8 = |items={ items }|.
+    INSERT temp8 INTO TABLE temp95.
+    temp9 = |floorWidth={ floorwidth }|.
+    INSERT temp9 INTO TABLE temp95.
+    temp10 = |floorDepth={ floordepth }|.
+    INSERT temp10 INTO TABLE temp95.
+    temp11 = |payload={ payload }|.
+    INSERT temp11 INTO TABLE temp95.
+    temp12 = |levels={ levels }|.
+    INSERT temp12 INTO TABLE temp95.
+    temp13 = |vehicle={ vehicle }|.
+    INSERT temp13 INTO TABLE temp95.
+    temp14 = |showBalance={ showbalance }|.
+    INSERT temp14 INTO TABLE temp95.
+    temp15 = |editable={ editable }|.
+    INSERT temp15 INTO TABLE temp95.
+    temp16 = |selectedKey={ selectedkey }|.
+    INSERT temp16 INTO TABLE temp95.
+    temp17 = |azimuth={ azimuth }|.
+    INSERT temp17 INTO TABLE temp95.
+    temp18 = |tilt={ tilt }|.
+    INSERT temp18 INTO TABLE temp95.
+    temp19 = |showControls={ showcontrols }|.
+    INSERT temp19 INTO TABLE temp95.
+    temp20 = |title={ title }|.
+    INSERT temp20 INTO TABLE temp95.
+    temp21 = |width={ width }|.
+    INSERT temp21 INTO TABLE temp95.
+    temp22 = |height={ height }|.
+    INSERT temp22 INTO TABLE temp95.
+    temp23 = |change={ change }|.
+    INSERT temp23 INTO TABLE temp95.
+    temp24 = |reject={ reject }|.
+    INSERT temp24 INTO TABLE temp95.
+    temp25 = |select={ select }|.
+    INSERT temp25 INTO TABLE temp95.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `CargoLoad`
-                                a    = VALUE #( ( |items={ items }| )
-                                                ( |floorWidth={ floorwidth }| )
-                                                ( |floorDepth={ floordepth }| )
-                                                ( |payload={ payload }| )
-                                                ( |levels={ levels }| )
-                                                ( |vehicle={ vehicle }| )
-                                                ( |showBalance={ showbalance }| )
-                                                ( |editable={ editable }| )
-                                                ( |selectedKey={ selectedkey }| )
-                                                ( |azimuth={ azimuth }| )
-                                                ( |tilt={ tilt }| )
-                                                ( |showControls={ showcontrols }| )
-                                                ( |title={ title }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |change={ change }| )
-                                                ( |reject={ reject }| )
-                                                ( |select={ select }| ) ) ).
+                                a    = temp95 ).
 
   ENDMETHOD.
 

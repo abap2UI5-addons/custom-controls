@@ -53,13 +53,13 @@ CLASS z2ui5_cl_cci_sample_34 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       picture = `PALLET`.
       picture_set( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -99,9 +99,16 @@ CLASS z2ui5_cl_cci_sample_34 IMPLEMENTATION.
 
   METHOD picture_set.
 
-    src = SWITCH #( picture WHEN `PALLET` THEN pallet( )
-                            WHEN `NOTE`   THEN delivery_note( )
-                            ELSE `` ).
+    DATA temp1 TYPE string.
+    CASE picture.
+      WHEN `PALLET`.
+        temp1 = pallet( ).
+      WHEN `NOTE`.
+        temp1 = delivery_note( ).
+      WHEN OTHERS.
+        temp1 = ``.
+    ENDCASE.
+    src = temp1.
     CLEAR markup.
     CLEAR reported.
     info = `Pick a tool and a colour, then draw on the picture.`.
@@ -111,7 +118,8 @@ CLASS z2ui5_cl_cci_sample_34 IMPLEMENTATION.
   METHOD pallet.
 
     " single quotes and no hash sign: the text goes into a data URL as it is
-    DATA(lv_svg) =
+    DATA lv_svg TYPE string.
+    lv_svg =
       `<svg xmlns='http://www.w3.org/2000/svg' width='960' height='640' viewBox='0 0 960 640'>` &&
       `<rect width='960' height='640' fill='rgb(226,229,232)'/>` &&
       `<rect y='520' width='960' height='120' fill='rgb(150,156,160)'/>` &&
@@ -137,7 +145,8 @@ CLASS z2ui5_cl_cci_sample_34 IMPLEMENTATION.
 
   METHOD delivery_note.
 
-    DATA(lv_svg) =
+    DATA lv_svg TYPE string.
+    lv_svg =
       `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1000' viewBox='0 0 800 1000'>` &&
       `<rect width='800' height='1000' fill='white'/>` &&
       `<g font-family='Arial' fill='rgb(40,40,40)'>` &&
@@ -162,9 +171,14 @@ CLASS z2ui5_cl_cci_sample_34 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA root TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(root) = view->ele( n  = `View`
+    root = view->ele( n  = `View`
                             ns = `mvc`
         )->a( n = `xmlns`
               v = `sap.m`
@@ -173,7 +187,7 @@ CLASS z2ui5_cl_cci_sample_34 IMPLEMENTATION.
 
     z2ui5_cl_cci=>xmlns( root ).
 
-    DATA(page) = root->a( n = `displayBlock`
+    page = root->a( n = `displayBlock`
                           v = `true`
         )->a( n = `height`
               v = `100%`
@@ -182,11 +196,11 @@ CLASS z2ui5_cl_cci_sample_34 IMPLEMENTATION.
             )->a( n = `title`
                   v = `abap2UI5 - ImageMarkup` ).
 
-    DATA(box) = page->ele( `VBox`
+    box = page->ele( `VBox`
         )->a( n = `class`
               v = `sapUiSmallMargin` ).
 
-    DATA(bar) = box->ele( `HBox`
+    bar = box->ele( `HBox`
         )->a( n = `alignItems`
               v = `Center`
         )->a( n = `wrap`

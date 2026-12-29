@@ -69,7 +69,7 @@ CLASS z2ui5_cl_cci_model_viewer DEFINITION
         "! what the tooltip says, and partpress hands over; empty: the name
         label   TYPE string,
       END OF ty_s_part.
-    TYPES ty_t_part TYPE STANDARD TABLE OF ty_s_part WITH EMPTY KEY.
+    TYPES ty_t_part TYPE STANDARD TABLE OF ty_s_part WITH DEFAULT KEY.
 
     TYPES:
       "! A part the model contains - written by the control.
@@ -78,7 +78,7 @@ CLASS z2ui5_cl_cci_model_viewer DEFINITION
         "! the node it belongs to; empty for one at the top
         parent TYPE string,
       END OF ty_s_part_name.
-    TYPES ty_t_part_name TYPE STANDARD TABLE OF ty_s_part_name WITH EMPTY KEY.
+    TYPES ty_t_part_name TYPE STANDARD TABLE OF ty_s_part_name WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:ModelViewer/&gt; into an existing view.
     "!
@@ -137,23 +137,56 @@ CLASS z2ui5_cl_cci_model_viewer IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |value={ value }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |format={ format }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |parts={ parts }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |selectedPart={ selectedpart }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |partNames={ partnames }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |upAxis={ upaxis }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |autoRotate={ autorotate }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |showGrid={ showgrid }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |showShadow={ showshadow }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |showControls={ showcontrols }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |resetTrigger={ resettrigger }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |width={ width }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |height={ height }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |partPress={ partpress }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |load={ load }|.
+    INSERT temp16 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `ModelViewer`
-                                a    = VALUE #( ( |value={ value }| )
-                                                ( |format={ format }| )
-                                                ( |parts={ parts }| )
-                                                ( |selectedPart={ selectedpart }| )
-                                                ( |partNames={ partnames }| )
-                                                ( |upAxis={ upaxis }| )
-                                                ( |autoRotate={ autorotate }| )
-                                                ( |showGrid={ showgrid }| )
-                                                ( |showShadow={ showshadow }| )
-                                                ( |showControls={ showcontrols }| )
-                                                ( |resetTrigger={ resettrigger }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |partPress={ partpress }| )
-                                                ( |load={ load }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

@@ -56,7 +56,7 @@ CLASS z2ui5_cl_cci_img_inspect DEFINITION
         "! count: the thing carries the mark; compare: always set
         marked TYPE abap_bool,
       END OF ty_s_region.
-    TYPES ty_t_region TYPE STANDARD TABLE OF ty_s_region WITH EMPTY KEY.
+    TYPES ty_t_region TYPE STANDARD TABLE OF ty_s_region WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:ImageInspect/&gt; into an existing view.
     "!
@@ -123,26 +123,65 @@ CLASS z2ui5_cl_cci_img_inspect IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    DATA temp17 LIKE LINE OF temp1.
+    DATA temp18 LIKE LINE OF temp1.
+    DATA temp19 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |src={ src }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |regions={ regions }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |reference={ reference }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |mode={ mode }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |threshold={ threshold }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |cellSize={ cellsize }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |minPixels={ minpixels }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |objectColor={ objectcolor }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |markColor={ markcolor }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |tolerance={ tolerance }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |minShare={ minshare }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |analysisWidth={ analysiswidth }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |showRegions={ showregions }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |showNumbers={ shownumbers }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |title={ title }|.
+    INSERT temp16 INTO TABLE temp1.
+    temp17 = |width={ width }|.
+    INSERT temp17 INTO TABLE temp1.
+    temp18 = |inspect={ inspect }|.
+    INSERT temp18 INTO TABLE temp1.
+    temp19 = |error={ error }|.
+    INSERT temp19 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `ImageInspect`
-                                a    = VALUE #( ( |src={ src }| )
-                                                ( |regions={ regions }| )
-                                                ( |reference={ reference }| )
-                                                ( |mode={ mode }| )
-                                                ( |threshold={ threshold }| )
-                                                ( |cellSize={ cellsize }| )
-                                                ( |minPixels={ minpixels }| )
-                                                ( |objectColor={ objectcolor }| )
-                                                ( |markColor={ markcolor }| )
-                                                ( |tolerance={ tolerance }| )
-                                                ( |minShare={ minshare }| )
-                                                ( |analysisWidth={ analysiswidth }| )
-                                                ( |showRegions={ showregions }| )
-                                                ( |showNumbers={ shownumbers }| )
-                                                ( |title={ title }| )
-                                                ( |width={ width }| )
-                                                ( |inspect={ inspect }| )
-                                                ( |error={ error }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
