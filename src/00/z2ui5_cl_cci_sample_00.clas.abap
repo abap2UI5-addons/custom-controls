@@ -250,7 +250,7 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
     " CodeEditor has no row of its own - it has no demo of its own either. It
     " is the editor on the left of the Markdown demo, which is where it is
     " shown; a second row launching the very same app was noise.
-    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _55.
+    " The demo apps are this class's siblings, Z2UI5_CL_CCI_SAMPLE_01 to _58.
     " Their names are derived from this class's own rather than written out,
     " so an installation renamed into another namespace launches its own demos
     " and not the original names (the rename rewrites no literal).
@@ -534,7 +534,22 @@ CLASS z2ui5_cl_cci_sample_00 IMPLEMENTATION.
         module      = `z2ui5_cci/cc/Nlp`
         description = `What is in an English text - people, places, dates, amounts, your own patterns - as rows for ABAP`
         library     = `compromise`
-        app         = |{ demo }55| ) ).
+        app         = |{ demo }55| )
+      ( name        = `Scene3D`
+        module      = `z2ui5_cci/cc/Scene3D`
+        description = `A 3D scene from a table of boxes and cylinders - a line, a machine taken apart; parts glide and travel`
+        library     = `three.js`
+        app         = |{ demo }56| )
+      ( name        = `CargoLoad`
+        module      = `z2ui5_cci/cc/CargoLoad`
+        description = `A load floor in 3D loaded by drag and drop - pallets stacked and turned; ABAP checks, balances and plans`
+        library     = `three.js`
+        app         = |{ demo }57| )
+      ( name        = `ImageInspect`
+        module      = `z2ui5_cci/cc/ImageInspect`
+        description = `A picture inspected in the browser - where it differs from a reference, how many things are on it`
+        library     = `none`
+        app         = |{ demo }58| ) ).
 
   ENDMETHOD.
 
