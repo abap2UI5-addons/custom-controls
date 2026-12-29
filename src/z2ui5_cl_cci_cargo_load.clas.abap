@@ -142,7 +142,7 @@ CLASS z2ui5_cl_cci_cargo_load DEFINITION
     "! @parameter payload      | the weight the floor carries; empty: any
     "! @parameter levels       | how many items may stand on one another, the
     "!                           one on the floor counted, default 2
-    "! @parameter vehicle      | a driver's cab and wheels at the floor, default true
+    "! @parameter vehicle      | the truck around the floor - cab, frame and wheels, default true
     "! @parameter showbalance  | the dot at the centre of mass, default true
     "! @parameter editable     | the user may move the items, default true
     "! @parameter selectedkey  | bind two-way; the key of the selected item

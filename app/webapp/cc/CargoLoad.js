@@ -55,7 +55,8 @@ sap.ui.define(
           payload: { type: "float", defaultValue: 0 },
           // how many items may stand on one another, the one on the floor counted
           levels: { type: "int", defaultValue: 2 },
-          // a driver's cab in front of the floor and wheels under it
+          // the truck around the floor: a driver's cab in front of it, frame,
+          // axles and underrun bar below
           vehicle: { type: "boolean", defaultValue: true },
           // the red dot at the centre of mass of the load
           showBalance: { type: "boolean", defaultValue: true },
@@ -196,7 +197,7 @@ sap.ui.define(
         return { x: x - floor.w / 2, z: y - floor.d / 2 };
       },
 
-      // the floor, its grid, and - for a vehicle - the cab and the wheels
+      // the floor, its grid, and - for a vehicle - the truck around it
       _buildFloor() {
         const T = this._T;
         this._clear(this._fixed);
@@ -226,42 +227,178 @@ sap.ui.define(
         this._fixed.add(ground);
         this._ground = ground;
 
-        if (this.getVehicle()) {
-          const drop = this._drop();
-          const dark = new T.MeshLambertMaterial({ color: 0x2b2f33 });
-          const steel = new T.MeshLambertMaterial({ color: this._colour(ThemeColor.base("label")) });
-          // the frame under the floor
-          const frame = new T.Mesh(new T.BoxGeometry(floor.w, drop * 0.25, floor.d * 0.5), steel);
-          frame.position.y = -SLAB - drop * 0.125;
-          this._fixed.add(frame);
-          // the cab, standing on the ground in front of the floor
-          const cabSize = this._cab();
-          const cabHeight = drop + cabSize * 0.75;
-          const cab = new T.Mesh(
-            new T.BoxGeometry(cabSize, cabHeight, floor.d),
-            new T.MeshLambertMaterial({ color: this._colour(ThemeColor.state("Information")) }),
-          );
-          cab.position.set(-floor.w / 2 - cabSize / 2 - 0.3, cabHeight / 2 - drop * 0.6, 0);
-          this._fixed.add(cab);
-          // an axle under the cab, two at the rear
-          const radius = drop * 0.48;
-          const wheel = new T.CylinderGeometry(radius, radius, Math.min(floor.d * 0.14, 0.9), 24);
-          const rear = floor.w / 2 - Math.max(floor.w * 0.1, radius * 1.4);
-          [-floor.w / 2 - cabSize / 2 - 0.3, rear, rear - radius * 2.3].forEach((x) => {
-            [-floor.d / 2 + 0.45, floor.d / 2 - 0.45].forEach((z) => {
-              const mesh = new T.Mesh(wheel, dark);
-              mesh.rotation.x = Math.PI / 2;
-              mesh.position.set(x, -drop + radius, z);
-              this._fixed.add(mesh);
-            });
-          });
-        }
+        if (this.getVehicle()) this._fixed.add(this._buildVehicle(floor));
 
         // the centre of mass
         const dot = new T.Mesh(new T.CylinderGeometry(0.28, 0.28, 0.06, 20), new T.MeshBasicMaterial({ color: this._colour(ThemeColor.state("Error")), depthTest: false }));
         dot.renderOrder = 6;
         this._fixed.add(dot);
         this._dot = dot;
+      },
+
+      // the truck around the floor, as one group: the cab with its glass, grille,
+      // lights, mirrors and roof spoiler in front, the headboard and the exhaust
+      // behind it, the frame with its bearers, tank and toolbox below, three
+      // axles with rims, the underrun bar with the tail lights at the rear.
+      // Drawn only: no part of it takes a pointer, and the sizes follow the
+      // floor, so a van's floor gets a small truck and a trailer's a large one.
+      _buildVehicle(floor) {
+        const T = this._T;
+        const truck = new T.Group();
+        const drop = this._drop();
+        const length = this._cab();
+        const half = floor.d / 2;
+        const paint = new T.MeshLambertMaterial({ color: this._colour(ThemeColor.state("Information")) });
+        const steel = new T.MeshLambertMaterial({ color: this._colour(ThemeColor.base("label")) });
+        const dark = new T.MeshLambertMaterial({ color: 0x2b2f33 });
+        const glass = new T.MeshLambertMaterial({ color: 0x1b2632 });
+        const chrome = new T.MeshLambertMaterial({ color: 0xc4cbd2 });
+        const lamp = new T.MeshBasicMaterial({ color: 0xfff3bf });
+        const tail = new T.MeshBasicMaterial({ color: 0xd13438 });
+        const amber = new T.MeshBasicMaterial({ color: 0xf0a020 });
+        const plate = new T.MeshBasicMaterial({ color: 0xf4f4f4 });
+        const add = (geometry, material, x, y, z) => {
+          const mesh = new T.Mesh(geometry, material);
+          mesh.position.set(x, y, z);
+          truck.add(mesh);
+          return mesh;
+        };
+        const box = (w, h, d, material, x, y, z) => add(new T.BoxGeometry(w, h, d), material, x, y, z);
+        const sides = (draw) => [-1, 1].forEach(draw);
+
+        // the cab stands on the ground in front of the floor
+        const front = -floor.w / 2;
+        const cabRear = front - 0.3;
+        const cabFront = cabRear - length;
+        const cabMid = (cabRear + cabFront) / 2;
+        const cabHeight = drop + length * 0.75;
+        const cabBottom = -drop * 0.6;
+        const cabTop = cabBottom + cabHeight;
+        const cab = box(length, cabHeight, floor.d, paint, cabMid, cabBottom + cabHeight / 2, 0);
+        cab.add(new T.LineSegments(new T.EdgesGeometry(cab.geometry), new T.LineBasicMaterial({ color: this._colour(ThemeColor.base("text")), transparent: true, opacity: 0.35 })));
+        // windscreen and side windows
+        const glassHeight = cabHeight * 0.32;
+        const glassY = cabBottom + cabHeight * 0.7;
+        box(0.06, glassHeight, floor.d * 0.86, glass, cabFront - 0.02, glassY, 0);
+        sides((side) => {
+          box(length * 0.46, glassHeight, 0.06, glass, cabFront + length * 0.3, glassY, side * (half + 0.02));
+          // door handle, mirror on its arm
+          box(length * 0.1, 0.06, 0.05, dark, cabFront + length * 0.6, glassY - glassHeight / 2 - cabHeight * 0.07, side * (half + 0.02));
+          box(0.05, 0.05, 0.24, dark, cabFront + length * 0.07, glassY + glassHeight * 0.25, side * (half + 0.12));
+          box(0.07, glassHeight * 0.62, 0.12, dark, cabFront + length * 0.07, glassY, side * (half + 0.28));
+          // headlight beside the grille
+          box(0.07, cabHeight * 0.09, floor.d * 0.15, lamp, cabFront - 0.02, cabBottom + cabHeight * 0.36, side * floor.d * 0.37);
+          // indicator under it, the seam of the door behind the window
+          box(0.07, cabHeight * 0.03, floor.d * 0.15, amber, cabFront - 0.02, cabBottom + cabHeight * 0.29, side * floor.d * 0.37);
+          box(0.03, cabHeight * 0.68, 0.03, dark, cabFront + length * 0.56, cabBottom + cabHeight * 0.52, side * (half + 0.01));
+        });
+        box(0.06, cabHeight * 0.2, floor.d * 0.5, dark, cabFront - 0.02, cabBottom + cabHeight * 0.36, 0);
+        box(0.3, drop * 0.28, floor.d + 0.1, dark, cabFront - 0.08, cabBottom + drop * 0.14, 0);
+        // the deflector on the roof rises towards the load
+        truck.add(new T.Mesh(this._wedge(cabRear - length * 0.62, cabRear - 0.05, cabTop, length * 0.17, floor.d * 0.86), paint));
+
+        // between cab and floor: the headboard of the floor and the exhaust
+        const headboard = Math.min(Math.max(floor.d * 0.25, 0.6), 1.4);
+        box(0.12, headboard + SLAB, floor.d, steel, front - 0.06, (headboard - SLAB) / 2, 0);
+        const exhaust = cabTop + 0.35 + drop * 0.5;
+        add(new T.CylinderGeometry(0.07, 0.07, exhaust, 12), chrome, front - 0.21, cabTop + 0.35 - exhaust / 2, half - 0.18);
+
+        // under the floor: two rails from the cab to the rear, bearers across
+        const rear = floor.w / 2;
+        const railHeight = drop * 0.2;
+        sides((side) => box(rear - 0.15 - cabMid, railHeight, 0.22, steel, (cabMid + rear - 0.15) / 2, -SLAB - railHeight / 2, side * floor.d * 0.2));
+        const bearers = Math.min(Math.max(Math.round(floor.w / 2.5), 3), 8);
+        for (let i = 0; i < bearers; i++) {
+          box(0.14, 0.12, floor.d * 0.96, steel, front + ((i + 0.5) * floor.w) / bearers, -SLAB - 0.06, 0);
+        }
+
+        // an axle under the cab, two at the rear: tyre, rim and hub
+        const radius = Math.min(drop * 0.42, (drop - SLAB) / 2 - 0.02);
+        const width = Math.min(floor.d * 0.14, 0.9);
+        const tyre = new T.CylinderGeometry(radius, radius, width, 28);
+        const rim = new T.CylinderGeometry(radius * 0.58, radius * 0.58, width + 0.04, 20);
+        const hub = new T.CylinderGeometry(radius * 0.2, radius * 0.2, width + 0.1, 12);
+        const axle = new T.CylinderGeometry(drop * 0.07, drop * 0.07, floor.d - width, 10);
+        const lastAxle = rear - Math.max(floor.w * 0.1, radius * 1.6);
+        const axles = [cabMid, lastAxle, lastAxle - radius * 2.3];
+        const wheelY = -drop + radius;
+        const wheelZ = half - width / 2 + 0.04;
+        axles.forEach((x) => {
+          add(axle, dark, x, wheelY, 0).rotation.x = Math.PI / 2;
+          sides((side) => {
+            [
+              [tyre, dark],
+              [rim, chrome],
+              [hub, dark],
+            ].forEach(([geometry, material]) => {
+              add(geometry, material, x, wheelY, side * wheelZ).rotation.x = Math.PI / 2;
+            });
+          });
+        });
+        // the wheel arch on the cab, a dark half disc over the front wheel
+        const arch = new T.CylinderGeometry(radius * 1.18, radius * 1.18, 0.05, 24, 1, false, Math.PI / 2, Math.PI);
+        sides((side) => {
+          add(arch, dark, cabMid, wheelY, side * (half + 0.005)).rotation.x = Math.PI / 2;
+        });
+        // mud flaps behind the last axle
+        sides((side) => box(0.05, radius * 1.2, width, dark, lastAxle + radius * 1.3, wheelY + radius * 0.2, side * wheelZ));
+
+        // the side guard between the axles: two bars on hangers
+        const guardFrom = front + 0.25;
+        const guardTo = lastAxle - radius * 3.6;
+        if (guardTo - guardFrom > 1.5) {
+          sides((side) => {
+            [0.42, 0.68].forEach((at) => box(guardTo - guardFrom, 0.07, 0.05, steel, (guardFrom + guardTo) / 2, -drop * at, side * (half - 0.04)));
+            [guardFrom + 0.15, (guardFrom + guardTo) / 2, guardTo - 0.15].forEach((x) => {
+              box(0.07, drop * 0.72 - SLAB, 0.05, steel, x, (-drop * 0.72 - SLAB) / 2, side * (half - 0.09));
+            });
+          });
+        }
+
+        // tank and toolbox hang on the rails where the wheels leave room
+        const tank = Math.min(Math.max(floor.w * 0.14, 1), 4);
+        const tankMid = front + Math.max(floor.w * 0.22, tank / 2 + 0.2);
+        if (tankMid + tank / 2 + 0.2 < lastAxle - radius * 3.3) {
+          const round = drop * 0.2;
+          const tankY = -SLAB - 0.14 - round;
+          add(new T.CylinderGeometry(round, round, tank, 20), steel, tankMid, tankY, half - round - 0.3).rotation.z = Math.PI / 2;
+          [-0.3, 0.3].forEach((at) => {
+            add(new T.CylinderGeometry(round * 1.05, round * 1.05, 0.08, 20), chrome, tankMid + at * tank, tankY, half - round - 0.3).rotation.z = Math.PI / 2;
+          });
+          box(tank * 0.7, drop * 0.3, 0.5, dark, tankMid, -SLAB - 0.14 - drop * 0.15, -half + 0.55);
+        }
+
+        // the rear: the underrun bar on its hangers, tail lights, number plate
+        const barY = -drop * 0.55;
+        box(0.16, 0.16, floor.d * 0.92, steel, rear - 0.1, barY, 0);
+        sides((side) => {
+          box(0.1, -barY - SLAB, 0.1, steel, rear - 0.1, (barY - SLAB) / 2, side * floor.d * 0.2);
+          box(0.06, 0.14, floor.d * 0.12, tail, rear, barY, side * floor.d * 0.36);
+        });
+        box(0.05, 0.16, floor.d * 0.16, plate, rear, barY, 0);
+        return truck;
+      },
+
+      // a wedge across the truck: flat at x0, h high at x1, standing on y
+      _wedge(x0, x1, y, h, depth) {
+        const T = this._T;
+        const p = depth / 2;
+        const m = -p;
+        const corners = [
+          // the two ends
+          [x0, y, p], [x1, y, p], [x1, y + h, p],
+          [x0, y, m], [x1, y + h, m], [x1, y, m],
+          // the back
+          [x1, y, p], [x1, y, m], [x1, y + h, m],
+          [x1, y, p], [x1, y + h, m], [x1, y + h, p],
+          // the slope
+          [x0, y, p], [x1, y + h, p], [x1, y + h, m],
+          [x0, y, p], [x1, y + h, m], [x0, y, m],
+        ];
+        const geometry = new T.BufferGeometry();
+        geometry.setAttribute("position", new T.Float32BufferAttribute(corners.flat(), 3));
+        geometry.computeVertexNormals();
+        return geometry;
       },
 
       // how far the dock lies below the floor: a truck's floor is high, a
