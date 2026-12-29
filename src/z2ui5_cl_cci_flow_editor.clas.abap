@@ -61,7 +61,7 @@ CLASS z2ui5_cl_cci_flow_editor DEFINITION
         "! the flow ends here: no output
         finish  TYPE abap_bool,
       END OF ty_s_node.
-    TYPES ty_t_node TYPE STANDARD TABLE OF ty_s_node WITH EMPTY KEY.
+    TYPES ty_t_node TYPE STANDARD TABLE OF ty_s_node WITH DEFAULT KEY.
 
     TYPES:
       "! One link, from an output of a step to an input of another.
@@ -73,7 +73,7 @@ CLASS z2ui5_cl_cci_flow_editor DEFINITION
         "! the input, counted from 1
         input  TYPE i,
       END OF ty_s_link.
-    TYPES ty_t_link TYPE STANDARD TABLE OF ty_s_link WITH EMPTY KEY.
+    TYPES ty_t_link TYPE STANDARD TABLE OF ty_s_link WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:FlowEditor/&gt; into an existing view.
     "!
@@ -118,19 +118,44 @@ CLASS z2ui5_cl_cci_flow_editor IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |nodes={ nodes }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |links={ links }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |editable={ editable }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |zoom={ zoom }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |change={ change }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |stepPress={ steppress }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |width={ width }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |height={ height }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |libUrl={ liburl }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |cssUrl={ cssurl }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |purifyUrl={ purifyurl }|.
+    INSERT temp12 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `FlowEditor`
-                                a    = VALUE #( ( |nodes={ nodes }| )
-                                                ( |links={ links }| )
-                                                ( |editable={ editable }| )
-                                                ( |zoom={ zoom }| )
-                                                ( |change={ change }| )
-                                                ( |stepPress={ steppress }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |cssUrl={ cssurl }| )
-                                                ( |purifyUrl={ purifyurl }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

@@ -35,7 +35,7 @@ CLASS z2ui5_cl_cci_micro_chart DEFINITION
         "! a column's own colour; wins over state
         color TYPE string,
       END OF ty_s_value.
-    TYPES ty_t_value TYPE STANDARD TABLE OF ty_s_value WITH EMPTY KEY.
+    TYPES ty_t_value TYPE STANDARD TABLE OF ty_s_value WITH DEFAULT KEY.
 
     CONSTANTS:
       "! The values of <em>type</em>
@@ -98,22 +98,53 @@ CLASS z2ui5_cl_cci_micro_chart IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |type={ type }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |values={ values }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |actual={ actual }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |target={ target }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |bands={ bands }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |min={ min }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |max={ max }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |state={ state }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |color={ color }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |showValue={ showvalue }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |unit={ unit }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |width={ width }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |height={ height }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |press={ press }|.
+    INSERT temp15 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `MicroChart`
-                                a    = VALUE #( ( |type={ type }| )
-                                                ( |values={ values }| )
-                                                ( |actual={ actual }| )
-                                                ( |target={ target }| )
-                                                ( |bands={ bands }| )
-                                                ( |min={ min }| )
-                                                ( |max={ max }| )
-                                                ( |state={ state }| )
-                                                ( |color={ color }| )
-                                                ( |showValue={ showvalue }| )
-                                                ( |unit={ unit }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |press={ press }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

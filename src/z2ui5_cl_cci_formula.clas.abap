@@ -32,7 +32,7 @@ CLASS z2ui5_cl_cci_formula DEFINITION
         "! e.g. `\text{EUR}`, or `\frac{#1}{100}` for a macro with an argument
         definition TYPE string,
       END OF ty_s_macro.
-    TYPES ty_t_macro TYPE STANDARD TABLE OF ty_s_macro WITH EMPTY KEY.
+    TYPES ty_t_macro TYPE STANDARD TABLE OF ty_s_macro WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Formula/&gt; into an existing view.
     "!
@@ -77,19 +77,44 @@ CLASS z2ui5_cl_cci_formula IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |value={ value }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |display={ display }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |alignLeft={ alignleft }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |leqno={ leqno }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |size={ size }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |macros={ macros }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |width={ width }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |libUrl={ liburl }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |cssUrl={ cssurl }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |purifyUrl={ purifyurl }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |texError={ texerror }|.
+    INSERT temp12 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Formula`
-                                a    = VALUE #( ( |value={ value }| )
-                                                ( |display={ display }| )
-                                                ( |alignLeft={ alignleft }| )
-                                                ( |leqno={ leqno }| )
-                                                ( |size={ size }| )
-                                                ( |macros={ macros }| )
-                                                ( |width={ width }| )
-                                                ( |libUrl={ liburl }| )
-                                                ( |cssUrl={ cssurl }| )
-                                                ( |purifyUrl={ purifyurl }| )
-                                                ( |texError={ texerror }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 

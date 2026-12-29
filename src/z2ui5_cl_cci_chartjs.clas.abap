@@ -56,7 +56,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
     TYPES ty_fraction TYPE p LENGTH 3 DECIMALS 2.
     "! A dash pattern - Chart.js takes an array of segment lengths, e.g.
     "! VALUE #( ( 5 ) ( 5 ) ) for `[5, 5]`
-    TYPES ty_dash TYPE STANDARD TABLE OF i WITH EMPTY KEY.
+    TYPES ty_dash TYPE STANDARD TABLE OF i WITH DEFAULT KEY.
     "! A number where 0 or a fraction means something, as text: `0.5`, `0`,
     "! or empty for the Chart.js default. Not a number type, because
     "! omit_initial drops a 0 - the initial value. The control sends a number.
@@ -70,7 +70,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         r TYPE string,
       END OF ty_x_y_r_data.
 
-    TYPES ty_x_y_r_data_t TYPE STANDARD TABLE OF ty_x_y_r_data WITH EMPTY KEY.
+    TYPES ty_x_y_r_data_t TYPE STANDARD TABLE OF ty_x_y_r_data WITH DEFAULT KEY.
     TYPES:
       "! A floating bar of a horizontal bar chart: x from where to where
       "! (two values), y the label of its row
@@ -78,8 +78,8 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         x TYPE string_table,
         y TYPE string,
       END OF ty_span_data.
-    TYPES ty_span_data_t TYPE STANDARD TABLE OF ty_span_data WITH EMPTY KEY.
-    TYPES ty_bg_color TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    TYPES ty_span_data_t TYPE STANDARD TABLE OF ty_span_data WITH DEFAULT KEY.
+    TYPES ty_bg_color TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
     TYPES:
       "! A flow of a sankey chart: flow from the node from to the node to -
       "! numbers as text, see ty_number
@@ -88,7 +88,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         to   TYPE string,
         flow TYPE string,
       END OF ty_flow_data.
-    TYPES ty_flow_data_t TYPE STANDARD TABLE OF ty_flow_data WITH EMPTY KEY.
+    TYPES ty_flow_data_t TYPE STANDARD TABLE OF ty_flow_data WITH DEFAULT KEY.
     TYPES:
       "! A node of a sankey chart: the text shown for its key, its colour
       BEGIN OF ty_node,
@@ -96,7 +96,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         text  TYPE string,
         color TYPE string,
       END OF ty_node.
-    TYPES ty_node_t TYPE STANDARD TABLE OF ty_node WITH EMPTY KEY.
+    TYPES ty_node_t TYPE STANDARD TABLE OF ty_node WITH DEFAULT KEY.
     TYPES:
       "! A cell of a matrix chart: x and y a label of the category axes, v
       "! the value, d what the tooltip names it by (a date)
@@ -106,7 +106,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         v TYPE string,
         d TYPE string,
       END OF ty_matrix_data.
-    TYPES ty_matrix_data_t TYPE STANDARD TABLE OF ty_matrix_data WITH EMPTY KEY.
+    TYPES ty_matrix_data_t TYPE STANDARD TABLE OF ty_matrix_data WITH DEFAULT KEY.
     TYPES:
       "! A country of a choropleth (key: ISO 3166-1 alpha-2 code such as DE,
       "! the numeric code or the English name; value) or a point of a
@@ -119,7 +119,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         longitude   TYPE string,
         description TYPE string,
       END OF ty_geo_data.
-    TYPES ty_geo_data_t TYPE STANDARD TABLE OF ty_geo_data WITH EMPTY KEY.
+    TYPES ty_geo_data_t TYPE STANDARD TABLE OF ty_geo_data WITH DEFAULT KEY.
     TYPES:
       "! A leaf of a treemap: its group (empty: no groups), its name, its
       "! value and - empty for the colour of its group - its colour
@@ -129,10 +129,10 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         value TYPE string,
         color TYPE string,
       END OF ty_tree_data.
-    TYPES ty_tree_data_t TYPE STANDARD TABLE OF ty_tree_data WITH EMPTY KEY.
+    TYPES ty_tree_data_t TYPE STANDARD TABLE OF ty_tree_data WITH DEFAULT KEY.
     "! The data of a box plot or a violin: per label the raw values of its
     "! box - numbers as text, see ty_number
-    TYPES ty_list_data_t TYPE STANDARD TABLE OF string_table WITH EMPTY KEY.
+    TYPES ty_list_data_t TYPE STANDARD TABLE OF string_table WITH DEFAULT KEY.
     TYPES:
       "! Which property of a data object is read for which axis: x_axis_key
       "! `y` and y_axis_key `x` draw the floating bars of data_span upright
@@ -204,7 +204,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         values TYPE string_table,
       END OF ty_data_venn .
 
-    TYPES ty_data_venn_t TYPE STANDARD TABLE OF ty_data_venn WITH EMPTY KEY.
+    TYPES ty_data_venn_t TYPE STANDARD TABLE OF ty_data_venn WITH DEFAULT KEY.
 
     TYPES:
       BEGIN OF ty_dataset,
@@ -269,7 +269,7 @@ CLASS z2ui5_cl_cci_chartjs DEFINITION
         tension                  TYPE string,
       END OF ty_dataset.
 
-    TYPES ty_datasets TYPE STANDARD TABLE OF ty_dataset WITH EMPTY KEY.
+    TYPES ty_datasets TYPE STANDARD TABLE OF ty_dataset WITH DEFAULT KEY.
 
     TYPES:
       BEGIN OF ty_data,
@@ -842,15 +842,30 @@ CLASS z2ui5_cl_cci_chartjs IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |config={ config }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |width={ width }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |height={ height }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |plugins={ plugins }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |libUrl={ liburl }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |elementPress={ elementpress }|.
+    INSERT temp7 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag(
         view = view
         name = `ChartJs`
-        a    = VALUE #( ( |config={ config }| )
-                        ( |width={ width }| )
-                        ( |height={ height }| )
-                        ( |plugins={ plugins }| )
-                        ( |libUrl={ liburl }| )
-                        ( |elementPress={ elementpress }| ) ) ).
+        a    = temp1 ).
 
   ENDMETHOD.
 

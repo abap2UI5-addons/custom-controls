@@ -110,7 +110,7 @@ CLASS z2ui5_cl_cci_scene_3d DEFINITION
         "! takes no click
         disabled  TYPE abap_bool,
       END OF ty_s_part.
-    TYPES ty_t_part TYPE STANDARD TABLE OF ty_s_part WITH EMPTY KEY.
+    TYPES ty_t_part TYPE STANDARD TABLE OF ty_s_part WITH DEFAULT KEY.
 
     TYPES:
       "! A button that floats above a place of the scene.
@@ -125,7 +125,7 @@ CLASS z2ui5_cl_cci_scene_3d DEFINITION
         state     TYPE string,
         color     TYPE string,
       END OF ty_s_label.
-    TYPES ty_t_label TYPE STANDARD TABLE OF ty_s_label WITH EMPTY KEY.
+    TYPES ty_t_label TYPE STANDARD TABLE OF ty_s_label WITH DEFAULT KEY.
 
     TYPES:
       "! A point of a path
@@ -134,7 +134,7 @@ CLASS z2ui5_cl_cci_scene_3d DEFINITION
         y         TYPE ty_number,
         elevation TYPE ty_number,
       END OF ty_s_point.
-    TYPES ty_t_point TYPE STANDARD TABLE OF ty_s_point WITH EMPTY KEY.
+    TYPES ty_t_point TYPE STANDARD TABLE OF ty_s_point WITH DEFAULT KEY.
 
     TYPES:
       "! The way a group travels: the middle of its footprint goes from point
@@ -153,7 +153,7 @@ CLASS z2ui5_cl_cci_scene_3d DEFINITION
         "! its x grows
         turn     TYPE abap_bool,
       END OF ty_s_path.
-    TYPES ty_t_path TYPE STANDARD TABLE OF ty_s_path WITH EMPTY KEY.
+    TYPES ty_t_path TYPE STANDARD TABLE OF ty_s_path WITH DEFAULT KEY.
 
     "! Emit &lt;z2ui5_cci:Scene3D/&gt; into an existing view.
     "!
@@ -214,26 +214,65 @@ CLASS z2ui5_cl_cci_scene_3d IMPLEMENTATION.
 
   METHOD render.
 
+    DATA temp1 TYPE z2ui5_cl_cci=>ty_t_attr.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    DATA temp4 LIKE LINE OF temp1.
+    DATA temp5 LIKE LINE OF temp1.
+    DATA temp6 LIKE LINE OF temp1.
+    DATA temp7 LIKE LINE OF temp1.
+    DATA temp8 LIKE LINE OF temp1.
+    DATA temp9 LIKE LINE OF temp1.
+    DATA temp10 LIKE LINE OF temp1.
+    DATA temp11 LIKE LINE OF temp1.
+    DATA temp12 LIKE LINE OF temp1.
+    DATA temp13 LIKE LINE OF temp1.
+    DATA temp14 LIKE LINE OF temp1.
+    DATA temp15 LIKE LINE OF temp1.
+    DATA temp16 LIKE LINE OF temp1.
+    DATA temp17 LIKE LINE OF temp1.
+    DATA temp18 LIKE LINE OF temp1.
+    DATA temp19 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2 = |parts={ parts }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |labels={ labels }|.
+    INSERT temp3 INTO TABLE temp1.
+    temp4 = |paths={ paths }|.
+    INSERT temp4 INTO TABLE temp1.
+    temp5 = |floorWidth={ floorwidth }|.
+    INSERT temp5 INTO TABLE temp1.
+    temp6 = |floorDepth={ floordepth }|.
+    INSERT temp6 INTO TABLE temp1.
+    temp7 = |showFloor={ showfloor }|.
+    INSERT temp7 INTO TABLE temp1.
+    temp8 = |floorColor={ floorcolor }|.
+    INSERT temp8 INTO TABLE temp1.
+    temp9 = |shadows={ shadows }|.
+    INSERT temp9 INTO TABLE temp1.
+    temp10 = |glide={ glide }|.
+    INSERT temp10 INTO TABLE temp1.
+    temp11 = |azimuth={ azimuth }|.
+    INSERT temp11 INTO TABLE temp1.
+    temp12 = |tilt={ tilt }|.
+    INSERT temp12 INTO TABLE temp1.
+    temp13 = |selectedKey={ selectedkey }|.
+    INSERT temp13 INTO TABLE temp1.
+    temp14 = |showControls={ showcontrols }|.
+    INSERT temp14 INTO TABLE temp1.
+    temp15 = |title={ title }|.
+    INSERT temp15 INTO TABLE temp1.
+    temp16 = |width={ width }|.
+    INSERT temp16 INTO TABLE temp1.
+    temp17 = |height={ height }|.
+    INSERT temp17 INTO TABLE temp1.
+    temp18 = |partPress={ partpress }|.
+    INSERT temp18 INTO TABLE temp1.
+    temp19 = |labelPress={ labelpress }|.
+    INSERT temp19 INTO TABLE temp1.
     result = z2ui5_cl_cci=>tag( view = view
                                 name = `Scene3D`
-                                a    = VALUE #( ( |parts={ parts }| )
-                                                ( |labels={ labels }| )
-                                                ( |paths={ paths }| )
-                                                ( |floorWidth={ floorwidth }| )
-                                                ( |floorDepth={ floordepth }| )
-                                                ( |showFloor={ showfloor }| )
-                                                ( |floorColor={ floorcolor }| )
-                                                ( |shadows={ shadows }| )
-                                                ( |glide={ glide }| )
-                                                ( |azimuth={ azimuth }| )
-                                                ( |tilt={ tilt }| )
-                                                ( |selectedKey={ selectedkey }| )
-                                                ( |showControls={ showcontrols }| )
-                                                ( |title={ title }| )
-                                                ( |width={ width }| )
-                                                ( |height={ height }| )
-                                                ( |partPress={ partpress }| )
-                                                ( |labelPress={ labelpress }| ) ) ).
+                                a    = temp1 ).
 
   ENDMETHOD.
 
